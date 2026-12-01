@@ -3,9 +3,11 @@ name: ci
 on:
   push:
     branches: [main]
-    # The ingest job commits corpus data itself; re-running the suite on a
-    # data-only commit only duplicates the run that produced it. Any commit
-    # touching code/config still triggers the full suite.
+    # Corpus data alone does not exercise the suite (the ingest job that
+    # writes it validates it in-process). Note pushes from the default
+    # GITHUB_TOKEN never trigger workflows, so automation commits are not
+    # the reason for this — it covers corpus-only commits pushed by hand.
+    # Any commit touching code or config still runs everything.
     paths-ignore:
       - "data/store/**"
       - "data/known-builds.json"
