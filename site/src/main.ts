@@ -18,12 +18,18 @@ let INDEX: StoreIndex | null = null;
 // ---------- routing ----------
 
 type Route = { view: "builds" } | { view: "build"; version: string }
-  | { view: "type"; name: string; version: string } | { view: "diff" };
+  | { view: "type"; name: string; version: string } | { view: "diff" }
+  | { view: "symbols"; version: string; query: string };
 
 function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   const parts = h.split("/").filter(Boolean);
   if (parts[0] === "diff") return { view: "diff" };
+  if (parts[0] === "symbols") {
+    const version = parts[1] ? decodeURIComponent(parts[1]) : INDEX?.builds[0]?.buildnumber ?? "";
+    const q = new URLSearchParams(location.hash.split("?")[1] ?? "").get("q") ?? "";
+    return { view: "symbols", version, query: q };
+  }
   if (parts[0] === "build" && parts[1]) return { view: "build", version: decodeURIComponent(parts[1]) };
   if (parts[0] === "type" && parts[1]) {
     const version = parts[2] ? decodeURIComponent(parts[2]) : INDEX?.builds[0]?.buildnumber ?? "";
@@ -47,6 +53,7 @@ async function render(): Promise<void> {
     nav.innerHTML = `
       <a href="#/">builds</a>
       <a href="#/build/${newest}">types</a>
+      <a href="#/symbols/${newest}">symbols</a>
       <a href="#/diff">diff</a>`;
   }
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
@@ -54,6 +61,7 @@ async function render(): Promise<void> {
     if (route.view === "builds") await viewBuilds();
     else if (route.view === "build") await viewBuild(route.version);
     else if (route.view === "type") await viewType(route.name, route.version);
+    else if (route.view === "symbols") await viewSymbols(route.version, route.query);
     else await viewDiff();
   } catch (e) {
     app.innerHTML = `<p class="muted">error: ${(e as Error).message}</p>`;
@@ -151,6 +159,48 @@ async function viewType(name: string, version: string): Promise<void> {
     const other = (document.getElementById("other") as HTMLSelectElement).value;
     location.hash = `#/diff?from=${version}&to=${other}&type=${name}`;
   });
+}
+
+async function viewSymbols(version: string, initialQuery: string): Promise<void> {
+  app.innerHTML = `<p class="loading">loading ${version}…</p>`;
+  const doc = await loadBuild(version);
+  const all = doc.symbols;
+
+  let query = initialQuery;
+
+  const draw = (): void => {
+    const q = query.toLowerCase();
+    const hits = q ? all.filter((s) => s.name.toLowerCase().includes(q)) : all;
+    const shown = hits.slice(0, 500);
+    const rows = shown
+      .map(
+        (s) => `<tr>
+          <td class="n">${escapeHtml(s.name)}</td>
+          <td>0x${Number(s.rva).toString(16)}</td>
+          <td>${escapeHtml(String(s.section))}</td>
+          <td>${s.isFunction ? "fn" : ""}</td>
+        </tr>`,
+      )
+      .join("");
+    app.innerHTML = `
+      <h2>${version} <span class="muted">· ${all.length} symbols</span></h2>
+      <div class="controls">
+        <input id="sq" type="search" placeholder="filter symbols…" value="${escapeHtml(query)}">
+        <span class="muted">${q ? `showing ${shown.length} of ${hits.length}` : `showing first ${shown.length} of ${all.length}`}</span>
+      </div>
+      <table><tr><th>name</th><th>rva</th><th>section</th><th></th></tr>${rows}</table>`;
+    const input = document.getElementById("sq") as HTMLInputElement;
+    input.addEventListener("input", () => {
+      query = input.value;
+      const pos = input.selectionStart;
+      history.replaceState(null, "", `#/symbols/${encodeURIComponent(version)}?q=${encodeURIComponent(query)}`);
+      draw();
+      const fresh = document.getElementById("sq") as HTMLInputElement;
+      fresh.focus();
+      fresh.setSelectionRange(pos, pos);
+    });
+  };
+  draw();
 }
 
 async function viewDiff(): Promise<void> {

@@ -10,10 +10,11 @@ import { renderType } from "../src/render/render.js";
  * from the corpus-envelope (the graph-complete record form) through the
  * TS renderer port.
  *
- * The 4 YAML-inference cases (issue27, union01, union02, nest01) regen per
- * PDB ground truth — their fixtures are REGENERATED (see the regen note in
- * the commit): the envelope carries real nesting, so the renderer prints
- * the true structure; the original goldens inferred it from flat rows.
+ * No case is exempt. The YAML-inference fixtures (issue27, union01,
+ * union02, nest01) once carried a "structural essentials" escape hatch
+ * because the union reconstruction was missing; porting FieldBuilder's
+ * inference restored byte equality, and the escape hatch was deleted so it
+ * can never hide a regression again.
  */
 
 const FLAT = join(import.meta.dirname, "..", "..", "shared", "test", "fixtures", "flat-renderer");
