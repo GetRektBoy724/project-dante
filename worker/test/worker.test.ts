@@ -225,6 +225,94 @@ describe("worker: routing + contract", () => {
     expect(res.status).toBe(400);
   });
 
+  it("POST /diff accepts a JSON body and is not cached", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/diff", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          from: "10.0.28000.3614",
+          to: "10.0.28000.4000",
+          symbols: ["KiInitializeKernel", "Nope"],
+          rva: true,
+        }),
+      }),
+      env,
+    );
+    expect(res.status).toBe(200);
+    // a body this large was never cacheable; POST results must not be cached
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const body = await res.json<{ symbols: { changes: Array<{ name: string; kind: string }> } }>();
+    const byName = new Map(body.symbols.changes.map((c) => [c.name, c.kind]));
+    expect(byName.get("KiInitializeKernel")).toBe("MOVED");
+    expect(byName.get("Nope")).toBe("NOT_FOUND");
+  });
+
+  it("POST /diff accepts {spec} objects as well as plain strings", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/diff", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          from: "10.0.28000.3614",
+          to: "10.0.28000.3614",
+          fields: [{ spec: "_LIST_ENTRY.Flink" }, "_LIST_ENTRY.Blink"],
+        }),
+      }),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{ fields: Array<{ spec: string; kind: string; toOffset?: number }> }>();
+    expect(body.fields).toHaveLength(2);
+    expect(body.fields[0]).toMatchObject({ spec: "_LIST_ENTRY.Flink", kind: "UNCHANGED", toOffset: 0 });
+  });
+
+  it("POST /diff refuses unknown per-spec keys instead of ignoring them", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/diff", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          from: "10.0.28000.3614",
+          to: "10.0.28000.4000",
+          types: [{ spec: "_LIST_ENTRY", depth: 1 }],
+        }),
+      }),
+      env,
+    );
+    expect(res.status).toBe(400);
+    const body = await res.json<{ detail: string }>();
+    expect(body.detail).toContain("depth");
+  });
+
+  it("POST /diff rejects a malformed body", async () => {
+    const badJson = await worker.fetch(
+      new Request("https://api.example.com/diff", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{not json",
+      }),
+      env,
+    );
+    expect(badJson.status).toBe(400);
+
+    const empty = await worker.fetch(
+      new Request("https://api.example.com/diff", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ from: "10.0.28000.3614", to: "10.0.28000.4000" }),
+      }),
+      env,
+    );
+    expect(empty.status).toBe(400);
+  });
+
+  it("POST is still refused outside /diff", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds", { method: "POST" }), env);
+    expect(res.status).toBe(405);
+  });
+
   it("non-GET is 405; unknown route is 404", async () => {
     const post = await worker.fetch(
       new Request("https://api.example.com/builds", { method: "POST" }), env);

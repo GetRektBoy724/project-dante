@@ -14,8 +14,12 @@
  *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
  *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields=
  *                                              field specs are "Type.Field.SubField"
+ *   POST /diff                                 the same, from a JSON body, for whitelists
+ *                                              too large for a URL (not cached)
  *
- * Everything is read-only; nothing writes at request time. CORS: allowlist
+ * Everything is read-only; nothing writes at request time. GET is the
+ * canonical read; POST /diff is a read-only query carrier for bulk
+ * whitelists (a URL cannot hold thousands of specs). CORS: allowlist
  * (the demo origins + localhost) — never `*` even for read-only data.
  */
 
@@ -37,7 +41,12 @@ const IMMUTABLE_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 const VOLATILE_CACHE = "public, max-age=300";
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const h: Record<string, string> = { "Access-Control-Allow-Methods": "GET, OPTIONS" };
+  const h: Record<string, string> = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    // a JSON POST body is not a CORS-simple request, so the preflight must
+    // clear the content type
+    "Access-Control-Allow-Headers": "content-type",
+  };
   if (origin && CORS_ALLOW.has(origin)) {
     h["Access-Control-Allow-Origin"] = origin;
   }
@@ -142,6 +151,136 @@ async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
   throw new Error("brotli bundle: the R2 mirror must store the JSON variant for v1 (see docs)");
 }
 
+interface DiffQuery {
+  from: string | null;
+  to: string | null;
+  types: string[] | null;
+  symbols: string[] | null;
+  fields: string[] | null;
+  rva: boolean;
+}
+
+const MAX_BODY_BYTES = 1_000_000;
+
+/**
+ * One implementation behind GET and POST /diff. GET is canonical: it is
+ * cacheable at the edge and a diff is a shareable link. POST exists for
+ * whitelists that do not fit a URL (Cloudflare drops a request line around
+ * 100 KB; many proxies at 8 KB), and is deliberately NOT cached — a body
+ * this large was never cacheable anyway.
+ */
+async function runDiff(
+  env: Env,
+  origin: string | null,
+  query: DiffQuery,
+  cache: string,
+): Promise<Response> {
+  const { from, to, types, symbols, fields, rva } = query;
+  if (!from || !to) return problem(400, "Bad request", "from and to are required", origin);
+  const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
+  if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
+  if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
+
+  if (!types && !symbols && !fields) {
+    return problem(400, "Bad request", "give at least one of types, symbols, fields", origin);
+  }
+
+  const body: Record<string, unknown> = { from, to };
+
+  if (symbols) {
+    const changes = diffSymbols(da.symbols, db.symbols, { includeRva: rva, only: symbols });
+    body.symbols = { counts: countKinds(changes), changes };
+  }
+
+  if (types) {
+    const a = new DumpAdapter(da);
+    const b = new DumpAdapter(db);
+    body.types = types.map((name) => {
+      const ta = a.typeByName(name);
+      const tb = b.typeByName(name);
+      if (!ta && !tb) return { name, status: "NOT_FOUND", changes: [] };
+      if (!ta) return { name, status: "ADDED", changes: [] };
+      if (!tb) return { name, status: "REMOVED", changes: [] };
+      const changes = diffTypes(ta, tb);
+      return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
+    });
+  }
+
+  if (fields) body.fields = diffFieldPaths(da, db, fields);
+
+  return json(body, 200, origin, cache);
+}
+
+/** Accepts either ["a","b"] or [{"spec":"a"},{"spec":"b"}] per list. */
+function namesFrom(value: unknown, key: string): { list?: string[]; error?: string } {
+  if (value == null) return {};
+  if (!Array.isArray(value)) return { error: `${key} must be an array` };
+  const out: string[] = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const v = item.trim();
+      if (v) out.push(v);
+    } else if (item && typeof item === "object" && typeof (item as { spec?: unknown }).spec === "string") {
+      // object form is reserved for per-spec options; refuse unknown keys
+      // rather than silently ignoring them
+      const extra = Object.keys(item).filter((k) => k !== "spec");
+      if (extra.length > 0) {
+        return { error: `${key} entries support only "spec"; unknown: ${extra.join(", ")}` };
+      }
+      const v = (item as { spec: string }).spec.trim();
+      if (v) out.push(v);
+    } else {
+      return { error: `${key} entries must be strings or {"spec": "..."} objects` };
+    }
+  }
+  return { list: out.length > 0 ? out : undefined };
+}
+
+async function handleDiffPost(
+  request: Request,
+  env: Env,
+  origin: string | null,
+): Promise<Response> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) {
+    return problem(413, "Payload too large", `body exceeds ${MAX_BODY_BYTES} bytes`, origin);
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return problem(413, "Payload too large", `body exceeds ${MAX_BODY_BYTES} bytes`, origin);
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return problem(400, "Bad request", "body must be JSON", origin);
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return problem(400, "Bad request", "body must be a JSON object", origin);
+  }
+  const input = raw as Record<string, unknown>;
+
+  const types = namesFrom(input.types, "types");
+  const symbols = namesFrom(input.symbols, "symbols");
+  const fields = namesFrom(input.fields, "fields");
+  const bad = types.error ?? symbols.error ?? fields.error;
+  if (bad) return problem(400, "Bad request", bad, origin);
+
+  return runDiff(
+    env,
+    origin,
+    {
+      from: typeof input.from === "string" ? input.from : null,
+      to: typeof input.to === "string" ? input.to : null,
+      types: types.list ?? null,
+      symbols: symbols.list ?? null,
+      fields: fields.list ?? null,
+      rva: input.rva === true || input.rva === "1",
+    },
+    "no-store",
+  );
+}
+
 /** Comma-separated query param, trimmed; null when absent or empty. */
 function listParam(url: URL, key: string): string[] | null {
   const raw = url.searchParams.get(key);
@@ -166,8 +305,15 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
+    if (request.method === "POST" && path === "/diff") {
+      return handleDiffPost(request, env, origin);
+    }
     if (request.method !== "GET") {
-      return problem(405, "Method not allowed", "read-only API; GET only", origin);
+      return problem(
+        405, "Method not allowed",
+        "read-only API; GET everywhere, POST only on /diff (bulk whitelists)",
+        origin,
+      );
     }
 
     try {
@@ -224,55 +370,18 @@ export default {
       // Whitelisted diff. Every requested name is reported, including the
       // unchanged ones: for someone hardcoding an offset, "same as before"
       // is an answer. Field specs address nested members and resolve to the
-      // ABSOLUTE offset from the root type.
+      // ABSOLUTE offset from the root type. The same computation serves
+      // POST /diff with a JSON body (whitelists too large for a URL).
       if (path === "/diff") {
-        const from = url.searchParams.get("from");
-        const to = url.searchParams.get("to");
-        if (!from || !to) return problem(400, "Bad request", "from= and to= are required", origin);
-        const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
-        if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
-        if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
-
-        const typeNames = listParam(url, "types");
-        const symbolNames = listParam(url, "symbols");
-        const fieldSpecs = listParam(url, "fields");
-        if (!typeNames && !symbolNames && !fieldSpecs) {
-          return problem(
-            400, "Bad request",
-            "give at least one of types=, symbols=, fields=",
-            origin,
-          );
-        }
-
-        const body: Record<string, unknown> = { from, to };
-
-        if (symbolNames) {
-          const changes = diffSymbols(da.symbols, db.symbols, {
-            includeRva: url.searchParams.get("rva") === "1",
-            only: symbolNames ?? undefined,
-          });
-          body.symbols = { counts: countKinds(changes), changes };
-        }
-
-        if (typeNames) {
-          const a = new DumpAdapter(da);
-          const b = new DumpAdapter(db);
-          body.types = typeNames.map((name) => {
-            const ta = a.typeByName(name);
-            const tb = b.typeByName(name);
-            if (!ta && !tb) return { name, status: "NOT_FOUND", changes: [] };
-            if (!ta) return { name, status: "ADDED", changes: [] };
-            if (!tb) return { name, status: "REMOVED", changes: [] };
-            const changes = diffTypes(ta, tb);
-            return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
-          });
-        }
-
-        if (fieldSpecs) {
-          body.fields = diffFieldPaths(da, db, fieldSpecs);
-        }
-
-        return json(body, 200, origin, VOLATILE_CACHE);
+        const query = {
+          from: url.searchParams.get("from"),
+          to: url.searchParams.get("to"),
+          types: listParam(url, "types"),
+          symbols: listParam(url, "symbols"),
+          fields: listParam(url, "fields"),
+          rva: url.searchParams.get("rva") === "1",
+        };
+        return runDiff(env, origin, query, VOLATILE_CACHE);
       }
 
       // GET /symbols/diff?from=&to= — presence semantics (RVA movement is
