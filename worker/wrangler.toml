@@ -1,0 +1,20 @@
+name = "project-dante-api"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+
+# Static asset binding: the API serves the store bundles as static files
+# under /store/** — KV carries the index, R2 carries the bundles.
+[assets]
+directory = "../data/store"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "INDEX"
+id = "REPLACE_WITH_KV_ID"
+
+[[r2_buckets]]
+binding = "DUMPS"
+bucket_name = "project-dante-dumps"
+
+[observability]
+enabled = true

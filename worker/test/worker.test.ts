@@ -1,0 +1,158 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import worker, { type Env } from "../src/worker.js";
+
+/**
+ * Worker tests with an in-process KV/R2 fake — the same contract miniflare
+ * enforces, without the runtime dependency: read-only routing, CORS
+ * allowlist, immutable vs volatile cache headers, ProblemDetail errors.
+ */
+
+function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, Uint8Array> } {
+  const kvStore = new Map<string, string>();
+  const r2Store = new Map<string, Uint8Array>();
+
+  const index = {
+    format: 1,
+    updated: "2026-12-01T00:00:00Z",
+    builds: [
+      { buildnumber: "10.0.28000.3614", arch: "x64", binary: "ntoskrnl.exe",
+        family: "Windows 11", osname: "26H2", buildHash: "a".repeat(64),
+        timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br" },
+    ],
+    types: { _LIST_ENTRY: { "ntoskrnl.exe": ["10.0.28000.3614"] } },
+  };
+  kvStore.set("index", JSON.stringify(index));
+
+  const dump = {
+    format: 1, revision: 1, binary: "ntoskrnl.exe",
+    typeTable: {},
+    buildnumber: "10.0.28000.3614", arch: "x64", buildHash: "a".repeat(64),
+    types: [{
+      name: "_LIST_ENTRY", id: 4101, kind: "struct", sizeof: 16,
+      data: [
+        { name: "Flink", id: 4102, offset: 0, ordinal: 0 },
+        { name: "Blink", id: 4102, offset: 8, ordinal: 1 },
+      ],
+      cSource: "//0x10 bytes (sizeof)\nstruct _LIST_ENTRY\n{\n    struct _LIST_ENTRY* Flink;    //0x0\n}; ",
+    }],
+    symbols: [
+      { name: "KiInitializeKernel", rva: 0x1483a0, section: ".text", isFunction: true },
+      { name: "MmPagedPoolEnd", rva: 0x34c2d0, section: ".data", isFunction: false },
+    ],
+  };
+  // the worker's v1 contract: R2 stores the JSON variant (decodeBundle
+  // identity path)
+  r2Store.set(
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
+    new TextEncoder().encode(JSON.stringify(dump)),
+  );
+
+  const env = {
+    kvStore, r2Store,
+    INDEX: {
+      async get(key: string, type: "json"): Promise<unknown> {
+        const v = kvStore.get(key);
+        return v ? JSON.parse(v) : null;
+      },
+      async put(): Promise<void> { throw new Error("read-only API must not write KV"); },
+    },
+    DUMPS: {
+      async get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null> {
+        const v = r2Store.get(key);
+        if (!v) return null;
+        return { arrayBuffer: async () => v.slice().buffer as ArrayBuffer };
+      },
+    },
+  } as unknown as Env & { kvStore: Map<string, string>; r2Store: Map<string, Uint8Array> };
+  return env;
+}
+
+describe("worker: routing + contract", () => {
+  let env: ReturnType<typeof fakeEnv>;
+  beforeEach(() => {
+    env = fakeEnv();
+  });
+
+  it("GET /builds serves the index with volatile cache + CORS for allowed origin", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds", {
+        headers: { origin: "https://getrektboy724.github.io" },
+      }),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{ builds: unknown[] }>();
+    expect(body.builds).toHaveLength(1);
+    expect(res.headers.get("cache-control")).toContain("max-age=300");
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://getrektboy724.github.io");
+  });
+
+  it("CORS: disallowed origin gets no ACAO header", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds", {
+        headers: { origin: "https://evil.example.com" },
+      }),
+      env,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("GET /builds/:v/types lists type summaries with immutable cache", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.28000.3614/types"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<Array<{ name: string; kind: string }>>();
+    expect(body).toEqual([{ name: "_LIST_ENTRY", kind: "struct", sizeof: 16 }]);
+    expect(res.headers.get("cache-control")).toContain("max-age=86400");
+  });
+
+  it("GET /builds/:v/types/:name returns the full type incl. cSource", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.28000.3614/types/_LIST_ENTRY"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ name: string; cSource: string; data: unknown[] }>();
+    expect(body.name).toBe("_LIST_ENTRY");
+    expect(body.cSource).toContain("Flink");
+    expect(body.data).toHaveLength(2);
+  });
+
+  it("unknown type is RFC7807 404 problem+json", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.28000.3614/types/_NOPE"), env);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toBe("application/problem+json");
+    const body = await res.json<{ title: string }>();
+    expect(body.title).toBe("Not found");
+  });
+
+  it("GET /types/:name/builds reverse-index lookup", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/types/_LIST_ENTRY/builds"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ locations: Record<string, string[]> }>();
+    expect(body.locations["ntoskrnl.exe"]).toEqual(["10.0.28000.3614"]);
+  });
+
+  it("GET /symbols?q= searches within a build; missing build= is 400", async () => {
+    const ok = await worker.fetch(
+      new Request("https://api.example.com/symbols?q=Ki&build=10.0.28000.3614"), env);
+    const hits = await ok.json<Array<{ name: string }>>();
+    expect(hits).toHaveLength(1);
+    expect(hits[0]!.name).toBe("KiInitializeKernel");
+
+    const bad = await worker.fetch(
+      new Request("https://api.example.com/symbols?q=Ki"), env);
+    expect(bad.status).toBe(400);
+  });
+
+  it("non-GET is 405; unknown route is 404", async () => {
+    const post = await worker.fetch(
+      new Request("https://api.example.com/builds", { method: "POST" }), env);
+    expect(post.status).toBe(405);
+
+    const noroute = await worker.fetch(
+      new Request("https://api.example.com/nope"), env);
+    expect(noroute.status).toBe(404);
+  });
+});

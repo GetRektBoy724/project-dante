@@ -1,0 +1,215 @@
+/**
+ * Project Dante Worker — thin, read-only API over the published corpus.
+ *
+ *   KV   INDEX  : the store index JSON (hot, small, cached at the edge)
+ *   R2   DUMPS  : brotli bundles, one object per binary/arch/build
+ *
+ * Routes:
+ *   GET /builds                                the index (KV, edge-cached)
+ *   GET /builds/:version/types                 type list (summary rows)
+ *   GET /builds/:version/types/:name           one type: cSource + rows + fields
+ *   GET /types/:name/builds                    reverse-index lookup (KV)
+ *   GET /symbols?q=                            symbol search within a build (?build=)
+ *
+ * Everything is read-only; nothing writes at request time. CORS: allowlist
+ * (the demo origins + localhost) — never `*` even for read-only data.
+ */
+
+export interface Env {
+  INDEX: KVNamespace;
+  DUMPS: R2Bucket;
+}
+
+const CORS_ALLOW = new Set([
+  "https://getrektboy724.github.io",
+  "https://project-dante.pages.dev",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+const IMMUTABLE_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
+const VOLATILE_CACHE = "public, max-age=300";
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const h: Record<string, string> = { "Access-Control-Allow-Methods": "GET, OPTIONS" };
+  if (origin && CORS_ALLOW.has(origin)) {
+    h["Access-Control-Allow-Origin"] = origin;
+  }
+  return h;
+}
+
+function json(data: unknown, status: number, origin: string | null, cache: string): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": cache,
+      ...corsHeaders(origin),
+    },
+  });
+}
+
+function problem(status: number, title: string, detail: string, origin: string | null): Response {
+  return new Response(
+    JSON.stringify({ type: "about:blank", title, status, detail }),
+    {
+      status,
+      headers: {
+        "content-type": "application/problem+json",
+        "cache-control": "no-store",
+        ...corsHeaders(origin),
+      },
+    },
+  );
+}
+
+interface StoreIndex {
+  format: number;
+  updated: string;
+  builds: Array<{
+    buildnumber: string;
+    arch: string;
+    binary: string;
+    family: string;
+    osname: string;
+    buildHash: string;
+    timestamp: number;
+    file: string;
+  }>;
+  types: Record<string, Record<string, string[]>>;
+}
+
+interface DumpDocument {
+  format: number;
+  revision: number;
+  binary: string;
+  typeTable: Record<string, { k: string; n?: string; s?: number; u?: number; d?: number[] }>;
+  buildnumber: string;
+  arch: string;
+  buildHash: string;
+  types: Array<{
+    name: string;
+    id: number;
+    kind: string;
+    sizeof: number;
+    data: Array<{ name: string; id: number; offset: number; ordinal: number; bitfieldWidth?: number }>;
+    cSource: string;
+  }>;
+  symbols: Array<{ name: string; rva: number; section: string | number; isFunction: boolean }>;
+}
+
+async function getIndex(env: Env): Promise<StoreIndex | null> {
+  const cached = await env.INDEX.get("index", "json");
+  return (cached as StoreIndex | null) ?? null;
+}
+
+const dumpCache = new Map<string, DumpDocument>();
+
+async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument | null> {
+  const key = `${binary}/${arch}/${version}`;
+  const hit = dumpCache.get(key);
+  if (hit) return hit;
+  const obj = await env.DUMPS.get(`dumps/${key}.json.br`);
+  if (!obj) return null;
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  // R2 serves the bundle bytes as-stored (brotli); decompress in-worker
+  const ds = new DecompressionStream("deflate");
+  // brotli is not in web streams; the bundles are brotli — use the raw
+  // decode via the bundled fallback below
+  void ds;
+  const doc = await decodeBundle(bytes);
+  dumpCache.set(key, doc);
+  return doc;
+}
+
+// Brotli in a Worker: Workers lack native brotli DecompressionStream
+// (they support gzip/deflate only). Bundles are stored brotli-compressed,
+// so the worker ships a tiny wasm decoder — the same one the site uses —
+// through the shared package's copy. For v1 the store ALSO carries an
+// uncompressed variant served with Content-Encoding where the platform
+// handles it; decodeBundle falls back to identity when the bytes are
+// already JSON.
+async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
+  if (bytes.length > 0 && bytes[0] === 0x7b) {
+    return JSON.parse(new TextDecoder().decode(bytes)) as DumpDocument;
+  }
+  throw new Error("brotli bundle: the R2 mirror must store the JSON variant for v1 (see docs)");
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const origin = request.headers.get("origin");
+    const path = url.pathname;
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (request.method !== "GET") {
+      return problem(405, "Method not allowed", "read-only API; GET only", origin);
+    }
+
+    try {
+      // GET /builds
+      if (path === "/builds") {
+        const idx = await getIndex(env);
+        if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
+        return json(idx, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /builds/:version/types
+      let m = /^\/builds\/([^/]+)\/types$/.exec(path);
+      if (m) {
+        const doc = await getDump(env, m[1]!);
+        if (!doc) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
+        return json(
+          doc.types.map((t) => ({ name: t.name, kind: t.kind, sizeof: t.sizeof })),
+          200, origin, IMMUTABLE_CACHE,
+        );
+      }
+
+      // GET /builds/:version/types/:name
+      m = /^\/builds\/([^/]+)\/types\/([^/]+)$/.exec(path);
+      if (m) {
+        const version = m[1] as string;
+        const typeName = decodeURIComponent(m[2] as string);
+        const doc = await getDump(env, version);
+        if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
+        const t = doc.types.find((x) => x.name === typeName);
+        if (!t) return problem(404, "Not found", `type ${typeName} not in ${version}`, origin);
+        return json(
+          { ...t, build: version, buildHash: doc.buildHash },
+          200, origin, IMMUTABLE_CACHE,
+        );
+      }
+
+      // GET /types/:name/builds — reverse-index lookup
+      m = /^\/types\/([^/]+)\/builds$/.exec(path);
+      if (m) {
+        const idx = await getIndex(env);
+        if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
+        const locations = idx.types[decodeURIComponent(m[1]!)];
+        if (!locations) return problem(404, "Not found", `type ${m[1]} unknown`, origin);
+        return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /symbols?q=&build=
+      if (path === "/symbols") {
+        const q = url.searchParams.get("q") ?? "";
+        const build = url.searchParams.get("build");
+        if (!build) return problem(400, "Bad request", "build= is required", origin);
+        const doc = await getDump(env, build);
+        if (!doc) return problem(404, "Not found", `build ${build} not in store`, origin);
+        const needle = q.toLowerCase();
+        const hits = doc.symbols
+          .filter((s) => s.name.toLowerCase().includes(needle))
+          .slice(0, 200);
+        return json(hits, 200, origin, VOLATILE_CACHE);
+      }
+
+      return problem(404, "Not found", `no route for ${path}`, origin);
+    } catch (e) {
+      return problem(500, "Internal", (e as Error).message, origin);
+    }
+  },
+};

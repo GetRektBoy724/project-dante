@@ -56,6 +56,11 @@ jobs:
       - name: Site build
         run: pnpm --filter @dante/site build
 
+      # worker: typecheck + the KV/R2-fake contract tests (routing, CORS,
+      # cache policy, ProblemDetail errors)
+      - name: Worker tests
+        run: pnpm --filter @dante/worker exec vitest run
+
       - name: Schema drift check
         run: |
           pnpm --filter @dante/shared exec tsx scripts/export-json-schema.ts
