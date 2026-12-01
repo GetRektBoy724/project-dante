@@ -1,0 +1,7 @@
+node_modules/
+dist/
+target/
+*.pdb
+*.exe
+api-dump/
+.omo/

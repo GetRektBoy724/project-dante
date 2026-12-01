@@ -1,0 +1,15 @@
+[package]
+name = "dante-pdb-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Thin PDB decoder for Project Dante: full TPI + publics stream to record JSON"
+
+[dependencies]
+pdb = "0.8.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getopts = "0.2"
+
+[[bin]]
+name = "dante-pdb"
+path = "src/main.rs"
