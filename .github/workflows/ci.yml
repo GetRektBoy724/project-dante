@@ -160,7 +160,10 @@ jobs:
       # (needs CLOUDFLARE_API_TOKEN; skipped without it)
       - name: Mirror corpus to R2/KV
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts
+        run: pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts --max "$(( ${LIMIT:-50} + 10 ))"
+        env:
+          LIMIT: ${{ github.event_name == 'schedule' && '10' || inputs.limit }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
@@ -188,7 +191,10 @@ jobs:
             git push origin main
           fi
 
+      # Best-effort: the full-corpus PDB cache (~13GB) exceeds the 10GB
+      # Actions cache quota — a failed/evicted save must never fail the run
       - name: Save PDB cache
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: data/pdb-cache
