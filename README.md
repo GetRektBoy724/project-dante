@@ -46,7 +46,18 @@ append-only brotli'd dumps → R2 (Worker) + GitHub Pages (site)
 
 ## Status
 
-Pre-v1, following the plan in `docs/plan.md`. Gates G1–G5 + G-DIFF gate all
-merges; standing CI alarms guard every ingestion run.
+**v1 complete** — `docs/v1-dod.md` records the Definition-of-Done audit:
+gates G1–G5 + G-DIFF all green and standing in CI; the ingestion pipeline
+runs on schedule (cron weekly + manual dispatch) with per-build alarms
+(unknown-leaf, record-count band, invariants, append-only store guards);
+the site (type browser + client-side diff, browser-verified) and the
+read-only Worker API (8 contract tests) are code-complete. Deployment
+residuals are operator decisions: the repo-public flip (Pages + unlimited
+Actions minutes) and Cloudflare account wiring (KV/R2 for the Worker).
+
+Remaining v1 exclusions (documented, not forgotten): non-ntoskrnl binaries
+(the schema dimension exists), x86/ARM64, the v2 in-browser PDB parser
+(behind the dump-format seam — v1's crate-record corpus becomes its
+fixtures).
 
 Infra budget: $0/month.
