@@ -1,0 +1,171 @@
+import { describe, it, expect } from "vitest";
+import { diff, ChangeKind } from "../src/diff/TypeDiffer.js";
+import { timeline } from "../src/diff/TimelineDiffer.js";
+import { diffSymbols, symbolHistories } from "../src/diff/SymbolDiffer.js";
+import type { FieldTypeLike, TypeLike } from "../src/diff/TypeDiffer.js";
+
+const base = (name: string): TypeLike => ({ kind: "base", name, fields: [] });
+const struct = (name: string, size: number, fields: FieldTypeLike[]): TypeLike => ({
+  kind: "struct", name, sizeof: size, fields,
+});
+const field = (name: string, offset: number, type: TypeLike = base("ULONG")): FieldTypeLike => ({
+  name, offset, type,
+});
+
+describe("TypeDiffer (Java transcription port)", () => {
+  it("identical structs produce no changes", () => {
+    const a = struct("S", 16, [field("A", 0), field("B", 8)]);
+    const b = struct("S", 16, [field("A", 0), field("B", 8)]);
+    expect(diff(a, b)).toEqual([]);
+  });
+
+  it("moved field reports offset delta", () => {
+    const a = struct("S", 16, [field("A", 0), field("B", 4)]);
+    const b = struct("S", 24, [field("A", 0), field("B", 8)]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.kind).toBe(ChangeKind.MOVED);
+    expect(changes[0]!.offsetDelta).toBe(4);
+  });
+
+  it("added and removed fields are listed", () => {
+    const a = struct("S", 8, [field("A", 0), field("Old", 4)]);
+    const b = struct("S", 8, [field("A", 0), field("New", 4)]);
+    const kinds = diff(a, b).map((c) => c.kind).sort();
+    expect(kinds).toEqual([ChangeKind.ADDED, ChangeKind.REMOVED]);
+  });
+
+  it("type change detected on same name different type", () => {
+    const a = struct("S", 8, [field("A", 0, base("ULONG"))]);
+    const b = struct("S", 8, [field("A", 0, { kind: "ref", name: "LIST_ENTRY", base: "struct", fields: [] })]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.kind).toBe(ChangeKind.TYPE_CHANGED);
+    expect(changes[0]!.toType).toContain("LIST_ENTRY");
+  });
+
+  it("bitfield width change detected", () => {
+    const a = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 3, type: base("ULONG") }]);
+    const b = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 7, type: base("ULONG") }]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.kind).toBe(ChangeKind.BITFIELD_CHANGED);
+  });
+
+  it("inline anonymous aggregate is recursed", () => {
+    const innerA: TypeLike = { kind: "union", name: null, fields: [field("Lo", 0), field("Hi", 4)] };
+    const innerB: TypeLike = { kind: "union", name: null, fields: [field("Lo", 0), field("Hi", 8)] };
+    const a = struct("S", 8, [field("Value", 0, innerA)]);
+    const b = struct("S", 16, [field("Value", 0, innerB)]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.path).toBe("Value.Hi");
+  });
+
+  it("enum constant changes detected", () => {
+    const a: TypeLike = { kind: "enum", name: "E", fields: [], constants: [
+      { name: "A", value: 0 }, { name: "B", value: 1 }] };
+    const b: TypeLike = { kind: "enum", name: "E", fields: [], constants: [
+      { name: "A", value: 0 }, { name: "B", value: 5 }, { name: "C", value: 6 }] };
+    const kinds = diff(a, b).map((c) => c.kind);
+    expect(kinds).toContain(ChangeKind.VALUE_CHANGED);
+    expect(kinds).toContain(ChangeKind.ADDED);
+  });
+
+  it("array count change detected", () => {
+    const arrA: TypeLike = { kind: "array", name: null, fields: [], count: 16, element: base("ULONG") };
+    const arrB: TypeLike = { kind: "array", name: null, fields: [], count: 32, element: base("ULONG") };
+    const a = struct("S", 64, [field("Buf", 0, arrA)]);
+    const b = struct("S", 128, [field("Buf", 0, arrB)]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.detail).toContain("array count 16 -> 32");
+  });
+
+  it("missing side reports whole type change", () => {
+    const b = struct("S", 8, [field("A", 0)]);
+    const changes = diff(null, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.detail).toContain("added");
+  });
+});
+
+describe("TimelineDiffer (Java transcription port)", () => {
+  const v1 = () => struct("S", 8, [field("A", 0), field("B", 4)]);
+  const v2 = () => struct("S", 12, [field("A", 0), field("NEW", 4), field("B", 8)]);
+  const v3 = () => struct("S", 12, [field("A", 0), field("NEW", 4), field("B", 8), field("Flags", 12)]);
+
+  it("collapses stable runs and tracks add/remove", () => {
+    const t = timeline([
+      { label: "1507", tree: v1(), present: true },
+      { label: "1607", tree: v2(), present: true },
+      { label: "1703", tree: v2(), present: true },
+      { label: "21h2", tree: v3(), present: true },
+    ]);
+    const b = t.fieldHistories.find((h) => h.path === "B")!;
+    expect(b.points).toHaveLength(2);
+    expect(b.points[0]).toEqual({ build: "1507", offset: 4 });
+    expect(b.points[1]).toEqual({ build: "1607", offset: 8 });
+
+    const added = t.fieldHistories.find((h) => h.path === "NEW")!;
+    expect(added.addedIn).toBe("1607");
+    expect(added.removedIn).toBeNull();
+
+    const flags = t.fieldHistories.find((h) => h.path === "Flags")!;
+    expect(flags.addedIn).toBe("21h2");
+  });
+
+  it("omits no-change transitions", () => {
+    const t = timeline([
+      { label: "b1", tree: v1(), present: true },
+      { label: "b2", tree: v1(), present: true },
+      { label: "b3", tree: v2(), present: true },
+    ]);
+    expect(t.transitions).toHaveLength(1);
+    expect(t.transitions[0]!.from).toBe("b2");
+  });
+
+  it("absent builds produce transitions without crashing", () => {
+    const t = timeline([
+      { label: "1507", tree: v1(), present: true },
+      { label: "1607", tree: null, present: false },
+      { label: "1703", tree: v1(), present: true },
+    ]);
+    expect(t.transitions.length).toBeGreaterThan(0);
+    expect(t.transitions[0]!.changes[0]!.detail).toContain("removed");
+  });
+});
+
+describe("SymbolDiffer (presence semantics only)", () => {
+  it("reports added/removed, never RVA movement", () => {
+    const from = [
+      { name: "KiInit", rva: 0x100, section: 8 },
+      { name: "MmPaged", rva: 0x200, section: 25 },
+      { name: "Gone", rva: 0x300, section: 25 },
+    ];
+    const to = [
+      { name: "KiInit", rva: 0x999, section: 8 }, // moved — NOT a change
+      { name: "MmPaged", rva: 0x200, section: 25 },
+      { name: "New", rva: 0x400, section: 25 },
+    ];
+    const changes = diffSymbols(from, to);
+    expect(changes).toEqual([
+      { name: "Gone", kind: "REMOVED" },
+      { name: "New", kind: "ADDED", rva: 0x400 },
+    ]);
+  });
+
+  it("histories across builds track presence intervals", () => {
+    const h = symbolHistories([
+      { label: "b1", symbols: [{ name: "A", rva: 1, section: 1 }] },
+      { label: "b2", symbols: [{ name: "A", rva: 2, section: 1 }, { name: "B", rva: 1, section: 1 }] },
+      { label: "b3", symbols: [{ name: "B", rva: 3, section: 1 }] },
+    ]);
+    const a = h.find((x) => x.name === "A")!;
+    expect(a.firstSeen).toBe("b1");
+    expect(a.removedIn).toBe("b3");
+    const b = h.find((x) => x.name === "B")!;
+    expect(b.firstSeen).toBe("b2");
+    expect(b.removedIn).toBeNull();
+  });
+});
