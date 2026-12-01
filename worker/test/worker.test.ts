@@ -40,10 +40,10 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
       { name: "MmPagedPoolEnd", rva: 0x34c2d0, section: ".data", isFunction: false },
     ],
   };
-  // the worker's v1 contract: R2 stores the JSON variant (decodeBundle
-  // identity path)
+  // the worker's v1 contract: R2 stores the JSON variant under the .json
+  // key (the R2-key fix — the push script and the worker now agree)
   r2Store.set(
-    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json",
     new TextEncoder().encode(JSON.stringify(dump)),
   );
 
