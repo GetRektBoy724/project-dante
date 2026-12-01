@@ -7,7 +7,7 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
-import { DumpAdapter, diff, diffSymbols, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
+import { DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
 
 const app = document.getElementById("app")!;
@@ -209,94 +209,169 @@ async function viewDiff(): Promise<void> {
   const from = params.get("from") ?? builds[1] ?? builds[0]!;
   const to = params.get("to") ?? builds[0] ?? builds[1]!;
 
-  app.innerHTML = `<p class="loading">loading ${from} and ${to}…</p>`;
-  const [a, b] = await Promise.all([loadBuild(from), loadBuild(to)]);
+  type Mode = "types" | "symbols" | "fields";
+  const MODES: Mode[] = ["types", "symbols", "fields"];
+  const mode: Mode = MODES.includes(params.get("mode") as Mode) ? (params.get("mode") as Mode) : "types";
 
-  const commonTypes = a.types
-    .map((t: DumpType) => t.name)
-    .filter((n: string) => b.types.some((t: DumpType) => t.name === n))
-    .sort();
+  const DEFAULTS: Record<Mode, string> = {
+    types: "_KPRCB",
+    symbols: "KiServiceTable, KiSystemCall64, PspNotifyEnableMask",
+    fields: "_EPROCESS.UniqueProcessId, _EPROCESS.Pcb.DirectoryTableBase",
+  };
+  const HINTS: Record<Mode, string> = {
+    types: "type names, comma or newline separated",
+    symbols: "symbol names, comma or newline separated",
+    fields: "Type.Field or Type.Field.SubField — offsets are absolute from the root type",
+  };
+
+  let specs = params.get("specs") ?? DEFAULTS[mode];
+  let rva = params.get("rva") === "1";
 
   const sel = (id: string, value: string, list: string[]): string =>
     `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 
-  const mode = params.get("mode") === "symbols" ? "symbols" : "types";
+  app.innerHTML = `
+    <h2>diff</h2>
+    <div class="controls">
+      <label>from ${sel("from", from, builds)}</label>
+      <label>to ${sel("to", to, builds)}</label>
+      <label>what <select id="mode">${MODES.map((m) => `<option value="${m}"${m === mode ? " selected" : ""}>${m}</option>`).join("")}</select></label>
+      <label id="rvalabel"${mode === "symbols" ? "" : ' style="display:none"'}>
+        <input type="checkbox" id="rva"${rva ? " checked" : ""}> include RVA movement
+      </label>
+    </div>
+    <div class="controls">
+      <textarea id="specs" rows="3" spellcheck="false" style="width:100%">${escapeHtml(specs)}</textarea>
+    </div>
+    <p class="muted" id="hint">${escapeHtml(HINTS[mode])}</p>
+    <div id="result"><p class="loading">loading…</p></div>`;
 
-  const draw = (typeName: string): void => {
-    app.innerHTML = `
-      <h2>diff</h2>
-      <div class="controls">
-        <label>from ${sel("from", from, builds)}</label>
-        <label>to ${sel("to", to, builds)}</label>
-        <label>what
-          <select id="mode">
-            <option value="types"${mode === "types" ? " selected" : ""}>types</option>
-            <option value="symbols"${mode === "symbols" ? " selected" : ""}>symbols</option>
-          </select>
-        </label>
-        <label id="typelabel"${mode === "symbols" ? ' style="display:none"' : ""}>type
-          <select id="type">${commonTypes.map((n) => `<option value="${n}"${n === typeName ? " selected" : ""}>${n}</option>`).join("")}</select>
-        </label>
-      </div>
-      <div id="result"></div>`;
-    const run = async (): Promise<void> => {
-      const f = (document.getElementById("from") as HTMLSelectElement).value;
-      const t2 = (document.getElementById("to") as HTMLSelectElement).value;
-      const which = (document.getElementById("mode") as HTMLSelectElement).value;
-      const out = document.getElementById("result")!;
-      const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
+  const parseSpecs = (): string[] =>
+    specs.split(/[,\n]/).map((v) => v.trim()).filter((v) => v.length > 0);
 
-      if (which === "symbols") {
-        const changes = diffSymbols(da.symbols, db.symbols);
-        if (changes.length === 0) {
-          out.innerHTML = `<h3>symbols: no changes</h3>`;
-          return;
-        }
-        const added = changes.filter((c) => c.kind === "ADDED").length;
-        const rows = changes
-          .map((c) => `<tr><td><span class="chg chg-${c.kind}">${c.kind}</span></td>
-            <td class="n">${escapeHtml(c.name)}</td>
-            <td>${c.rva != null ? `0x${Number(c.rva).toString(16)}` : ""}</td></tr>`)
-          .join("");
-        out.innerHTML = `<h3>symbols: ${changes.length} change(s) <span class="muted">· ${added} added · ${changes.length - added} removed</span></h3>
-          <p class="muted">presence only — RVA movement is not a change (it relocates every build)</p>
-          <table><tr><th>kind</th><th>symbol</th><th>rva</th></tr>${rows}</table>`;
-        return;
-      }
-
-      const name = (document.getElementById("type") as HTMLSelectElement).value;
-      const ta = new DumpAdapter(da).typeByName(name);
-      const tb = new DumpAdapter(db).typeByName(name);
-      if (!ta || !tb) {
-        out.innerHTML = `<p class="muted">${name} missing in ${!ta ? f : t2}</p>`;
-        return;
-      }
-      const changes = diff(ta, tb);
-      if (changes.length === 0) {
-        out.innerHTML = `<h3>${name}: no changes</h3>`;
-        return;
-      }
-      const rows = changes
-        .map((c: { kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }) => `<tr><td><span class="chg chg-${c.kind}">${c.kind}</span></td>
-          <td class="n">${c.path}</td>
-          <td>${c.kind === "MOVED" && c.offsetDelta != null ? `+${c.offsetDelta}` : ""}</td>
-          <td>${c.fromType ? escapeHtml(String(c.fromType)) : ""}</td>
-          <td>${c.toType ? escapeHtml(String(c.toType)) : ""}</td></tr>`)
-        .join("");
-      out.innerHTML = `<h3>${name}: ${changes.length} change(s)</h3>
-        <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>`;
-    };
-    for (const id of ["from", "to", "type", "mode"]) {
-      document.getElementById(id)!.addEventListener("change", () => {
-        const m = (document.getElementById("mode") as HTMLSelectElement).value;
-        (document.getElementById("typelabel") as HTMLElement).style.display = m === "symbols" ? "none" : "";
-        void run();
-      });
-    }
-    void run();
-    void typeName;
+  const renderSymbols = (changes: ReturnType<typeof diffSymbols>): string => {
+    if (changes.length === 0) return `<h3>symbols: no changes</h3>`;
+    const rows = changes
+      .map((c) => `<tr>
+        <td><span class="chg chg-${c.kind}">${c.kind}</span></td>
+        <td class="n">${escapeHtml(c.name)}</td>
+        <td>${c.fromRva != null ? `0x${Number(c.fromRva).toString(16)}` : ""}</td>
+        <td>${c.toRva != null ? `0x${Number(c.toRva).toString(16)}` : ""}</td>
+        <td>${fmtDelta(c.rvaDelta)}</td>
+      </tr>`)
+      .join("");
+    return `<h3>symbols: ${changes.length} row(s)</h3>
+      <table><tr><th>kind</th><th>symbol</th><th>from</th><th>to</th><th>Δ</th></tr>${rows}</table>`;
   };
-  draw(params.get("type") ?? "_KPRCB");
+
+  const renderFields = (changes: ReturnType<typeof diffFieldPaths>): string => {
+    if (changes.length === 0) return `<h3>fields: nothing requested</h3>`;
+    const rows = changes
+      .map((c) => `<tr>
+        <td><span class="chg chg-${c.kind}">${c.kind}</span></td>
+        <td class="n">${escapeHtml(c.spec)}</td>
+        <td>${c.fromOffset != null ? `0x${c.fromOffset.toString(16)}` : ""}</td>
+        <td>${c.toOffset != null ? `0x${c.toOffset.toString(16)}` : ""}</td>
+        <td>${fmtDelta(c.offsetDelta)}</td>
+        <td>${c.toType ? escapeHtml(String(c.toType)) : ""}${c.bitfieldWidth != null ? ` :${c.bitfieldWidth}` : ""}</td>
+        <td>${c.detail ? escapeHtml(c.detail) : ""}</td>
+      </tr>`)
+      .join("");
+    return `<h3>fields: ${changes.length} row(s)</h3>
+      <p class="muted">offsets are absolute from the start of the root type</p>
+      <table><tr><th>kind</th><th>spec</th><th>from</th><th>to</th><th>Δ</th><th>type</th><th></th></tr>${rows}</table>`;
+  };
+
+  const renderTypes = (results: Array<{ name: string; status: string; changes: Array<{ kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }> }>): string => {
+    if (results.length === 0) return `<h3>types: nothing requested</h3>`;
+    return results
+      .map((r) => {
+        if (r.status !== "CHANGED") {
+          return `<h3>${escapeHtml(r.name)}: <span class="muted">${r.status.toLowerCase()}</span></h3>`;
+        }
+        const rows = r.changes
+          .map((c) => `<tr>
+            <td><span class="chg chg-${c.kind}">${c.kind}</span></td>
+            <td class="n">${escapeHtml(c.path)}</td>
+            <td>${c.kind === "MOVED" && c.offsetDelta != null ? `+${c.offsetDelta}` : ""}</td>
+            <td>${c.fromType ? escapeHtml(String(c.fromType)) : ""}</td>
+            <td>${c.toType ? escapeHtml(String(c.toType)) : ""}</td>
+          </tr>`)
+          .join("");
+        return `<h3>${escapeHtml(r.name)}: ${r.changes.length} change(s)</h3>
+          <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>`;
+      })
+      .join("");
+  };
+
+  const run = async (): Promise<void> => {
+    const f = (document.getElementById("from") as HTMLSelectElement).value;
+    const t2 = (document.getElementById("to") as HTMLSelectElement).value;
+    const which = (document.getElementById("mode") as HTMLSelectElement).value as Mode;
+    const out = document.getElementById("result")!;
+    const wanted = parseSpecs();
+    if (wanted.length === 0) {
+      out.innerHTML = `<p class="muted">enter at least one name</p>`;
+      return;
+    }
+    history.replaceState(
+      null, "",
+      `#/diff?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t2)}&mode=${which}` +
+        `&specs=${encodeURIComponent(specs)}${rva ? "&rva=1" : ""}`,
+    );
+
+    const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
+
+    if (which === "symbols") {
+      out.innerHTML = renderSymbols(diffSymbols(da.symbols, db.symbols, { only: wanted, includeRva: rva }));
+      return;
+    }
+    if (which === "fields") {
+      out.innerHTML = renderFields(diffFieldPaths(da, db, wanted));
+      return;
+    }
+    const a = new DumpAdapter(da);
+    const b = new DumpAdapter(db);
+    const results = wanted.map((name) => {
+      const ta = a.typeByName(name);
+      const tb = b.typeByName(name);
+      if (!ta && !tb) return { name, status: "NOT_FOUND", changes: [] };
+      if (!ta) return { name, status: "ADDED", changes: [] };
+      if (!tb) return { name, status: "REMOVED", changes: [] };
+      const changes = diff(ta, tb) as Array<{ kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }>;
+      return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
+    });
+    out.innerHTML = renderTypes(results);
+  };
+
+  const syncMode = (): void => {
+    const which = (document.getElementById("mode") as HTMLSelectElement).value as Mode;
+    (document.getElementById("rvalabel") as HTMLElement).style.display = which === "symbols" ? "" : "none";
+    (document.getElementById("hint") as HTMLElement).textContent = HINTS[which];
+    specs = DEFAULTS[which];
+    (document.getElementById("specs") as HTMLTextAreaElement).value = specs;
+    void run();
+  };
+
+  for (const id of ["from", "to"]) {
+    document.getElementById(id)!.addEventListener("change", () => void run());
+  }
+  document.getElementById("mode")!.addEventListener("change", syncMode);
+  document.getElementById("rva")!.addEventListener("change", () => {
+    rva = (document.getElementById("rva") as HTMLInputElement).checked;
+    void run();
+  });
+  document.getElementById("specs")!.addEventListener("input", () => {
+    specs = (document.getElementById("specs") as HTMLTextAreaElement).value;
+    void run();
+  });
+  void run();
+}
+
+/** Signed hex delta ("+0x40", "-0xa0", "" for zero/absent). */
+function fmtDelta(delta: number | null | undefined): string {
+  if (delta == null || delta === 0) return "";
+  return `${delta > 0 ? "+" : "-"}0x${Math.abs(delta).toString(16)}`;
 }
 
 /**

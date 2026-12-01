@@ -1,6 +1,7 @@
 export * from "./schema/dump.js";
 export * from "./primitives.js";
 export * from "./typerefs.js";
+export * from "./fieldpaths.js";
 export * from "./schema/records.js";
 export * from "./schema/dumps.js";
 export * from "./diff/TypeDiffer.js";

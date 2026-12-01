@@ -166,11 +166,11 @@ describe("worker: routing + contract", () => {
       new Request("https://api.example.com/symbols/diff?from=10.0.28000.3614&to=10.0.28000.4000"), env);
     expect(res.status).toBe(200);
     const body = await res.json<{
-      counts: { total: number; added: number; removed: number };
+      counts: Record<string, number>;
       changes: Array<{ name: string; kind: string }>;
     }>();
     // presence only: the moved symbol is not a change
-    expect(body.counts).toEqual({ total: 2, added: 1, removed: 1 });
+    expect(body.counts).toEqual({ total: 2, ADDED: 1, REMOVED: 1 });
     expect(body.changes).toContainEqual({ name: "NtCreateFile", kind: "ADDED", rva: 0x500000 });
     expect(body.changes).toContainEqual({ name: "MmPagedPoolEnd", kind: "REMOVED" });
 
@@ -181,6 +181,48 @@ describe("worker: routing + contract", () => {
     const missing = await worker.fetch(
       new Request("https://api.example.com/symbols/diff?from=10.0.28000.3614"), env);
     expect(missing.status).toBe(400);
+  });
+
+  it("GET /diff whitelists symbols and reports movement with rva=1", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/diff?from=10.0.28000.3614&to=10.0.28000.4000" +
+          "&symbols=KiInitializeKernel,MmPagedPoolEnd,Nope&rva=1",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      symbols: { changes: Array<{ name: string; kind: string; rvaDelta?: number }> };
+    }>();
+    const byName = new Map(body.symbols.changes.map((c) => [c.name, c]));
+    // moved (0x1483a0 -> 0x149000) — reported only because it is whitelisted
+    expect(byName.get("KiInitializeKernel")).toMatchObject({ kind: "MOVED", rvaDelta: 0xc60 });
+    expect(byName.get("MmPagedPoolEnd")).toMatchObject({ kind: "REMOVED" });
+    expect(byName.get("Nope")).toMatchObject({ kind: "NOT_FOUND" });
+  });
+
+  it("GET /diff resolves nested field paths to absolute offsets", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/diff?from=10.0.28000.3614&to=10.0.28000.3614" +
+          "&fields=_LIST_ENTRY.Flink,_LIST_ENTRY.Blink",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      fields: Array<{ spec: string; kind: string; fromOffset?: number; toOffset?: number }>;
+    }>();
+    expect(body.fields).toHaveLength(2);
+    expect(body.fields[0]).toMatchObject({ spec: "_LIST_ENTRY.Flink", kind: "UNCHANGED", toOffset: 0 });
+    expect(body.fields[1]).toMatchObject({ spec: "_LIST_ENTRY.Blink", kind: "UNCHANGED", toOffset: 8 });
+  });
+
+  it("GET /diff rejects an empty whitelist", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/diff?from=10.0.28000.3614&to=10.0.28000.4000"), env);
+    expect(res.status).toBe(400);
   });
 
   it("non-GET is 405; unknown route is 404", async () => {

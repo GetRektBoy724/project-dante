@@ -11,12 +11,15 @@
  *   GET /types/:name/builds                    reverse-index lookup (KV)
  *   GET /symbols?q=                            symbol search within a build (?build=)
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds
+ *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
+ *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields=
+ *                                              field specs are "Type.Field.SubField"
  *
  * Everything is read-only; nothing writes at request time. CORS: allowlist
  * (the demo origins + localhost) — never `*` even for read-only data.
  */
 
-import { typeDisplayName, diffSymbols } from "@dante/shared";
+import { typeDisplayName, diffSymbols, diffFieldPaths, DumpAdapter, diff as diffTypes } from "@dante/shared";
 
 export interface Env {
   INDEX: KVNamespace;
@@ -93,7 +96,7 @@ interface DumpDocument {
   types: Array<{
     name: string;
     id: number;
-    kind: string;
+    kind: "struct" | "union" | "enum" | "base" | "pointer" | "array";
     sizeof: number;
     data: Array<{ name: string; id: number; offset: number; ordinal: number; bitfieldWidth?: number }>;
     cSource: string;
@@ -137,6 +140,21 @@ async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
     return JSON.parse(new TextDecoder().decode(bytes)) as DumpDocument;
   }
   throw new Error("brotli bundle: the R2 mirror must store the JSON variant for v1 (see docs)");
+}
+
+/** Comma-separated query param, trimmed; null when absent or empty. */
+function listParam(url: URL, key: string): string[] | null {
+  const raw = url.searchParams.get(key);
+  if (!raw) return null;
+  const items = raw.split(",").map((v) => v.trim()).filter((v) => v.length > 0);
+  return items.length > 0 ? items : null;
+}
+
+/** Per-kind tallies for a change list. */
+function countKinds(changes: Array<{ kind: string }>): Record<string, number> {
+  const counts: Record<string, number> = { total: changes.length };
+  for (const c of changes) counts[c.kind] = (counts[c.kind] ?? 0) + 1;
+  return counts;
 }
 
 export default {
@@ -202,6 +220,61 @@ export default {
         return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
       }
 
+      // GET /diff?from=&to=&types=&symbols=&fields=&rva=
+      // Whitelisted diff. Every requested name is reported, including the
+      // unchanged ones: for someone hardcoding an offset, "same as before"
+      // is an answer. Field specs address nested members and resolve to the
+      // ABSOLUTE offset from the root type.
+      if (path === "/diff") {
+        const from = url.searchParams.get("from");
+        const to = url.searchParams.get("to");
+        if (!from || !to) return problem(400, "Bad request", "from= and to= are required", origin);
+        const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
+        if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
+        if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
+
+        const typeNames = listParam(url, "types");
+        const symbolNames = listParam(url, "symbols");
+        const fieldSpecs = listParam(url, "fields");
+        if (!typeNames && !symbolNames && !fieldSpecs) {
+          return problem(
+            400, "Bad request",
+            "give at least one of types=, symbols=, fields=",
+            origin,
+          );
+        }
+
+        const body: Record<string, unknown> = { from, to };
+
+        if (symbolNames) {
+          const changes = diffSymbols(da.symbols, db.symbols, {
+            includeRva: url.searchParams.get("rva") === "1",
+            only: symbolNames ?? undefined,
+          });
+          body.symbols = { counts: countKinds(changes), changes };
+        }
+
+        if (typeNames) {
+          const a = new DumpAdapter(da);
+          const b = new DumpAdapter(db);
+          body.types = typeNames.map((name) => {
+            const ta = a.typeByName(name);
+            const tb = b.typeByName(name);
+            if (!ta && !tb) return { name, status: "NOT_FOUND", changes: [] };
+            if (!ta) return { name, status: "ADDED", changes: [] };
+            if (!tb) return { name, status: "REMOVED", changes: [] };
+            const changes = diffTypes(ta, tb);
+            return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
+          });
+        }
+
+        if (fieldSpecs) {
+          body.fields = diffFieldPaths(da, db, fieldSpecs);
+        }
+
+        return json(body, 200, origin, VOLATILE_CACHE);
+      }
+
       // GET /symbols/diff?from=&to= — presence semantics (RVA movement is
       // not a change: it relocates every build)
       if (path === "/symbols/diff") {
@@ -211,14 +284,13 @@ export default {
         const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
         if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
         if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
-        const changes = diffSymbols(da.symbols, db.symbols);
-        const added = changes.filter((c) => c.kind === "ADDED").length;
+        const only = listParam(url, "symbols");
+        const changes = diffSymbols(da.symbols, db.symbols, {
+          includeRva: url.searchParams.get("rva") === "1",
+          only: only ?? undefined,
+        });
         return json(
-          {
-            from, to,
-            counts: { total: changes.length, added, removed: changes.length - added },
-            changes,
-          },
+          { from, to, counts: countKinds(changes), changes },
           200, origin, VOLATILE_CACHE,
         );
       }
