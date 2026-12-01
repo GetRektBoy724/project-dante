@@ -3,6 +3,15 @@
     "ntoskrnl.exe/x64/10.0.28000.3614.json": "aedeef5327b0bfde184f96dc2750a7fc46675b1ffc6a03e3be3ab3ab9e1787ee",
     "ntoskrnl.exe/x64/10.0.28000.3501.json": "cd141454c83cbbb5d042ca9587b1b6014b851427b8a2f1b72ff59328c4ef5c48",
     "ntoskrnl.exe/x64/10.0.28000.3365.json": "81b3af2c1484bb5fea14d100f568b3bee9bb738e1b6a7cce2c71227ab90e48e9",
-    "ntoskrnl.exe/x64/10.0.28000.3231.json": "b63c7c5c42ed332968d16b8dd4afad1d8397307ef1c3ed30a3b13fd456f388dd"
+    "ntoskrnl.exe/x64/10.0.28000.3231.json": "b63c7c5c42ed332968d16b8dd4afad1d8397307ef1c3ed30a3b13fd456f388dd",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.2605.json": "da65dc17a4f8e9e7b9f5b66ccd5f5f565fcb9cf88a2d1d7863da5b2ed6b721ba",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.2704.json": "43d2faccece0e9c82bdcffdcaea40754bcc5bb854e031501e6dabdf3e2505b88",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.2804.json": "8550520793ddf58e57dad016c61c698b98006cf3a37396cba4bff1e1fc8b383d",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.2952.json": "44fd6bdb64efd3111bc40ca618e14ac222469a3cb1d2cf0ccb3c06e6a493f934",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3086.json": "78edefaa9a8d9dfe25edc17340bafdaee7862732158d5655e4117dbf11a392db",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3231.json": "b63c7c5c42ed332968d16b8dd4afad1d8397307ef1c3ed30a3b13fd456f388dd",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3365.json": "81b3af2c1484bb5fea14d100f568b3bee9bb738e1b6a7cce2c71227ab90e48e9",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3501.json": "cd141454c83cbbb5d042ca9587b1b6014b851427b8a2f1b72ff59328c4ef5c48",
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json": "aedeef5327b0bfde184f96dc2750a7fc46675b1ffc6a03e3be3ab3ab9e1787ee"
   }
 }

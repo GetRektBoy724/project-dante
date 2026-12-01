@@ -92,7 +92,7 @@ function main(): void {
   };
   for (const f of files) {
     const idxEntry = index.builds.find(
-      (b) => `dumps/${f.key.replace(/^dumps\//, "")}` === b.file,
+      (b) => b.file === f.key.replace(/\.json$/, ".json.br"),
     );
     f.hash = idxEntry?.buildHash ?? "unknown";
   }
