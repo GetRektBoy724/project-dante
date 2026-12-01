@@ -69,6 +69,7 @@ public class FixtureExporterTest {
                 String name = t.getName();
                 boolean unnamed = name == null || name.equals("__unnamed") || name.equals("<unnamed-tag>");
                 String kind = t.getKind().toString().toLowerCase(java.util.Locale.US);
+                if (kind.equals("function")) kind = "procedure"; // schema enum naming
 
                 Map<String, Object> rec = new LinkedHashMap<>();
                 rec.put("typeIndex", t.getId());

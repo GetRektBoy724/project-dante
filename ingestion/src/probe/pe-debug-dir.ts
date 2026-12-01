@@ -1,4 +1,4 @@
-import { PdbDebugEntry, type PdbDebugEntry } from "../symsrv/symsrv.js";
+import { PdbDebugEntry } from "../symsrv/symsrv.js";
 
 /**
  * Reads the PE debug directory from an already-downloaded buffer and extracts

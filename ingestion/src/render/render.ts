@@ -84,7 +84,7 @@ function renderNode(
       return renderNode(records, elTi, indent, baseOffset, false);
     }
 
-    case "function": {
+    case "procedure": {
       // return type + args; args have fabricated names; retval carries a
       // trailing space (the golden "VOID (Cb)(...)" shape)
       const retTi = rec.underlying_type ?? UNKNOWN_TI;
@@ -222,7 +222,7 @@ function renderAggregateBody(
     }
 
     // Function-pointer member
-    if (fieldRec?.kind === "function") {
+    if (fieldRec?.kind === "procedure") {
       const fn = renderNode(records, fieldTi, indent, baseOffset, false);
       const line = `${pad}${fn.replace("(%FIELD%)", `(${row.name ?? ""})`)}` + ";";
       lines.push(line + offsetComment(line) + hex(declOffset));

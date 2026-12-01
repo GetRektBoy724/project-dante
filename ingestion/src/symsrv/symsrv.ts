@@ -39,7 +39,7 @@ export class SymsrvClient {
   ) {}
 
   /** Exponential backoff; hard failure once the budget is exhausted. */
-  async head(url: string): Promise<{ ok: boolean; status: number; bytes: number }> {
+  async head(url: string): Promise<{ ok: boolean; status: number; bytes: Uint8Array }> {
     return this.attempt(url, "HEAD");
   }
 

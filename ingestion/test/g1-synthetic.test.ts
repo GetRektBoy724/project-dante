@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { vergilize } from "../src/vergilize/vergilize.js";
 import { flattenType } from "../src/flatten/flatten.js";
-import type { PdbEnvelope, Record } from "@dante/shared";
+import type { PdbEnvelope, Record as PdbRecord } from "@dante/shared";
 
 /**
  * G1 — synthetic goldens. Every synthetic-decoder fixture (the Java golden
@@ -20,7 +20,7 @@ function loadEnvelope(): PdbEnvelope {
   const files = readdirSync(FIXTURES).filter((f) => f.endsWith(".json"));
   // Build one envelope from all synthetic cases: each case's types are
   // records; typeIndex = the case's own id space.
-  const records: Record[] = [];
+  const records: PdbRecord[] = [];
   for (const file of files) {
     const doc = JSON.parse(readFileSync(join(FIXTURES, file), "utf-8"));
     const cases = Array.isArray(doc) ? doc : [doc];

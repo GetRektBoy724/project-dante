@@ -47,6 +47,12 @@ export const Record = z.object({
   sizeof: z.number().int().nonnegative().optional(),
   /** Payload depends on kind; vergilize interprets per kind. */
   data: z.array(z.unknown()).default([]),
+  /** Pointer/array/modifier/procedure target type index. */
+  underlying_type: z.number().int().nonnegative().nullable().optional(),
+  /** Aggregate: the fieldlist record's index. */
+  fields: z.number().int().nonnegative().nullable().optional(),
+  isConst: z.boolean().optional(),
+  isVolatile: z.boolean().optional(),
   /** Present when the record is one of the known-opaque kinds. */
   unknown: UnknownRecord.optional(),
 });

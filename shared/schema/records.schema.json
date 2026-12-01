@@ -65,6 +65,34 @@
             "items": {},
             "default": []
           },
+          "underlying_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isConst": {
+            "type": "boolean"
+          },
+          "isVolatile": {
+            "type": "boolean"
+          },
           "unknown": {
             "type": "object",
             "properties": {

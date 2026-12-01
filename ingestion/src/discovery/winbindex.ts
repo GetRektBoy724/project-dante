@@ -47,7 +47,7 @@ export async function fetchNtoskrnlEntries(
   const json = await gunzipJson(gz);
 
   const candidates: BuildCandidate[] = [];
-  for (const [sha256, raw] of Object.entries(json)) {
+  for (const [sha256, raw] of Object.entries(json as Record<string, unknown>)) {
     const parsed = WinbindexEntry.safeParse(raw);
     if (!parsed.success) continue;
     const info = parsed.data.fileInfo;
