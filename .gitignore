@@ -3,5 +3,6 @@ dist/
 target/
 *.pdb
 *.exe
+data/
 api-dump/
 .omo/

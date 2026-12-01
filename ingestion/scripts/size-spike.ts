@@ -1,0 +1,136 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliCompressSync } from "node:zlib";
+import { SymsrvClient, peUrl, pdbUrl } from "../src/symsrv/symsrv.js";
+import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
+import { fetchNtoskrnlEntries } from "../src/discovery/winbindex.js";
+import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
+import { buildDumpDocument } from "../src/storage/dump.js";
+import type { PdbEnvelope } from "@dante/shared";
+
+/**
+ * Storage size spike (pre-freeze measurement): ingest N builds end-to-end,
+ * measure raw and brotli dump sizes, project the full-corpus footprint, and
+ * record everything in docs/storage-spike.md. MUST run before the storage
+ * schema freezes.
+ *
+ * Usage: npx tsx scripts/size-spike.ts [count=3]
+ */
+
+const CLI = join(import.meta.dirname, "..", "rust-cli", "target", "debug", "dante-pdb");
+const CACHE = join(import.meta.dirname, "..", "..", "data", "pdb-cache");
+const OUT = join(import.meta.dirname, "..", "..", "data", "size-spike");
+
+async function main(): Promise<void> {
+  const count = Number(process.argv[2] ?? 3);
+  mkdirSync(CACHE, { recursive: true });
+  mkdirSync(OUT, { recursive: true });
+
+  const builds = (await fetchNtoskrnlEntries("x64")).slice(0, count);
+  const client = new SymsrvClient();
+
+  interface Row {
+    version: string;
+    types: number;
+    symbols: number;
+    rawBytes: number;
+    brotliBytes: number;
+    pdbBytes: number;
+    dumpRatio: number;
+  }
+  const rows: Row[] = [];
+
+  for (const build of builds) {
+    console.log(`[spike] ${build.version}`);
+
+    // 1. PE → debug dir → PDB (cached)
+    const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
+    if (!existsSync(pdbPath)) {
+      const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
+      const entry = parsePdbDebugEntry(pe);
+      const pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));
+      writeFileSync(pdbPath, pdb);
+    }
+    const pdbBytes = statSync(pdbPath).size;
+
+    // 2. CLI → envelope
+    const res = spawnSync(CLI, [pdbPath], { maxBuffer: 256 * 1024 * 1024 });
+    if (res.status !== 0) throw new Error(`CLI failed for ${build.version}`);
+    const envelope: PdbEnvelope = JSON.parse(res.stdout.toString());
+
+    // 3. standing invariants
+    const report = checkInvariants(envelope);
+    if (!reportIsClean(report)) {
+      throw new Error(`invariants failed for ${build.version}: ${JSON.stringify(report.violations).slice(0, 300)}`);
+    }
+
+    // 4. full dump document
+    const version = build.version.split(" ")[0]!;
+    const doc = buildDumpDocument(envelope, {
+      binary: "ntoskrnl.exe", family: "", osname: "", buildnumber: version, arch: "x64",
+      timestamp: build.peTimestamp,
+    });
+    const raw = JSON.stringify(doc);
+    const br = brotliCompressSync(Buffer.from(raw, "utf-8"));
+
+    writeFileSync(join(OUT, `${version}.json`), raw);
+    writeFileSync(join(OUT, `${version}.json.br`), br);
+
+    rows.push({
+      version: build.version,
+      types: doc.types.length,
+      symbols: doc.symbols.length,
+      rawBytes: Buffer.byteLength(raw),
+      brotliBytes: br.byteLength,
+      pdbBytes,
+      dumpRatio: Number((Buffer.byteLength(raw) / pdbBytes).toFixed(2)),
+    });
+    console.log(`[spike]   types=${doc.types.length} symbols=${doc.symbols.length} ` +
+      `raw=${(Buffer.byteLength(raw) / 1e6).toFixed(1)}MB br=${(br.byteLength / 1e6).toFixed(1)}MB (pdb ${(pdbBytes / 1e6).toFixed(1)}MB)`);
+  }
+
+  // projection: ~900 builds across all history
+  const avgRaw = rows.reduce((s, r) => s + r.rawBytes, 0) / rows.length;
+  const avgBr = rows.reduce((s, r) => s + r.brotliBytes, 0) / rows.length;
+  const report = [
+    "# Storage Size Spike (pre-freeze measurement)",
+    "",
+    `Measured: ${rows.length} builds, ${(new Date()).toISOString().slice(0, 10)}.`,
+    "",
+    "| build | types | symbols | raw | brotli | pdb | dump:pdb |",
+    "|---|---|---|---|---|---|---|",
+    ...rows.map((r) =>
+      `| ${r.version} | ${r.types} | ${r.symbols} | ${(r.rawBytes / 1e6).toFixed(1)}MB | ${(r.brotliBytes / 1e6).toFixed(1)}MB | ${(r.pdbBytes / 1e6).toFixed(1)}MB | ${r.dumpRatio}x |`),
+    "",
+    `**Average per build**: raw ${(avgRaw / 1e6).toFixed(1)}MB, brotli ${(avgBr / 1e6).toFixed(1)}MB.`,
+    "",
+    `**Projected full corpus (~900 builds)**: raw ~${(avgRaw * 900 / 1e9).toFixed(1)}GB, ` +
+      `brotli ~${(avgBr * 900 / 1e9).toFixed(2)}GB.`,
+    "",
+    "Verdict against the free tiers: GitHub Pages 1GB repo limit — brotli corpus " +
+      `${(avgBr * 900 / 1e9).toFixed(2)}GB ${avgBr * 900 > 1e9 ? "EXCEEDS" : "fits"}; R2 10GB free tier — ` +
+      `${avgBr * 900 > 1e10 ? "EXCEEDS" : "fits with headroom"}.`,
+    "",
+    "_Generated by scripts/size-spike.ts; regenerating is expected, this file " +
+    "records the measurement the storage schema was frozen against._",
+  ].join("\n");
+  console.log(`\n[spike] projection: ~${(avgBr * 900 / 1e9).toFixed(2)}GB brotli for ~900 builds`);
+  writeFileSync(join(import.meta.dirname, "..", "..", "docs", "storage-spike.md"), report + "\n");
+  console.log("[spike] docs/storage-spike.md written");
+}
+
+function existsSync(p: string): boolean {
+  try {
+    statSync(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+void readdirSync;
+main().catch((e) => {
+  console.error("[spike] fatal:", e);
+  process.exit(1);
+});
