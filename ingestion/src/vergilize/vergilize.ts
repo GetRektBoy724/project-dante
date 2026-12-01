@@ -39,6 +39,8 @@ export interface TypeNode {
   elementIndex?: number;
   /** Array dimensions (byte sizes per the crate's docs). */
   dimensions?: number[];
+  /** Enum: the underlying primitive's type index. */
+  underlyingTypeIndex?: number;
 }
 
 export interface VergilizedDb {
@@ -121,6 +123,9 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
           typeIndex: r.typeIndex,
           fields: [],
           constants,
+          // the underlying primitive's index (enum constant rows carry it
+          // in the Vergilius dump shape)
+          underlyingTypeIndex: r.underlying_type ?? undefined,
         });
         break;
       }

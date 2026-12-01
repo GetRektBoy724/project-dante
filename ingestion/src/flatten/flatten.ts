@@ -1,0 +1,117 @@
+import type { FieldRef, TypeNode, VergilizedDb } from "../vergilize/vergilize.js";
+import type { PdbEnvelope } from "@dante/shared";
+
+/**
+ * Flatten: native tree → Vergilius dump shape (the YAML-compatible row
+ * model: types[{name, id, kind, sizeof, data[{name, id, offset, ordinal}]}]).
+ *
+ * RENDERING PASS ONLY — never invoked at parse time. Vergilize produces the
+ * native tree (true nesting, real bitfields); flatten emits the Vergilius-
+ * compatible shape from it. The type system enforces the direction: flatten
+ * consumes TypeNode, never Record.
+ */
+
+export interface FlatField {
+  name: string;
+  id: number;
+  offset: number;
+  ordinal: number;
+  bitfieldWidth?: number;
+  storageOffset?: number;
+}
+
+export interface FlatType {
+  name: string;
+  id: number;
+  kind: "struct" | "union" | "enum" | "base" | "pointer" | "array";
+  sizeof: number;
+  isConst?: boolean;
+  isVolatile?: boolean;
+  data: FlatField[];
+  constants?: { name: string; value: number | bigint }[];
+}
+
+const AGGREGATE_KINDS = new Set(["struct", "union", "enum"]);
+
+/** Flattens the ROOT type named `name` (per the fwd-canonical table) into dump shape. */
+export function flattenType(db: VergilizedDb, envelope: PdbEnvelope, name: string): FlatType | null {
+  const ti = db.byName.get(name);
+  if (ti === undefined) return null;
+  const node = db.nodes.get(ti);
+  if (!node) return null;
+  return flattenNode(db, envelope, node);
+}
+
+function flattenNode(db: VergilizedDb, envelope: PdbEnvelope, node: TypeNode): FlatType {
+  const kind = AGGREGATE_KINDS.has(node.kind)
+    ? (node.kind as "struct" | "union" | "enum")
+    : (node.kind as "base" | "pointer" | "array");
+
+  const flat: FlatType = {
+    name: node.name ?? "",
+    id: node.typeIndex ?? 0,
+    kind,
+    sizeof: node.sizeof ?? 0,
+    data:
+      kind === "enum" && node.constants != null
+        ? // Vergilius YAML shape: enum constants are data rows where the
+          // offset column carries the constant's VALUE and id carries the
+          // underlying type's index.
+          node.constants.map((c, i) => ({
+            name: c.name,
+            // Vergilius shape: enum constant rows carry the UNDERLYING
+            // type's index, not the enum's own
+            id: underlyingIndexOf(db, envelope, node) ?? node.typeIndex ?? 0,
+            offset: Number(c.value),
+            ordinal: i,
+          }))
+        : node.fields.map((f, i) => flattenField(db, envelope, f, i)),
+  };
+  if (node.constants != null) {
+    flat.constants = node.constants.map((c) => ({ name: c.name, value: c.value }));
+  }
+  return flat;
+}
+
+function underlyingIndexOf(
+  db: VergilizedDb,
+  envelope: PdbEnvelope,
+  node: TypeNode,
+): number | null {
+  if (node.underlyingTypeIndex != null) return node.underlyingTypeIndex;
+  const rec = envelope.records.find((r) => r.typeIndex === node.typeIndex);
+  return rec?.underlying_type ?? null;
+}
+
+function flattenField(
+  db: VergilizedDb,
+  envelope: PdbEnvelope,
+  f: FieldRef,
+  ordinal: number,
+): FlatField {
+  const out: FlatField = {
+    name: f.name ?? `__unnamed@+${ordinal}`,
+    id: f.typeIndex,
+    offset: f.offset,
+    ordinal,
+  };
+  if (f.bitfieldWidth != null) {
+    out.bitfieldWidth = f.bitfieldWidth;
+    out.storageOffset = f.storageOffset ?? f.offset;
+  }
+  return out;
+}
+
+/**
+ * Produces the full dump types array (all named aggregates in index order).
+ */
+export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] {
+  const out: FlatType[] = [];
+  for (const r of envelope.records) {
+    if (!AGGREGATE_KINDS.has(r.kind) || r.forwardDecl) continue;
+    const node = db.nodes.get(r.typeIndex);
+    if (!node || node.name == null) continue;
+    out.push(flattenNode(db, envelope, node));
+  }
+  return out;
+}
