@@ -84,7 +84,7 @@ function main(): void {
       }
     }
   };
-  walk(join(STORE, "dumps"), "dumps/", files);
+  walk(join(STORE, "dumps"), "dumps/");
 
   // resolve buildHashes from the index
   const index = JSON.parse(indexJson) as {
@@ -92,7 +92,7 @@ function main(): void {
   };
   for (const f of files) {
     const idxEntry = index.builds.find(
-      (b: { file: string }) => `dumps/${f.key.replace(/^dumps\//, "")}` === b.file,
+      (b) => `dumps/${f.key.replace(/^dumps\//, "")}` === b.file,
     );
     f.hash = idxEntry?.buildHash ?? "unknown";
   }
