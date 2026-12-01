@@ -47,6 +47,21 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
     new TextEncoder().encode(JSON.stringify(dump)),
   );
 
+  // a later build: MmPagedPoolEnd removed, NtCreateFile added, and
+  // KiInitializeKernel merely MOVED (RVA change must not count)
+  const newer = {
+    ...dump,
+    buildnumber: "10.0.28000.4000",
+    symbols: [
+      { name: "KiInitializeKernel", rva: 0x149000, section: ".text", isFunction: true },
+      { name: "NtCreateFile", rva: 0x500000, section: ".text", isFunction: true },
+    ],
+  };
+  r2Store.set(
+    "dumps/ntoskrnl.exe/x64/10.0.28000.4000.json",
+    new TextEncoder().encode(JSON.stringify(newer)),
+  );
+
   const env = {
     kvStore, r2Store,
     INDEX: {
@@ -144,6 +159,28 @@ describe("worker: routing + contract", () => {
     const bad = await worker.fetch(
       new Request("https://api.example.com/symbols?q=Ki"), env);
     expect(bad.status).toBe(400);
+  });
+
+  it("GET /symbols/diff reports presence changes between builds", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/symbols/diff?from=10.0.28000.3614&to=10.0.28000.4000"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      counts: { total: number; added: number; removed: number };
+      changes: Array<{ name: string; kind: string }>;
+    }>();
+    // presence only: the moved symbol is not a change
+    expect(body.counts).toEqual({ total: 2, added: 1, removed: 1 });
+    expect(body.changes).toContainEqual({ name: "NtCreateFile", kind: "ADDED", rva: 0x500000 });
+    expect(body.changes).toContainEqual({ name: "MmPagedPoolEnd", kind: "REMOVED" });
+
+    const same = await worker.fetch(
+      new Request("https://api.example.com/symbols/diff?from=10.0.28000.3614&to=10.0.28000.3614"), env);
+    expect((await same.json<{ counts: { total: number } }>()).counts.total).toBe(0);
+
+    const missing = await worker.fetch(
+      new Request("https://api.example.com/symbols/diff?from=10.0.28000.3614"), env);
+    expect(missing.status).toBe(400);
   });
 
   it("non-GET is 405; unknown route is 404", async () => {

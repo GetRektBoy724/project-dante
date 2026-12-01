@@ -8,7 +8,8 @@
 export interface SymbolPresence {
   name: string;
   rva: number;
-  section: number;
+  /** Section index or name; the differ never reads it. */
+  section: number | string;
 }
 
 export type SymbolChangeKind = "ADDED" | "REMOVED";

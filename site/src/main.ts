@@ -7,7 +7,7 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
-import { DumpAdapter, diff, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
+import { DumpAdapter, diff, diffSymbols, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
 
 const app = document.getElementById("app")!;
@@ -220,23 +220,53 @@ async function viewDiff(): Promise<void> {
   const sel = (id: string, value: string, list: string[]): string =>
     `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 
+  const mode = params.get("mode") === "symbols" ? "symbols" : "types";
+
   const draw = (typeName: string): void => {
     app.innerHTML = `
       <h2>diff</h2>
       <div class="controls">
         <label>from ${sel("from", from, builds)}</label>
         <label>to ${sel("to", to, builds)}</label>
-        <label>type <select id="type">${commonTypes.map((n) => `<option value="${n}"${n === typeName ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label>what
+          <select id="mode">
+            <option value="types"${mode === "types" ? " selected" : ""}>types</option>
+            <option value="symbols"${mode === "symbols" ? " selected" : ""}>symbols</option>
+          </select>
+        </label>
+        <label id="typelabel"${mode === "symbols" ? ' style="display:none"' : ""}>type
+          <select id="type">${commonTypes.map((n) => `<option value="${n}"${n === typeName ? " selected" : ""}>${n}</option>`).join("")}</select>
+        </label>
       </div>
       <div id="result"></div>`;
     const run = async (): Promise<void> => {
       const f = (document.getElementById("from") as HTMLSelectElement).value;
       const t2 = (document.getElementById("to") as HTMLSelectElement).value;
-      const name = (document.getElementById("type") as HTMLSelectElement).value;
+      const which = (document.getElementById("mode") as HTMLSelectElement).value;
+      const out = document.getElementById("result")!;
       const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
+
+      if (which === "symbols") {
+        const changes = diffSymbols(da.symbols, db.symbols);
+        if (changes.length === 0) {
+          out.innerHTML = `<h3>symbols: no changes</h3>`;
+          return;
+        }
+        const added = changes.filter((c) => c.kind === "ADDED").length;
+        const rows = changes
+          .map((c) => `<tr><td><span class="chg chg-${c.kind}">${c.kind}</span></td>
+            <td class="n">${escapeHtml(c.name)}</td>
+            <td>${c.rva != null ? `0x${Number(c.rva).toString(16)}` : ""}</td></tr>`)
+          .join("");
+        out.innerHTML = `<h3>symbols: ${changes.length} change(s) <span class="muted">· ${added} added · ${changes.length - added} removed</span></h3>
+          <p class="muted">presence only — RVA movement is not a change (it relocates every build)</p>
+          <table><tr><th>kind</th><th>symbol</th><th>rva</th></tr>${rows}</table>`;
+        return;
+      }
+
+      const name = (document.getElementById("type") as HTMLSelectElement).value;
       const ta = new DumpAdapter(da).typeByName(name);
       const tb = new DumpAdapter(db).typeByName(name);
-      const out = document.getElementById("result")!;
       if (!ta || !tb) {
         out.innerHTML = `<p class="muted">${name} missing in ${!ta ? f : t2}</p>`;
         return;
@@ -256,8 +286,12 @@ async function viewDiff(): Promise<void> {
       out.innerHTML = `<h3>${name}: ${changes.length} change(s)</h3>
         <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>`;
     };
-    for (const id of ["from", "to", "type"]) {
-      document.getElementById(id)!.addEventListener("change", () => void run());
+    for (const id of ["from", "to", "type", "mode"]) {
+      document.getElementById(id)!.addEventListener("change", () => {
+        const m = (document.getElementById("mode") as HTMLSelectElement).value;
+        (document.getElementById("typelabel") as HTMLElement).style.display = m === "symbols" ? "none" : "";
+        void run();
+      });
     }
     void run();
     void typeName;

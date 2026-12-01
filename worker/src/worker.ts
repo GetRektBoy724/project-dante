@@ -10,12 +10,13 @@
  *   GET /builds/:version/types/:name           one type: cSource + rows + fields
  *   GET /types/:name/builds                    reverse-index lookup (KV)
  *   GET /symbols?q=                            symbol search within a build (?build=)
+ *   GET /symbols/diff?from=&to=                symbol presence diff between builds
  *
  * Everything is read-only; nothing writes at request time. CORS: allowlist
  * (the demo origins + localhost) — never `*` even for read-only data.
  */
 
-import { typeDisplayName } from "@dante/shared";
+import { typeDisplayName, diffSymbols } from "@dante/shared";
 
 export interface Env {
   INDEX: KVNamespace;
@@ -199,6 +200,27 @@ export default {
         const locations = idx.types[decodeURIComponent(m[1]!)];
         if (!locations) return problem(404, "Not found", `type ${m[1]} unknown`, origin);
         return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /symbols/diff?from=&to= — presence semantics (RVA movement is
+      // not a change: it relocates every build)
+      if (path === "/symbols/diff") {
+        const from = url.searchParams.get("from");
+        const to = url.searchParams.get("to");
+        if (!from || !to) return problem(400, "Bad request", "from= and to= are required", origin);
+        const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
+        if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
+        if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
+        const changes = diffSymbols(da.symbols, db.symbols);
+        const added = changes.filter((c) => c.kind === "ADDED").length;
+        return json(
+          {
+            from, to,
+            counts: { total: changes.length, added, removed: changes.length - added },
+            changes,
+          },
+          200, origin, VOLATILE_CACHE,
+        );
       }
 
       // GET /symbols?q=&build=
