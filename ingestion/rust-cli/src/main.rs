@@ -2,7 +2,7 @@ use std::io::{self, BufWriter, Write};
 use std::process::ExitCode;
 
 use pdb::FallibleIterator;
-use pdb::{AddressMap, PDB, SymbolData, TypeData, TypeIndex};
+use pdb::{AddressMap, PDB, SymbolData, TypeData};
 use serde_json::json;
 
 /// Fieldlist continuation stitching: FieldList members split across
@@ -382,7 +382,7 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             fields: None,
             data: vec![json!({
                 "kind": "unknown",
-                "variant": format!("{}", discriminant_name(&other)),
+                "variant": discriminant_name(&other),
             })],
         }),
     }
@@ -418,6 +418,7 @@ fn primitive_size(kind: &pdb::PrimitiveKind) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdb::TypeIndex;
 
     #[test]
     fn variant_to_string_mapping() {

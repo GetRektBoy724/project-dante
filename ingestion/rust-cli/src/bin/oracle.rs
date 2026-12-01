@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use fallible_iterator::FallibleIterator;
-use pdb::{FallibleIterator as _, PDB, TypeData, TypeIndex};
+use pdb::{PDB, TypeData, TypeIndex};
 
 /// G3 oracle: dumps the crate's OWN view of the named structs — name, size,
 /// every member's name/offset/field-type-index — straight from the pdb
@@ -9,7 +9,6 @@ use pdb::{FallibleIterator as _, PDB, TypeData, TypeIndex};
 /// the G3 gate to differentially verify vergilize+flatten.
 ///
 /// usage: dante-oracle <file.pdb> <TypeName> [<TypeName>...]
-
 fn main() -> std::process::ExitCode {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
