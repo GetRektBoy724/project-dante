@@ -1,0 +1,10 @@
+{
+  "case" : "enum_bodyless",
+  "typeName" : "enum_bodyless",
+  "typeIndex" : 15,
+  "kind" : "enum",
+  "sizeof" : 0,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ ]
+}

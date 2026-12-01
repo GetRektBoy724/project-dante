@@ -1,0 +1,15 @@
+{
+  "case" : "PVOID",
+  "typeName" : "PVOID",
+  "typeIndex" : 11,
+  "kind" : "pointer",
+  "sizeof" : 8,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "ptr",
+    "id" : 8,
+    "offset" : 0,
+    "ordinal" : 0
+  } ]
+}

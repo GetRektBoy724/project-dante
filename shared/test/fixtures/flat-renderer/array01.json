@@ -1,0 +1,4 @@
+{
+  "case" : "array01",
+  "cSource" : "//0x90 bytes (sizeof)\nstruct array01\n{\n    WCHAR Buffer[64];                                                       //0x0\n    CHAR* Names[8];                                                         //0x80\n}; "
+}

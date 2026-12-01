@@ -1,0 +1,10 @@
+{
+  "case" : "CHAR",
+  "typeName" : "CHAR",
+  "typeIndex" : 9,
+  "kind" : "base",
+  "sizeof" : 1,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ ]
+}

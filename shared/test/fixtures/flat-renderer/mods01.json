@@ -1,0 +1,4 @@
+{
+  "case" : "mods01",
+  "cSource" : "//0x10 bytes (sizeof)\nstruct mods01\n{\n    ULONG A;                                                                //0x0\n    volatile ULONG B;                                                       //0x4\n    volatile ULONG ThisIsAnExtremelyLongFieldNameUsedToTestColumnWrapping;  //0x8\n}; "
+}

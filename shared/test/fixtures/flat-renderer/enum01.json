@@ -1,0 +1,4 @@
+{
+  "case" : "enum01",
+  "cSource" : "//0x4 bytes (sizeof)\nenum enum01\n{\n    NonPaged = 0,\n    Paged = 1\n}; "
+}

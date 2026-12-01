@@ -1,0 +1,15 @@
+{
+  "case" : "func01",
+  "typeName" : "func01",
+  "typeIndex" : 16,
+  "kind" : "struct",
+  "sizeof" : 8,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Cb",
+    "id" : 17,
+    "offset" : 0,
+    "ordinal" : 0
+  } ]
+}

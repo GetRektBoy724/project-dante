@@ -1,0 +1,70 @@
+{
+  "case" : "issue27",
+  "typeName" : "issue27",
+  "typeIndex" : 3,
+  "kind" : "struct",
+  "sizeof" : 8,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Blink:40",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "NodeBlinkLow:19",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 1
+  }, {
+    "name" : "TbFlushStamp:3",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 2
+  }, {
+    "name" : "PageBlinkDeleteBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 3
+  }, {
+    "name" : "PageBlinkLockBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 4
+  }, {
+    "name" : "ShareCount:62",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 5
+  }, {
+    "name" : "PageShareCountDeleteBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 6
+  }, {
+    "name" : "PageShareCountLockBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 7
+  }, {
+    "name" : "EntireField",
+    "id" : 5,
+    "offset" : 0,
+    "ordinal" : 8
+  }, {
+    "name" : "LockNotUsed:62",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 9
+  }, {
+    "name" : "DeleteBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 10
+  }, {
+    "name" : "LockBit:1",
+    "id" : 4,
+    "offset" : 0,
+    "ordinal" : 11
+  } ]
+}

@@ -1,0 +1,10 @@
+{
+  "case" : "LONG",
+  "typeName" : "LONG",
+  "typeIndex" : 2,
+  "kind" : "base",
+  "sizeof" : 4,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ ]
+}

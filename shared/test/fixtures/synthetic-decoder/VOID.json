@@ -1,0 +1,10 @@
+{
+  "case" : "VOID",
+  "typeName" : "VOID",
+  "typeIndex" : 8,
+  "kind" : "base",
+  "sizeof" : 0,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ ]
+}

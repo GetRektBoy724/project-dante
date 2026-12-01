@@ -1,0 +1,20 @@
+{
+  "case" : "array01",
+  "typeName" : "array01",
+  "typeIndex" : 28,
+  "kind" : "struct",
+  "sizeof" : 144,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Buffer",
+    "id" : 29,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "Names",
+    "id" : 30,
+    "offset" : 128,
+    "ordinal" : 1
+  } ]
+}

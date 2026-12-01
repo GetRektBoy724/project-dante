@@ -1,0 +1,15 @@
+{
+  "case" : "PLIST_ENTRY",
+  "typeName" : "PLIST_ENTRY",
+  "typeIndex" : 13,
+  "kind" : "pointer",
+  "sizeof" : 8,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "ptr",
+    "id" : 12,
+    "offset" : 0,
+    "ordinal" : 0
+  } ]
+}

@@ -1,0 +1,4 @@
+{
+  "case" : "test01",
+  "cSource" : "//0x4 bytes (sizeof)\nstruct test01\n{\n    LONG a;                                                                 //0x0\n}; "
+}

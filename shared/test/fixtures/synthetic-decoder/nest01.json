@@ -1,0 +1,20 @@
+{
+  "case" : "nest01",
+  "typeName" : "nest01",
+  "typeIndex" : 34,
+  "kind" : "struct",
+  "sizeof" : 24,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Link",
+    "id" : 12,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "Value",
+    "id" : 7,
+    "offset" : 16,
+    "ordinal" : 1
+  } ]
+}

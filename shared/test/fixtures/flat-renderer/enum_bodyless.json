@@ -1,0 +1,4 @@
+{
+  "case" : "enum_bodyless",
+  "cSource" : "//0x0 bytes (sizeof)\nenum enum_bodyless; "
+}

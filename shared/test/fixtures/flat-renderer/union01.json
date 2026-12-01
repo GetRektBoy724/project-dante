@@ -1,0 +1,4 @@
+{
+  "case" : "union01",
+  "cSource" : "//0x8 bytes (sizeof)\nunion union01\n{\n    ULONG A;                                                                //0x0\n    ULONGLONG B;                                                            //0x0\n    VOID* C;                                                                //0x0\n}; "
+}

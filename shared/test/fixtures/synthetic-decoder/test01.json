@@ -1,0 +1,15 @@
+{
+  "case" : "test01",
+  "typeName" : "test01",
+  "typeIndex" : 1,
+  "kind" : "struct",
+  "sizeof" : 4,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "a",
+    "id" : 2,
+    "offset" : 0,
+    "ordinal" : 0
+  } ]
+}

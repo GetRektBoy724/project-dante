@@ -1,0 +1,4 @@
+{
+  "case" : "LIST_ENTRY",
+  "cSource" : "//0x10 bytes (sizeof)\nstruct LIST_ENTRY\n{\n    struct LIST_ENTRY* Flink;                                               //0x0\n    struct LIST_ENTRY* Blink;                                               //0x8\n}; "
+}

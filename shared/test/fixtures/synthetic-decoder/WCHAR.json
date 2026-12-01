@@ -1,0 +1,10 @@
+{
+  "case" : "WCHAR",
+  "typeName" : "WCHAR",
+  "typeIndex" : 10,
+  "kind" : "base",
+  "sizeof" : 2,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ ]
+}

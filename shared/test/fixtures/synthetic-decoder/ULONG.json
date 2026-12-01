@@ -1,0 +1,10 @@
+{
+  "case" : "ULONG",
+  "typeName" : "ULONG",
+  "typeIndex" : 26,
+  "kind" : "base",
+  "sizeof" : 4,
+  "isConst" : false,
+  "isVolatile" : true,
+  "data" : [ ]
+}

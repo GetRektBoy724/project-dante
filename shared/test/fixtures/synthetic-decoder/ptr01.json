@@ -1,0 +1,25 @@
+{
+  "case" : "ptr01",
+  "typeName" : "ptr01",
+  "typeIndex" : 19,
+  "kind" : "struct",
+  "sizeof" : 24,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Entry",
+    "id" : 13,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "Count",
+    "id" : 20,
+    "offset" : 8,
+    "ordinal" : 1
+  }, {
+    "name" : "Ptr",
+    "id" : 21,
+    "offset" : 16,
+    "ordinal" : 2
+  } ]
+}

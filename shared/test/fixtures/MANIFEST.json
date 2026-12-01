@@ -1,0 +1,73 @@
+[ {
+  "case" : "test01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "LONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "issue27",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ULONGLONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "LONGLONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ULONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "VOID",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "CHAR",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "WCHAR",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "PVOID",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "LIST_ENTRY",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "PLIST_ENTRY",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "enum01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "enum_bodyless",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "func01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ptr01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "mods01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ULONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ULONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "ULONG",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "array01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "union01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "union02",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+}, {
+  "case" : "nest01",
+  "layers" : [ "synthetic-decoder", "flat-renderer" ]
+} ]

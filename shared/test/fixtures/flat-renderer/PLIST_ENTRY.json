@@ -1,0 +1,4 @@
+{
+  "case" : "PLIST_ENTRY",
+  "cSource" : "struct LIST_ENTRY* "
+}

@@ -1,0 +1,25 @@
+{
+  "case" : "mods01",
+  "typeName" : "mods01",
+  "typeIndex" : 23,
+  "kind" : "struct",
+  "sizeof" : 16,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "A",
+    "id" : 24,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "B",
+    "id" : 25,
+    "offset" : 4,
+    "ordinal" : 1
+  }, {
+    "name" : "ThisIsAnExtremelyLongFieldNameUsedToTestColumnWrapping",
+    "id" : 26,
+    "offset" : 8,
+    "ordinal" : 2
+  } ]
+}

@@ -1,0 +1,4 @@
+{
+  "case" : "nest01",
+  "cSource" : "//0x18 bytes (sizeof)\nstruct nest01\n{\n    struct LIST_ENTRY Link;                                                 //0x0\n    ULONG Value;                                                            //0x10\n}; "
+}

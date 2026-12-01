@@ -1,0 +1,4 @@
+{
+  "case" : "ptr01",
+  "cSource" : "//0x18 bytes (sizeof)\nstruct ptr01\n{\n    struct LIST_ENTRY* Entry;                                               //0x0\n    ULONG* Count;                                                           //0x8\n    struct\n    {\n        ULONG Value;                                                        //0x10\n    }* Ptr;                                                                 //0x10\n}; "
+}

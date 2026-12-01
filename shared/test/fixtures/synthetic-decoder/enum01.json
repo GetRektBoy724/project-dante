@@ -1,0 +1,20 @@
+{
+  "case" : "enum01",
+  "typeName" : "enum01",
+  "typeIndex" : 14,
+  "kind" : "enum",
+  "sizeof" : 4,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "NonPaged",
+    "id" : 7,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "Paged",
+    "id" : 7,
+    "offset" : 1,
+    "ordinal" : 1
+  } ]
+}

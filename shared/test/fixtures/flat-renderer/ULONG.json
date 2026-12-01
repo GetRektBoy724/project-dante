@@ -1,0 +1,4 @@
+{
+  "case" : "ULONG",
+  "cSource" : "volatile ULONG "
+}

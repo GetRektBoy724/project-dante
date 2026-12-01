@@ -1,0 +1,4 @@
+{
+  "case" : "func01",
+  "cSource" : "//0x8 bytes (sizeof)\nstruct func01\n{\n    VOID (Cb)(VOID* arg1, struct LIST_ENTRY* arg2);                         //0x0\n}; "
+}

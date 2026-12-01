@@ -1,0 +1,20 @@
+{
+  "case" : "LIST_ENTRY",
+  "typeName" : "LIST_ENTRY",
+  "typeIndex" : 12,
+  "kind" : "struct",
+  "sizeof" : 16,
+  "isConst" : false,
+  "isVolatile" : false,
+  "data" : [ {
+    "name" : "Flink",
+    "id" : 13,
+    "offset" : 0,
+    "ordinal" : 0
+  }, {
+    "name" : "Blink",
+    "id" : 13,
+    "offset" : 8,
+    "ordinal" : 1
+  } ]
+}
