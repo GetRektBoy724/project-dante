@@ -3,6 +3,10 @@ dist/
 target/
 *.pdb
 *.exe
-data/
+# PDB cache + spike artifacts: local-only (GBs of PEs/PDBs, measurement output)
+data/pdb-cache/
+data/size-spike/
+# the store and the known-builds registry are COMMITTED: the registry is the
+# winbindex-goes-dark fallback, the store is the corpus
 api-dump/
 .omo/
