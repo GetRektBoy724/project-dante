@@ -1,0 +1,138 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly ingestion run (public repo: unlimited minutes; the 60-day
+    # cron-deactivation rule applies only to repos with no activity)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: "Run the G2 real-PDB smoke (needs network + msdl)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (standing gates G1/G3/G5 + unit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      # Standing gates as tests: G1 (synthetic goldens), G3 (offline
+      # real-PDB tree goldens vs committed oracle), G5 (renderer goldens),
+      # plus the vergilize/diff/probe/winbindex suites.
+      - name: Unit + gate tests
+        run: pnpm --filter @dante/ingestion exec vitest run
+
+      - name: Schema drift check
+        run: |
+          pnpm --filter @dante/shared exec tsx scripts/export-json-schema.ts
+          git diff --exit-code -- schema/ || {
+            echo "::error::schema/*.schema.json drifted from the zod source - regenerate and commit"
+            exit 1
+          }
+
+  rust:
+    name: rust cli (unit + clippy)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ingestion/rust-cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ingestion/rust-cli
+
+      - name: Test
+        run: cargo test
+
+      - name: Clippy
+        run: cargo clippy -- -D warnings
+
+  java-reference:
+    name: java reference tree (read-only, tests must pass)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The vendored tree is the golden exporter + semantics-of-record;
+      # its 113 tests passing is a standing gate (ORIGIN.md rules).
+      - name: Vendor tests
+        run: ./gradlew test -q
+
+  smoke:
+    name: g2 real-pdb smoke (manual or scheduled)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.smoke
+    runs-on: ubuntu-latest
+    needs: [test, rust]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ingestion/rust-cli
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build CLI
+        run: cargo build --manifest-path ingestion/rust-cli/Cargo.toml
+
+      # G2: full ntoskrnl PDB through the pipeline with the standing
+      # alarms (record-count band, zero unexplained unknowns, invariants)
+      - name: G2 smoke
+        run: pnpm --filter @dante/ingestion exec tsx scripts/smoke-g2.ts
+
+      - name: Cache PDB
+        uses: actions/cache/save@v4
+        with:
+          path: data/pdb-cache
+          key: pdb-${{ hashFiles('data/pdb-cache/**') }}
