@@ -160,7 +160,13 @@ jobs:
       # (needs CLOUDFLARE_API_TOKEN; skipped without it)
       - name: Mirror corpus to R2/KV
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts --max "$(( ${LIMIT:-50} + 10 ))"
+        run: |
+          # --max is a circuit breaker on the delta, not a batch size: a
+          # catch-up (renderer change, new corpus) can legitimately exceed a
+          # single ingest batch, so floor it.
+          MAX="$(( ${LIMIT:-0} + 10 ))"
+          [ "$MAX" -lt 100 ] && MAX=100
+          pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts --max "$MAX"
         env:
           LIMIT: ${{ github.event_name == 'schedule' && '10' || inputs.limit }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
