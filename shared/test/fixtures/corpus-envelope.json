@@ -1,0 +1,617 @@
+{
+  "schemaVersion" : 1,
+  "pdbGuid" : "00000000-0000-0000-0000-000000000000",
+  "pdbAge" : 0,
+  "declaredTypeCount" : 43,
+  "records" : [ {
+    "typeIndex" : 1,
+    "kind" : "struct",
+    "name" : "test01",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1001,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1001,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "a",
+      "typeIndex" : 2,
+      "offset" : 0,
+      "ordinal" : 0
+    } ]
+  }, {
+    "typeIndex" : 2,
+    "kind" : "base",
+    "name" : "LONG",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 3,
+    "kind" : "struct",
+    "name" : "issue27",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1003,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1003,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Blink",
+      "bitfieldWidth" : 40,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 0
+    }, {
+      "name" : "NodeBlinkLow",
+      "bitfieldWidth" : 19,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 1
+    }, {
+      "name" : "TbFlushStamp",
+      "bitfieldWidth" : 3,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 2
+    }, {
+      "name" : "PageBlinkDeleteBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 3
+    }, {
+      "name" : "PageBlinkLockBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 4
+    }, {
+      "name" : "ShareCount",
+      "bitfieldWidth" : 62,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 5
+    }, {
+      "name" : "PageShareCountDeleteBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 6
+    }, {
+      "name" : "PageShareCountLockBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 7
+    }, {
+      "name" : "EntireField",
+      "typeIndex" : 5,
+      "offset" : 0,
+      "ordinal" : 8
+    }, {
+      "name" : "LockNotUsed",
+      "bitfieldWidth" : 62,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 9
+    }, {
+      "name" : "DeleteBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 10
+    }, {
+      "name" : "LockBit",
+      "bitfieldWidth" : 1,
+      "storageOffset" : 0,
+      "typeIndex" : 4,
+      "ordinal" : 11
+    } ]
+  }, {
+    "typeIndex" : 4,
+    "kind" : "base",
+    "name" : "ULONGLONG",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 5,
+    "kind" : "base",
+    "name" : "LONGLONG",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 7,
+    "kind" : "base",
+    "name" : "ULONG",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 8,
+    "kind" : "base",
+    "name" : "VOID",
+    "forwardDecl" : false,
+    "sizeof" : 0,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 9,
+    "kind" : "base",
+    "name" : "CHAR",
+    "forwardDecl" : false,
+    "sizeof" : 1,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 10,
+    "kind" : "base",
+    "name" : "WCHAR",
+    "forwardDecl" : false,
+    "sizeof" : 2,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 11,
+    "kind" : "pointer",
+    "name" : "PVOID",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 8,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 12,
+    "kind" : "struct",
+    "name" : "LIST_ENTRY",
+    "forwardDecl" : false,
+    "sizeof" : 16,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1012,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1012,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Flink",
+      "typeIndex" : 13,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "Blink",
+      "typeIndex" : 13,
+      "offset" : 8,
+      "ordinal" : 1
+    } ]
+  }, {
+    "typeIndex" : 13,
+    "kind" : "pointer",
+    "name" : "PLIST_ENTRY",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 12,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 14,
+    "kind" : "enum",
+    "name" : "enum01",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1014,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1014,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "NonPaged",
+      "value" : "0",
+      "ordinal" : 0
+    }, {
+      "name" : "Paged",
+      "value" : "1",
+      "ordinal" : 1
+    } ]
+  }, {
+    "typeIndex" : 15,
+    "kind" : "enum",
+    "name" : "enum_bodyless",
+    "forwardDecl" : false,
+    "sizeof" : 0,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 16,
+    "kind" : "struct",
+    "name" : "func01",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1016,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1016,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Cb",
+      "typeIndex" : 17,
+      "offset" : 0,
+      "ordinal" : 0
+    } ]
+  }, {
+    "typeIndex" : 17,
+    "kind" : "function",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 8,
+    "fields" : null,
+    "data" : [ 11, 13 ]
+  }, {
+    "typeIndex" : 19,
+    "kind" : "struct",
+    "name" : "ptr01",
+    "forwardDecl" : false,
+    "sizeof" : 24,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1019,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1019,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Entry",
+      "typeIndex" : 13,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "Count",
+      "typeIndex" : 20,
+      "offset" : 8,
+      "ordinal" : 1
+    }, {
+      "name" : "Ptr",
+      "typeIndex" : 21,
+      "offset" : 16,
+      "ordinal" : 2
+    } ]
+  }, {
+    "typeIndex" : 20,
+    "kind" : "pointer",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : true,
+    "isVolatile" : false,
+    "underlying_type" : 7,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 21,
+    "kind" : "pointer",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 22,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 22,
+    "kind" : "struct",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1022,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1022,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Value",
+      "typeIndex" : 7,
+      "offset" : 0,
+      "ordinal" : 0
+    } ]
+  }, {
+    "typeIndex" : 23,
+    "kind" : "struct",
+    "name" : "mods01",
+    "forwardDecl" : false,
+    "sizeof" : 16,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1023,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1023,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "A",
+      "typeIndex" : 24,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "B",
+      "typeIndex" : 25,
+      "offset" : 4,
+      "ordinal" : 1
+    }, {
+      "name" : "ThisIsAnExtremelyLongFieldNameUsedToTestColumnWrapping",
+      "typeIndex" : 26,
+      "offset" : 8,
+      "ordinal" : 2
+    } ]
+  }, {
+    "typeIndex" : 24,
+    "kind" : "base",
+    "name" : "ULONG",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : true,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 25,
+    "kind" : "base",
+    "name" : "ULONG",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : true,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 26,
+    "kind" : "base",
+    "name" : "ULONG",
+    "forwardDecl" : false,
+    "sizeof" : 4,
+    "isConst" : false,
+    "isVolatile" : true,
+    "underlying_type" : null,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 28,
+    "kind" : "struct",
+    "name" : "array01",
+    "forwardDecl" : false,
+    "sizeof" : 144,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1028,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1028,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Buffer",
+      "typeIndex" : 29,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "Names",
+      "typeIndex" : 30,
+      "offset" : 128,
+      "ordinal" : 1
+    } ]
+  }, {
+    "typeIndex" : 29,
+    "kind" : "array",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 128,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 10,
+    "fields" : null,
+    "data" : [ 64 ]
+  }, {
+    "typeIndex" : 30,
+    "kind" : "array",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 16,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 31,
+    "fields" : null,
+    "data" : [ 8 ]
+  }, {
+    "typeIndex" : 31,
+    "kind" : "pointer",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : 9,
+    "fields" : null,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 32,
+    "kind" : "union",
+    "name" : "union01",
+    "forwardDecl" : false,
+    "sizeof" : 8,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1032,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1032,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "A",
+      "typeIndex" : 7,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "B",
+      "typeIndex" : 4,
+      "offset" : 0,
+      "ordinal" : 1
+    }, {
+      "name" : "C",
+      "typeIndex" : 11,
+      "offset" : 0,
+      "ordinal" : 2
+    } ]
+  }, {
+    "typeIndex" : 33,
+    "kind" : "union",
+    "name" : "union02",
+    "forwardDecl" : false,
+    "sizeof" : 16,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1033,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1033,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "A",
+      "typeIndex" : 7,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "B",
+      "typeIndex" : 7,
+      "offset" : 0,
+      "ordinal" : 1
+    }, {
+      "name" : "C",
+      "typeIndex" : 7,
+      "offset" : 8,
+      "ordinal" : 2
+    } ]
+  }, {
+    "typeIndex" : 34,
+    "kind" : "struct",
+    "name" : "nest01",
+    "forwardDecl" : false,
+    "sizeof" : 24,
+    "isConst" : false,
+    "isVolatile" : false,
+    "underlying_type" : null,
+    "fields" : 1034,
+    "data" : [ ]
+  }, {
+    "typeIndex" : 1034,
+    "kind" : "fieldlist",
+    "name" : null,
+    "forwardDecl" : false,
+    "sizeof" : null,
+    "data" : [ {
+      "name" : "Link",
+      "typeIndex" : 12,
+      "offset" : 0,
+      "ordinal" : 0
+    }, {
+      "name" : "Value",
+      "typeIndex" : 7,
+      "offset" : 16,
+      "ordinal" : 1
+    } ]
+  } ],
+  "publics" : [ ]
+}

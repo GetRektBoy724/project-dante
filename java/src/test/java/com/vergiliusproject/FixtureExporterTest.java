@@ -50,6 +50,111 @@ public class FixtureExporterTest {
     }
 
     @Test
+    void exportEnvelope() throws IOException {
+        // Full-corpus envelope in the dante-pdb CLI record shape: every type
+        // (unnamed included, name=null), kinds lowercased, bitfield names
+        // parsed into bitfieldWidth, arrays carry dimensions, pointers carry
+        // underlying_type, functions carry return+args inline. This is the
+        // RENDERER's input (the graph-complete form the flat rows are not).
+        Path outRoot = Paths.get("..", "shared", "test", "fixtures");
+        Files.createDirectories(outRoot);
+
+        try (var stream = FixtureExporterTest.class.getResourceAsStream("/FieldBuilderTest/data.yml")) {
+            Yaml yaml = new Yaml();
+            yaml.setBeanAccess(BeanAccess.FIELD);
+            Root root = yaml.loadAs(stream, Root.class);
+
+            List<Map<String, Object>> records = new ArrayList<>();
+            for (Ttype t : root.getTypes()) {
+                String name = t.getName();
+                boolean unnamed = name == null || name.equals("__unnamed") || name.equals("<unnamed-tag>");
+                String kind = t.getKind().toString().toLowerCase(java.util.Locale.US);
+
+                Map<String, Object> rec = new LinkedHashMap<>();
+                rec.put("typeIndex", t.getId());
+                rec.put("kind", kind);
+                rec.put("name", unnamed ? null : name);
+                rec.put("forwardDecl", false);
+                rec.put("sizeof", t.getSizeof());
+                rec.put("isConst", t.isIsConst());
+                rec.put("isVolatile", t.isIsVolatile());
+                rec.put("underlying_type", null);
+                rec.put("fields", null);
+                rec.put("data", new ArrayList<>());
+                records.add(rec);
+
+                List<Tdata> data = t.getData() == null ? List.of()
+                        : Sorter.sortByOrdinal(new HashSet<>(t.getData()));
+                if (data.isEmpty()) {
+                    continue;
+                }
+
+                switch (t.getKind()) {
+                    case POINTER -> rec.put("underlying_type", data.get(0).getId());
+                    case ARRAY -> {
+                        rec.put("underlying_type", data.get(0).getId());
+                        rec.put("data", List.of(data.get(0).getOffset()));
+                    }
+                    case FUNCTION -> {
+                        rec.put("underlying_type", data.get(0).getId()); // "return" row
+                        List<Object> args = new ArrayList<>();
+                        for (int i = 1; i < data.size(); i++) {
+                            args.add(data.get(i).getId());
+                        }
+                        rec.put("data", args);
+                    }
+                    default -> {
+                        // aggregate: member rows via a synthetic fieldlist record
+                        rec.put("fields", t.getId() + 1000);
+                        List<Map<String, Object>> rows = new ArrayList<>();
+                        boolean isEnum = t.getKind() == Ttype.Kind.ENUM;
+                        for (Tdata d : data) {
+                            Map<String, Object> row = new LinkedHashMap<>();
+                            String dname = d.getName();
+                            if (dname != null && dname.contains(":") && !isEnum) {
+                                int colon = dname.indexOf(':');
+                                row.put("name", dname.substring(0, colon));
+                                row.put("bitfieldWidth", Integer.parseInt(dname.substring(colon + 1).trim()));
+                                row.put("storageOffset", d.getOffset());
+                                // the bitfield's underlying type (ULONGLONG etc.)
+                                row.put("typeIndex", d.getId());
+                            } else {
+                                row.put("name", dname);
+                                if (isEnum) {
+                                    row.put("value", String.valueOf(d.getOffset()));
+                                } else {
+                                    row.put("typeIndex", d.getId());
+                                    row.put("offset", d.getOffset());
+                                }
+                            }
+                            row.put("ordinal", d.getOrdinal());
+                            rows.add(row);
+                        }
+                        Map<String, Object> fl = new LinkedHashMap<>();
+                        fl.put("typeIndex", t.getId() + 1000);
+                        fl.put("kind", "fieldlist");
+                        fl.put("name", null);
+                        fl.put("forwardDecl", false);
+                        fl.put("sizeof", null);
+                        fl.put("data", rows);
+                        records.add(fl);
+                    }
+                }
+            }
+
+            Map<String, Object> envelope = new LinkedHashMap<>();
+            envelope.put("schemaVersion", 1);
+            envelope.put("pdbGuid", "00000000-0000-0000-0000-000000000000");
+            envelope.put("pdbAge", 0);
+            envelope.put("declaredTypeCount", records.size());
+            envelope.put("records", records);
+            envelope.put("publics", new ArrayList<>());
+            Files.writeString(outRoot.resolve("corpus-envelope.json"),
+                    toPrettyJson(envelope));
+        }
+    }
+
+    @Test
     void exportFixtures() throws IOException {
         Path outRoot = Paths.get("..", "shared", "test", "fixtures");
         Files.createDirectories(outRoot.resolve("synthetic-decoder"));
