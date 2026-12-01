@@ -27,6 +27,12 @@ export interface DumpDocument {
   format: number;
   revision: number;
   binary: string;
+  /** Minimal resolution table for EVERY record typeIndex: kind, name,
+   *  sizeof, underlying_type. Lets the dump-based diff adapter (site,
+   *  worker) run the full TypeDiffer without the envelope — including the
+   *  G-DIFF lesson: resolve members through this table, never compare raw
+   *  TPI indices. */
+  typeTable: Record<string, { k: string; n?: string; s?: number; u?: number }>;
   family: string;
   osname: string;
   buildnumber: string;
@@ -87,6 +93,16 @@ export function buildDumpDocument(
   // canonical build hash: over the semantic content (types + symbols),
   // sorted, provenance included — equal content ⇒ equal hash regardless of
   // TPI record ordering
+  // typeTable: every record, minimal shape (short keys keep the dump small)
+  const typeTable: Record<string, { k: string; n?: string; s?: number; u?: number }> = {};
+  for (const r of envelope.records) {
+    const row: { k: string; n?: string; s?: number; u?: number } = { k: r.kind };
+    if (r.name) row.n = r.name;
+    if (r.sizeof != null) row.s = r.sizeof;
+    if (r.underlying_type != null) row.u = r.underlying_type;
+    typeTable[String(r.typeIndex)] = row;
+  }
+
   const canon = JSON.stringify({
     t: types.map((t) => [t.name, t.kind, t.sizeof, t.data]),
     s: symbols.map((s) => [s.name, s.rva, s.section]),
@@ -100,8 +116,9 @@ export function buildDumpDocument(
 
   return {
     format: FORMAT_VERSION,
-    revision,
+    revision: 1,
     binary: build.binary,
+    typeTable,
     family,
     osname,
     buildnumber: build.buildnumber,
