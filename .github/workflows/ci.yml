@@ -3,6 +3,12 @@ name: ci
 on:
   push:
     branches: [main]
+    # The ingest job commits corpus data itself; re-running the suite on a
+    # data-only commit only duplicates the run that produced it. Any commit
+    # touching code/config still triggers the full suite.
+    paths-ignore:
+      - "data/store/**"
+      - "data/known-builds.json"
   pull_request:
   schedule:
     # Weekly ingestion run (public repo: unlimited minutes; the 60-day
@@ -169,6 +175,14 @@ jobs:
           pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts --max "$MAX"
         env:
           LIMIT: ${{ github.event_name == 'schedule' && '10' || inputs.limit }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # Worker: redeploy the API whenever the corpus or its code changed, so
+      # the API never serves a stale contract (e.g. resolved field types).
+      - name: Deploy worker API
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm --filter @dante/worker exec wrangler deploy
+        env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       # Site: redeploy the static site with the fresh corpus bundled in
