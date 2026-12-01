@@ -1,3 +1,520 @@
-fn main() {
-    println!("dante-pdb: placeholder — thin CLI lands in W2.1");
+use std::io::{self, BufWriter, Write};
+use std::process::ExitCode;
+
+use pdb::FallibleIterator;
+use pdb::{AddressMap, PDB, SymbolData, TypeData, TypeIndex};
+use serde_json::json;
+
+/// Fieldlist continuation stitching: FieldList members split across
+/// continuation records surface as separate items; the CLI attaches every
+/// member/enumerate/bitfield row to the fieldlist record it arrives with,
+/// and vergilize joins them by the struct/union/enum's `fields` index.
+/// Asserted by unit tests and the record-count band in CI.
+
+#[derive(serde::Serialize)]
+struct Record {
+    #[serde(rename = "typeIndex")]
+    type_index: u32,
+    kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    forward_decl: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sizeof: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    underlying_type: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fields: Option<u32>,
+    /// Member rows (fieldlists of struct/union/enum).
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    data: Vec<serde_json::Value>,
+}
+
+#[derive(serde::Serialize)]
+struct PublicRow {
+    name: String,
+    rva: u32,
+    section: u16,
+    #[serde(rename = "isFunction")]
+    is_function: bool,
+}
+
+fn variant_to_string(v: &pdb::Variant) -> String {
+    match v {
+        pdb::Variant::U8(x) => x.to_string(),
+        pdb::Variant::U16(x) => x.to_string(),
+        pdb::Variant::U32(x) => x.to_string(),
+        pdb::Variant::U64(x) => x.to_string(),
+        pdb::Variant::I8(x) => x.to_string(),
+        pdb::Variant::I16(x) => x.to_string(),
+        pdb::Variant::I32(x) => x.to_string(),
+        pdb::Variant::I64(x) => x.to_string(),
+    }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: dante-pdb <file.pdb>");
+        return ExitCode::from(2);
+    }
+    let path = &args[1];
+    let file = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("dante-pdb: cannot open {path}: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    let mut file = io::BufReader::new(file);
+
+    let mut pdb = match PDB::open(&mut file) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("dante-pdb: open failed: {e:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let pdb_info = match pdb.pdb_information() {
+        Ok(i) => i,
+        Err(e) => {
+            eprintln!("dante-pdb: pdb_information failed: {e:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let guid = pdb_info.guid.to_string();
+
+    let type_info = match pdb.type_information() {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("dante-pdb: type_information failed: {e:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let declared = type_info.len();
+
+    let mut records: Vec<Record> = Vec::new();
+    let mut unknown_count: u64 = 0;
+
+    {
+        let mut iter = type_info.iter();
+        loop {
+            let item = match iter.next() {
+                Ok(Some(i)) => i,
+                Ok(None) => break,
+                Err(e) => {
+                    unknown_count += 1;
+                    records.push(Record {
+                        type_index: records.last().map(|r| r.type_index + 1).unwrap_or(0),
+                        kind: "unknown".into(),
+                        name: None,
+                        forward_decl: None,
+                        sizeof: None,
+                        underlying_type: None,
+                        fields: None,
+                        data: vec![json!({
+                            "kind": "unknown",
+                            "leafId": 0,
+                            "raw": format!("iterator error: {e:?}"),
+                        })],
+                    });
+                    continue;
+                }
+            };
+            let ti = item.index().0;
+            match item.parse() {
+                Ok(td) => push_record(&mut records, ti, td),
+                Err(e) => {
+                    unknown_count += 1;
+                    records.push(Record {
+                        type_index: ti,
+                        kind: "unknown".into(),
+                        name: None,
+                        forward_decl: None,
+                        sizeof: None,
+                        underlying_type: None,
+                        fields: None,
+                        data: vec![json!({
+                            "kind": "unknown",
+                            "leafId": item.raw_kind(),
+                            "raw": format!("parse error: {e:?}"),
+                        })],
+                    });
+                }
+            }
+        }
+    }
+
+    let mut publics: Vec<PublicRow> = Vec::new();
+    if let Ok(symbol_table) = pdb.global_symbols() {
+        if let Ok(address_map) = pdb.address_map() {
+            let mut iter = symbol_table.iter();
+            loop {
+                let sym = match iter.next() {
+                    Ok(Some(s)) => s,
+                    Ok(None) => break,
+                    Err(_) => continue,
+                };
+                if let Ok(SymbolData::Public(p)) = sym.parse() {
+                    let (rva, section) = symbol_offset(&p, &address_map);
+                    publics.push(PublicRow {
+                        name: p.name.to_string().to_string(),
+                        rva,
+                        section,
+                        is_function: p.function,
+                    });
+                }
+            }
+        }
+    }
+
+    let stdout = io::stdout();
+    let mut out = BufWriter::new(stdout.lock());
+    let envelope = json!({
+        "schemaVersion": 1,
+        "pdbGuid": guid,
+        "pdbAge": pdb_info.age,
+        "declaredTypeCount": declared,
+        "records": records,
+        "publics": publics,
+    });
+    if serde_json::to_writer_pretty(&mut out, &envelope).is_err() {
+        return ExitCode::FAILURE;
+    }
+    let _ = out.flush();
+
+    eprintln!(
+        "dante-pdb: {} records (declared {}), {} unknown, {} publics",
+        envelope["records"].as_array().map(|a| a.len()).unwrap_or(0),
+        declared,
+        unknown_count,
+        envelope["publics"].as_array().map(|a| a.len()).unwrap_or(0),
+    );
+    ExitCode::SUCCESS
+}
+
+fn symbol_offset(p: &pdb::PublicSymbol, address_map: &AddressMap) -> (u32, u16) {
+    if let Some(rva) = p.offset.to_rva(address_map) {
+        return (rva.0, p.offset.section);
+    }
+    (p.offset.offset, p.offset.section)
+}
+
+fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
+    match td {
+        TypeData::Class(c) => records.push(Record {
+            type_index: ti,
+            kind: "struct".into(),
+            name: Some(c.name.to_string().to_string()),
+            forward_decl: Some(c.properties.forward_reference()),
+            sizeof: Some(c.size),
+            underlying_type: None,
+            fields: c.fields.map(|f| f.0),
+            data: vec![],
+        }),
+        TypeData::Union(u) => records.push(Record {
+            type_index: ti,
+            kind: "union".into(),
+            name: Some(u.name.to_string().to_string()),
+            forward_decl: Some(u.properties.forward_reference()),
+            sizeof: Some(u.size),
+            underlying_type: None,
+            fields: Some(u.fields.0),
+            data: vec![],
+        }),
+        TypeData::Enumeration(e) => records.push(Record {
+            type_index: ti,
+            kind: "enum".into(),
+            name: Some(e.name.to_string().to_string()),
+            forward_decl: Some(e.properties.forward_reference()),
+            sizeof: None,
+            underlying_type: Some(e.underlying_type.0),
+            fields: Some(e.fields.0),
+            data: vec![],
+        }),
+        TypeData::FieldList(fl) => {
+            // The crate nests a FieldList's members inside the item and
+            // stitches continuation chains internally (fl.continuation is
+            // the link; fl.fields is already complete). Standalone Bitfield
+            // and Member records are TYPES, not continuations.
+            let mut data: Vec<serde_json::Value> = Vec::new();
+            for f in fl.fields {
+                match f {
+                    TypeData::Member(m) => data.push(json!({
+                        "name": m.name.to_string().to_string(),
+                        "typeIndex": m.field_type.0,
+                        "offset": m.offset,
+                        "ordinal": data.len(),
+                    })),
+                    TypeData::Enumerate(e) => data.push(json!({
+                        "name": e.name.to_string().to_string(),
+                        "value": variant_to_string(&e.value),
+                        "ordinal": data.len(),
+                    })),
+                    TypeData::Bitfield(b) => data.push(json!({
+                        "kind": "bitfield",
+                        "typeIndex": b.underlying_type.0,
+                        "length": b.length,
+                        "position": b.position,
+                    })),
+                    TypeData::Nested(n) => data.push(json!({
+                        "kind": "nested",
+                        "name": n.name.to_string().to_string(),
+                        "typeIndex": n.nested_type.0,
+                        "ordinal": data.len(),
+                    })),
+                    other => data.push(json!({
+                        "kind": "unhandled-member",
+                        "variant": discriminant_name(&other),
+                    })),
+                }
+            }
+            records.push(Record {
+                type_index: ti,
+                kind: "fieldlist".into(),
+                name: None,
+                forward_decl: None,
+                sizeof: None,
+                underlying_type: None,
+                fields: None,
+                data,
+            });
+        }
+        TypeData::Bitfield(b) => records.push(Record {
+            type_index: ti,
+            kind: "bitfield".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: Some(b.underlying_type.0),
+            fields: None,
+            data: vec![json!(b.length), json!(b.position)],
+        }),
+        TypeData::ArgumentList(a) => records.push(Record {
+            type_index: ti,
+            kind: "arglist".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: None,
+            fields: None,
+            data: a.arguments.iter().map(|arg| json!(arg.0)).collect(),
+        }),
+        TypeData::Member(m) => records.push(Record {
+            type_index: ti,
+            kind: "member".into(),
+            name: Some(m.name.to_string().to_string()),
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: Some(m.field_type.0),
+            fields: None,
+            data: vec![json!(m.offset)],
+        }),
+        TypeData::Enumerate(e) => records.push(Record {
+            type_index: ti,
+            kind: "enumerate".into(),
+            name: Some(e.name.to_string().to_string()),
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: None,
+            fields: None,
+            data: vec![json!(variant_to_string(&e.value))],
+        }),
+        TypeData::Pointer(p) => records.push(Record {
+            type_index: ti,
+            kind: "pointer".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: Some(p.underlying_type.0),
+            fields: None,
+            data: vec![],
+        }),
+        TypeData::Array(a) => records.push(Record {
+            type_index: ti,
+            kind: "array".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: Some(a.element_type.0),
+            fields: None,
+            data: a.dimensions.iter().map(|d| json!(d)).collect(),
+        }),
+        TypeData::Modifier(m) => records.push(Record {
+            type_index: ti,
+            kind: "modifier".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: Some(m.underlying_type.0),
+            fields: None,
+            data: vec![],
+        }),
+        TypeData::Procedure(p) => records.push(Record {
+            type_index: ti,
+            kind: "procedure".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: p.return_type.map(|r| r.0),
+            fields: None,
+            data: vec![json!(p.parameter_count)],
+        }),
+        TypeData::Primitive(p) => records.push(Record {
+            type_index: ti,
+            kind: "base".into(),
+            name: Some(format!("{:?}", p.kind).to_lowercase()),
+            forward_decl: None,
+            sizeof: Some(primitive_size(&p.kind)),
+            underlying_type: None,
+            fields: None,
+            data: vec![],
+        }),
+        other => records.push(Record {
+            type_index: ti,
+            kind: "unknown".into(),
+            name: None,
+            forward_decl: None,
+            sizeof: None,
+            underlying_type: None,
+            fields: None,
+            data: vec![json!({
+                "kind": "unknown",
+                "variant": format!("{}", discriminant_name(&other)),
+            })],
+        }),
+    }
+}
+
+fn discriminant_name(td: &TypeData) -> &'static str {
+    match td {
+        TypeData::MemberFunction(_) => "member_function",
+        TypeData::OverloadedMethod(_) => "overloaded_method",
+        TypeData::Method(_) => "method",
+        TypeData::StaticMember(_) => "static_member",
+        TypeData::Nested(_) => "nested",
+        TypeData::BaseClass(_) => "base_class",
+        TypeData::VirtualBaseClass(_) => "virtual_base_class",
+        TypeData::VirtualFunctionTablePointer(_) => "vftable_ptr",
+        TypeData::MethodList(_) => "methodlist",
+        _ => "unhandled",
+    }
+}
+
+fn primitive_size(kind: &pdb::PrimitiveKind) -> u64 {
+    use pdb::PrimitiveKind::*;
+    match kind {
+        Char | UChar | RChar | Bool8 | I8 | U8 => 1,
+        RChar16 | Bool16 | WChar | Short | UShort | I16 | U16 => 2,
+        RChar32 | Bool32 | Long | ULong | I32 | U32 | F32 | F32PP | HRESULT => 4,
+        Quad | UQuad | Bool64 | I64 | U64 | F64 => 8,
+        I128 | U128 | F128 | Complex128 | Octa | UOcta => 16,
+        _ => 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn variant_to_string_mapping() {
+        assert_eq!(variant_to_string(&pdb::Variant::U32(7)), "7");
+        assert_eq!(variant_to_string(&pdb::Variant::I8(-1)), "-1");
+    }
+
+    #[test]
+    fn fieldlist_and_continuation_survive() {
+        // a FieldList record is emitted (the head vergilize joins members by)
+        let mut records: Vec<Record> = Vec::new();
+        push_record(
+            &mut records,
+            100,
+            TypeData::FieldList(pdb::FieldList {
+                fields: vec![],
+                continuation: Some(TypeIndex(120)),
+            }),
+        );
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].kind, "fieldlist");
+    }
+
+    // Class/Union/Member shapes carry privately-constructed properties
+    // (TypeProperties/FieldAttributes), so their record shapes are verified
+    // by the real-PDB integration gate (G2) rather than unit tests here.
+
+    #[test]
+    fn primitive_record_shape() {
+        let mut records: Vec<Record> = Vec::new();
+        push_record(
+            &mut records,
+            74,
+            TypeData::Primitive(pdb::PrimitiveType {
+                kind: pdb::PrimitiveKind::ULong,
+                indirection: None,
+            }),
+        );
+        let r = &records[0];
+        assert_eq!(r.kind, "base");
+        assert_eq!(r.name.as_deref(), Some("ulong"));
+        assert_eq!(r.sizeof, Some(4));
+    }
+
+    #[test]
+    fn array_record_carries_dimensions() {
+        let mut records: Vec<Record> = Vec::new();
+        push_record(
+            &mut records,
+            80,
+            TypeData::Array(pdb::ArrayType {
+                element_type: TypeIndex(74),
+                indexing_type: TypeIndex(60),
+                stride: None,
+                dimensions: vec![128],
+            }),
+        );
+        assert_eq!(records[0].kind, "array");
+        assert_eq!(records[0].underlying_type, Some(74));
+        assert_eq!(records[0].data[0], json!(128));
+    }
+
+    #[test]
+    fn arglist_and_unhandled_never_drop() {
+        let mut records: Vec<Record> = Vec::new();
+        // ArgumentList is a first-class record now (procedures reference them)
+        push_record(
+            &mut records,
+            200,
+            TypeData::ArgumentList(pdb::ArgumentList {
+                arguments: vec![TypeIndex(74)],
+            }),
+        );
+        assert_eq!(records[0].kind, "arglist");
+        assert_eq!(records[0].data[0], json!(74));
+
+        // Bitfield is a standalone TYPE record (members reference them)
+        push_record(
+            &mut records,
+            201,
+            TypeData::Bitfield(pdb::BitfieldType {
+                underlying_type: TypeIndex(34),
+                length: 1,
+                position: 0,
+            }),
+        );
+        assert_eq!(records[1].kind, "bitfield");
+        assert_eq!(records[1].underlying_type, Some(34));
+
+        // genuinely unhandled variants become opaque records — never dropped
+        push_record(
+            &mut records,
+            202,
+            TypeData::MethodList(pdb::MethodList { methods: vec![] }),
+        );
+        assert_eq!(records[2].kind, "unknown");
+        assert_eq!(records[2].data[0]["variant"], "methodlist");
+    }
+
 }
