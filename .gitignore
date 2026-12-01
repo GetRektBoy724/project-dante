@@ -2,7 +2,10 @@ node_modules/
 dist/
 target/
 *.pdb
-*.exe
+# PE/PDB downloads (working-tree litter from probes) — scoped to avoid
+# matching the store's ntoskrnl.exe DIRECTORY component
+/*.exe
+/*.pdb
 # PDB cache + spike artifacts: local-only (GBs of PEs/PDBs, measurement output)
 data/pdb-cache/
 data/size-spike/
