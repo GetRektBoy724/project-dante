@@ -10,7 +10,7 @@ binding = "ASSETS"
 
 [[kv_namespaces]]
 binding = "INDEX"
-id = "REPLACE_WITH_KV_ID"
+id = "f5263425367f485cba54f98ee3e1323a"
 
 [[r2_buckets]]
 binding = "DUMPS"

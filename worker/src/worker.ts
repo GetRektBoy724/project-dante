@@ -109,7 +109,7 @@ async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskr
   const key = `${binary}/${arch}/${version}`;
   const hit = dumpCache.get(key);
   if (hit) return hit;
-  const obj = await env.DUMPS.get(`dumps/${key}.json.br`);
+  const obj = await env.DUMPS.get(`dumps/${key}.json`);
   if (!obj) return null;
   const bytes = new Uint8Array(await obj.arrayBuffer());
   // R2 serves the bundle bytes as-stored (brotli); decompress in-worker
