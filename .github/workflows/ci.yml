@@ -156,6 +156,23 @@ jobs:
           LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
           pnpm --filter @dante/ingestion exec tsx scripts/ingest.ts --limit "$LIMIT"
 
+      # R2/KV mirror: re-push the corpus so the API serves the new builds
+      # (needs CLOUDFLARE_API_TOKEN; skipped without it)
+      - name: Mirror corpus to R2/KV
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # Site: redeploy the static site with the fresh corpus bundled in
+      # (Pages direct-upload via wrangler; CLOUDFLARE_API_TOKEN as a repo
+      # secret once you add it — until then, deploy locally after ingests)
+      - name: Deploy site
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm --filter @dante/site exec node scripts/deploy.mjs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
       # New builds are committed as artifacts by the automation identity:
       # CI commits marked as CI, distinct from human commits.
       - name: Commit new corpus
