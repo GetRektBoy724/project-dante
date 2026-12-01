@@ -4,7 +4,7 @@ export type { DumpDocument, BuildMeta };
 import { vergilize } from "../vergilize/vergilize.js";
 import { flattenAll, type FlatType } from "../flatten/flatten.js";
 import { renderType } from "../render/render.js";
-import { FORMAT_VERSION } from "@dante/shared";
+import { FORMAT_VERSION, RENDERER_VERSION, isPrimitiveIndex, primitiveRecord } from "@dante/shared";
 
 /**
  * Produces the complete dump document for one build: the Vergilius-compatible
@@ -36,6 +36,50 @@ export function familyOf(buildnumber: string): { family: string; osname: string 
   if (ubr >= 10586) return { family: "Windows 10", osname: "1511" };
   if (ubr >= 10240) return { family: "Windows 10", osname: "1507" };
   return { family: "Windows 10", osname: `build ${ubr}` };
+}
+
+
+/**
+ * Every primitive index referenced anywhere in the dump: member type ids,
+ * underlying types, array elements, and flattened field rows.
+ */
+function referencedPrimitives(
+  envelope: PdbEnvelope,
+  types: Array<{ data: Array<{ id: number }> }>,
+): number[] {
+  const found = new Set<number>();
+  const note = (ti: number | null | undefined): void => {
+    if (ti != null && isPrimitiveIndex(ti)) found.add(ti);
+  };
+  for (const r of envelope.records) {
+    note(r.underlying_type);
+    if (r.kind === "fieldlist") {
+      for (const row of r.data as Array<{ typeIndex?: number; kind?: string }>) {
+        note(row.typeIndex);
+      }
+    }
+  }
+  for (const t of types) for (const f of t.data) note(f.id);
+  return [...found];
+}
+
+/**
+ * Hash of a dump's SEMANTIC content (types, symbols, provenance) excluding
+ * the renderer version. Two dumps with equal semantic hashes differ only in
+ * derived text (cSource) — safe to re-render in place.
+ */
+export function semanticHashOf(doc: DumpDocument): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        t: doc.types.map((t) => [t.name, t.kind, t.sizeof, t.data]),
+        s: doc.symbols.map((s) => [s.name, s.rva, s.section]),
+        g: doc.pdbGuid,
+        a: doc.pdbAge,
+        v: doc.format,
+      }),
+    )
+    .digest("hex");
 }
 
 export function buildDumpDocument(
@@ -73,14 +117,30 @@ export function buildDumpDocument(
     typeTable[String(r.typeIndex)] = row;
   }
 
-  const canon = JSON.stringify({
+  // Primitives (TPI indexes < 0x1000) are not stream records, so without
+  // this every consumer resolving a member id (site field table, API
+  // clients) hits a hole. Emit only the ones actually referenced.
+  for (const ti of referencedPrimitives(envelope, types)) {
+    const prim = primitiveRecord(ti);
+    if (!prim) continue;
+    if (prim.kind === "pointer") {
+      typeTable[String(ti)] = { k: "pointer", u: prim.underlying_type, s: 8 };
+    } else {
+      typeTable[String(ti)] = { k: "base", n: prim.name, s: prim.sizeof };
+    }
+  }
+
+  const semantic = {
     t: types.map((t) => [t.name, t.kind, t.sizeof, t.data]),
     s: symbols.map((s) => [s.name, s.rva, s.section]),
     g: envelope.pdbGuid,
     a: envelope.pdbAge,
     v: envelope.schemaVersion,
-  });
-  const buildHash = createHash("sha256").update(canon).digest("hex");
+  };
+  const buildHash = createHash("sha256")
+    .update(JSON.stringify({ ...semantic, rv: RENDERER_VERSION }))
+    .digest("hex");
+
 
   const { family, osname } = familyOf(build.buildnumber);
 

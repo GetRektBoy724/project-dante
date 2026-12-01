@@ -8,6 +8,15 @@ import { z } from "zod";
 
 export const FORMAT_VERSION = 1;
 
+/**
+ * Renderer semantics version, mixed into buildHash: cSource is not part of
+ * the canonical hash payload (it is derived), so without this a renderer
+ * change would leave stale rendered text published under an unchanged
+ * buildHash and the store would skip republishing. Bump on every renderer
+ * semantics change (primitives, bitfield grouping, …).
+ */
+export const RENDERER_VERSION = 2;
+
 export const Kind = z.enum([
   "struct",
   "union",

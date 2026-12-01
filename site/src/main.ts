@@ -7,7 +7,7 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
-import { DumpAdapter, diff, type ChangeKind } from "@dante/shared";
+import { DumpAdapter, diff, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
 
 const app = document.getElementById("app")!;
@@ -123,8 +123,17 @@ async function viewType(name: string, version: string): Promise<void> {
   }
   const otherVersions = INDEX!.builds.map((b) => b.buildnumber).filter((v) => v !== version);
   const fields = t.data
-    .map((f: DumpType["data"][number]) => `<tr><td class="n">${f.name}</td><td>0x${f.offset.toString(16)}</td>
-      <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>t${f.id}</td></tr>`)
+    .map((f: DumpType["data"][number]) => {
+      const typeName = typeDisplayName(f.id, doc.typeTable);
+      const linkName = aggregateName(f.id, doc.typeTable);
+      const typeCell = typeName == null
+        ? `t${f.id}`
+        : linkName
+          ? `<a href="#/type/${encodeURIComponent(linkName)}/${version}">${escapeHtml(typeName)}</a>`
+          : escapeHtml(typeName);
+      return `<tr><td class="n">${escapeHtml(f.name)}</td><td>0x${f.offset.toString(16)}</td>
+      <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>${typeCell}</td></tr>`;
+    })
     .join("");
   app.innerHTML = `
     <h2>${t.name} <span class="muted">· ${version} · 0x${t.sizeof.toString(16)} bytes</span></h2>
@@ -135,7 +144,7 @@ async function viewType(name: string, version: string): Promise<void> {
       </select>
       <button id="go" type="button">diff</button>
     </div>
-    <pre>${escapeHtml(t.cSource)}</pre>
+    <pre>${linkifyTypes(t.cSource, doc.typeTable, version)}</pre>
     <h3>fields (${t.data.length})</h3>
     <table><tr><th>name</th><th>offset</th><th>bits</th><th>type</th></tr>${fields}</table>`;
   document.getElementById("go")!.addEventListener("click", () => {
@@ -204,6 +213,23 @@ async function viewDiff(): Promise<void> {
     void typeName;
   };
   draw(params.get("type") ?? "_KPRCB");
+}
+
+/**
+ * Vergilius renders type references as links inside the C source. Link the
+ * `struct|union|enum NAME` refs that resolve to a page in this build.
+ */
+function linkifyTypes(cSource: string, table: Record<string, { k: string; n?: string }>, version: string): string {
+  const known = new Set<string>();
+  for (const row of Object.values(table)) {
+    if ((row.k === "struct" || row.k === "union" || row.k === "enum") && row.n) known.add(row.n);
+  }
+  const escaped = escapeHtml(cSource);
+  return escaped.replace(/\b(struct|union|enum) ([A-Za-z_]\w*)/g, (whole, kw: string, name: string) =>
+    known.has(name)
+      ? `${kw} <a href="#/type/${encodeURIComponent(name)}/${version}">${name}</a>`
+      : whole,
+  );
 }
 
 function escapeHtml(s: string): string {

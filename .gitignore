@@ -15,3 +15,4 @@ api-dump/
 # site build artifact: copy-store.mjs regenerates from data/store on every build
 site/public/store/
 .omo/
+backfill.log

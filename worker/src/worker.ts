@@ -15,6 +15,8 @@
  * (the demo origins + localhost) — never `*` even for read-only data.
  */
 
+import { typeDisplayName } from "@dante/shared";
+
 export interface Env {
   INDEX: KVNamespace;
   DUMPS: R2Bucket;
@@ -177,8 +179,14 @@ export default {
         if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
         const t = doc.types.find((x) => x.name === typeName);
         if (!t) return problem(404, "Not found", `type ${typeName} not in ${version}`, origin);
+        // rows carry raw type ids; resolve them so API clients get the
+        // same type names the site shows (primitives included)
+        const fields = t.data.map((f) => ({
+          ...f,
+          type: typeDisplayName(f.id, doc.typeTable),
+        }));
         return json(
-          { ...t, build: version, buildHash: doc.buildHash },
+          { ...t, fields, build: version, buildHash: doc.buildHash },
           200, origin, IMMUTABLE_CACHE,
         );
       }

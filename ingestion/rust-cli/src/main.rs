@@ -26,6 +26,10 @@ struct Record {
     underlying_type: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     fields: Option<u32>,
+    #[serde(rename = "isConst", skip_serializing_if = "Option::is_none")]
+    is_const: Option<bool>,
+    #[serde(rename = "isVolatile", skip_serializing_if = "Option::is_none")]
+    is_volatile: Option<bool>,
     /// Member rows (fieldlists of struct/union/enum).
     #[serde(skip_serializing_if = "Vec::is_empty", default)]
     data: Vec<serde_json::Value>,
@@ -119,6 +123,8 @@ fn main() -> ExitCode {
                             "leafId": 0,
                             "raw": format!("iterator error: {e:?}"),
                         })],
+                        is_const: None,
+                        is_volatile: None,
                     });
                     continue;
                 }
@@ -141,11 +147,15 @@ fn main() -> ExitCode {
                             "leafId": item.raw_kind(),
                             "raw": format!("parse error: {e:?}"),
                         })],
+                        is_const: None,
+                        is_volatile: None,
                     });
                 }
             }
         }
     }
+
+    normalize_array_dimensions(&mut records);
 
     let mut publics: Vec<PublicRow> = Vec::new();
     if let Ok(symbol_table) = pdb.global_symbols() {
@@ -195,6 +205,101 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// CodeView primitive indexes: bits 0-7 kind, bits 8-11 indirection.
+/// Mirrors shared/src/primitives.ts (x64: any indirection is 8 bytes).
+fn primitive_index_size(ti: u32) -> u32 {
+    if ti & 0xf00 != 0 {
+        return 8;
+    }
+    match ti & 0xff {
+        0x03 => 0,
+        0x08 => 4,
+        0x10 | 0x20 | 0x70 | 0x68 | 0x69 | 0x30 => 1,
+        0x71 | 0x7a | 0x11 | 0x21 | 0x72 | 0x73 | 0x46 | 0x31 => 2,
+        0x12 | 0x22 | 0x74 | 0x75 | 0x7b | 0x40 | 0x45 | 0x32 => 4,
+        0x13 | 0x23 | 0x76 | 0x77 | 0x41 | 0x50 | 0x33 => 8,
+        0x14 | 0x24 | 0x78 | 0x79 | 0x43 | 0x51 | 0x53 => 16,
+        0x42 => 10,
+        0x44 => 6,
+        0x52 => 20,
+        _ => 0,
+    }
+}
+
+/// The pdb crate reports LF_ARRAY dimensions as cumulative BYTE sizes
+/// (`float[4][4]` -> [16, 64]). Convert them to element counts so every
+/// consumer (renderer, site, API) reads plain `[4][4]`.
+fn normalize_array_dimensions(records: &mut [Record]) {
+    // element types are frequently FORWARD declarations (sizeof 0); resolve
+    // those through the definition with the same name
+    let by_name: std::collections::HashMap<String, u32> = records
+        .iter()
+        .filter(|r| !r.forward_decl.unwrap_or(false) && r.sizeof.unwrap_or(0) > 0)
+        .filter_map(|r| r.name.clone().map(|n| (n, r.sizeof.unwrap_or(0) as u32)))
+        .collect();
+
+    let sizes: std::collections::HashMap<u32, u32> = records
+        .iter()
+        .map(|r| {
+            let direct = record_size(records, r);
+            if direct > 0 {
+                (r.type_index, direct)
+            } else {
+                let via_name = r
+                    .name
+                    .as_ref()
+                    .and_then(|n| by_name.get(n).copied())
+                    .unwrap_or(0);
+                (r.type_index, via_name)
+            }
+        })
+        .collect();
+
+    for r in records.iter_mut() {
+        if r.kind != "array" {
+            continue;
+        }
+        let el = r.underlying_type.unwrap_or(0);
+        let el_size = if el > 0 && el < 0x1000 {
+            primitive_index_size(el)
+        } else {
+            *sizes.get(&el).unwrap_or(&0)
+        };
+        if el_size == 0 {
+            continue;
+        }
+        let bytes: Vec<u64> = r.data.iter().filter_map(|d| d.as_u64()).collect();
+        if bytes.is_empty() {
+            continue;
+        }
+        let mut counts: Vec<u64> = Vec::with_capacity(bytes.len());
+        let mut prev = el_size as u64;
+        for b in bytes.iter() {
+            counts.push(b / prev);
+            prev = *b;
+        }
+        r.data = counts.into_iter().map(|c| json!(c)).collect();
+    }
+}
+
+fn record_size(records: &[Record], r: &Record) -> u32 {
+    match r.kind.as_str() {
+        "pointer" => 8,
+        "array" => r
+            .underlying_type
+            .and_then(|el| records.iter().find(|x| x.type_index == el))
+            .map(|el| record_size(records, el))
+            .unwrap_or(0),
+        "base" => r.sizeof.unwrap_or(0) as u32,
+        "modifier" => r
+            .underlying_type
+            .and_then(|u| records.iter().find(|x| x.type_index == u))
+            .map(|u| record_size(records, u))
+            .unwrap_or(0),
+        _ => r.sizeof.unwrap_or(0) as u32,
+    }
+}
+
 fn symbol_offset(p: &pdb::PublicSymbol, address_map: &AddressMap) -> (u32, u16) {
     if let Some(rva) = p.offset.to_rva(address_map) {
         return (rva.0, p.offset.section);
@@ -212,6 +317,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: Some(c.size),
             underlying_type: None,
             fields: c.fields.map(|f| f.0),
+            is_const: None,
+            is_volatile: None,
             data: vec![],
         }),
         TypeData::Union(u) => records.push(Record {
@@ -222,6 +329,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: Some(u.size),
             underlying_type: None,
             fields: Some(u.fields.0),
+            is_const: None,
+            is_volatile: None,
             data: vec![],
         }),
         TypeData::Enumeration(e) => records.push(Record {
@@ -232,6 +341,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: Some(e.underlying_type.0),
             fields: Some(e.fields.0),
+            is_const: None,
+            is_volatile: None,
             data: vec![],
         }),
         TypeData::FieldList(fl) => {
@@ -280,6 +391,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
                 underlying_type: None,
                 fields: None,
                 data,
+                is_const: None,
+                is_volatile: None,
             });
         }
         TypeData::Bitfield(b) => records.push(Record {
@@ -290,6 +403,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: Some(b.underlying_type.0),
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![json!(b.length), json!(b.position)],
         }),
         TypeData::ArgumentList(a) => records.push(Record {
@@ -300,6 +415,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: None,
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: a.arguments.iter().map(|arg| json!(arg.0)).collect(),
         }),
         TypeData::Member(m) => records.push(Record {
@@ -310,6 +427,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: Some(m.field_type.0),
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![json!(m.offset)],
         }),
         TypeData::Enumerate(e) => records.push(Record {
@@ -320,6 +439,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: None,
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![json!(variant_to_string(&e.value))],
         }),
         TypeData::Pointer(p) => records.push(Record {
@@ -330,6 +451,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: Some(p.underlying_type.0),
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![],
         }),
         TypeData::Array(a) => records.push(Record {
@@ -340,6 +463,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: Some(a.element_type.0),
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: a.dimensions.iter().map(|d| json!(d)).collect(),
         }),
         TypeData::Modifier(m) => records.push(Record {
@@ -351,6 +476,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             underlying_type: Some(m.underlying_type.0),
             fields: None,
             data: vec![],
+            is_const: Some(m.constant),
+            is_volatile: Some(m.volatile),
         }),
         TypeData::Procedure(p) => records.push(Record {
             type_index: ti,
@@ -360,7 +487,9 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: p.return_type.map(|r| r.0),
             fields: None,
-            data: vec![json!(p.parameter_count)],
+            is_const: None,
+            is_volatile: None,
+            data: vec![json!(p.argument_list.0), json!(p.parameter_count)],
         }),
         TypeData::Primitive(p) => records.push(Record {
             type_index: ti,
@@ -370,6 +499,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: Some(primitive_size(&p.kind)),
             underlying_type: None,
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![],
         }),
         other => records.push(Record {
@@ -380,6 +511,8 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             sizeof: None,
             underlying_type: None,
             fields: None,
+            is_const: None,
+            is_volatile: None,
             data: vec![json!({
                 "kind": "unknown",
                 "variant": discriminant_name(&other),

@@ -1,3 +1,4 @@
+import { forceIpv4IfRequested } from "../../ingestion/src/net/ipv4.js";
 import { readFileSync, readdirSync, writeFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execSync } from "node:child_process";

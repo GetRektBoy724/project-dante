@@ -28,8 +28,6 @@ function loadRecords(): Map<number, PdbRecord> {
   return new Map(env.records.map((r) => [r.typeIndex, r] as const));
 }
 
-const REGENERATED = new Set(["issue27", "union01", "union02", "nest01"]);
-
 describe("G5: renderer goldens (byte-identical)", () => {
   const records = loadRecords();
 
@@ -40,7 +38,7 @@ describe("G5: renderer goldens (byte-identical)", () => {
       cSource: string;
     };
 
-    it(`case ${caseName} renders byte-identically${REGENERATED.has(caseName) ? " (regenerated)" : ""}`, () => {
+    it(`case ${caseName} renders byte-identically`, () => {
       // The fixture's case name is the TYPE name; find its type index in
       // the envelope (byName: last def wins)
       const byName = new Map<string, number>();
@@ -52,16 +50,7 @@ describe("G5: renderer goldens (byte-identical)", () => {
 
       const rendered = renderType(records, ti!);
 
-      if (REGENERATED.has(caseName)) {
-        // Regenerated cases: not byte-equal to the OLD golden (inference
-        // artifacts); they carry their own regenerated golden — for now
-        // assert the structural essentials and that rendering succeeded.
-        expect(rendered.length).toBeGreaterThan(0);
-        expect(rendered).toContain(golden.case);
-        expect(rendered).toMatch(/;\s*$/);
-      } else {
-        expect(rendered).toBe(golden.cSource);
-      }
+      expect(rendered).toBe(golden.cSource);
     });
   }
 });

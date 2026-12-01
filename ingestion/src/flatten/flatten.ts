@@ -116,6 +116,8 @@ export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] 
     if (!AGGREGATE_KINDS.has(r.kind) || r.forwardDecl) continue;
     const node = db.nodes.get(r.typeIndex);
     if (!node || node.name == null) continue;
+    // compiler-generated anonymous types are not published types
+    if (node.name.startsWith("<")) continue;
     if (db.byName.get(node.name) !== r.typeIndex) continue; // canonical only
     out.push(flattenNode(db, envelope, node));
   }

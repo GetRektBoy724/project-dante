@@ -5,8 +5,11 @@ import { SymsrvClient, peUrl, pdbUrl } from "../src/symsrv/symsrv.js";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
+import { RENDER_ARTIFACTS } from "@dante/shared";
 import { buildDumpDocument } from "../src/storage/dump.js";
 import { BundleStore } from "../src/storage/store.js";
+import { RENDERER_VERSION } from "@dante/shared";
+import { forceIpv4IfRequested } from "../src/net/ipv4.js";
 import type { PdbEnvelope } from "@dante/shared";
 
 /**
@@ -22,6 +25,7 @@ import type { PdbEnvelope } from "@dante/shared";
  * Usage: npx tsx scripts/ingest.ts [--limit N] [--from VERSION]
  *        --limit  ingest at most N new builds (default 2)
  *        --from   start from this version (default: newest)
+ *        --rerender  re-derive builds already in the store (no downloads)
  */
 
 const CLI = join(import.meta.dirname, "..", "rust-cli", "target", "release", "dante-pdb");
@@ -34,11 +38,12 @@ const BINARY = "ntoskrnl.exe";
 
 interface IngestResult {
   version: string;
-  action: "published" | "skipped" | "failed";
+  action: "published" | "skipped" | "republished" | "failed";
   detail?: string;
 }
 
 async function main(): Promise<void> {
+  forceIpv4IfRequested();
   const args = process.argv.slice(2);
   const limit = Number(args[args.indexOf("--limit") + 1] ?? 2);
   const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
@@ -81,6 +86,13 @@ async function main(): Promise<void> {
   // 2. Process builds until `limit` NEW dumps published
   const store = new BundleStore(STORE);
   const client = new SymsrvClient();
+
+  // --rerender: re-derive existing builds only (no new downloads); used to
+  // republish cSource after a renderer change
+  if (args.includes("--rerender")) {
+    const known = new Set(store.list()?.builds.map((b) => b.buildnumber) ?? []);
+    ordered = ordered.filter((b) => known.has(b.version.split(" ")[0]!));
+  }
   const results: IngestResult[] = [];
   let published = 0;
 
@@ -90,7 +102,8 @@ async function main(): Promise<void> {
     const version = build.version.split(" ")[0]!;
     // dedupe: already in the store with this exact version?
     const existingHash = store.hashOf(BINARY, "x64", version);
-    if (existingHash) {
+    const storedRv = store.rendererVersionOf(BINARY, "x64", version);
+    if (existingHash && storedRv === RENDERER_VERSION) {
       results.push({ version, action: "skipped", detail: "already published" });
       continue;
     }
@@ -144,21 +157,38 @@ async function main(): Promise<void> {
         continue;
       }
 
-      // dump + publish (append-only)
+      // standing alarm 4: rendered C must be clean — an unresolved type,
+      // an unsubstituted field placeholder, or an unparsed bitfield means
+      // the renderer lost a real-PDB shape (the bug class G6 guards)
       const doc = buildDumpDocument(envelope, {
         binary: BINARY,
         family: "", osname: "",
         buildnumber: version, arch: "x64",
         timestamp: build.peTimestamp,
       });
+      const dirty = doc.types
+        .map((t) => {
+          const hit = RENDER_ARTIFACTS.find((a) => t.cSource.includes(a));
+          return hit ? `${t.name}: ${hit}` : null;
+        })
+        .filter((x): x is string => x != null);
+      if (dirty.length > 0) {
+        results.push({
+          version, action: "failed",
+          detail: `STANDING ALARM: ${dirty.length} types render with artifacts (${dirty.slice(0, 3).join(", ")}) — refusing to ingest`,
+        });
+        continue;
+      }
+
+      // dump + publish (append-only)
       const { action } = store.publish(doc);
       results.push({
         version, action,
-        detail: action === "published"
-          ? `${doc.types.length} types, ${doc.symbols.length} symbols, hash ${doc.buildHash.slice(0, 12)}`
-          : "hash match — idempotent skip",
+        detail: action === "skipped"
+          ? "hash match — idempotent skip"
+          : `${doc.types.length} types, ${doc.symbols.length} symbols, hash ${doc.buildHash.slice(0, 12)}`,
       });
-      if (action === "published") published++;
+      if (action !== "skipped") published++;
       console.log(`[ingest] ${version}: ${action} — ${results[results.length - 1]!.detail}`);
     } catch (e) {
       results.push({ version, action: "failed", detail: (e as Error).message.slice(0, 200) });
@@ -168,6 +198,7 @@ async function main(): Promise<void> {
 
   const stats = store.stats();
   console.log(`\n[ingest] done: ${results.filter((r) => r.action === "published").length} published, ` +
+    `${results.filter((r) => r.action === "republished").length} republished, ` +
     `${results.filter((r) => r.action === "skipped").length} skipped, ` +
     `${results.filter((r) => r.action === "failed").length} failed`);
   console.log(`[ingest] store: ${stats.bundles} bundles, ${(stats.totalBytes / 1e6).toFixed(1)}MB`);

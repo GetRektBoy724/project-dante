@@ -114,12 +114,24 @@ describe("BundleStore (append-only)", () => {
     rmSync(d, { recursive: true, force: true });
   });
 
-  it("rewriting an existing build is a HARD ERROR", () => {
+  it("re-deriving the same binary replaces the bundle (renderer fix)", () => {
     const d = dir();
     const store = new BundleStore(d);
     store.publish(doc("10.0.26100.1"));
-    // same buildnumber, different content (member moved)
-    expect(() => store.publish(doc("10.0.26100.1", GUID, 16))).toThrow(AppendOnlyError);
+    // same buildnumber AND same PDB provenance, different derived content
+    const { action } = store.publish(doc("10.0.26100.1", GUID, 16));
+    expect(action).toBe("republished");
+    expect(store.list()!.builds).toHaveLength(1);
+    expect(store.read("ntoskrnl.exe", "x64", "10.0.26100.1").types[0]!.sizeof).toBe(16);
+    rmSync(d, { recursive: true, force: true });
+  });
+
+  it("rewriting an existing build from a DIFFERENT binary is a HARD ERROR", () => {
+    const d = dir();
+    const store = new BundleStore(d);
+    store.publish(doc("10.0.26100.1"));
+    const otherPdb = "11111111-2222-3333-4444-555555555555";
+    expect(() => store.publish(doc("10.0.26100.1", otherPdb, 16))).toThrow(AppendOnlyError);
     rmSync(d, { recursive: true, force: true });
   });
 

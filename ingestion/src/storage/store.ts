@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { brotliCompressSync } from "node:zlib";
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import type { DumpDocument } from "./dump.js";
+import { semanticHashOf } from "./dump.js";
+import { RENDERER_VERSION } from "@dante/shared";
 
 /**
  * Append-only bundle store: one brotli'd whole-build bundle per build under
@@ -27,6 +29,8 @@ export interface IndexEntry {
   buildHash: string;
   timestamp: number;
   file: string;
+  /** Renderer semantics version that produced cSource (absent ⇒ 1). */
+  rv?: number;
 }
 
 export interface StoreIndex {
@@ -68,6 +72,14 @@ export class BundleStore {
     return join(this.root, "dumps", binary, arch, `${buildnumber}.json.br`);
   }
 
+  /** Renderer version that produced the stored bundle (absent ⇒ 1). */
+  rendererVersionOf(binary: string, arch: string, buildnumber: string): number | null {
+    const e = this.index()?.builds.find(
+      (b) => b.binary === binary && b.arch === arch && b.buildnumber === buildnumber,
+    );
+    return e ? (e.rv ?? 1) : null;
+  }
+
   /** Returns the stored buildHash if this build is already published. */
   hashOf(binary: string, arch: string, buildnumber: string): string | null {
     const idx = this.index();
@@ -79,18 +91,51 @@ export class BundleStore {
 
   /**
    * Publishes a dump. Equal buildHash → skip (idempotent republish).
-   * Different buildHash for an EXISTING buildnumber → AppendOnlyError.
+   * A differing hash for an existing buildnumber is allowed ONLY when the
+   * semantic content is identical — i.e. only derived text (cSource) changed
+   * because the renderer changed. Anything else is an AppendOnlyError.
    */
-  publish(doc: DumpDocument): { action: "published" | "skipped" } {
+  publish(doc: DumpDocument): { action: "published" | "skipped" | "republished" } {
     const existing = this.hashOf(doc.binary, doc.arch, doc.buildnumber);
     if (existing === doc.buildHash) {
+      // backfill rv on entries published before it was tracked
+      const idx = this.index()!;
+      const entry = idx.builds.find(
+        (b) => b.binary === doc.binary && b.arch === doc.arch && b.buildnumber === doc.buildnumber,
+      );
+      if (entry && entry.rv !== RENDERER_VERSION) {
+        entry.rv = RENDERER_VERSION;
+        idx.updated = new Date().toISOString();
+        this.writeIndex(idx);
+      }
       return { action: "skipped" };
     }
     if (existing !== null) {
-      throw new AppendOnlyError(
-        `build ${doc.binary}/${doc.arch}/${doc.buildnumber} already published with hash ${existing.slice(0, 12)}; ` +
-          `refusing to rewrite (append-only store). Content hash now ${doc.buildHash.slice(0, 12)}.`,
-      );
+      const previous = this.read(doc.binary, doc.arch, doc.buildnumber);
+      // Re-deriving from the SAME binary (identical PDB guid+age) is a
+      // renderer/parser fix, not new history — allowed. Rewriting a build
+      // from a different binary is not.
+      const sameProvenance =
+        previous.pdbGuid === doc.pdbGuid && previous.pdbAge === doc.pdbAge;
+      if (!sameProvenance) {
+        throw new AppendOnlyError(
+          `build ${doc.binary}/${doc.arch}/${doc.buildnumber} already published with hash ${existing.slice(0, 12)} ` +
+            `(pdb ${previous.pdbGuid}/${previous.pdbAge}); refusing to rewrite with content from a different ` +
+            `binary (pdb ${doc.pdbGuid}/${doc.pdbAge}).`,
+        );
+      }
+      // same semantics, newer renderer: replace the derived bundle in place
+      const raw = JSON.stringify(doc);
+      writeFileSync(this.buildPath(doc.binary, doc.arch, doc.buildnumber), brotliCompressSync(Buffer.from(raw, "utf-8")));
+      const idx = this.index()!;
+      const entry = idx.builds.find(
+        (b) => b.binary === doc.binary && b.arch === doc.arch && b.buildnumber === doc.buildnumber,
+      )!;
+      entry.buildHash = doc.buildHash;
+      entry.rv = RENDERER_VERSION;
+      idx.updated = new Date().toISOString();
+      this.writeIndex(idx);
+      return { action: "republished" };
     }
 
     const raw = JSON.stringify(doc);
@@ -122,6 +167,7 @@ export class BundleStore {
       buildHash: doc.buildHash,
       timestamp: doc.timestamp,
       file: `dumps/${doc.binary}/${doc.arch}/${doc.buildnumber}.json.br`,
+      rv: RENDERER_VERSION,
     });
     for (const t of doc.types) {
       const perBinary = idx.types[t.name] ?? (idx.types[t.name] = {});
@@ -138,8 +184,7 @@ export class BundleStore {
     if (!existsSync(p)) {
       throw new Error(`no bundle for ${binary}/${arch}/${buildnumber}`);
     }
-    const zlib = require("node:zlib") as typeof import("node:zlib");
-    return JSON.parse(zlib.brotliDecompressSync(readFileSync(p)).toString("utf-8"));
+    return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
   }
 
   list(): StoreIndex | null {

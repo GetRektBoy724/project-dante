@@ -17,6 +17,7 @@ export const RecordKind = z.enum([
   "pointer",
   "array",
   "procedure",
+  "arglist",
   "modifier",
   "base",
   "nested",
