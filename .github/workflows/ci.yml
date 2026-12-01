@@ -48,6 +48,14 @@ jobs:
       - name: Unit + gate tests
         run: pnpm --filter @dante/ingestion exec vitest run
 
+      - name: Shared tests
+        run: pnpm --filter @dante/shared exec vitest run
+
+      # site: typecheck + production build (store must exist — the corpus
+      # is committed, so a cold checkout can build the site)
+      - name: Site build
+        run: pnpm --filter @dante/site build
+
       - name: Schema drift check
         run: |
           pnpm --filter @dante/shared exec tsx scripts/export-json-schema.ts

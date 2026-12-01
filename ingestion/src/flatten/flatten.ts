@@ -103,7 +103,12 @@ function flattenField(
 }
 
 /**
- * Produces the full dump types array (all named aggregates in index order).
+ * Produces the full dump types array — ONE entry per type name: the record
+ * vergilize's byName table canonicalized (last definition wins, the linker-
+ * chosen TPI order). The TPI stream carries multiple same-name definitions
+ * across compilation units; emitting them all duplicates names and lets
+ * consumers pick a stale stub. The canonical filter guarantees the types
+ * array and the REF nodes agree on which definition is authoritative.
  */
 export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] {
   const out: FlatType[] = [];
@@ -111,6 +116,7 @@ export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] 
     if (!AGGREGATE_KINDS.has(r.kind) || r.forwardDecl) continue;
     const node = db.nodes.get(r.typeIndex);
     if (!node || node.name == null) continue;
+    if (db.byName.get(node.name) !== r.typeIndex) continue; // canonical only
     out.push(flattenNode(db, envelope, node));
   }
   return out;

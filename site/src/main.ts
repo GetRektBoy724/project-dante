@@ -1,0 +1,214 @@
+/**
+ * Project Dante site — a static, dependency-light SPA. Four views:
+ *   #/                     build list
+ *   #/build/<version>      type list (searchable)
+ *   #/type/<name>          type detail (rendered cSource + fields)
+ *   #/diff                 two-build diff (client-side TypeDiffer)
+ * All data from the bundled store; all diff logic from @dante/shared.
+ */
+import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
+import { DumpAdapter, diff, type ChangeKind } from "@dante/shared";
+import type { DumpType } from "@dante/shared";
+
+const app = document.getElementById("app")!;
+const nav = document.getElementById("nav")!;
+
+let INDEX: StoreIndex | null = null;
+
+// ---------- routing ----------
+
+type Route = { view: "builds" } | { view: "build"; version: string }
+  | { view: "type"; name: string; version: string } | { view: "diff" };
+
+function parseHash(): Route {
+  const h = location.hash.replace(/^#\/?/, "");
+  const parts = h.split("/").filter(Boolean);
+  if (parts[0] === "diff") return { view: "diff" };
+  if (parts[0] === "build" && parts[1]) return { view: "build", version: decodeURIComponent(parts[1]) };
+  if (parts[0] === "type" && parts[1]) {
+    const version = parts[2] ? decodeURIComponent(parts[2]) : INDEX?.builds[0]?.buildnumber ?? "";
+    return { view: "type", name: decodeURIComponent(parts[1]), version };
+  }
+  return { view: "builds" };
+}
+
+function setActiveNav(view: string): void {
+  for (const a of nav.querySelectorAll("a")) {
+    const target = a.getAttribute("href")!.replace(/^#\/?/, "").split("/")[0] || "builds";
+    a.classList.toggle("active", target === view);
+  }
+}
+
+async function render(): Promise<void> {
+  const route = parseHash();
+  if (!INDEX) {
+    INDEX = await loadIndex();
+    const newest = INDEX.builds[0]?.buildnumber ?? "";
+    nav.innerHTML = `
+      <a href="#/">builds</a>
+      <a href="#/build/${newest}">types</a>
+      <a href="#/diff">diff</a>`;
+  }
+  setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
+  try {
+    if (route.view === "builds") await viewBuilds();
+    else if (route.view === "build") await viewBuild(route.version);
+    else if (route.view === "type") await viewType(route.name, route.version);
+    else await viewDiff();
+  } catch (e) {
+    app.innerHTML = `<p class="muted">error: ${(e as Error).message}</p>`;
+  }
+}
+
+// ---------- views ----------
+
+async function viewBuilds(): Promise<void> {
+  const rows = INDEX!.builds
+    .map((b) => `<tr>
+      <td class="n"><a href="#/build/${b.buildnumber}">${b.buildnumber}</a></td>
+      <td>${b.binary}</td><td>${b.arch}</td><td>${b.family} ${b.osname}</td>
+      <td>${b.buildHash.slice(0, 12)}</td></tr>`)
+    .join("");
+  app.innerHTML = `
+    <h2>builds (${INDEX!.builds.length})</h2>
+    <p class="muted">ingested from public PDBs · store updated ${new Date(INDEX!.updated).toUTCString()}</p>
+    <table><tr><th>build</th><th>binary</th><th>arch</th><th>release</th><th>hash</th></tr>${rows}</table>`;
+}
+
+async function viewBuild(version: string): Promise<void> {
+  app.innerHTML = `<p class="loading">loading ${version}…</p>`;
+  const doc = await loadBuild(version);
+  app.innerHTML = `<p class="loading">indexing…</p>`;
+
+  let query = "";
+  const all: DumpType[] = doc.types;
+
+  const draw = (): void => {
+    const q = query.toLowerCase();
+    const rows: string = all
+      .filter((t) => !q || t.name.toLowerCase().includes(q))
+      .slice(0, 400)
+      .map((t: DumpType) => `<tr>
+        <td class="n"><a href="#/type/${t.name}/${version}">${t.name}</a></td>
+        <td><span class="kind kind-${t.kind}">${t.kind}</span></td>
+        <td>0x${t.sizeof.toString(16)}</td></tr>`)
+      .join("");
+    app.innerHTML = `
+      <h2>${version} <span class="muted">· ${all.length} types · ${doc.symbols.length} symbols</span></h2>
+      <div class="controls">
+        <input id="q" type="search" placeholder="filter types…" value="${query.replace(/"/g, "&quot;")}">
+        <span class="muted">${q ? `showing ${Math.min(400, all.filter((t) => t.name.toLowerCase().includes(q)).length)} of ${all.length}` : `showing first 400 of ${all.length}`}</span>
+      </div>
+      <table><tr><th>name</th><th>kind</th><th>sizeof</th></tr>${rows}</table>`;
+    const input = document.getElementById("q") as HTMLInputElement;
+    input.addEventListener("input", () => {
+      query = input.value;
+      const pos = input.selectionStart;
+      draw();
+      const fresh = document.getElementById("q") as HTMLInputElement;
+      fresh.focus();
+      fresh.setSelectionRange(pos, pos);
+    });
+  };
+  draw();
+}
+
+async function viewType(name: string, version: string): Promise<void> {
+  app.innerHTML = `<p class="loading">loading ${name}…</p>`;
+  const doc = await loadBuild(version);
+  const t = doc.types.find((x: DumpType) => x.name === name);
+  if (!t) {
+    app.innerHTML = `<p class="muted">type ${name} not found in ${version}</p>`;
+    return;
+  }
+  const otherVersions = INDEX!.builds.map((b) => b.buildnumber).filter((v) => v !== version);
+  const fields = t.data
+    .map((f: DumpType["data"][number]) => `<tr><td class="n">${f.name}</td><td>0x${f.offset.toString(16)}</td>
+      <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>t${f.id}</td></tr>`)
+    .join("");
+  app.innerHTML = `
+    <h2>${t.name} <span class="muted">· ${version} · 0x${t.sizeof.toString(16)} bytes</span></h2>
+    <div class="controls">
+      <span>diff against:</span>
+      <select id="other">
+        ${otherVersions.map((v) => `<option value="${v}">${v}</option>`).join("")}
+      </select>
+      <button id="go" type="button">diff</button>
+    </div>
+    <pre>${escapeHtml(t.cSource)}</pre>
+    <h3>fields (${t.data.length})</h3>
+    <table><tr><th>name</th><th>offset</th><th>bits</th><th>type</th></tr>${fields}</table>`;
+  document.getElementById("go")!.addEventListener("click", () => {
+    const other = (document.getElementById("other") as HTMLSelectElement).value;
+    location.hash = `#/diff?from=${version}&to=${other}&type=${name}`;
+  });
+}
+
+async function viewDiff(): Promise<void> {
+  const params = new URLSearchParams(location.hash.split("?")[1] ?? "");
+  const builds = INDEX!.builds.map((b) => b.buildnumber);
+  const from = params.get("from") ?? builds[1] ?? builds[0]!;
+  const to = params.get("to") ?? builds[0] ?? builds[1]!;
+
+  app.innerHTML = `<p class="loading">loading ${from} and ${to}…</p>`;
+  const [a, b] = await Promise.all([loadBuild(from), loadBuild(to)]);
+
+  const commonTypes = a.types
+    .map((t: DumpType) => t.name)
+    .filter((n: string) => b.types.some((t: DumpType) => t.name === n))
+    .sort();
+
+  const sel = (id: string, value: string, list: string[]): string =>
+    `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
+
+  const draw = (typeName: string): void => {
+    app.innerHTML = `
+      <h2>diff</h2>
+      <div class="controls">
+        <label>from ${sel("from", from, builds)}</label>
+        <label>to ${sel("to", to, builds)}</label>
+        <label>type <select id="type">${commonTypes.map((n) => `<option value="${n}"${n === typeName ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      </div>
+      <div id="result"></div>`;
+    const run = async (): Promise<void> => {
+      const f = (document.getElementById("from") as HTMLSelectElement).value;
+      const t2 = (document.getElementById("to") as HTMLSelectElement).value;
+      const name = (document.getElementById("type") as HTMLSelectElement).value;
+      const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
+      const ta = new DumpAdapter(da).typeByName(name);
+      const tb = new DumpAdapter(db).typeByName(name);
+      const out = document.getElementById("result")!;
+      if (!ta || !tb) {
+        out.innerHTML = `<p class="muted">${name} missing in ${!ta ? f : t2}</p>`;
+        return;
+      }
+      const changes = diff(ta, tb);
+      if (changes.length === 0) {
+        out.innerHTML = `<h3>${name}: no changes</h3>`;
+        return;
+      }
+      const rows = changes
+        .map((c: { kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }) => `<tr><td><span class="chg chg-${c.kind}">${c.kind}</span></td>
+          <td class="n">${c.path}</td>
+          <td>${c.kind === "MOVED" && c.offsetDelta != null ? `+${c.offsetDelta}` : ""}</td>
+          <td>${c.fromType ? escapeHtml(String(c.fromType)) : ""}</td>
+          <td>${c.toType ? escapeHtml(String(c.toType)) : ""}</td></tr>`)
+        .join("");
+      out.innerHTML = `<h3>${name}: ${changes.length} change(s)</h3>
+        <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>`;
+    };
+    for (const id of ["from", "to", "type"]) {
+      document.getElementById(id)!.addEventListener("change", () => void run());
+    }
+    void run();
+    void typeName;
+  };
+  draw(params.get("type") ?? "_KPRCB");
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+window.addEventListener("hashchange", () => void render());
+void render();

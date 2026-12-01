@@ -9,4 +9,6 @@ data/size-spike/
 # the store and the known-builds registry are COMMITTED: the registry is the
 # winbindex-goes-dark fallback, the store is the corpus
 api-dump/
+# site build artifact: copy-store.mjs regenerates from data/store on every build
+site/public/store/
 .omo/

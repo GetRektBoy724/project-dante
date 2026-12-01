@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { vergilize, resolveType } from "../src/vergilize/vergilize.js";
+import { flattenAll, flattenType } from "../src/flatten/flatten.js";
 import type { PdbEnvelope } from "@dante/shared";
 
 const GUID = "12345678-1234-1234-1234-123456789abc";
@@ -89,6 +90,35 @@ describe("vergilize: bitfield members via standalone types", () => {
     expect(f.bitfieldWidth).toBe(1);
     // the member's resolved type index is the bitfield's UNDERLYING type
     expect(f.typeIndex).toBe(34);
+  });
+});
+
+describe("flattenAll: canonical dedup across same-name defs", () => {
+  it("emits ONE entry per name — the byName-canonical record, not the stub", () => {
+    // two defs of _S: a stub (no fields, sizeof 0) then the real one
+    const records = [
+      { typeIndex: 100, kind: "fieldlist", data: [] },
+      { typeIndex: 101, kind: "fieldlist", data: [
+        { name: "A", typeIndex: 74, offset: 0, ordinal: 0 },
+      ] },
+      { typeIndex: 102, kind: "struct", name: "_S", forwardDecl: false, sizeof: 0, fields: 100, data: [] },
+      { typeIndex: 103, kind: "struct", name: "_S", forwardDecl: false, sizeof: 4, fields: 101, data: [] },
+      { typeIndex: 74, kind: "base", name: "unsigned long", sizeof: 4, data: [] },
+    ];
+    const env = {
+      schemaVersion: 1, pdbGuid: GUID, pdbAge: 1,
+      declaredTypeCount: records.length, records, publics: [],
+    };
+    const db = vergilize(env as never);
+    const all = flattenAll(db, env as never);
+    const s = all.filter((t) => t.name === "_S");
+    expect(s).toHaveLength(1);
+    expect(s[0]!.id).toBe(103); // the LAST def — byName canonical
+    expect(s[0]!.sizeof).toBe(4);
+    expect(s[0]!.data).toHaveLength(1);
+    expect(s[0]!.data[0]!.name).toBe("A");
+    // flattenType resolves through byName: same canonical record
+    expect(flattenType(db, env as never, "_S")!.id).toBe(103);
   });
 });
 

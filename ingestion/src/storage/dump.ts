@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import type { PdbEnvelope } from "@dante/shared";
+import type { PdbEnvelope, DumpDocument, BuildMeta, DumpSymbol } from "@dante/shared";
+export type { DumpDocument, BuildMeta };
 import { vergilize } from "../vergilize/vergilize.js";
 import { flattenAll, type FlatType } from "../flatten/flatten.js";
 import { renderType } from "../render/render.js";
@@ -10,40 +11,6 @@ import { FORMAT_VERSION } from "@dante/shared";
  * types array (flattened rows + rendered C), the symbols array, provenance,
  * and the canonical build hash (equal hash = skip republish).
  */
-
-export interface BuildMeta {
-  /** Source module (ntoskrnl.exe, hal.dll, ...). v1 ingests ntoskrnl.exe
-   *  only, but the dimension exists from day one — a later revision bump
-   *  would be a migration, this is a field. */
-  binary: string;
-  family: string;
-  osname: string;
-  buildnumber: string;
-  arch: "x86" | "x64" | "arm64";
-  timestamp: number;
-}
-
-export interface DumpDocument {
-  format: number;
-  revision: number;
-  binary: string;
-  /** Minimal resolution table for EVERY record typeIndex: kind, name,
-   *  sizeof, underlying_type. Lets the dump-based diff adapter (site,
-   *  worker) run the full TypeDiffer without the envelope — including the
-   *  G-DIFF lesson: resolve members through this table, never compare raw
-   *  TPI indices. */
-  typeTable: Record<string, { k: string; n?: string; s?: number; u?: number; d?: number[] }>;
-  family: string;
-  osname: string;
-  buildnumber: string;
-  arch: string;
-  timestamp: number;
-  pdbGuid: string;
-  pdbAge: number;
-  buildHash: string;
-  types: Array<FlatType & { cSource: string }>;
-  symbols: Array<{ name: string; rva: number; section: string | number; isFunction: boolean }>;
-}
 
 /** Family classification from a Win10+ buildnumber (e.g. 10.0.26100.x). */
 export function familyOf(buildnumber: string): { family: string; osname: string } {
