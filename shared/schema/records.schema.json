@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "pdbGuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "pdbAge": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "declaredTypeCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "typeIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "struct",
+              "union",
+              "enum",
+              "class",
+              "member",
+              "enumerate",
+              "fieldlist",
+              "bitfield",
+              "pointer",
+              "array",
+              "procedure",
+              "modifier",
+              "base",
+              "nested",
+              "methodlist",
+              "unknown"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forwardDecl": {
+            "type": "boolean"
+          },
+          "sizeof": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "array",
+            "items": {},
+            "default": []
+          },
+          "unknown": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "unknown"
+              },
+              "leafId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "raw": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "leafId",
+              "raw"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "typeIndex",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "publics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rva": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "rva",
+          "section"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "pdbGuid",
+    "pdbAge",
+    "declaredTypeCount",
+    "records",
+    "publics"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

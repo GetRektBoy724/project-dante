@@ -1,0 +1,175 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "number",
+      "const": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "family": {
+      "type": "string"
+    },
+    "osname": {
+      "type": "string"
+    },
+    "buildnumber": {
+      "type": "string"
+    },
+    "arch": {
+      "type": "string",
+      "enum": [
+        "x86",
+        "x64",
+        "arm64"
+      ]
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pdbGuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "pdbAge": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "buildHash": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "struct",
+              "union",
+              "enum",
+              "base",
+              "pointer",
+              "array",
+              "function",
+              "modifier",
+              "ref",
+              "unknown"
+            ]
+          },
+          "sizeof": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isConst": {
+            "type": "boolean"
+          },
+          "isVolatile": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ordinal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bitfieldWidth": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "storageOffset": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "name",
+                "id",
+                "offset",
+                "ordinal"
+              ],
+              "additionalProperties": false
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "kind",
+          "sizeof"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rva": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "rva",
+          "section"
+        ],
+        "additionalProperties": false
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "format",
+    "revision",
+    "family",
+    "osname",
+    "buildnumber",
+    "arch",
+    "timestamp",
+    "pdbGuid",
+    "pdbAge",
+    "buildHash",
+    "types"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

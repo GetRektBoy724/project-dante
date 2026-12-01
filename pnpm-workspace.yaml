@@ -3,3 +3,5 @@ packages:
   - ingestion
   - site
   - worker
+allowBuilds:
+  esbuild: true
