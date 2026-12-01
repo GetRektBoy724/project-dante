@@ -91,7 +91,9 @@ function main(): void {
     builds: Array<{ buildnumber: string; arch: string; binary: string; buildHash: string; file: string }>;
   };
   for (const f of files) {
-    const idxEntry = index.builds.find((b) => `dumps/${f.key.replace(/^dumps\//, "")}` === b.file);
+    const idxEntry = index.builds.find(
+      (b: { file: string }) => `dumps/${f.key.replace(/^dumps\//, "")}` === b.file,
+    );
     f.hash = idxEntry?.buildHash ?? "unknown";
   }
 
