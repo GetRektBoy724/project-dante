@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { vergilize, type TypeNode, type VergilizedDb } from "../src/vergilize/vergilize.js";
-import { diff, ChangeKind } from "../src/diff/TypeDiffer.js";
-import { diffSymbols } from "../src/diff/SymbolDiffer.js";
+import { diff, ChangeKind } from "@dante/shared";
+import { diffSymbols } from "@dante/shared";
 import type { PdbEnvelope, Record } from "@dante/shared";
 
 /**
