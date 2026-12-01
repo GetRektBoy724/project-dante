@@ -203,6 +203,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/store data/known-builds.json
+
+          # The registry and the store index stamp `updated` on every save,
+          # so a run that ingests nothing still produces a diff. Compare the
+          # parsed JSON with that field removed (the store index is a single
+          # line, so a textual diff cannot tell a stamp from a real change)
+          # and restore the file when nothing else moved.
+          ts_only() {
+            node -e '
+              const { execSync } = require("child_process");
+              const fs = require("fs");
+              const f = process.argv[1];
+              let head;
+              try { head = execSync(`git show HEAD:${f}`, { encoding: "utf8" }); }
+              catch { process.exit(1); }          // new file: a real change
+              const strip = (s) => { const o = JSON.parse(s); delete o.updated; return JSON.stringify(o); };
+              process.exit(strip(head) === strip(fs.readFileSync(f, "utf8")) ? 0 : 1);
+            ' "$1"
+          }
+          for f in data/known-builds.json data/store/index.json; do
+            git diff --staged --quiet -- "$f" && continue
+            if ts_only "$f"; then
+              echo "$f: only the updated stamp changed; reverting"
+              git restore --source=HEAD --staged --worktree -- "$f"
+            fi
+          done
+
           if git diff --staged --quiet; then
             echo "no new builds; nothing to commit"
           else
