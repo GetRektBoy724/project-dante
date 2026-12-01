@@ -32,7 +32,7 @@ export interface DumpDocument {
    *  worker) run the full TypeDiffer without the envelope — including the
    *  G-DIFF lesson: resolve members through this table, never compare raw
    *  TPI indices. */
-  typeTable: Record<string, { k: string; n?: string; s?: number; u?: number }>;
+  typeTable: Record<string, { k: string; n?: string; s?: number; u?: number; d?: number[] }>;
   family: string;
   osname: string;
   buildnumber: string;
@@ -94,12 +94,15 @@ export function buildDumpDocument(
   // sorted, provenance included — equal content ⇒ equal hash regardless of
   // TPI record ordering
   // typeTable: every record, minimal shape (short keys keep the dump small)
-  const typeTable: Record<string, { k: string; n?: string; s?: number; u?: number }> = {};
+  const typeTable: Record<string, { k: string; n?: string; s?: number; u?: number; d?: number[] }> = {};
   for (const r of envelope.records) {
-    const row: { k: string; n?: string; s?: number; u?: number } = { k: r.kind };
+    const row: { k: string; n?: string; s?: number; u?: number; d?: number[] } = { k: r.kind };
     if (r.name) row.n = r.name;
     if (r.sizeof != null) row.s = r.sizeof;
     if (r.underlying_type != null) row.u = r.underlying_type;
+    if (r.kind === "array" && r.data && r.data.length > 0) {
+      row.d = (r.data as unknown[]).map(Number);
+    }
     typeTable[String(r.typeIndex)] = row;
   }
 

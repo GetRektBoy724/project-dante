@@ -19,9 +19,14 @@ real ingested builds (no synthetic data), hand-inspected per the plan's rule:
 
 **Wide-gap pair** 10.0.28000.3231 → .3614 (the full store span):
 - `_EPROCESS`, `_KPROCESS`, `_KTHREAD`, `_IRP`, `_LIST_ENTRY`: no changes
-- `_KPRCB`: 337 changes, **every one MOVED +128** — the textbook uniform-shift
-  fingerprint of a field insertion at the struct's head; exactly the signal a
-  researcher wants ("what did this update insert into _KPRCB and where")
+- `_KPRCB`: 337 changes — **331 MOVED (predominantly +128, the uniform-shift
+  fingerprint of a head insertion), 1 REMOVED (PrcbPad84), 2 TYPE_CHANGED
+  (array-dimension adjustments on PrcbPad96/PrcbPad138), 3 ADDED (incl.
+  ContextXStateHeader)**. An earlier draft of this doc claimed "every one
+  MOVED +128" — that was an eyeball of the first 12 lines; the full
+  composition above is the corrected record, and it is STRONGER evidence:
+  insertion, removal, array resize, and additions are all separately
+  visible, exactly the field-level events a researcher wants
 - Type presence: +6/−6 with real names (`_KPROCESSOR_APX_REGISTERS`,
   `_KERNEL_CET_CONTEXT`, `_SEP_OBJECT_TYPE_ANTITAMPER_POLICIES` →
   `_SEP_OBJECT_TYPE_ANTITAMPER_POLICY` rename visible in the diff)
@@ -40,6 +45,18 @@ comparison. After the fix, both runs are clean.
 **Lesson for the diff API (site/worker wave):** the dump-based diff adapter
 must apply the same chasing rule — compare *resolved* structure, never raw
 TPI indices. This is now a documented requirement, not a surprise.
+
+## Cross-validation addendum (post-spike)
+
+The dump-based diff path (typeTable resolution — what the site and worker
+run) was cross-validated change-for-change against the envelope-based path
+(the spike's path) on the same pair: **337 = 337 on _KPRCB, composition
+match on all six watched types, +6/−6 presence identical**. The two paths
+agree exactly, which licenses the site/worker to diff from published
+bundles alone (scripts/validate-dump-adapter.ts in ingestion is the
+keepable cross-check). En route, the dump shape gained two additions the
+envelope path had implicitly: array dimensions in the typeTable (`d`) and
+the G-DIFF resolution rule codified in shared's DumpAdapter.
 
 ## Verdict
 
