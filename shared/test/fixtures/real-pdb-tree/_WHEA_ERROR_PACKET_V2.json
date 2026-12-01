@@ -1,0 +1,111 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 4718,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_WHEA_ERROR_PACKET_V2",
+  "id": 4718,
+  "kind": "struct",
+  "sizeof": 80,
+  "data": [
+    {
+      "name": "Signature",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "Version",
+      "id": 34,
+      "offset": 4,
+      "ordinal": 1
+    },
+    {
+      "name": "Length",
+      "id": 34,
+      "offset": 8,
+      "ordinal": 2
+    },
+    {
+      "name": "Flags",
+      "id": 4710,
+      "offset": 12,
+      "ordinal": 3
+    },
+    {
+      "name": "ErrorType",
+      "id": 4712,
+      "offset": 16,
+      "ordinal": 4
+    },
+    {
+      "name": "ErrorSeverity",
+      "id": 4714,
+      "offset": 20,
+      "ordinal": 5
+    },
+    {
+      "name": "ErrorSourceId",
+      "id": 34,
+      "offset": 24,
+      "ordinal": 6
+    },
+    {
+      "name": "ErrorSourceType",
+      "id": 4665,
+      "offset": 28,
+      "ordinal": 7
+    },
+    {
+      "name": "NotifyType",
+      "id": 4481,
+      "offset": 32,
+      "ordinal": 8
+    },
+    {
+      "name": "Context",
+      "id": 35,
+      "offset": 48,
+      "ordinal": 9
+    },
+    {
+      "name": "DataFormat",
+      "id": 4716,
+      "offset": 56,
+      "ordinal": 10
+    },
+    {
+      "name": "Reserved1",
+      "id": 34,
+      "offset": 60,
+      "ordinal": 11
+    },
+    {
+      "name": "DataOffset",
+      "id": 34,
+      "offset": 64,
+      "ordinal": 12
+    },
+    {
+      "name": "DataLength",
+      "id": 34,
+      "offset": 68,
+      "ordinal": 13
+    },
+    {
+      "name": "PshedDataOffset",
+      "id": 34,
+      "offset": 72,
+      "ordinal": 14
+    },
+    {
+      "name": "PshedDataLength",
+      "id": 34,
+      "offset": 76,
+      "ordinal": 15
+    }
+  ]
+}

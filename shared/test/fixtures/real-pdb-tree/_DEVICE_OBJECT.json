@@ -1,0 +1,165 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 4566,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_DEVICE_OBJECT",
+  "id": 4566,
+  "kind": "struct",
+  "sizeof": 336,
+  "data": [
+    {
+      "name": "Type",
+      "id": 17,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "Size",
+      "id": 33,
+      "offset": 2,
+      "ordinal": 1
+    },
+    {
+      "name": "ReferenceCount",
+      "id": 18,
+      "offset": 4,
+      "ordinal": 2
+    },
+    {
+      "name": "DriverObject",
+      "id": 4556,
+      "offset": 8,
+      "ordinal": 3
+    },
+    {
+      "name": "NextDevice",
+      "id": 4398,
+      "offset": 16,
+      "ordinal": 4
+    },
+    {
+      "name": "AttachedDevice",
+      "id": 4398,
+      "offset": 24,
+      "ordinal": 5
+    },
+    {
+      "name": "CurrentIrp",
+      "id": 4383,
+      "offset": 32,
+      "ordinal": 6
+    },
+    {
+      "name": "Timer",
+      "id": 4558,
+      "offset": 40,
+      "ordinal": 7
+    },
+    {
+      "name": "Flags",
+      "id": 34,
+      "offset": 48,
+      "ordinal": 8
+    },
+    {
+      "name": "Characteristics",
+      "id": 34,
+      "offset": 52,
+      "ordinal": 9
+    },
+    {
+      "name": "Vpb",
+      "id": 4464,
+      "offset": 56,
+      "ordinal": 10
+    },
+    {
+      "name": "DeviceExtension",
+      "id": 1539,
+      "offset": 64,
+      "ordinal": 11
+    },
+    {
+      "name": "DeviceType",
+      "id": 34,
+      "offset": 72,
+      "ordinal": 12
+    },
+    {
+      "name": "StackSize",
+      "id": 112,
+      "offset": 76,
+      "ordinal": 13
+    },
+    {
+      "name": "Queue",
+      "id": 4561,
+      "offset": 80,
+      "ordinal": 14
+    },
+    {
+      "name": "AlignmentRequirement",
+      "id": 34,
+      "offset": 152,
+      "ordinal": 15
+    },
+    {
+      "name": "DeviceQueue",
+      "id": 4562,
+      "offset": 160,
+      "ordinal": 16
+    },
+    {
+      "name": "Dpc",
+      "id": 4547,
+      "offset": 200,
+      "ordinal": 17
+    },
+    {
+      "name": "ActiveThreadCount",
+      "id": 34,
+      "offset": 264,
+      "ordinal": 18
+    },
+    {
+      "name": "SecurityDescriptor",
+      "id": 1539,
+      "offset": 272,
+      "ordinal": 19
+    },
+    {
+      "name": "DeviceLock",
+      "id": 4326,
+      "offset": 280,
+      "ordinal": 20
+    },
+    {
+      "name": "SectorSize",
+      "id": 33,
+      "offset": 304,
+      "ordinal": 21
+    },
+    {
+      "name": "Spare1",
+      "id": 33,
+      "offset": 306,
+      "ordinal": 22
+    },
+    {
+      "name": "DeviceObjectExtension",
+      "id": 4564,
+      "offset": 312,
+      "ordinal": 23
+    },
+    {
+      "name": "Reserved",
+      "id": 1539,
+      "offset": 320,
+      "ordinal": 24
+    }
+  ]
+}

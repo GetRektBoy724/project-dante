@@ -13,3 +13,7 @@ fallible-iterator = "0.2"
 [[bin]]
 name = "dante-pdb"
 path = "src/main.rs"
+
+[[bin]]
+name = "dante-oracle"
+path = "src/bin/oracle.rs"

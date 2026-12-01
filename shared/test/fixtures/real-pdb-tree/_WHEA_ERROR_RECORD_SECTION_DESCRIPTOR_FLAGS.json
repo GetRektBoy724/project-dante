@@ -1,0 +1,93 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 4762,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_WHEA_ERROR_RECORD_SECTION_DESCRIPTOR_FLAGS",
+  "id": 4762,
+  "kind": "union",
+  "sizeof": 4,
+  "data": [
+    {
+      "name": "Primary",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 0,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "ContainmentWarning",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 1,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "Reset",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 2,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "ThresholdExceeded",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 3,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "ResourceNotAvailable",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 4,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "LatentError",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 5,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "Propagated",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 6,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "FruTextByPlugin",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 7,
+      "bitfieldWidth": 1,
+      "storageOffset": 0
+    },
+    {
+      "name": "Reserved",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 8,
+      "bitfieldWidth": 24,
+      "storageOffset": 0
+    },
+    {
+      "name": "AsULONG",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 9
+    }
+  ]
+}

@@ -1,0 +1,1599 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 7076,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_KTHREAD",
+  "id": 7076,
+  "kind": "struct",
+  "sizeof": 1216,
+  "data": [
+    {
+      "name": "Header",
+      "id": 4340,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "SListFaultAddress",
+      "id": 1539,
+      "offset": 24,
+      "ordinal": 1
+    },
+    {
+      "name": "QuantumTarget",
+      "id": 35,
+      "offset": 32,
+      "ordinal": 2
+    },
+    {
+      "name": "InitialStack",
+      "id": 1539,
+      "offset": 40,
+      "ordinal": 3
+    },
+    {
+      "name": "StackLimit",
+      "id": 4207,
+      "offset": 48,
+      "ordinal": 4
+    },
+    {
+      "name": "StackBase",
+      "id": 1539,
+      "offset": 56,
+      "ordinal": 5
+    },
+    {
+      "name": "ThreadLock",
+      "id": 35,
+      "offset": 64,
+      "ordinal": 6
+    },
+    {
+      "name": "CycleTime",
+      "id": 4195,
+      "offset": 72,
+      "ordinal": 7
+    },
+    {
+      "name": "CurrentRunTime",
+      "id": 34,
+      "offset": 80,
+      "ordinal": 8
+    },
+    {
+      "name": "ExpectedRunTime",
+      "id": 34,
+      "offset": 84,
+      "ordinal": 9
+    },
+    {
+      "name": "KernelStack",
+      "id": 1539,
+      "offset": 88,
+      "ordinal": 10
+    },
+    {
+      "name": "StateSaveArea",
+      "id": 7035,
+      "offset": 96,
+      "ordinal": 11
+    },
+    {
+      "name": "SchedulingGroup",
+      "id": 7036,
+      "offset": 104,
+      "ordinal": 12
+    },
+    {
+      "name": "WaitRegister",
+      "id": 7037,
+      "offset": 112,
+      "ordinal": 13
+    },
+    {
+      "name": "Alerted",
+      "id": 32,
+      "offset": 113,
+      "ordinal": 14
+    },
+    {
+      "name": "KernelModeAlerted",
+      "id": 32,
+      "offset": 113,
+      "ordinal": 15,
+      "bitfieldWidth": 1,
+      "storageOffset": 113
+    },
+    {
+      "name": "UserModeAlerted",
+      "id": 32,
+      "offset": 113,
+      "ordinal": 16,
+      "bitfieldWidth": 1,
+      "storageOffset": 113
+    },
+    {
+      "name": "Running",
+      "id": 4157,
+      "offset": 114,
+      "ordinal": 17
+    },
+    {
+      "name": "AutoBoostActive",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 18,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "ReadyTransition",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 19,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "WaitNext",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 20,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "SystemAffinityActive",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 21,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "Alertable",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 22,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "Reserved1",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 23,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "ApcInterruptRequest",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 24,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "QuantumEndMigrate",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 25,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "SecureThread",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 26,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "TimerActive",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 27,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "SystemThread",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 28,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "ProcessDetachActive",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 29,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "Reserved2",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 30,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "ScbReadyQueue",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 31,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "ApcQueueable",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 32,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "Reserved3",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 33,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "WaitNextClearWobPriorityFloor",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 34,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "TimerSuspended",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 35,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "SuspendedWaitMode",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 36,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "SuspendSchedulerApcWait",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 37,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "CetUserShadowStack",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 38,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "BypassProcessFreeze",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 39,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "CetKernelShadowStack",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 40,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "StateSaveAreaDecoupled",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 41,
+      "bitfieldWidth": 1,
+      "storageOffset": 116
+    },
+    {
+      "name": "Reserved",
+      "id": 34,
+      "offset": 116,
+      "ordinal": 42,
+      "bitfieldWidth": 8,
+      "storageOffset": 116
+    },
+    {
+      "name": "MiscFlags",
+      "id": 18,
+      "offset": 116,
+      "ordinal": 43
+    },
+    {
+      "name": "UserIdealProcessorFixed",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 44,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "IsolationWidth",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 45,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "AutoAlignment",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 46,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "DisableBoost",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 47,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "AlertedByThreadId",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 48,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "QuantumDonation",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 49,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "EnableStackSwap",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 50,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "GuiThread",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 51,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "DisableQuantum",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 52,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "ChargeOnlySchedulingGroup",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 53,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "DeferPreemption",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 54,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "QueueDeferPreemption",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 55,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "ForceDeferSchedule",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 56,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "SharedReadyQueueAffinity",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 57,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "FreezeCount",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 58,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "TerminationApcRequest",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 59,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "AutoBoostEntriesExhausted",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 60,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "KernelStackResident",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 61,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "TerminateRequestReason",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 62,
+      "bitfieldWidth": 2,
+      "storageOffset": 120
+    },
+    {
+      "name": "ProcessStackCountDecremented",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 63,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "RestrictedGuiThread",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 64,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "VpBackingThread",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 65,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "EtwStackTraceCrimsonApcDisabled",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 66,
+      "bitfieldWidth": 1,
+      "storageOffset": 120
+    },
+    {
+      "name": "EtwStackTraceApcInserted",
+      "id": 34,
+      "offset": 120,
+      "ordinal": 67,
+      "bitfieldWidth": 8,
+      "storageOffset": 120
+    },
+    {
+      "name": "ThreadFlags",
+      "id": 4123,
+      "offset": 120,
+      "ordinal": 68
+    },
+    {
+      "name": "Tag",
+      "id": 4173,
+      "offset": 124,
+      "ordinal": 69
+    },
+    {
+      "name": "CalloutActive",
+      "id": 32,
+      "offset": 125,
+      "ordinal": 70,
+      "bitfieldWidth": 1,
+      "storageOffset": 125
+    },
+    {
+      "name": "ReservedStackInUse",
+      "id": 32,
+      "offset": 125,
+      "ordinal": 71,
+      "bitfieldWidth": 1,
+      "storageOffset": 125
+    },
+    {
+      "name": "UserStackWalkActive",
+      "id": 32,
+      "offset": 125,
+      "ordinal": 72,
+      "bitfieldWidth": 1,
+      "storageOffset": 125
+    },
+    {
+      "name": "SameThreadTransientFlagsReserved",
+      "id": 32,
+      "offset": 125,
+      "ordinal": 73,
+      "bitfieldWidth": 5,
+      "storageOffset": 125
+    },
+    {
+      "name": "SameThreadTransientFlags",
+      "id": 112,
+      "offset": 125,
+      "ordinal": 74
+    },
+    {
+      "name": "RunningNonRetpolineCode",
+      "id": 32,
+      "offset": 126,
+      "ordinal": 75,
+      "bitfieldWidth": 1,
+      "storageOffset": 126
+    },
+    {
+      "name": "SpecCtrlSpare",
+      "id": 32,
+      "offset": 126,
+      "ordinal": 76,
+      "bitfieldWidth": 7,
+      "storageOffset": 126
+    },
+    {
+      "name": "SpecCtrl",
+      "id": 32,
+      "offset": 126,
+      "ordinal": 77
+    },
+    {
+      "name": "SystemCallNumber",
+      "id": 34,
+      "offset": 128,
+      "ordinal": 78
+    },
+    {
+      "name": "ReadyTime",
+      "id": 34,
+      "offset": 132,
+      "ordinal": 79
+    },
+    {
+      "name": "FirstArgument",
+      "id": 1539,
+      "offset": 136,
+      "ordinal": 80
+    },
+    {
+      "name": "TrapFrame",
+      "id": 6917,
+      "offset": 144,
+      "ordinal": 81
+    },
+    {
+      "name": "ApcState",
+      "id": 7041,
+      "offset": 152,
+      "ordinal": 82
+    },
+    {
+      "name": "ApcStateFill",
+      "id": 7042,
+      "offset": 152,
+      "ordinal": 83
+    },
+    {
+      "name": "Priority",
+      "id": 16,
+      "offset": 195,
+      "ordinal": 84
+    },
+    {
+      "name": "UserIdealProcessor",
+      "id": 4147,
+      "offset": 196,
+      "ordinal": 85
+    },
+    {
+      "name": "WaitStatus",
+      "id": 4125,
+      "offset": 200,
+      "ordinal": 86
+    },
+    {
+      "name": "WaitBlockList",
+      "id": 7044,
+      "offset": 208,
+      "ordinal": 87
+    },
+    {
+      "name": "WaitListEntry",
+      "id": 4209,
+      "offset": 216,
+      "ordinal": 88
+    },
+    {
+      "name": "SwapListEntry",
+      "id": 4234,
+      "offset": 216,
+      "ordinal": 89
+    },
+    {
+      "name": "Queue",
+      "id": 7045,
+      "offset": 232,
+      "ordinal": 90
+    },
+    {
+      "name": "Teb",
+      "id": 1539,
+      "offset": 240,
+      "ordinal": 91
+    },
+    {
+      "name": "RelativeTimerBias",
+      "id": 35,
+      "offset": 248,
+      "ordinal": 92
+    },
+    {
+      "name": "Timer",
+      "id": 7046,
+      "offset": 256,
+      "ordinal": 93
+    },
+    {
+      "name": "WaitBlock",
+      "id": 7047,
+      "offset": 320,
+      "ordinal": 94
+    },
+    {
+      "name": "WaitBlockFill4",
+      "id": 7048,
+      "offset": 320,
+      "ordinal": 95
+    },
+    {
+      "name": "ContextSwitches",
+      "id": 34,
+      "offset": 340,
+      "ordinal": 96
+    },
+    {
+      "name": "WaitBlockFill5",
+      "id": 7049,
+      "offset": 320,
+      "ordinal": 97
+    },
+    {
+      "name": "State",
+      "id": 4173,
+      "offset": 388,
+      "ordinal": 98
+    },
+    {
+      "name": "Spare13",
+      "id": 16,
+      "offset": 389,
+      "ordinal": 99
+    },
+    {
+      "name": "WaitIrql",
+      "id": 32,
+      "offset": 390,
+      "ordinal": 100
+    },
+    {
+      "name": "WaitMode",
+      "id": 112,
+      "offset": 391,
+      "ordinal": 101
+    },
+    {
+      "name": "WaitBlockFill6",
+      "id": 7050,
+      "offset": 320,
+      "ordinal": 102
+    },
+    {
+      "name": "WaitTime",
+      "id": 34,
+      "offset": 436,
+      "ordinal": 103
+    },
+    {
+      "name": "WaitBlockFill7",
+      "id": 7051,
+      "offset": 320,
+      "ordinal": 104
+    },
+    {
+      "name": "KernelApcDisable",
+      "id": 17,
+      "offset": 484,
+      "ordinal": 105
+    },
+    {
+      "name": "SpecialApcDisable",
+      "id": 17,
+      "offset": 486,
+      "ordinal": 106
+    },
+    {
+      "name": "CombinedApcDisable",
+      "id": 34,
+      "offset": 484,
+      "ordinal": 107
+    },
+    {
+      "name": "WaitBlockFill8",
+      "id": 7052,
+      "offset": 320,
+      "ordinal": 108
+    },
+    {
+      "name": "ThreadCounters",
+      "id": 7054,
+      "offset": 360,
+      "ordinal": 109
+    },
+    {
+      "name": "WaitBlockFill9",
+      "id": 7055,
+      "offset": 320,
+      "ordinal": 110
+    },
+    {
+      "name": "XStateSave",
+      "id": 7057,
+      "offset": 408,
+      "ordinal": 111
+    },
+    {
+      "name": "WaitBlockFill10",
+      "id": 7058,
+      "offset": 320,
+      "ordinal": 112
+    },
+    {
+      "name": "Win32Thread",
+      "id": 4207,
+      "offset": 456,
+      "ordinal": 113
+    },
+    {
+      "name": "WaitBlockFill11",
+      "id": 7059,
+      "offset": 320,
+      "ordinal": 114
+    },
+    {
+      "name": "Spare18",
+      "id": 35,
+      "offset": 496,
+      "ordinal": 115
+    },
+    {
+      "name": "LastXStateSaveDebugInfo",
+      "id": 35,
+      "offset": 504,
+      "ordinal": 116
+    },
+    {
+      "name": "ThreadFlags2",
+      "id": 4123,
+      "offset": 512,
+      "ordinal": 117
+    },
+    {
+      "name": "DisableKasan",
+      "id": 34,
+      "offset": 512,
+      "ordinal": 118,
+      "bitfieldWidth": 1,
+      "storageOffset": 512
+    },
+    {
+      "name": "AbContextSwitchState",
+      "id": 34,
+      "offset": 512,
+      "ordinal": 119,
+      "bitfieldWidth": 1,
+      "storageOffset": 512
+    },
+    {
+      "name": "AbReleasePending",
+      "id": 34,
+      "offset": 512,
+      "ordinal": 120,
+      "bitfieldWidth": 1,
+      "storageOffset": 512
+    },
+    {
+      "name": "ChargeOnlySchedulingGroupOverridden",
+      "id": 34,
+      "offset": 512,
+      "ordinal": 121,
+      "bitfieldWidth": 1,
+      "storageOffset": 512
+    },
+    {
+      "name": "ThreadFlags2Reserved",
+      "id": 34,
+      "offset": 512,
+      "ordinal": 122,
+      "bitfieldWidth": 28,
+      "storageOffset": 512
+    },
+    {
+      "name": "BamQosLevel",
+      "id": 4173,
+      "offset": 516,
+      "ordinal": 123
+    },
+    {
+      "name": "HardwareFeedbackClass",
+      "id": 32,
+      "offset": 517,
+      "ordinal": 124
+    },
+    {
+      "name": "PriorityDecrement",
+      "id": 17,
+      "offset": 518,
+      "ordinal": 125
+    },
+    {
+      "name": "ForegroundBoost",
+      "id": 33,
+      "offset": 518,
+      "ordinal": 126,
+      "bitfieldWidth": 4,
+      "storageOffset": 518
+    },
+    {
+      "name": "UnusualBoost",
+      "id": 33,
+      "offset": 518,
+      "ordinal": 127,
+      "bitfieldWidth": 8,
+      "storageOffset": 518
+    },
+    {
+      "name": "QueueListEntry",
+      "id": 4209,
+      "offset": 520,
+      "ordinal": 128
+    },
+    {
+      "name": "NextProcessor",
+      "id": 4147,
+      "offset": 536,
+      "ordinal": 129
+    },
+    {
+      "name": "NextProcessorNumber",
+      "id": 34,
+      "offset": 536,
+      "ordinal": 130,
+      "bitfieldWidth": 31,
+      "storageOffset": 536
+    },
+    {
+      "name": "SharedReadyQueue",
+      "id": 34,
+      "offset": 536,
+      "ordinal": 131,
+      "bitfieldWidth": 1,
+      "storageOffset": 536
+    },
+    {
+      "name": "QueuePriority",
+      "id": 18,
+      "offset": 540,
+      "ordinal": 132
+    },
+    {
+      "name": "Process",
+      "id": 6377,
+      "offset": 544,
+      "ordinal": 133
+    },
+    {
+      "name": "UserAffinity",
+      "id": 4851,
+      "offset": 552,
+      "ordinal": 134
+    },
+    {
+      "name": "UserAffinityPrimaryGroup",
+      "id": 33,
+      "offset": 560,
+      "ordinal": 135
+    },
+    {
+      "name": "PreviousMode",
+      "id": 112,
+      "offset": 562,
+      "ordinal": 136
+    },
+    {
+      "name": "BasePriority",
+      "id": 16,
+      "offset": 563,
+      "ordinal": 137
+    },
+    {
+      "name": "SharedComputeUnitsUsed",
+      "id": 4173,
+      "offset": 564,
+      "ordinal": 138
+    },
+    {
+      "name": "Preempted",
+      "id": 4173,
+      "offset": 565,
+      "ordinal": 139
+    },
+    {
+      "name": "AdjustReason",
+      "id": 32,
+      "offset": 566,
+      "ordinal": 140
+    },
+    {
+      "name": "AdjustIncrement",
+      "id": 16,
+      "offset": 567,
+      "ordinal": 141
+    },
+    {
+      "name": "AffinityVersion",
+      "id": 35,
+      "offset": 568,
+      "ordinal": 142
+    },
+    {
+      "name": "Affinity",
+      "id": 4851,
+      "offset": 576,
+      "ordinal": 143
+    },
+    {
+      "name": "AffinityPrimaryGroup",
+      "id": 33,
+      "offset": 584,
+      "ordinal": 144
+    },
+    {
+      "name": "ApcStateIndex",
+      "id": 32,
+      "offset": 586,
+      "ordinal": 145
+    },
+    {
+      "name": "WaitBlockCount",
+      "id": 32,
+      "offset": 587,
+      "ordinal": 146
+    },
+    {
+      "name": "IdealProcessor",
+      "id": 4147,
+      "offset": 588,
+      "ordinal": 147
+    },
+    {
+      "name": "NpxState",
+      "id": 35,
+      "offset": 592,
+      "ordinal": 148
+    },
+    {
+      "name": "SavedApcState",
+      "id": 7041,
+      "offset": 600,
+      "ordinal": 149
+    },
+    {
+      "name": "SavedApcStateFill",
+      "id": 7042,
+      "offset": 600,
+      "ordinal": 150
+    },
+    {
+      "name": "WaitReason",
+      "id": 32,
+      "offset": 643,
+      "ordinal": 151
+    },
+    {
+      "name": "SuspendCount",
+      "id": 112,
+      "offset": 644,
+      "ordinal": 152
+    },
+    {
+      "name": "Saturation",
+      "id": 112,
+      "offset": 645,
+      "ordinal": 153
+    },
+    {
+      "name": "SListFaultCount",
+      "id": 33,
+      "offset": 646,
+      "ordinal": 154
+    },
+    {
+      "name": "SchedulerApc",
+      "id": 4410,
+      "offset": 648,
+      "ordinal": 155
+    },
+    {
+      "name": "SchedulerApcFill1",
+      "id": 4508,
+      "offset": 648,
+      "ordinal": 156
+    },
+    {
+      "name": "QuantumReset",
+      "id": 32,
+      "offset": 651,
+      "ordinal": 157
+    },
+    {
+      "name": "SchedulerApcFill2",
+      "id": 6783,
+      "offset": 648,
+      "ordinal": 158
+    },
+    {
+      "name": "KernelTime",
+      "id": 34,
+      "offset": 652,
+      "ordinal": 159
+    },
+    {
+      "name": "SchedulerApcFill3",
+      "id": 6730,
+      "offset": 648,
+      "ordinal": 160
+    },
+    {
+      "name": "WaitPrcb",
+      "id": 7063,
+      "offset": 712,
+      "ordinal": 161
+    },
+    {
+      "name": "SchedulerApcFill4",
+      "id": 7064,
+      "offset": 648,
+      "ordinal": 162
+    },
+    {
+      "name": "LegoData",
+      "id": 1539,
+      "offset": 720,
+      "ordinal": 163
+    },
+    {
+      "name": "SchedulerApcFill5",
+      "id": 7065,
+      "offset": 648,
+      "ordinal": 164
+    },
+    {
+      "name": "CallbackNestingLevel",
+      "id": 32,
+      "offset": 731,
+      "ordinal": 165
+    },
+    {
+      "name": "UserTime",
+      "id": 34,
+      "offset": 732,
+      "ordinal": 166
+    },
+    {
+      "name": "SuspendEvent",
+      "id": 4326,
+      "offset": 736,
+      "ordinal": 167
+    },
+    {
+      "name": "ThreadListEntry",
+      "id": 4209,
+      "offset": 760,
+      "ordinal": 168
+    },
+    {
+      "name": "MutantListHead",
+      "id": 4209,
+      "offset": 776,
+      "ordinal": 169
+    },
+    {
+      "name": "AbWaitEntryCount",
+      "id": 4173,
+      "offset": 792,
+      "ordinal": 170
+    },
+    {
+      "name": "AbOwnedEntryCount",
+      "id": 4173,
+      "offset": 793,
+      "ordinal": 171
+    },
+    {
+      "name": "AbEntryCountValue",
+      "id": 4157,
+      "offset": 792,
+      "ordinal": 172
+    },
+    {
+      "name": "FreezeFlags",
+      "id": 32,
+      "offset": 794,
+      "ordinal": 173
+    },
+    {
+      "name": "FreezeCount2",
+      "id": 32,
+      "offset": 794,
+      "ordinal": 174,
+      "bitfieldWidth": 1,
+      "storageOffset": 794
+    },
+    {
+      "name": "FreezeNormal",
+      "id": 32,
+      "offset": 794,
+      "ordinal": 175,
+      "bitfieldWidth": 1,
+      "storageOffset": 794
+    },
+    {
+      "name": "FreezeDeep",
+      "id": 32,
+      "offset": 794,
+      "ordinal": 176,
+      "bitfieldWidth": 1,
+      "storageOffset": 794
+    },
+    {
+      "name": "WobPriority",
+      "id": 16,
+      "offset": 795,
+      "ordinal": 177
+    },
+    {
+      "name": "SecureThreadCookie",
+      "id": 34,
+      "offset": 796,
+      "ordinal": 178
+    },
+    {
+      "name": "SchedulerSharedSystemSlot",
+      "id": 1539,
+      "offset": 800,
+      "ordinal": 179
+    },
+    {
+      "name": "PropagateBoostsEntry",
+      "id": 4234,
+      "offset": 808,
+      "ordinal": 180
+    },
+    {
+      "name": "IoSelfBoostsEntry",
+      "id": 4234,
+      "offset": 816,
+      "ordinal": 181
+    },
+    {
+      "name": "PriorityFloorCounts",
+      "id": 6918,
+      "offset": 824,
+      "ordinal": 182
+    },
+    {
+      "name": "PriorityFloorSummary",
+      "id": 34,
+      "offset": 856,
+      "ordinal": 183
+    },
+    {
+      "name": "AbCompletedIoBoostCount",
+      "id": 4123,
+      "offset": 860,
+      "ordinal": 184
+    },
+    {
+      "name": "AbCompletedIoQoSBoostCount",
+      "id": 4123,
+      "offset": 864,
+      "ordinal": 185
+    },
+    {
+      "name": "KeReferenceCount",
+      "id": 4133,
+      "offset": 868,
+      "ordinal": 186
+    },
+    {
+      "name": "DecayBoost",
+      "id": 16,
+      "offset": 870,
+      "ordinal": 187
+    },
+    {
+      "name": "Spare6",
+      "id": 32,
+      "offset": 871,
+      "ordinal": 188
+    },
+    {
+      "name": "ForegroundLossTime",
+      "id": 34,
+      "offset": 872,
+      "ordinal": 189
+    },
+    {
+      "name": "GlobalForegroundListEntry",
+      "id": 4209,
+      "offset": 880,
+      "ordinal": 190
+    },
+    {
+      "name": "ForegroundDpcStackListEntry",
+      "id": 4234,
+      "offset": 880,
+      "ordinal": 191
+    },
+    {
+      "name": "InGlobalForegroundList",
+      "id": 35,
+      "offset": 888,
+      "ordinal": 192
+    },
+    {
+      "name": "ReadOperationCount",
+      "id": 19,
+      "offset": 896,
+      "ordinal": 193
+    },
+    {
+      "name": "WriteOperationCount",
+      "id": 19,
+      "offset": 904,
+      "ordinal": 194
+    },
+    {
+      "name": "OtherOperationCount",
+      "id": 19,
+      "offset": 912,
+      "ordinal": 195
+    },
+    {
+      "name": "ReadTransferCount",
+      "id": 19,
+      "offset": 920,
+      "ordinal": 196
+    },
+    {
+      "name": "WriteTransferCount",
+      "id": 19,
+      "offset": 928,
+      "ordinal": 197
+    },
+    {
+      "name": "OtherTransferCount",
+      "id": 19,
+      "offset": 936,
+      "ordinal": 198
+    },
+    {
+      "name": "QueuedScb",
+      "id": 7067,
+      "offset": 944,
+      "ordinal": 199
+    },
+    {
+      "name": "ThreadTimerDelay",
+      "id": 4147,
+      "offset": 952,
+      "ordinal": 200
+    },
+    {
+      "name": "Spare26",
+      "id": 33,
+      "offset": 956,
+      "ordinal": 201
+    },
+    {
+      "name": "PpmPolicy",
+      "id": 4173,
+      "offset": 958,
+      "ordinal": 202
+    },
+    {
+      "name": "CpuSetWorkloadClass",
+      "id": 4173,
+      "offset": 959,
+      "ordinal": 203
+    },
+    {
+      "name": "TracingPrivate",
+      "id": 4855,
+      "offset": 960,
+      "ordinal": 204
+    },
+    {
+      "name": "SchedulerAssist",
+      "id": 1539,
+      "offset": 968,
+      "ordinal": 205
+    },
+    {
+      "name": "AbWaitObject",
+      "id": 4207,
+      "offset": 976,
+      "ordinal": 206
+    },
+    {
+      "name": "ReservedPreviousReadyTimeValue",
+      "id": 34,
+      "offset": 984,
+      "ordinal": 207
+    },
+    {
+      "name": "KernelWaitTime",
+      "id": 35,
+      "offset": 992,
+      "ordinal": 208
+    },
+    {
+      "name": "UserWaitTime",
+      "id": 35,
+      "offset": 1000,
+      "ordinal": 209
+    },
+    {
+      "name": "GlobalUpdateVpThreadPriorityListEntry",
+      "id": 4209,
+      "offset": 1008,
+      "ordinal": 210
+    },
+    {
+      "name": "UpdateVpThreadPriorityDpcStackListEntry",
+      "id": 4234,
+      "offset": 1008,
+      "ordinal": 211
+    },
+    {
+      "name": "InGlobalUpdateVpThreadPriorityList",
+      "id": 35,
+      "offset": 1016,
+      "ordinal": 212
+    },
+    {
+      "name": "SchedulerAssistPriorityFloor",
+      "id": 18,
+      "offset": 1024,
+      "ordinal": 213
+    },
+    {
+      "name": "RealtimePriorityFloor",
+      "id": 18,
+      "offset": 1028,
+      "ordinal": 214
+    },
+    {
+      "name": "KernelShadowStack",
+      "id": 1539,
+      "offset": 1032,
+      "ordinal": 215
+    },
+    {
+      "name": "KernelShadowStackInitial",
+      "id": 1539,
+      "offset": 1040,
+      "ordinal": 216
+    },
+    {
+      "name": "KernelShadowStackBase",
+      "id": 1539,
+      "offset": 1048,
+      "ordinal": 217
+    },
+    {
+      "name": "KernelShadowStackLimit",
+      "id": 7068,
+      "offset": 1056,
+      "ordinal": 218
+    },
+    {
+      "name": "ExtendedFeatureDisableMask",
+      "id": 35,
+      "offset": 1064,
+      "ordinal": 219
+    },
+    {
+      "name": "WpsFeedback",
+      "id": 7070,
+      "offset": 1072,
+      "ordinal": 220
+    },
+    {
+      "name": "Spare35",
+      "id": 4640,
+      "offset": 1080,
+      "ordinal": 221
+    },
+    {
+      "name": "Spare36",
+      "id": 34,
+      "offset": 1096,
+      "ordinal": 222
+    },
+    {
+      "name": "ModeHistory",
+      "id": 4147,
+      "offset": 1100,
+      "ordinal": 223
+    },
+    {
+      "name": "SystemAffinityTokenListHead",
+      "id": 4234,
+      "offset": 1104,
+      "ordinal": 224
+    },
+    {
+      "name": "IptSaveArea",
+      "id": 1539,
+      "offset": 1112,
+      "ordinal": 225
+    },
+    {
+      "name": "ResourceIndex",
+      "id": 32,
+      "offset": 1120,
+      "ordinal": 226
+    },
+    {
+      "name": "CoreIsolationReasons",
+      "id": 4173,
+      "offset": 1121,
+      "ordinal": 227
+    },
+    {
+      "name": "BamQosLevelFromAssistPage",
+      "id": 32,
+      "offset": 1122,
+      "ordinal": 228
+    },
+    {
+      "name": "SecureCallCoreIsolationCount",
+      "id": 32,
+      "offset": 1123,
+      "ordinal": 229
+    },
+    {
+      "name": "SchedulerSharedOffset",
+      "id": 34,
+      "offset": 1124,
+      "ordinal": 230
+    },
+    {
+      "name": "SchedulerSharedSwappablePage",
+      "id": 7072,
+      "offset": 1128,
+      "ordinal": 231
+    },
+    {
+      "name": "AutoBoostThreadState",
+      "id": 1539,
+      "offset": 1136,
+      "ordinal": 232
+    },
+    {
+      "name": "Spare32",
+      "id": 1539,
+      "offset": 1144,
+      "ordinal": 233
+    },
+    {
+      "name": "KernelAbEntries",
+      "id": 7074,
+      "offset": 1136,
+      "ordinal": 234
+    },
+    {
+      "name": "UserAbEntries",
+      "id": 7074,
+      "offset": 1144,
+      "ordinal": 235
+    },
+    {
+      "name": "KcsanThread",
+      "id": 35,
+      "offset": 1152,
+      "ordinal": 236
+    },
+    {
+      "name": "SchedulerAssistYieldCounter",
+      "id": 34,
+      "offset": 1160,
+      "ordinal": 237
+    },
+    {
+      "name": "SchedulerAssistYieldBoostCount",
+      "id": 34,
+      "offset": 1164,
+      "ordinal": 238
+    },
+    {
+      "name": "SchedulerAssistLastYieldBoostTime",
+      "id": 19,
+      "offset": 1168,
+      "ordinal": 239
+    },
+    {
+      "name": "Padding",
+      "id": 6883,
+      "offset": 1176,
+      "ordinal": 240
+    }
+  ]
+}

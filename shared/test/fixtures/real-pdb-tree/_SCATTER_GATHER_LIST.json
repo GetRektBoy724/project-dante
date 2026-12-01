@@ -1,0 +1,33 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 5722,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_SCATTER_GATHER_LIST",
+  "id": 5722,
+  "kind": "struct",
+  "sizeof": 16,
+  "data": [
+    {
+      "name": "NumberOfElements",
+      "id": 34,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "Reserved",
+      "id": 35,
+      "offset": 8,
+      "ordinal": 1
+    },
+    {
+      "name": "Elements",
+      "id": 5720,
+      "offset": 16,
+      "ordinal": 2
+    }
+  ]
+}

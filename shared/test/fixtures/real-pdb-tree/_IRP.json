@@ -1,0 +1,165 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 7335,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_IRP",
+  "id": 7335,
+  "kind": "struct",
+  "sizeof": 208,
+  "data": [
+    {
+      "name": "Type",
+      "id": 17,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "Size",
+      "id": 33,
+      "offset": 2,
+      "ordinal": 1
+    },
+    {
+      "name": "AllocationProcessorNumber",
+      "id": 33,
+      "offset": 4,
+      "ordinal": 2
+    },
+    {
+      "name": "Reserved1",
+      "id": 33,
+      "offset": 6,
+      "ordinal": 3
+    },
+    {
+      "name": "MdlAddress",
+      "id": 4364,
+      "offset": 8,
+      "ordinal": 4
+    },
+    {
+      "name": "Flags",
+      "id": 34,
+      "offset": 16,
+      "ordinal": 5
+    },
+    {
+      "name": "Reserved2",
+      "id": 34,
+      "offset": 20,
+      "ordinal": 6
+    },
+    {
+      "name": "AssociatedIrp",
+      "id": 4385,
+      "offset": 24,
+      "ordinal": 7
+    },
+    {
+      "name": "ThreadListEntry",
+      "id": 4209,
+      "offset": 32,
+      "ordinal": 8
+    },
+    {
+      "name": "IoStatus",
+      "id": 4386,
+      "offset": 48,
+      "ordinal": 9
+    },
+    {
+      "name": "RequestorMode",
+      "id": 112,
+      "offset": 64,
+      "ordinal": 10
+    },
+    {
+      "name": "PendingReturned",
+      "id": 32,
+      "offset": 65,
+      "ordinal": 11
+    },
+    {
+      "name": "StackCount",
+      "id": 112,
+      "offset": 66,
+      "ordinal": 12
+    },
+    {
+      "name": "CurrentLocation",
+      "id": 112,
+      "offset": 67,
+      "ordinal": 13
+    },
+    {
+      "name": "Cancel",
+      "id": 32,
+      "offset": 68,
+      "ordinal": 14
+    },
+    {
+      "name": "CancelIrql",
+      "id": 32,
+      "offset": 69,
+      "ordinal": 15
+    },
+    {
+      "name": "ApcEnvironment",
+      "id": 112,
+      "offset": 70,
+      "ordinal": 16
+    },
+    {
+      "name": "AllocationFlags",
+      "id": 32,
+      "offset": 71,
+      "ordinal": 17
+    },
+    {
+      "name": "UserIosb",
+      "id": 4387,
+      "offset": 72,
+      "ordinal": 18
+    },
+    {
+      "name": "IoRingContext",
+      "id": 1539,
+      "offset": 72,
+      "ordinal": 19
+    },
+    {
+      "name": "UserEvent",
+      "id": 4333,
+      "offset": 80,
+      "ordinal": 20
+    },
+    {
+      "name": "Overlay",
+      "id": 4396,
+      "offset": 88,
+      "ordinal": 21
+    },
+    {
+      "name": "CancelRoutine",
+      "id": 4401,
+      "offset": 104,
+      "ordinal": 22
+    },
+    {
+      "name": "UserBuffer",
+      "id": 1539,
+      "offset": 112,
+      "ordinal": 23
+    },
+    {
+      "name": "Tail",
+      "id": 7333,
+      "offset": 120,
+      "ordinal": 24
+    }
+  ]
+}

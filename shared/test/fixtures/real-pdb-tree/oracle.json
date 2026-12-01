@@ -1,0 +1,6102 @@
+[
+  {
+    "name": "_LIST_ENTRY",
+    "kind": "struct",
+    "sizeof": 16,
+    "members": [
+      {
+        "name": "Flink",
+        "offset": 0,
+        "typeIndex": 4210,
+        "sizeof": 0
+      },
+      {
+        "name": "Blink",
+        "offset": 8,
+        "typeIndex": 4210,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_UNICODE_STRING",
+    "kind": "struct",
+    "sizeof": 16,
+    "members": [
+      {
+        "name": "Length",
+        "offset": 0,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "MaximumLength",
+        "offset": 2,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "Buffer",
+        "offset": 8,
+        "typeIndex": 1649,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_KPRCB",
+    "kind": "struct",
+    "sizeof": 52992,
+    "members": [
+      {
+        "name": "MxCsr",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LegacyNumber",
+        "offset": 4,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ReservedMustBeZero",
+        "offset": 5,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptRequest",
+        "offset": 6,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "IdleHalt",
+        "offset": 7,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentThread",
+        "offset": 8,
+        "typeIndex": 4122,
+        "sizeof": 0
+      },
+      {
+        "name": "NextThread",
+        "offset": 16,
+        "typeIndex": 4122,
+        "sizeof": 0
+      },
+      {
+        "name": "IdleThread",
+        "offset": 24,
+        "typeIndex": 4122,
+        "sizeof": 0
+      },
+      {
+        "name": "NestingLevel",
+        "offset": 32,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ClockOwner",
+        "offset": 33,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PendingTickFlags",
+        "offset": 34,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PendingTick",
+        "offset": 34,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PendingBackupTick",
+        "offset": 34,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "IdleState",
+        "offset": 35,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "Number",
+        "offset": 36,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RspBase",
+        "offset": 40,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbLock",
+        "offset": 48,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PriorityState",
+        "offset": 56,
+        "typeIndex": 4837,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuType",
+        "offset": 64,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuID",
+        "offset": 65,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuStep",
+        "offset": 66,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuStepping",
+        "offset": 66,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuModel",
+        "offset": 67,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "MHz",
+        "offset": 68,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "HalReserved",
+        "offset": 72,
+        "typeIndex": 4838,
+        "sizeof": 0
+      },
+      {
+        "name": "MinorVersion",
+        "offset": 136,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "MajorVersion",
+        "offset": 138,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BuildType",
+        "offset": 140,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuVendor",
+        "offset": 141,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "LegacyCoresPerPhysicalProcessor",
+        "offset": 142,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "LegacyLogicalProcessorsPerCore",
+        "offset": 143,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "TscFrequency",
+        "offset": 144,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "TracepointLog",
+        "offset": 152,
+        "typeIndex": 4840,
+        "sizeof": 0
+      },
+      {
+        "name": "CoresPerPhysicalProcessor",
+        "offset": 160,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LogicalProcessorsPerCore",
+        "offset": 164,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SelfIpiRequestSummary",
+        "offset": 168,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "QpcToTscIncrementShift",
+        "offset": 172,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad03",
+        "offset": 173,
+        "typeIndex": 4508,
+        "sizeof": 0
+      },
+      {
+        "name": "QpcToTscIncrement",
+        "offset": 176,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad04",
+        "offset": 184,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerSubNode",
+        "offset": 192,
+        "typeIndex": 4842,
+        "sizeof": 0
+      },
+      {
+        "name": "GroupSetMember",
+        "offset": 200,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Group",
+        "offset": 208,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "GroupIndex",
+        "offset": 209,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad05",
+        "offset": 210,
+        "typeIndex": 4843,
+        "sizeof": 0
+      },
+      {
+        "name": "InitialApicId",
+        "offset": 212,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ScbOffset",
+        "offset": 216,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ApicMask",
+        "offset": 220,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AcpiReserved",
+        "offset": 224,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "CFlushSize",
+        "offset": 232,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbFlags",
+        "offset": 236,
+        "typeIndex": 6841,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbFlagsReserved",
+        "offset": 236,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad11",
+        "offset": 240,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorState",
+        "offset": 256,
+        "typeIndex": 4844,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorStateReserved",
+        "offset": 1888,
+        "typeIndex": 4845,
+        "sizeof": 0
+      },
+      {
+        "name": "ExtendedSupervisorState",
+        "offset": 1920,
+        "typeIndex": 4847,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorSignature",
+        "offset": 1928,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorFlags",
+        "offset": 1932,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TrappedSecurityDomain",
+        "offset": 1936,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbState",
+        "offset": 1944,
+        "typeIndex": 6842,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbTrappedBpbState",
+        "offset": 1946,
+        "typeIndex": 6842,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbFeatures",
+        "offset": 1948,
+        "typeIndex": 6843,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad12b",
+        "offset": 1949,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbRetpolineState",
+        "offset": 1950,
+        "typeIndex": 6844,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbRetpolineStateOverflow",
+        "offset": 1951,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PairRegister",
+        "offset": 1952,
+        "typeIndex": 4133,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbRetpolineExitSpecCtrl",
+        "offset": 1954,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbTrappedRetpolineExitSpecCtrl",
+        "offset": 1956,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbCurrentSpecCtrl",
+        "offset": 1958,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbKernelSpecCtrl",
+        "offset": 1960,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbNmiSpecCtrl",
+        "offset": 1962,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "BpbUserSpecCtrl",
+        "offset": 1964,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad12c",
+        "offset": 1966,
+        "typeIndex": 6845,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad12a",
+        "offset": 1936,
+        "typeIndex": 4845,
+        "sizeof": 0
+      },
+      {
+        "name": "LockQueue",
+        "offset": 1968,
+        "typeIndex": 6846,
+        "sizeof": 0
+      },
+      {
+        "name": "PPLookasideList",
+        "offset": 2240,
+        "typeIndex": 6848,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad13",
+        "offset": 2496,
+        "typeIndex": 6849,
+        "sizeof": 0
+      },
+      {
+        "name": "MsrIa32TsxCtrl",
+        "offset": 11648,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "DeferredReadyListHead",
+        "offset": 11656,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "MmPageFaultCount",
+        "offset": 11664,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmCopyOnWriteCount",
+        "offset": 11668,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmTransitionCount",
+        "offset": 11672,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmDemandZeroCount",
+        "offset": 11676,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmPageReadCount",
+        "offset": 11680,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmPageReadIoCount",
+        "offset": 11684,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmDirtyPagesWriteCount",
+        "offset": 11688,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmDirtyWriteIoCount",
+        "offset": 11692,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmMappedPagesWriteCount",
+        "offset": 11696,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmMappedWriteIoCount",
+        "offset": 11700,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "KeSystemCalls",
+        "offset": 11704,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KeContextSwitches",
+        "offset": 11708,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad40",
+        "offset": 11712,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastReadNoWait",
+        "offset": 11716,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastReadWait",
+        "offset": 11720,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastReadNotPossible",
+        "offset": 11724,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcCopyReadNoWait",
+        "offset": 11728,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcCopyReadWait",
+        "offset": 11732,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcCopyReadNoWaitMiss",
+        "offset": 11736,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "IoReadOperationCount",
+        "offset": 11740,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "IoWriteOperationCount",
+        "offset": 11744,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "IoOtherOperationCount",
+        "offset": 11748,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "IoReadTransferCount",
+        "offset": 11752,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "IoWriteTransferCount",
+        "offset": 11760,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "IoOtherTransferCount",
+        "offset": 11768,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "PacketBarrier",
+        "offset": 11776,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "TargetCount",
+        "offset": 11780,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "IpiFrozen",
+        "offset": 11784,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad30",
+        "offset": 11788,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "IsrDpcStats",
+        "offset": 11792,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceInterrupts",
+        "offset": 11800,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LookasideIrpFloat",
+        "offset": 11804,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptLastCount",
+        "offset": 11808,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptRate",
+        "offset": 11812,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad31",
+        "offset": 11816,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PairPrcb",
+        "offset": 11824,
+        "typeIndex": 4635,
+        "sizeof": 0
+      },
+      {
+        "name": "StaticAffinity",
+        "offset": 11832,
+        "typeIndex": 6850,
+        "sizeof": 0
+      },
+      {
+        "name": "DeferredDispatchInterrupts",
+        "offset": 13912,
+        "typeIndex": 6851,
+        "sizeof": 0
+      },
+      {
+        "name": "StaticRescheduleContext",
+        "offset": 14440,
+        "typeIndex": 6853,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuPartition",
+        "offset": 14448,
+        "typeIndex": 6855,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad35",
+        "offset": 14456,
+        "typeIndex": 4855,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptObjectPool",
+        "offset": 14464,
+        "typeIndex": 6856,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRuntimeHistoryHashTable",
+        "offset": 14480,
+        "typeIndex": 6858,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRuntimeHistoryCleanupTime",
+        "offset": 14488,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentDpcRoutine",
+        "offset": 14496,
+        "typeIndex": 4551,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentDpcRuntimeHistoryCached",
+        "offset": 14504,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentDpcStartTime",
+        "offset": 14512,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcDelegateThread",
+        "offset": 14520,
+        "typeIndex": 4122,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcData",
+        "offset": 14528,
+        "typeIndex": 6860,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcStack",
+        "offset": 14624,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "MaximumDpcQueueDepth",
+        "offset": 14632,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRequestRate",
+        "offset": 14636,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MinimumDpcRate",
+        "offset": 14640,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcLastCount",
+        "offset": 14644,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadDpcEnable",
+        "offset": 14648,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "QuantumEnd",
+        "offset": 14649,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRoutineActive",
+        "offset": 14650,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "IdleSchedule",
+        "offset": 14651,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRequestSummary",
+        "offset": 14652,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcRequestSlot",
+        "offset": 14652,
+        "typeIndex": 6861,
+        "sizeof": 0
+      },
+      {
+        "name": "NormalDpcState",
+        "offset": 14652,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadDpcState",
+        "offset": 14654,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalProcessingActive",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalProcessingRequested",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalThreadSignal",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalTimerExpiration",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalDpcPresent",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalLocalInterrupt",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalPriorityAntiStarvation",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalSwapToDpcDelegate",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcNormalSpare",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcThreadActive",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcThreadRequested",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcThreadSpare",
+        "offset": 14652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LastTick",
+        "offset": 14656,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ClockInterrupts",
+        "offset": 14660,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadyScanTick",
+        "offset": 14664,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SingleDpcSoftTimeLimitTicks",
+        "offset": 14668,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SingleDpcSoftTimeoutEventInfo",
+        "offset": 14672,
+        "typeIndex": 6864,
+        "sizeof": 0
+      },
+      {
+        "name": "CumulativeDpcSoftTimeLimitTicks",
+        "offset": 14680,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogProfileBufferSize",
+        "offset": 14684,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RcuData",
+        "offset": 14688,
+        "typeIndex": 6865,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptObject",
+        "offset": 14720,
+        "typeIndex": 6866,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerTable",
+        "offset": 16768,
+        "typeIndex": 6867,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcLog",
+        "offset": 33688,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcLogIndex",
+        "offset": 33696,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcLogBufferSize",
+        "offset": 33700,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WorkSubQueueIndex",
+        "offset": 33704,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad92",
+        "offset": 33708,
+        "typeIndex": 6778,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcGate",
+        "offset": 33728,
+        "typeIndex": 6868,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad52",
+        "offset": 33752,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "CallDpc",
+        "offset": 33760,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "ClockKeepAlive",
+        "offset": 33824,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad60",
+        "offset": 33828,
+        "typeIndex": 4843,
+        "sizeof": 0
+      },
+      {
+        "name": "NmiActive",
+        "offset": 33830,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "MceActive",
+        "offset": 33831,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CombinedNmiMceActive",
+        "offset": 33830,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogPeriodTicks",
+        "offset": 33832,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogCount",
+        "offset": 33836,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "KeSpinLockOrdering",
+        "offset": 33840,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogProfileCumulativeDpcThresholdTicks",
+        "offset": 33844,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CachedPtes",
+        "offset": 33848,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitListHead",
+        "offset": 33856,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitLock",
+        "offset": 33872,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadySummary",
+        "offset": 33880,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinitizedSelectionMask",
+        "offset": 33884,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "QueueIndex",
+        "offset": 33888,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NormalPriorityQueueIndex",
+        "offset": 33892,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NormalPriorityReadyScanTick",
+        "offset": 33896,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogSequenceNumber",
+        "offset": 33900,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerExpirationDpc",
+        "offset": 33904,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "ScbQueue",
+        "offset": 33968,
+        "typeIndex": 4766,
+        "sizeof": 0
+      },
+      {
+        "name": "DispatcherReadyListHead",
+        "offset": 33984,
+        "typeIndex": 6869,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptCount",
+        "offset": 34496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelTime",
+        "offset": 34500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "UserTime",
+        "offset": 34504,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcTime",
+        "offset": 34508,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "InterruptTime",
+        "offset": 34512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AdjustDpcThreshold",
+        "offset": 34516,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DebuggerSavedIRQL",
+        "offset": 34520,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "GroupSchedulingOverQuota",
+        "offset": 34521,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "DeepSleep",
+        "offset": 34522,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad80",
+        "offset": 34523,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcTimeCount",
+        "offset": 34524,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcTimeLimitTicks",
+        "offset": 34528,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PeriodicCount",
+        "offset": 34532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PeriodicBias",
+        "offset": 34536,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AvailableTime",
+        "offset": 34540,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KeExceptionDispatchCount",
+        "offset": 34544,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadyThreadCount",
+        "offset": 34548,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadyQueueExpectedRunTime",
+        "offset": 34552,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "StartCycles",
+        "offset": 34560,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "TaggedCycles",
+        "offset": 34568,
+        "typeIndex": 4845,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinitizedCycles",
+        "offset": 34600,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CyclesByThreadType",
+        "offset": 34608,
+        "typeIndex": 1571,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuCycleScalingFactor",
+        "offset": 34616,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PerformanceScoreByClass",
+        "offset": 34620,
+        "typeIndex": 6870,
+        "sizeof": 0
+      },
+      {
+        "name": "EfficiencyScoreByClass",
+        "offset": 34636,
+        "typeIndex": 6870,
+        "sizeof": 0
+      },
+      {
+        "name": "CycleAccumulationInitialized",
+        "offset": 34652,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad83",
+        "offset": 34653,
+        "typeIndex": 4508,
+        "sizeof": 0
+      },
+      {
+        "name": "MceRecoveryContext",
+        "offset": 34656,
+        "typeIndex": 6871,
+        "sizeof": 0
+      },
+      {
+        "name": "ForceParkDutyCycleData",
+        "offset": 34672,
+        "typeIndex": 6873,
+        "sizeof": 0
+      },
+      {
+        "name": "StartCyclesQpc",
+        "offset": 34680,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CycleTimeQpc",
+        "offset": 34688,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "NumberOfSecureFaults",
+        "offset": 34696,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CompactionMaskInit",
+        "offset": 34704,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ContextXStateHeader",
+        "offset": 34712,
+        "typeIndex": 4847,
+        "sizeof": 0
+      },
+      {
+        "name": "ContextApxFState",
+        "offset": 34720,
+        "typeIndex": 6875,
+        "sizeof": 0
+      },
+      {
+        "name": "ContextKernelCet",
+        "offset": 34728,
+        "typeIndex": 6877,
+        "sizeof": 0
+      },
+      {
+        "name": "CachedStacks",
+        "offset": 34736,
+        "typeIndex": 6878,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogProfileSingleDpcThresholdTicks",
+        "offset": 34752,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad82",
+        "offset": 34756,
+        "typeIndex": 6879,
+        "sizeof": 0
+      },
+      {
+        "name": "PageColor",
+        "offset": 34768,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NodeColor",
+        "offset": 34772,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad87",
+        "offset": 34776,
+        "typeIndex": 5405,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad81",
+        "offset": 34784,
+        "typeIndex": 6880,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemWorkKickInProgress",
+        "offset": 34789,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ExceptionStackActive",
+        "offset": 34790,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "TbFlushListActive",
+        "offset": 34791,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ExceptionStack",
+        "offset": 34792,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "MmSpinLockOrdering",
+        "offset": 34800,
+        "typeIndex": 4125,
+        "sizeof": 0
+      },
+      {
+        "name": "CycleTime",
+        "offset": 34808,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Cycles",
+        "offset": 34816,
+        "typeIndex": 6881,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastMdlReadNoWait",
+        "offset": 34880,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastMdlReadWait",
+        "offset": 34884,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastMdlReadNotPossible",
+        "offset": 34888,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMapDataNoWait",
+        "offset": 34892,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMapDataWait",
+        "offset": 34896,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcPinMappedDataCount",
+        "offset": 34900,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcPinReadNoWait",
+        "offset": 34904,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcPinReadWait",
+        "offset": 34908,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMdlReadNoWait",
+        "offset": 34912,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMdlReadWait",
+        "offset": 34916,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcLazyWriteHotSpots",
+        "offset": 34920,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcLazyWriteIos",
+        "offset": 34924,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcLazyWritePages",
+        "offset": 34928,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcDataFlushes",
+        "offset": 34932,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcDataPages",
+        "offset": 34936,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcLostDelayedWrites",
+        "offset": 34940,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastReadResourceMiss",
+        "offset": 34944,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcCopyReadWaitMiss",
+        "offset": 34948,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcFastMdlReadResourceMiss",
+        "offset": 34952,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMapDataNoWaitMiss",
+        "offset": 34956,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMapDataWaitMiss",
+        "offset": 34960,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcPinReadNoWaitMiss",
+        "offset": 34964,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcPinReadWaitMiss",
+        "offset": 34968,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMdlReadNoWaitMiss",
+        "offset": 34972,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcMdlReadWaitMiss",
+        "offset": 34976,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CcReadAheadIos",
+        "offset": 34980,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MmCacheTransitionCount",
+        "offset": 34984,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmCacheReadCount",
+        "offset": 34988,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "MmCacheIoCount",
+        "offset": 34992,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad91",
+        "offset": 34996,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MmInternal",
+        "offset": 35000,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PowerState",
+        "offset": 35008,
+        "typeIndex": 6882,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad96",
+        "offset": 35632,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad90",
+        "offset": 35648,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ScbList",
+        "offset": 35656,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ActiveScbList",
+        "offset": 35672,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ForceIdleDpc",
+        "offset": 35688,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogDpc",
+        "offset": 35752,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad98",
+        "offset": 35816,
+        "typeIndex": 6883,
+        "sizeof": 0
+      },
+      {
+        "name": "VmInternal",
+        "offset": 35856,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Cache",
+        "offset": 35864,
+        "typeIndex": 6885,
+        "sizeof": 0
+      },
+      {
+        "name": "CacheCount",
+        "offset": 35924,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CachedCommit",
+        "offset": 35928,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "CachedResidentAvailable",
+        "offset": 35932,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "WheaInfo",
+        "offset": 35936,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "EtwSupport",
+        "offset": 35944,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ExSaPageArray",
+        "offset": 35952,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "KeAlignmentFixupCount",
+        "offset": 35960,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad95",
+        "offset": 35964,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "HypercallPageList",
+        "offset": 35968,
+        "typeIndex": 6856,
+        "sizeof": 0
+      },
+      {
+        "name": "StatisticsPage",
+        "offset": 35984,
+        "typeIndex": 1571,
+        "sizeof": 0
+      },
+      {
+        "name": "GenerationTarget",
+        "offset": 35992,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualApicAssistPage",
+        "offset": 36000,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "ApicBackingPage",
+        "offset": 36008,
+        "typeIndex": 1568,
+        "sizeof": 0
+      },
+      {
+        "name": "Ghcb",
+        "offset": 36016,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad85",
+        "offset": 36024,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "HypercallCachedPages",
+        "offset": 36032,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualApicAssist",
+        "offset": 36040,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PackageProcessorSet",
+        "offset": 36048,
+        "typeIndex": 4850,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad86",
+        "offset": 36312,
+        "typeIndex": 4856,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorId",
+        "offset": 36568,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreId",
+        "offset": 36572,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ModuleId",
+        "offset": 36576,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DieId",
+        "offset": 36580,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PackageId",
+        "offset": 36584,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ComplexId",
+        "offset": 36588,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TopologyId",
+        "offset": 36568,
+        "typeIndex": 6886,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad101",
+        "offset": 36592,
+        "typeIndex": 6736,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedReadyQueueMask",
+        "offset": 36608,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedReadyQueue",
+        "offset": 36616,
+        "typeIndex": 6888,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedQueueScanOwner",
+        "offset": 36624,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ScanSiblingIndex",
+        "offset": 36628,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreControlBlock",
+        "offset": 36632,
+        "typeIndex": 6890,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreProcessorSet",
+        "offset": 36640,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ScanSiblingMask",
+        "offset": 36648,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "LLCMask",
+        "offset": 36656,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "GroupModuleProcessorSet",
+        "offset": 36664,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SmtIsolationThread",
+        "offset": 36672,
+        "typeIndex": 4122,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad97",
+        "offset": 36680,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessorProfileControlArea",
+        "offset": 36696,
+        "typeIndex": 6892,
+        "sizeof": 0
+      },
+      {
+        "name": "ProfileEventIndexAddress",
+        "offset": 36704,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogProfile",
+        "offset": 36712,
+        "typeIndex": 4240,
+        "sizeof": 0
+      },
+      {
+        "name": "DpcWatchdogProfileCurrentEmptyCapture",
+        "offset": 36720,
+        "typeIndex": 4240,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssist",
+        "offset": 36728,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SynchCounters",
+        "offset": 36736,
+        "typeIndex": 6893,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad94",
+        "offset": 36920,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "FsCounters",
+        "offset": 36928,
+        "typeIndex": 6894,
+        "sizeof": 0
+      },
+      {
+        "name": "VendorString",
+        "offset": 36944,
+        "typeIndex": 6895,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad100",
+        "offset": 36957,
+        "typeIndex": 4508,
+        "sizeof": 0
+      },
+      {
+        "name": "FeatureBits",
+        "offset": 36960,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "UpdateSignature",
+        "offset": 36968,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "PteBitCache",
+        "offset": 36976,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PteBitOffset",
+        "offset": 36984,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad105",
+        "offset": 36988,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Context",
+        "offset": 36992,
+        "typeIndex": 5281,
+        "sizeof": 0
+      },
+      {
+        "name": "ContextFlagsInit",
+        "offset": 37000,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad115",
+        "offset": 37004,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ExtendedState",
+        "offset": 37008,
+        "typeIndex": 6897,
+        "sizeof": 0
+      },
+      {
+        "name": "IsrStack",
+        "offset": 37016,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "EntropyTimingState",
+        "offset": 37024,
+        "typeIndex": 6898,
+        "sizeof": 0
+      },
+      {
+        "name": "StibpPairingTrace",
+        "offset": 37368,
+        "typeIndex": 6902,
+        "sizeof": 56
+      },
+      {
+        "name": "AbSelfIoBoostsList",
+        "offset": 37424,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "AbPropagateBoostsList",
+        "offset": 37432,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "AbDpc",
+        "offset": 37440,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "SymCryptEntropyAccumulatorState",
+        "offset": 37504,
+        "typeIndex": 6903,
+        "sizeof": 0
+      },
+      {
+        "name": "IoIrpStackProfilerCurrent",
+        "offset": 37888,
+        "typeIndex": 6904,
+        "sizeof": 0
+      },
+      {
+        "name": "IoIrpStackProfilerPrevious",
+        "offset": 37972,
+        "typeIndex": 6904,
+        "sizeof": 0
+      },
+      {
+        "name": "SecureFault",
+        "offset": 38056,
+        "typeIndex": 6905,
+        "sizeof": 0
+      },
+      {
+        "name": "LocalSharedReadyQueue",
+        "offset": 38080,
+        "typeIndex": 6888,
+        "sizeof": 0
+      },
+      {
+        "name": "LocalSearchContexts",
+        "offset": 38088,
+        "typeIndex": 6908,
+        "sizeof": 0
+      },
+      {
+        "name": "SearchContexts",
+        "offset": 38104,
+        "typeIndex": 6908,
+        "sizeof": 0
+      },
+      {
+        "name": "SearchGenerations",
+        "offset": 38120,
+        "typeIndex": 6911,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad125",
+        "offset": 38136,
+        "typeIndex": 4855,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerExpirationTraceCount",
+        "offset": 38144,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad127",
+        "offset": 38148,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerExpirationTrace",
+        "offset": 38152,
+        "typeIndex": 6913,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad128",
+        "offset": 38408,
+        "typeIndex": 6914,
+        "sizeof": 0
+      },
+      {
+        "name": "ClockTimerState",
+        "offset": 38464,
+        "typeIndex": 6915,
+        "sizeof": 0
+      },
+      {
+        "name": "IpiFrame",
+        "offset": 39768,
+        "typeIndex": 6917,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad129",
+        "offset": 39776,
+        "typeIndex": 6918,
+        "sizeof": 0
+      },
+      {
+        "name": "Mailbox",
+        "offset": 39808,
+        "typeIndex": 6920,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad130",
+        "offset": 39816,
+        "typeIndex": 6914,
+        "sizeof": 0
+      },
+      {
+        "name": "McheckContext",
+        "offset": 39872,
+        "typeIndex": 6922,
+        "sizeof": 0
+      },
+      {
+        "name": "TransitionShadowStack",
+        "offset": 40032,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelShadowStackInitial",
+        "offset": 40040,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "IstShadowStacksTable",
+        "offset": 40048,
+        "typeIndex": 1571,
+        "sizeof": 0
+      },
+      {
+        "name": "HiberSwapShadowStacks",
+        "offset": 40056,
+        "typeIndex": 6923,
+        "sizeof": 0
+      },
+      {
+        "name": "HiberSwapShadowStackBases",
+        "offset": 40096,
+        "typeIndex": 6923,
+        "sizeof": 0
+      },
+      {
+        "name": "MmFaultCompletionInfo",
+        "offset": 40136,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad132",
+        "offset": 40144,
+        "typeIndex": 5218,
+        "sizeof": 0
+      },
+      {
+        "name": "SelfmapLockHandle",
+        "offset": 40192,
+        "typeIndex": 6925,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad134b",
+        "offset": 40288,
+        "typeIndex": 4845,
+        "sizeof": 0
+      },
+      {
+        "name": "DieProcessorSet",
+        "offset": 40320,
+        "typeIndex": 4850,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad135",
+        "offset": 40584,
+        "typeIndex": 4856,
+        "sizeof": 0
+      },
+      {
+        "name": "CoresPerPhysicalDie",
+        "offset": 40840,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LogicalProcessorsPerModule",
+        "offset": 40844,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeForRecoveryDpc",
+        "offset": 40848,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "ModuleProcessorSet",
+        "offset": 40912,
+        "typeIndex": 4850,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad136",
+        "offset": 41176,
+        "typeIndex": 4856,
+        "sizeof": 0
+      },
+      {
+        "name": "LocalCoreControlBlock",
+        "offset": 41432,
+        "typeIndex": 6889,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad137a",
+        "offset": 41480,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "KstackFreeDpc",
+        "offset": 41488,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "SlistRollbackDpc",
+        "offset": 41552,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "KstackFreeList",
+        "offset": 41616,
+        "typeIndex": 6856,
+        "sizeof": 0
+      },
+      {
+        "name": "IsrStackNesting",
+        "offset": 41632,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad138",
+        "offset": 41636,
+        "typeIndex": 6926,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelDirectoryTableBase",
+        "offset": 44672,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "RspBaseShadow",
+        "offset": 44680,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "UserRspShadow",
+        "offset": 44688,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ShadowFlags",
+        "offset": 44696,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad138b",
+        "offset": 44700,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad138c",
+        "offset": 44704,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad138d",
+        "offset": 44712,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "VerwSelector",
+        "offset": 44714,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "DbgMceNestingLevel",
+        "offset": 44716,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DbgMceFlags",
+        "offset": 44720,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreControlBlockIndex",
+        "offset": 44724,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreControlBlockShadow",
+        "offset": 44728,
+        "typeIndex": 6928,
+        "sizeof": 0
+      },
+      {
+        "name": "LocalCoreControlBlockShadow",
+        "offset": 44736,
+        "typeIndex": 6927,
+        "sizeof": 0
+      },
+      {
+        "name": "CacheProcessorSet",
+        "offset": 44800,
+        "typeIndex": 6929,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad139",
+        "offset": 46120,
+        "typeIndex": 6930,
+        "sizeof": 0
+      },
+      {
+        "name": "NodeRelativeTopologyIndex",
+        "offset": 47400,
+        "typeIndex": 6886,
+        "sizeof": 0
+      },
+      {
+        "name": "ComplexProcessorSet",
+        "offset": 47424,
+        "typeIndex": 4850,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad139b",
+        "offset": 47688,
+        "typeIndex": 4856,
+        "sizeof": 0
+      },
+      {
+        "name": "LogicalProcessorsPerComplex",
+        "offset": 47944,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RawRelativePerformance",
+        "offset": 47948,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RawRelativeEfficiency",
+        "offset": 47952,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NormalizedRelativePerformance",
+        "offset": 47956,
+        "typeIndex": 4157,
+        "sizeof": 0
+      },
+      {
+        "name": "NormalizedRelativeEfficiency",
+        "offset": 47958,
+        "typeIndex": 4157,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad140",
+        "offset": 47960,
+        "typeIndex": 6931,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad140a",
+        "offset": 48768,
+        "typeIndex": 4838,
+        "sizeof": 0
+      },
+      {
+        "name": "PrcbPad141",
+        "offset": 48832,
+        "typeIndex": 6932,
+        "sizeof": 0
+      },
+      {
+        "name": "RequestMailbox",
+        "offset": 52928,
+        "typeIndex": 6933,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_KTHREAD",
+    "kind": "struct",
+    "sizeof": 1216,
+    "members": [
+      {
+        "name": "Header",
+        "offset": 0,
+        "typeIndex": 4340,
+        "sizeof": 0
+      },
+      {
+        "name": "SListFaultAddress",
+        "offset": 24,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "QuantumTarget",
+        "offset": 32,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "InitialStack",
+        "offset": 40,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "StackLimit",
+        "offset": 48,
+        "typeIndex": 4207,
+        "sizeof": 0
+      },
+      {
+        "name": "StackBase",
+        "offset": 56,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadLock",
+        "offset": 64,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CycleTime",
+        "offset": 72,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentRunTime",
+        "offset": 80,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ExpectedRunTime",
+        "offset": 84,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelStack",
+        "offset": 88,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "StateSaveArea",
+        "offset": 96,
+        "typeIndex": 7035,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulingGroup",
+        "offset": 104,
+        "typeIndex": 7036,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitRegister",
+        "offset": 112,
+        "typeIndex": 7037,
+        "sizeof": 0
+      },
+      {
+        "name": "Alerted",
+        "offset": 113,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelModeAlerted",
+        "offset": 113,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "UserModeAlerted",
+        "offset": 113,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "Running",
+        "offset": 114,
+        "typeIndex": 4157,
+        "sizeof": 0
+      },
+      {
+        "name": "AutoBoostActive",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadyTransition",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitNext",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemAffinityActive",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Alertable",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved1",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcInterruptRequest",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "QuantumEndMigrate",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SecureThread",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerActive",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemThread",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessDetachActive",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved2",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ScbReadyQueue",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcQueueable",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved3",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitNextClearWobPriorityFloor",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerSuspended",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SuspendedWaitMode",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SuspendSchedulerApcWait",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CetUserShadowStack",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "BypassProcessFreeze",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CetKernelShadowStack",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "StateSaveAreaDecoupled",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved",
+        "offset": 116,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MiscFlags",
+        "offset": 116,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "UserIdealProcessorFixed",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "IsolationWidth",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AutoAlignment",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DisableBoost",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AlertedByThreadId",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "QuantumDonation",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableStackSwap",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "GuiThread",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DisableQuantum",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ChargeOnlySchedulingGroup",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DeferPreemption",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "QueueDeferPreemption",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ForceDeferSchedule",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedReadyQueueAffinity",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeCount",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TerminationApcRequest",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AutoBoostEntriesExhausted",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelStackResident",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TerminateRequestReason",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessStackCountDecremented",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RestrictedGuiThread",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VpBackingThread",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EtwStackTraceCrimsonApcDisabled",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EtwStackTraceApcInserted",
+        "offset": 120,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadFlags",
+        "offset": 120,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "Tag",
+        "offset": 124,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "CalloutActive",
+        "offset": 125,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ReservedStackInUse",
+        "offset": 125,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "UserStackWalkActive",
+        "offset": 125,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SameThreadTransientFlagsReserved",
+        "offset": 125,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SameThreadTransientFlags",
+        "offset": 125,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "RunningNonRetpolineCode",
+        "offset": 126,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SpecCtrlSpare",
+        "offset": 126,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SpecCtrl",
+        "offset": 126,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemCallNumber",
+        "offset": 128,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadyTime",
+        "offset": 132,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FirstArgument",
+        "offset": 136,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "TrapFrame",
+        "offset": 144,
+        "typeIndex": 6917,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcState",
+        "offset": 152,
+        "typeIndex": 7041,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcStateFill",
+        "offset": 152,
+        "typeIndex": 7042,
+        "sizeof": 0
+      },
+      {
+        "name": "Priority",
+        "offset": 195,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "UserIdealProcessor",
+        "offset": 196,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitStatus",
+        "offset": 200,
+        "typeIndex": 4125,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockList",
+        "offset": 208,
+        "typeIndex": 7044,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitListEntry",
+        "offset": 216,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "SwapListEntry",
+        "offset": 216,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "Queue",
+        "offset": 232,
+        "typeIndex": 7045,
+        "sizeof": 0
+      },
+      {
+        "name": "Teb",
+        "offset": 240,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "RelativeTimerBias",
+        "offset": 248,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Timer",
+        "offset": 256,
+        "typeIndex": 7046,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlock",
+        "offset": 320,
+        "typeIndex": 7047,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill4",
+        "offset": 320,
+        "typeIndex": 7048,
+        "sizeof": 0
+      },
+      {
+        "name": "ContextSwitches",
+        "offset": 340,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill5",
+        "offset": 320,
+        "typeIndex": 7049,
+        "sizeof": 0
+      },
+      {
+        "name": "State",
+        "offset": 388,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare13",
+        "offset": 389,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitIrql",
+        "offset": 390,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitMode",
+        "offset": 391,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill6",
+        "offset": 320,
+        "typeIndex": 7050,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitTime",
+        "offset": 436,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill7",
+        "offset": 320,
+        "typeIndex": 7051,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelApcDisable",
+        "offset": 484,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "SpecialApcDisable",
+        "offset": 486,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "CombinedApcDisable",
+        "offset": 484,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill8",
+        "offset": 320,
+        "typeIndex": 7052,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadCounters",
+        "offset": 360,
+        "typeIndex": 7054,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill9",
+        "offset": 320,
+        "typeIndex": 7055,
+        "sizeof": 0
+      },
+      {
+        "name": "XStateSave",
+        "offset": 408,
+        "typeIndex": 7057,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill10",
+        "offset": 320,
+        "typeIndex": 7058,
+        "sizeof": 0
+      },
+      {
+        "name": "Win32Thread",
+        "offset": 456,
+        "typeIndex": 4207,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockFill11",
+        "offset": 320,
+        "typeIndex": 7059,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare18",
+        "offset": 496,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "LastXStateSaveDebugInfo",
+        "offset": 504,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadFlags2",
+        "offset": 512,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "DisableKasan",
+        "offset": 512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AbContextSwitchState",
+        "offset": 512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AbReleasePending",
+        "offset": 512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ChargeOnlySchedulingGroupOverridden",
+        "offset": 512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadFlags2Reserved",
+        "offset": 512,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "BamQosLevel",
+        "offset": 516,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "HardwareFeedbackClass",
+        "offset": 517,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PriorityDecrement",
+        "offset": 518,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "ForegroundBoost",
+        "offset": 518,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "UnusualBoost",
+        "offset": 518,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "QueueListEntry",
+        "offset": 520,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "NextProcessor",
+        "offset": 536,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "NextProcessorNumber",
+        "offset": 536,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedReadyQueue",
+        "offset": 536,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "QueuePriority",
+        "offset": 540,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "Process",
+        "offset": 544,
+        "typeIndex": 6377,
+        "sizeof": 0
+      },
+      {
+        "name": "UserAffinity",
+        "offset": 552,
+        "typeIndex": 4851,
+        "sizeof": 0
+      },
+      {
+        "name": "UserAffinityPrimaryGroup",
+        "offset": 560,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "PreviousMode",
+        "offset": 562,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "BasePriority",
+        "offset": 563,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedComputeUnitsUsed",
+        "offset": 564,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "Preempted",
+        "offset": 565,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "AdjustReason",
+        "offset": 566,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "AdjustIncrement",
+        "offset": 567,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinityVersion",
+        "offset": 568,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Affinity",
+        "offset": 576,
+        "typeIndex": 4851,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinityPrimaryGroup",
+        "offset": 584,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcStateIndex",
+        "offset": 586,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitBlockCount",
+        "offset": 587,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "IdealProcessor",
+        "offset": 588,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "NpxState",
+        "offset": 592,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SavedApcState",
+        "offset": 600,
+        "typeIndex": 7041,
+        "sizeof": 0
+      },
+      {
+        "name": "SavedApcStateFill",
+        "offset": 600,
+        "typeIndex": 7042,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitReason",
+        "offset": 643,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SuspendCount",
+        "offset": 644,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "Saturation",
+        "offset": 645,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "SListFaultCount",
+        "offset": 646,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApc",
+        "offset": 648,
+        "typeIndex": 4410,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApcFill1",
+        "offset": 648,
+        "typeIndex": 4508,
+        "sizeof": 0
+      },
+      {
+        "name": "QuantumReset",
+        "offset": 651,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApcFill2",
+        "offset": 648,
+        "typeIndex": 6783,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelTime",
+        "offset": 652,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApcFill3",
+        "offset": 648,
+        "typeIndex": 6730,
+        "sizeof": 0
+      },
+      {
+        "name": "WaitPrcb",
+        "offset": 712,
+        "typeIndex": 7063,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApcFill4",
+        "offset": 648,
+        "typeIndex": 7064,
+        "sizeof": 0
+      },
+      {
+        "name": "LegoData",
+        "offset": 720,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerApcFill5",
+        "offset": 648,
+        "typeIndex": 7065,
+        "sizeof": 0
+      },
+      {
+        "name": "CallbackNestingLevel",
+        "offset": 731,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "UserTime",
+        "offset": 732,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SuspendEvent",
+        "offset": 736,
+        "typeIndex": 4326,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadListEntry",
+        "offset": 760,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "MutantListHead",
+        "offset": 776,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "AbWaitEntryCount",
+        "offset": 792,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "AbOwnedEntryCount",
+        "offset": 793,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "AbEntryCountValue",
+        "offset": 792,
+        "typeIndex": 4157,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeFlags",
+        "offset": 794,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeCount2",
+        "offset": 794,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeNormal",
+        "offset": 794,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeDeep",
+        "offset": 794,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "WobPriority",
+        "offset": 795,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "SecureThreadCookie",
+        "offset": 796,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerSharedSystemSlot",
+        "offset": 800,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PropagateBoostsEntry",
+        "offset": 808,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "IoSelfBoostsEntry",
+        "offset": 816,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "PriorityFloorCounts",
+        "offset": 824,
+        "typeIndex": 6918,
+        "sizeof": 0
+      },
+      {
+        "name": "PriorityFloorSummary",
+        "offset": 856,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AbCompletedIoBoostCount",
+        "offset": 860,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "AbCompletedIoQoSBoostCount",
+        "offset": 864,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "KeReferenceCount",
+        "offset": 868,
+        "typeIndex": 4133,
+        "sizeof": 0
+      },
+      {
+        "name": "DecayBoost",
+        "offset": 870,
+        "typeIndex": 16,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare6",
+        "offset": 871,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ForegroundLossTime",
+        "offset": 872,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "GlobalForegroundListEntry",
+        "offset": 880,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ForegroundDpcStackListEntry",
+        "offset": 880,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "InGlobalForegroundList",
+        "offset": 888,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadOperationCount",
+        "offset": 896,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "WriteOperationCount",
+        "offset": 904,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "OtherOperationCount",
+        "offset": 912,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadTransferCount",
+        "offset": 920,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "WriteTransferCount",
+        "offset": 928,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "OtherTransferCount",
+        "offset": 936,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "QueuedScb",
+        "offset": 944,
+        "typeIndex": 7067,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadTimerDelay",
+        "offset": 952,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare26",
+        "offset": 956,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "PpmPolicy",
+        "offset": 958,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "CpuSetWorkloadClass",
+        "offset": 959,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "TracingPrivate",
+        "offset": 960,
+        "typeIndex": 4855,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssist",
+        "offset": 968,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "AbWaitObject",
+        "offset": 976,
+        "typeIndex": 4207,
+        "sizeof": 0
+      },
+      {
+        "name": "ReservedPreviousReadyTimeValue",
+        "offset": 984,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelWaitTime",
+        "offset": 992,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "UserWaitTime",
+        "offset": 1000,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "GlobalUpdateVpThreadPriorityListEntry",
+        "offset": 1008,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "UpdateVpThreadPriorityDpcStackListEntry",
+        "offset": 1008,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "InGlobalUpdateVpThreadPriorityList",
+        "offset": 1016,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssistPriorityFloor",
+        "offset": 1024,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "RealtimePriorityFloor",
+        "offset": 1028,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelShadowStack",
+        "offset": 1032,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelShadowStackInitial",
+        "offset": 1040,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelShadowStackBase",
+        "offset": 1048,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelShadowStackLimit",
+        "offset": 1056,
+        "typeIndex": 7068,
+        "sizeof": 0
+      },
+      {
+        "name": "ExtendedFeatureDisableMask",
+        "offset": 1064,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "WpsFeedback",
+        "offset": 1072,
+        "typeIndex": 7070,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare35",
+        "offset": 1080,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare36",
+        "offset": 1096,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ModeHistory",
+        "offset": 1100,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemAffinityTokenListHead",
+        "offset": 1104,
+        "typeIndex": 4234,
+        "sizeof": 0
+      },
+      {
+        "name": "IptSaveArea",
+        "offset": 1112,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ResourceIndex",
+        "offset": 1120,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CoreIsolationReasons",
+        "offset": 1121,
+        "typeIndex": 4173,
+        "sizeof": 0
+      },
+      {
+        "name": "BamQosLevelFromAssistPage",
+        "offset": 1122,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SecureCallCoreIsolationCount",
+        "offset": 1123,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerSharedOffset",
+        "offset": 1124,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerSharedSwappablePage",
+        "offset": 1128,
+        "typeIndex": 7072,
+        "sizeof": 0
+      },
+      {
+        "name": "AutoBoostThreadState",
+        "offset": 1136,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare32",
+        "offset": 1144,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "KernelAbEntries",
+        "offset": 1136,
+        "typeIndex": 7074,
+        "sizeof": 0
+      },
+      {
+        "name": "UserAbEntries",
+        "offset": 1144,
+        "typeIndex": 7074,
+        "sizeof": 0
+      },
+      {
+        "name": "KcsanThread",
+        "offset": 1152,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssistYieldCounter",
+        "offset": 1160,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssistYieldBoostCount",
+        "offset": 1164,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SchedulerAssistLastYieldBoostTime",
+        "offset": 1168,
+        "typeIndex": 19,
+        "sizeof": 0
+      },
+      {
+        "name": "Padding",
+        "offset": 1176,
+        "typeIndex": 6883,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_EPROCESS",
+    "kind": "struct",
+    "sizeof": 2112,
+    "members": [
+      {
+        "name": "Pcb",
+        "offset": 0,
+        "typeIndex": 6376,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessLock",
+        "offset": 456,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "UniqueProcessId",
+        "offset": 464,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ActiveProcessLinks",
+        "offset": 472,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "RundownProtect",
+        "offset": 488,
+        "typeIndex": 5479,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags2",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "JobNotReallyActive",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AccountingFolded",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NewProcessReported",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ExitProcessReported",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReportCommitChanges",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LastReportMemory",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ForceWakeCharge",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CrossSessionCreate",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NeedsHandleRundown",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RefTraceEnabled",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PicoCreated",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EmptyJobEvaluated",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DefaultPagePriority",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PrimaryTokenFrozen",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessVerifierTarget",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RestrictSetThreadContext",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinityPermanent",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AffinityUpdateEnable",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PropagateNode",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ExplicitAffinity",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags2Available1",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableReadVmLogging",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableWriteVmLogging",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FatalAccessTerminationRequested",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DisableSystemAllowedCpuSet",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags2Available2",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "InPrivate",
+        "offset": 496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CreateReported",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "NoDebugInherit",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessExiting",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessDelete",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ManageExecutableMemoryWrites",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VmDeleted",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "OutswapEnabled",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Outswapped",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FailFastOnCommitFail",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Wow64VaSpace4Gb",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AddressSpaceInitialized",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SetTimerResolution",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "BreakOnTermination",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DeprioritizeViews",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WriteWatch",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessInSession",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "OverrideAddressSpace",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "HasAddressSpace",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LaunchPrefetched",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VmTopDown",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ImageNotifyDone",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PdeUpdateNeeded",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VdmAllowed",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessRundown",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessInserted",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DefaultIoPriority",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessSelfDelete",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SetTimerResolutionLink",
+        "offset": 500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CreateTime",
+        "offset": 504,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessQuotaUsage",
+        "offset": 512,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessQuotaPeak",
+        "offset": 528,
+        "typeIndex": 4640,
+        "sizeof": 0
+      },
+      {
+        "name": "PeakVirtualSize",
+        "offset": 544,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualSize",
+        "offset": 552,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SessionProcessLinks",
+        "offset": 560,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ExceptionPortData",
+        "offset": 576,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ExceptionPortValue",
+        "offset": 576,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ExceptionPortState",
+        "offset": 576,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Token",
+        "offset": 584,
+        "typeIndex": 7164,
+        "sizeof": 0
+      },
+      {
+        "name": "MmReserved",
+        "offset": 592,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "AddressCreationLock",
+        "offset": 600,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "PageTableCommitmentLock",
+        "offset": 608,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "RotateInProgress",
+        "offset": 616,
+        "typeIndex": 4381,
+        "sizeof": 0
+      },
+      {
+        "name": "ForkInProgress",
+        "offset": 624,
+        "typeIndex": 4381,
+        "sizeof": 0
+      },
+      {
+        "name": "CommitChargeJob",
+        "offset": 632,
+        "typeIndex": 7233,
+        "sizeof": 0
+      },
+      {
+        "name": "CloneRoot",
+        "offset": 640,
+        "typeIndex": 4816,
+        "sizeof": 0
+      },
+      {
+        "name": "NumberOfPrivatePages",
+        "offset": 648,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "MmReserved2",
+        "offset": 656,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "Win32Process",
+        "offset": 664,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Job",
+        "offset": 672,
+        "typeIndex": 7233,
+        "sizeof": 0
+      },
+      {
+        "name": "SectionObject",
+        "offset": 680,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SectionBaseAddress",
+        "offset": 688,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Cookie",
+        "offset": 696,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "WorkingSetWatch",
+        "offset": 704,
+        "typeIndex": 7235,
+        "sizeof": 0
+      },
+      {
+        "name": "Win32WindowStation",
+        "offset": 712,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "InheritedFromUniqueProcessId",
+        "offset": 720,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "OwnerProcessId",
+        "offset": 728,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "Peb",
+        "offset": 736,
+        "typeIndex": 6776,
+        "sizeof": 0
+      },
+      {
+        "name": "Session",
+        "offset": 744,
+        "typeIndex": 7237,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare1",
+        "offset": 752,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "QuotaBlock",
+        "offset": 760,
+        "typeIndex": 7239,
+        "sizeof": 0
+      },
+      {
+        "name": "ObjectTable",
+        "offset": 768,
+        "typeIndex": 7148,
+        "sizeof": 0
+      },
+      {
+        "name": "DebugPort",
+        "offset": 776,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "WoW64Process",
+        "offset": 784,
+        "typeIndex": 7241,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceMap",
+        "offset": 792,
+        "typeIndex": 7164,
+        "sizeof": 0
+      },
+      {
+        "name": "EtwDataSource",
+        "offset": 800,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "PageDirectoryPte",
+        "offset": 808,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ImageFilePointer",
+        "offset": 816,
+        "typeIndex": 4407,
+        "sizeof": 0
+      },
+      {
+        "name": "ImageFileName",
+        "offset": 824,
+        "typeIndex": 7242,
+        "sizeof": 0
+      },
+      {
+        "name": "PriorityClass",
+        "offset": 839,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SecurityPort",
+        "offset": 840,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SeAuditProcessCreationInfo",
+        "offset": 848,
+        "typeIndex": 7243,
+        "sizeof": 0
+      },
+      {
+        "name": "JobLinks",
+        "offset": 856,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "HighestUserAddress",
+        "offset": 872,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadListHead",
+        "offset": 880,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ActiveThreads",
+        "offset": 896,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "ImagePathHash",
+        "offset": 900,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DefaultHardErrorProcessing",
+        "offset": 904,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LastThreadExitStatus",
+        "offset": 908,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "PrefetchTrace",
+        "offset": 912,
+        "typeIndex": 7164,
+        "sizeof": 0
+      },
+      {
+        "name": "LockedPagesList",
+        "offset": 920,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadOperationCount",
+        "offset": 928,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "WriteOperationCount",
+        "offset": 936,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "OtherOperationCount",
+        "offset": 944,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "ReadTransferCount",
+        "offset": 952,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "WriteTransferCount",
+        "offset": 960,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "OtherTransferCount",
+        "offset": 968,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "CommitChargeLimit",
+        "offset": 976,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CommitCharge",
+        "offset": 984,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "CommitChargePeak",
+        "offset": 992,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "Vm",
+        "offset": 1024,
+        "typeIndex": 7244,
+        "sizeof": 0
+      },
+      {
+        "name": "MmProcessLinks",
+        "offset": 1344,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "ModifiedPageCount",
+        "offset": 1360,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "ExitStatus",
+        "offset": 1364,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "VadRoot",
+        "offset": 1368,
+        "typeIndex": 4816,
+        "sizeof": 0
+      },
+      {
+        "name": "VadHint",
+        "offset": 1376,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "VadCount",
+        "offset": 1384,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "VadPhysicalPages",
+        "offset": 1392,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "VadPhysicalPagesLimit",
+        "offset": 1400,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "AlpcContext",
+        "offset": 1408,
+        "typeIndex": 7245,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerResolutionLink",
+        "offset": 1440,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerResolutionStackRecord",
+        "offset": 1456,
+        "typeIndex": 7247,
+        "sizeof": 0
+      },
+      {
+        "name": "RequestedTimerResolution",
+        "offset": 1464,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SmallestTimerResolution",
+        "offset": 1468,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ExitTime",
+        "offset": 1472,
+        "typeIndex": 4282,
+        "sizeof": 0
+      },
+      {
+        "name": "InvertedFunctionTable",
+        "offset": 1480,
+        "typeIndex": 7249,
+        "sizeof": 0
+      },
+      {
+        "name": "InvertedFunctionTableLock",
+        "offset": 1488,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "ActiveThreadsHighWatermark",
+        "offset": 1496,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LargePrivateVadCount",
+        "offset": 1500,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadListLock",
+        "offset": 1504,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "WnfContext",
+        "offset": 1512,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "ServerSilo",
+        "offset": 1520,
+        "typeIndex": 4658,
+        "sizeof": 0
+      },
+      {
+        "name": "SignatureLevel",
+        "offset": 1528,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "SectionSignatureLevel",
+        "offset": 1529,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "Protection",
+        "offset": 1530,
+        "typeIndex": 7250,
+        "sizeof": 0
+      },
+      {
+        "name": "HangCount",
+        "offset": 1531,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "GhostCount",
+        "offset": 1531,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "PrefilterException",
+        "offset": 1531,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags3",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Minimal",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReplacingPageRoot",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Crashed",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "JobVadsAreTracked",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VadTrackingDisabled",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AuxiliaryProcess",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SubsystemProcess",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "IndirectCpuSets",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "RelinquishedCommit",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "HighGraphicsPriority",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "CommitFailLogged",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ReserveFailLogged",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SystemProcess",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AllImagesAtBasePristineBase",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AddressPolicyFrozen",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessFirstResume",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ForegroundExternal",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ForegroundSystem",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "HighMemoryPriority",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableProcessSuspendResumeLogging",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableThreadSuspendResumeLogging",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SecurityDomainChanged",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SecurityFreezeComplete",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VmProcessorHost",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "VmProcessorHostTransition",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AltSyscall",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "TimerResolutionIgnore",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DisallowUserTerminate",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableProcessRemoteExecProtectVmLogging",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableProcessLocalExecProtectVmLogging",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MemoryCompressionProcess",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableProcessImpersonationLogging",
+        "offset": 1532,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceAsid",
+        "offset": 1536,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "SvmData",
+        "offset": 1544,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SvmProcessLock",
+        "offset": 1552,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "SvmLock",
+        "offset": 1560,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SvmProcessDeviceListHead",
+        "offset": 1568,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "LastFreezeInterruptTime",
+        "offset": 1584,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "DiskCounters",
+        "offset": 1592,
+        "typeIndex": 7253,
+        "sizeof": 0
+      },
+      {
+        "name": "PicoContext",
+        "offset": 1600,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "EnclaveTable",
+        "offset": 1608,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "EnclaveNumber",
+        "offset": 1616,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "EnclaveLock",
+        "offset": 1624,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "HighPriorityFaultsAllowed",
+        "offset": 1632,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "EnergyContext",
+        "offset": 1640,
+        "typeIndex": 7255,
+        "sizeof": 0
+      },
+      {
+        "name": "VmContext",
+        "offset": 1648,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SequenceNumber",
+        "offset": 1656,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CreateInterruptTime",
+        "offset": 1664,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CreateUnbiasedInterruptTime",
+        "offset": 1672,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "TotalUnbiasedFrozenTime",
+        "offset": 1680,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "LastAppStateUpdateTime",
+        "offset": 1688,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "LastAppStateUptime",
+        "offset": 1696,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "LastAppState",
+        "offset": 1696,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedCommitCharge",
+        "offset": 1704,
+        "typeIndex": 4195,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedCommitLock",
+        "offset": 1712,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "SharedCommitLinks",
+        "offset": 1720,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "AllowedCpuSets",
+        "offset": 1736,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "DefaultCpuSets",
+        "offset": 1744,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "AllowedCpuSetsIndirect",
+        "offset": 1736,
+        "typeIndex": 1571,
+        "sizeof": 0
+      },
+      {
+        "name": "DefaultCpuSetsIndirect",
+        "offset": 1744,
+        "typeIndex": 1571,
+        "sizeof": 0
+      },
+      {
+        "name": "DiskIoAttribution",
+        "offset": 1752,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DxgProcess",
+        "offset": 1760,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Win32KFilterSet",
+        "offset": 1768,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Machine",
+        "offset": 1772,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "MmSlabIdentity",
+        "offset": 1774,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualTimersPaused",
+        "offset": 1775,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessTimerDelay",
+        "offset": 1776,
+        "typeIndex": 7259,
+        "sizeof": 0
+      },
+      {
+        "name": "KTimerSets",
+        "offset": 1784,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "KTimer2Sets",
+        "offset": 1788,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadTimerSets",
+        "offset": 1792,
+        "typeIndex": 4147,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualTimerListLock",
+        "offset": 1800,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "VirtualTimerListHead",
+        "offset": 1808,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "WakeInfo",
+        "offset": 1824,
+        "typeIndex": 7260,
+        "sizeof": 0
+      },
+      {
+        "name": "MitigationFlags",
+        "offset": 1872,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MitigationFlagsValues",
+        "offset": 1872,
+        "typeIndex": 7262,
+        "sizeof": 4
+      },
+      {
+        "name": "MitigationFlags2",
+        "offset": 1876,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MitigationFlags2Values",
+        "offset": 1876,
+        "typeIndex": 7264,
+        "sizeof": 4
+      },
+      {
+        "name": "PartitionObject",
+        "offset": 1880,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "SecurityDomain",
+        "offset": 1888,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "ParentSecurityDomain",
+        "offset": 1896,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "CoverageSamplerContext",
+        "offset": 1904,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "MmHotPatchContext",
+        "offset": 1912,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DynamicEHContinuationTargetsTree",
+        "offset": 1920,
+        "typeIndex": 4816,
+        "sizeof": 0
+      },
+      {
+        "name": "DynamicEHContinuationTargetsLock",
+        "offset": 1928,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "DynamicEnforcedCetCompatibleRanges",
+        "offset": 1936,
+        "typeIndex": 7265,
+        "sizeof": 0
+      },
+      {
+        "name": "DisabledComponentFlags",
+        "offset": 1952,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PageCombineSequence",
+        "offset": 1956,
+        "typeIndex": 4123,
+        "sizeof": 0
+      },
+      {
+        "name": "EnableOptionalXStateFeaturesLock",
+        "offset": 1960,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "PathRedirectionHashes",
+        "offset": 1968,
+        "typeIndex": 7266,
+        "sizeof": 0
+      },
+      {
+        "name": "SyscallProvider",
+        "offset": 1976,
+        "typeIndex": 7268,
+        "sizeof": 0
+      },
+      {
+        "name": "SyscallProviderProcessLinks",
+        "offset": 1984,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "SyscallProviderDispatchContext",
+        "offset": 2000,
+        "typeIndex": 7269,
+        "sizeof": 0
+      },
+      {
+        "name": "MitigationFlags3",
+        "offset": 2008,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MitigationFlags3Values",
+        "offset": 2008,
+        "typeIndex": 7271,
+        "sizeof": 4
+      },
+      {
+        "name": "Flags4",
+        "offset": 2012,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadWasActive",
+        "offset": 2012,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "MinimalTerminate",
+        "offset": 2012,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ImageExpansionDisable",
+        "offset": 2012,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SessionFirstProcess",
+        "offset": 2012,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SyscallUsage",
+        "offset": 2016,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SyscallUsageValues",
+        "offset": 2016,
+        "typeIndex": 7273,
+        "sizeof": 4
+      },
+      {
+        "name": "SupervisorDeviceAsid",
+        "offset": 2020,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "SupervisorSvmData",
+        "offset": 2024,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "NetworkCounters",
+        "offset": 2032,
+        "typeIndex": 7275,
+        "sizeof": 0
+      },
+      {
+        "name": "Execution",
+        "offset": 2040,
+        "typeIndex": 7277,
+        "sizeof": 0
+      },
+      {
+        "name": "ThreadIndexTable",
+        "offset": 2048,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "JobCpuPartitionObject",
+        "offset": 2056,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "FreezeWorkLinks",
+        "offset": 2064,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "PpmPolicyLock",
+        "offset": 2080,
+        "typeIndex": 4862,
+        "sizeof": 0
+      },
+      {
+        "name": "BamPpmPolicy",
+        "offset": 2088,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessPowerThrottlingState",
+        "offset": 2092,
+        "typeIndex": 7278,
+        "sizeof": 0
+      },
+      {
+        "name": "ProcessQosCallbackListEntry",
+        "offset": 2104,
+        "typeIndex": 4234,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_IRP",
+    "kind": "struct",
+    "sizeof": 208,
+    "members": [
+      {
+        "name": "Type",
+        "offset": 0,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "Size",
+        "offset": 2,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "AllocationProcessorNumber",
+        "offset": 4,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved1",
+        "offset": 6,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "MdlAddress",
+        "offset": 8,
+        "typeIndex": 4364,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags",
+        "offset": 16,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved2",
+        "offset": 20,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AssociatedIrp",
+        "offset": 24,
+        "typeIndex": 4385,
+        "sizeof": 8
+      },
+      {
+        "name": "ThreadListEntry",
+        "offset": 32,
+        "typeIndex": 4209,
+        "sizeof": 0
+      },
+      {
+        "name": "IoStatus",
+        "offset": 48,
+        "typeIndex": 4386,
+        "sizeof": 0
+      },
+      {
+        "name": "RequestorMode",
+        "offset": 64,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "PendingReturned",
+        "offset": 65,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "StackCount",
+        "offset": 66,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentLocation",
+        "offset": 67,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "Cancel",
+        "offset": 68,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "CancelIrql",
+        "offset": 69,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "ApcEnvironment",
+        "offset": 70,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "AllocationFlags",
+        "offset": 71,
+        "typeIndex": 32,
+        "sizeof": 0
+      },
+      {
+        "name": "UserIosb",
+        "offset": 72,
+        "typeIndex": 4387,
+        "sizeof": 0
+      },
+      {
+        "name": "IoRingContext",
+        "offset": 72,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "UserEvent",
+        "offset": 80,
+        "typeIndex": 4333,
+        "sizeof": 0
+      },
+      {
+        "name": "Overlay",
+        "offset": 88,
+        "typeIndex": 4396,
+        "sizeof": 16
+      },
+      {
+        "name": "CancelRoutine",
+        "offset": 104,
+        "typeIndex": 4401,
+        "sizeof": 0
+      },
+      {
+        "name": "UserBuffer",
+        "offset": 112,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "Tail",
+        "offset": 120,
+        "typeIndex": 7333,
+        "sizeof": 88
+      }
+    ]
+  },
+  {
+    "name": "_DEVICE_OBJECT",
+    "kind": "struct",
+    "sizeof": 336,
+    "members": [
+      {
+        "name": "Type",
+        "offset": 0,
+        "typeIndex": 17,
+        "sizeof": 0
+      },
+      {
+        "name": "Size",
+        "offset": 2,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "ReferenceCount",
+        "offset": 4,
+        "typeIndex": 18,
+        "sizeof": 0
+      },
+      {
+        "name": "DriverObject",
+        "offset": 8,
+        "typeIndex": 4556,
+        "sizeof": 0
+      },
+      {
+        "name": "NextDevice",
+        "offset": 16,
+        "typeIndex": 4398,
+        "sizeof": 0
+      },
+      {
+        "name": "AttachedDevice",
+        "offset": 24,
+        "typeIndex": 4398,
+        "sizeof": 0
+      },
+      {
+        "name": "CurrentIrp",
+        "offset": 32,
+        "typeIndex": 4383,
+        "sizeof": 0
+      },
+      {
+        "name": "Timer",
+        "offset": 40,
+        "typeIndex": 4558,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags",
+        "offset": 48,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Characteristics",
+        "offset": 52,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Vpb",
+        "offset": 56,
+        "typeIndex": 4464,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceExtension",
+        "offset": 64,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceType",
+        "offset": 72,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "StackSize",
+        "offset": 76,
+        "typeIndex": 112,
+        "sizeof": 0
+      },
+      {
+        "name": "Queue",
+        "offset": 80,
+        "typeIndex": 4561,
+        "sizeof": 72
+      },
+      {
+        "name": "AlignmentRequirement",
+        "offset": 152,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceQueue",
+        "offset": 160,
+        "typeIndex": 4562,
+        "sizeof": 0
+      },
+      {
+        "name": "Dpc",
+        "offset": 200,
+        "typeIndex": 4547,
+        "sizeof": 0
+      },
+      {
+        "name": "ActiveThreadCount",
+        "offset": 264,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "SecurityDescriptor",
+        "offset": 272,
+        "typeIndex": 1539,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceLock",
+        "offset": 280,
+        "typeIndex": 4326,
+        "sizeof": 0
+      },
+      {
+        "name": "SectorSize",
+        "offset": 304,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "Spare1",
+        "offset": 306,
+        "typeIndex": 33,
+        "sizeof": 0
+      },
+      {
+        "name": "DeviceObjectExtension",
+        "offset": 312,
+        "typeIndex": 4564,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved",
+        "offset": 320,
+        "typeIndex": 1539,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_WHEA_ERROR_PACKET_V2",
+    "kind": "struct",
+    "sizeof": 80,
+    "members": [
+      {
+        "name": "Signature",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Version",
+        "offset": 4,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Length",
+        "offset": 8,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Flags",
+        "offset": 12,
+        "typeIndex": 4710,
+        "sizeof": 0
+      },
+      {
+        "name": "ErrorType",
+        "offset": 16,
+        "typeIndex": 4712,
+        "sizeof": 0
+      },
+      {
+        "name": "ErrorSeverity",
+        "offset": 20,
+        "typeIndex": 4714,
+        "sizeof": 0
+      },
+      {
+        "name": "ErrorSourceId",
+        "offset": 24,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ErrorSourceType",
+        "offset": 28,
+        "typeIndex": 4665,
+        "sizeof": 0
+      },
+      {
+        "name": "NotifyType",
+        "offset": 32,
+        "typeIndex": 4481,
+        "sizeof": 0
+      },
+      {
+        "name": "Context",
+        "offset": 48,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "DataFormat",
+        "offset": 56,
+        "typeIndex": 4716,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved1",
+        "offset": 60,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DataOffset",
+        "offset": 64,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "DataLength",
+        "offset": 68,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PshedDataOffset",
+        "offset": 72,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "PshedDataLength",
+        "offset": 76,
+        "typeIndex": 34,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_SCATTER_GATHER_LIST",
+    "kind": "struct",
+    "sizeof": 16,
+    "members": [
+      {
+        "name": "NumberOfElements",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved",
+        "offset": 8,
+        "typeIndex": 35,
+        "sizeof": 0
+      },
+      {
+        "name": "Elements",
+        "offset": 16,
+        "typeIndex": 5720,
+        "sizeof": 0
+      }
+    ]
+  },
+  {
+    "name": "_WHEA_ERROR_RECORD_SECTION_DESCRIPTOR_FLAGS",
+    "kind": "union",
+    "sizeof": 4,
+    "members": [
+      {
+        "name": "Primary",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ContainmentWarning",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reset",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ThresholdExceeded",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "ResourceNotAvailable",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "LatentError",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Propagated",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "FruTextByPlugin",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "Reserved",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      },
+      {
+        "name": "AsULONG",
+        "offset": 0,
+        "typeIndex": 34,
+        "sizeof": 0
+      }
+    ]
+  }
+]

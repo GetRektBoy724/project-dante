@@ -1,0 +1,33 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 4247,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_UNICODE_STRING",
+  "id": 4247,
+  "kind": "struct",
+  "sizeof": 16,
+  "data": [
+    {
+      "name": "Length",
+      "id": 33,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "MaximumLength",
+      "id": 33,
+      "offset": 2,
+      "ordinal": 1
+    },
+    {
+      "name": "Buffer",
+      "id": 1649,
+      "offset": 8,
+      "ordinal": 2
+    }
+  ]
+}

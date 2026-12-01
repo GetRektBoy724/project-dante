@@ -1,0 +1,1801 @@
+{
+  "provenance": {
+    "build": "10.0.28000.3614 (WinBuild.160101.0800)",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
+    "pdbAge": 6,
+    "typeIndex": 7280,
+    "source": "dante-pdb CLI + vergilize + flatten; verified vs dante-oracle (crate-direct)"
+  },
+  "name": "_EPROCESS",
+  "id": 7280,
+  "kind": "struct",
+  "sizeof": 2112,
+  "data": [
+    {
+      "name": "Pcb",
+      "id": 6376,
+      "offset": 0,
+      "ordinal": 0
+    },
+    {
+      "name": "ProcessLock",
+      "id": 4862,
+      "offset": 456,
+      "ordinal": 1
+    },
+    {
+      "name": "UniqueProcessId",
+      "id": 1539,
+      "offset": 464,
+      "ordinal": 2
+    },
+    {
+      "name": "ActiveProcessLinks",
+      "id": 4209,
+      "offset": 472,
+      "ordinal": 3
+    },
+    {
+      "name": "RundownProtect",
+      "id": 5479,
+      "offset": 488,
+      "ordinal": 4
+    },
+    {
+      "name": "Flags2",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 5
+    },
+    {
+      "name": "JobNotReallyActive",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 6,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "AccountingFolded",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 7,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "NewProcessReported",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 8,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "ExitProcessReported",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 9,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "ReportCommitChanges",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 10,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "LastReportMemory",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 11,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "ForceWakeCharge",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 12,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "CrossSessionCreate",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 13,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "NeedsHandleRundown",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 14,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "RefTraceEnabled",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 15,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "PicoCreated",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 16,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "EmptyJobEvaluated",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 17,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "DefaultPagePriority",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 18,
+      "bitfieldWidth": 3,
+      "storageOffset": 496
+    },
+    {
+      "name": "PrimaryTokenFrozen",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 19,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "ProcessVerifierTarget",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 20,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "RestrictSetThreadContext",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 21,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "AffinityPermanent",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 22,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "AffinityUpdateEnable",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 23,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "PropagateNode",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 24,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "ExplicitAffinity",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 25,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "Flags2Available1",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 26,
+      "bitfieldWidth": 2,
+      "storageOffset": 496
+    },
+    {
+      "name": "EnableReadVmLogging",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 27,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "EnableWriteVmLogging",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 28,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "FatalAccessTerminationRequested",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 29,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "DisableSystemAllowedCpuSet",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 30,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "Flags2Available2",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 31,
+      "bitfieldWidth": 3,
+      "storageOffset": 496
+    },
+    {
+      "name": "InPrivate",
+      "id": 34,
+      "offset": 496,
+      "ordinal": 32,
+      "bitfieldWidth": 1,
+      "storageOffset": 496
+    },
+    {
+      "name": "Flags",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 33
+    },
+    {
+      "name": "CreateReported",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 34,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "NoDebugInherit",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 35,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessExiting",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 36,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessDelete",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 37,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ManageExecutableMemoryWrites",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 38,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "VmDeleted",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 39,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "OutswapEnabled",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 40,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "Outswapped",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 41,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "FailFastOnCommitFail",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 42,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "Wow64VaSpace4Gb",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 43,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "AddressSpaceInitialized",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 44,
+      "bitfieldWidth": 2,
+      "storageOffset": 500
+    },
+    {
+      "name": "SetTimerResolution",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 45,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "BreakOnTermination",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 46,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "DeprioritizeViews",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 47,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "WriteWatch",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 48,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessInSession",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 49,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "OverrideAddressSpace",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 50,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "HasAddressSpace",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 51,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "LaunchPrefetched",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 52,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "Reserved",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 53,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "VmTopDown",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 54,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ImageNotifyDone",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 55,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "PdeUpdateNeeded",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 56,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "VdmAllowed",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 57,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessRundown",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 58,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessInserted",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 59,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "DefaultIoPriority",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 60,
+      "bitfieldWidth": 3,
+      "storageOffset": 500
+    },
+    {
+      "name": "ProcessSelfDelete",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 61,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "SetTimerResolutionLink",
+      "id": 34,
+      "offset": 500,
+      "ordinal": 62,
+      "bitfieldWidth": 1,
+      "storageOffset": 500
+    },
+    {
+      "name": "CreateTime",
+      "id": 4282,
+      "offset": 504,
+      "ordinal": 63
+    },
+    {
+      "name": "ProcessQuotaUsage",
+      "id": 4640,
+      "offset": 512,
+      "ordinal": 64
+    },
+    {
+      "name": "ProcessQuotaPeak",
+      "id": 4640,
+      "offset": 528,
+      "ordinal": 65
+    },
+    {
+      "name": "PeakVirtualSize",
+      "id": 35,
+      "offset": 544,
+      "ordinal": 66
+    },
+    {
+      "name": "VirtualSize",
+      "id": 35,
+      "offset": 552,
+      "ordinal": 67
+    },
+    {
+      "name": "SessionProcessLinks",
+      "id": 4209,
+      "offset": 560,
+      "ordinal": 68
+    },
+    {
+      "name": "ExceptionPortData",
+      "id": 1539,
+      "offset": 576,
+      "ordinal": 69
+    },
+    {
+      "name": "ExceptionPortValue",
+      "id": 35,
+      "offset": 576,
+      "ordinal": 70
+    },
+    {
+      "name": "ExceptionPortState",
+      "id": 35,
+      "offset": 576,
+      "ordinal": 71,
+      "bitfieldWidth": 3,
+      "storageOffset": 576
+    },
+    {
+      "name": "Token",
+      "id": 7164,
+      "offset": 584,
+      "ordinal": 72
+    },
+    {
+      "name": "MmReserved",
+      "id": 35,
+      "offset": 592,
+      "ordinal": 73
+    },
+    {
+      "name": "AddressCreationLock",
+      "id": 4862,
+      "offset": 600,
+      "ordinal": 74
+    },
+    {
+      "name": "PageTableCommitmentLock",
+      "id": 4862,
+      "offset": 608,
+      "ordinal": 75
+    },
+    {
+      "name": "RotateInProgress",
+      "id": 4381,
+      "offset": 616,
+      "ordinal": 76
+    },
+    {
+      "name": "ForkInProgress",
+      "id": 4381,
+      "offset": 624,
+      "ordinal": 77
+    },
+    {
+      "name": "CommitChargeJob",
+      "id": 7233,
+      "offset": 632,
+      "ordinal": 78
+    },
+    {
+      "name": "CloneRoot",
+      "id": 4816,
+      "offset": 640,
+      "ordinal": 79
+    },
+    {
+      "name": "NumberOfPrivatePages",
+      "id": 4195,
+      "offset": 648,
+      "ordinal": 80
+    },
+    {
+      "name": "MmReserved2",
+      "id": 4195,
+      "offset": 656,
+      "ordinal": 81
+    },
+    {
+      "name": "Win32Process",
+      "id": 1539,
+      "offset": 664,
+      "ordinal": 82
+    },
+    {
+      "name": "Job",
+      "id": 7233,
+      "offset": 672,
+      "ordinal": 83
+    },
+    {
+      "name": "SectionObject",
+      "id": 1539,
+      "offset": 680,
+      "ordinal": 84
+    },
+    {
+      "name": "SectionBaseAddress",
+      "id": 1539,
+      "offset": 688,
+      "ordinal": 85
+    },
+    {
+      "name": "Cookie",
+      "id": 34,
+      "offset": 696,
+      "ordinal": 86
+    },
+    {
+      "name": "WorkingSetWatch",
+      "id": 7235,
+      "offset": 704,
+      "ordinal": 87
+    },
+    {
+      "name": "Win32WindowStation",
+      "id": 1539,
+      "offset": 712,
+      "ordinal": 88
+    },
+    {
+      "name": "InheritedFromUniqueProcessId",
+      "id": 1539,
+      "offset": 720,
+      "ordinal": 89
+    },
+    {
+      "name": "OwnerProcessId",
+      "id": 4195,
+      "offset": 728,
+      "ordinal": 90
+    },
+    {
+      "name": "Peb",
+      "id": 6776,
+      "offset": 736,
+      "ordinal": 91
+    },
+    {
+      "name": "Session",
+      "id": 7237,
+      "offset": 744,
+      "ordinal": 92
+    },
+    {
+      "name": "Spare1",
+      "id": 1539,
+      "offset": 752,
+      "ordinal": 93
+    },
+    {
+      "name": "QuotaBlock",
+      "id": 7239,
+      "offset": 760,
+      "ordinal": 94
+    },
+    {
+      "name": "ObjectTable",
+      "id": 7148,
+      "offset": 768,
+      "ordinal": 95
+    },
+    {
+      "name": "DebugPort",
+      "id": 1539,
+      "offset": 776,
+      "ordinal": 96
+    },
+    {
+      "name": "WoW64Process",
+      "id": 7241,
+      "offset": 784,
+      "ordinal": 97
+    },
+    {
+      "name": "DeviceMap",
+      "id": 7164,
+      "offset": 792,
+      "ordinal": 98
+    },
+    {
+      "name": "EtwDataSource",
+      "id": 1539,
+      "offset": 800,
+      "ordinal": 99
+    },
+    {
+      "name": "PageDirectoryPte",
+      "id": 35,
+      "offset": 808,
+      "ordinal": 100
+    },
+    {
+      "name": "ImageFilePointer",
+      "id": 4407,
+      "offset": 816,
+      "ordinal": 101
+    },
+    {
+      "name": "ImageFileName",
+      "id": 7242,
+      "offset": 824,
+      "ordinal": 102
+    },
+    {
+      "name": "PriorityClass",
+      "id": 32,
+      "offset": 839,
+      "ordinal": 103
+    },
+    {
+      "name": "SecurityPort",
+      "id": 1539,
+      "offset": 840,
+      "ordinal": 104
+    },
+    {
+      "name": "SeAuditProcessCreationInfo",
+      "id": 7243,
+      "offset": 848,
+      "ordinal": 105
+    },
+    {
+      "name": "JobLinks",
+      "id": 4209,
+      "offset": 856,
+      "ordinal": 106
+    },
+    {
+      "name": "HighestUserAddress",
+      "id": 1539,
+      "offset": 872,
+      "ordinal": 107
+    },
+    {
+      "name": "ThreadListHead",
+      "id": 4209,
+      "offset": 880,
+      "ordinal": 108
+    },
+    {
+      "name": "ActiveThreads",
+      "id": 4147,
+      "offset": 896,
+      "ordinal": 109
+    },
+    {
+      "name": "ImagePathHash",
+      "id": 34,
+      "offset": 900,
+      "ordinal": 110
+    },
+    {
+      "name": "DefaultHardErrorProcessing",
+      "id": 34,
+      "offset": 904,
+      "ordinal": 111
+    },
+    {
+      "name": "LastThreadExitStatus",
+      "id": 18,
+      "offset": 908,
+      "ordinal": 112
+    },
+    {
+      "name": "PrefetchTrace",
+      "id": 7164,
+      "offset": 912,
+      "ordinal": 113
+    },
+    {
+      "name": "LockedPagesList",
+      "id": 1539,
+      "offset": 920,
+      "ordinal": 114
+    },
+    {
+      "name": "ReadOperationCount",
+      "id": 4282,
+      "offset": 928,
+      "ordinal": 115
+    },
+    {
+      "name": "WriteOperationCount",
+      "id": 4282,
+      "offset": 936,
+      "ordinal": 116
+    },
+    {
+      "name": "OtherOperationCount",
+      "id": 4282,
+      "offset": 944,
+      "ordinal": 117
+    },
+    {
+      "name": "ReadTransferCount",
+      "id": 4282,
+      "offset": 952,
+      "ordinal": 118
+    },
+    {
+      "name": "WriteTransferCount",
+      "id": 4282,
+      "offset": 960,
+      "ordinal": 119
+    },
+    {
+      "name": "OtherTransferCount",
+      "id": 4282,
+      "offset": 968,
+      "ordinal": 120
+    },
+    {
+      "name": "CommitChargeLimit",
+      "id": 35,
+      "offset": 976,
+      "ordinal": 121
+    },
+    {
+      "name": "CommitCharge",
+      "id": 4195,
+      "offset": 984,
+      "ordinal": 122
+    },
+    {
+      "name": "CommitChargePeak",
+      "id": 4195,
+      "offset": 992,
+      "ordinal": 123
+    },
+    {
+      "name": "Vm",
+      "id": 7244,
+      "offset": 1024,
+      "ordinal": 124
+    },
+    {
+      "name": "MmProcessLinks",
+      "id": 4209,
+      "offset": 1344,
+      "ordinal": 125
+    },
+    {
+      "name": "ModifiedPageCount",
+      "id": 4147,
+      "offset": 1360,
+      "ordinal": 126
+    },
+    {
+      "name": "ExitStatus",
+      "id": 18,
+      "offset": 1364,
+      "ordinal": 127
+    },
+    {
+      "name": "VadRoot",
+      "id": 4816,
+      "offset": 1368,
+      "ordinal": 128
+    },
+    {
+      "name": "VadHint",
+      "id": 1539,
+      "offset": 1376,
+      "ordinal": 129
+    },
+    {
+      "name": "VadCount",
+      "id": 35,
+      "offset": 1384,
+      "ordinal": 130
+    },
+    {
+      "name": "VadPhysicalPages",
+      "id": 4195,
+      "offset": 1392,
+      "ordinal": 131
+    },
+    {
+      "name": "VadPhysicalPagesLimit",
+      "id": 35,
+      "offset": 1400,
+      "ordinal": 132
+    },
+    {
+      "name": "AlpcContext",
+      "id": 7245,
+      "offset": 1408,
+      "ordinal": 133
+    },
+    {
+      "name": "TimerResolutionLink",
+      "id": 4209,
+      "offset": 1440,
+      "ordinal": 134
+    },
+    {
+      "name": "TimerResolutionStackRecord",
+      "id": 7247,
+      "offset": 1456,
+      "ordinal": 135
+    },
+    {
+      "name": "RequestedTimerResolution",
+      "id": 34,
+      "offset": 1464,
+      "ordinal": 136
+    },
+    {
+      "name": "SmallestTimerResolution",
+      "id": 34,
+      "offset": 1468,
+      "ordinal": 137
+    },
+    {
+      "name": "ExitTime",
+      "id": 4282,
+      "offset": 1472,
+      "ordinal": 138
+    },
+    {
+      "name": "InvertedFunctionTable",
+      "id": 7249,
+      "offset": 1480,
+      "ordinal": 139
+    },
+    {
+      "name": "InvertedFunctionTableLock",
+      "id": 4862,
+      "offset": 1488,
+      "ordinal": 140
+    },
+    {
+      "name": "ActiveThreadsHighWatermark",
+      "id": 34,
+      "offset": 1496,
+      "ordinal": 141
+    },
+    {
+      "name": "LargePrivateVadCount",
+      "id": 34,
+      "offset": 1500,
+      "ordinal": 142
+    },
+    {
+      "name": "ThreadListLock",
+      "id": 4862,
+      "offset": 1504,
+      "ordinal": 143
+    },
+    {
+      "name": "WnfContext",
+      "id": 1539,
+      "offset": 1512,
+      "ordinal": 144
+    },
+    {
+      "name": "ServerSilo",
+      "id": 4658,
+      "offset": 1520,
+      "ordinal": 145
+    },
+    {
+      "name": "SignatureLevel",
+      "id": 32,
+      "offset": 1528,
+      "ordinal": 146
+    },
+    {
+      "name": "SectionSignatureLevel",
+      "id": 32,
+      "offset": 1529,
+      "ordinal": 147
+    },
+    {
+      "name": "Protection",
+      "id": 7250,
+      "offset": 1530,
+      "ordinal": 148
+    },
+    {
+      "name": "HangCount",
+      "id": 32,
+      "offset": 1531,
+      "ordinal": 149,
+      "bitfieldWidth": 3,
+      "storageOffset": 1531
+    },
+    {
+      "name": "GhostCount",
+      "id": 32,
+      "offset": 1531,
+      "ordinal": 150,
+      "bitfieldWidth": 3,
+      "storageOffset": 1531
+    },
+    {
+      "name": "PrefilterException",
+      "id": 32,
+      "offset": 1531,
+      "ordinal": 151,
+      "bitfieldWidth": 1,
+      "storageOffset": 1531
+    },
+    {
+      "name": "Flags3",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 152
+    },
+    {
+      "name": "Minimal",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 153,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "ReplacingPageRoot",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 154,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "Crashed",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 155,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "JobVadsAreTracked",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 156,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "VadTrackingDisabled",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 157,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "AuxiliaryProcess",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 158,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "SubsystemProcess",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 159,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "IndirectCpuSets",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 160,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "RelinquishedCommit",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 161,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "HighGraphicsPriority",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 162,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "CommitFailLogged",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 163,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "ReserveFailLogged",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 164,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "SystemProcess",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 165,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "AllImagesAtBasePristineBase",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 166,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "AddressPolicyFrozen",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 167,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "ProcessFirstResume",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 168,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "ForegroundExternal",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 169,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "ForegroundSystem",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 170,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "HighMemoryPriority",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 171,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "EnableProcessSuspendResumeLogging",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 172,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "EnableThreadSuspendResumeLogging",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 173,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "SecurityDomainChanged",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 174,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "SecurityFreezeComplete",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 175,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "VmProcessorHost",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 176,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "VmProcessorHostTransition",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 177,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "AltSyscall",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 178,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "TimerResolutionIgnore",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 179,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "DisallowUserTerminate",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 180,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "EnableProcessRemoteExecProtectVmLogging",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 181,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "EnableProcessLocalExecProtectVmLogging",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 182,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "MemoryCompressionProcess",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 183,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "EnableProcessImpersonationLogging",
+      "id": 34,
+      "offset": 1532,
+      "ordinal": 184,
+      "bitfieldWidth": 1,
+      "storageOffset": 1532
+    },
+    {
+      "name": "DeviceAsid",
+      "id": 18,
+      "offset": 1536,
+      "ordinal": 185
+    },
+    {
+      "name": "SvmData",
+      "id": 1539,
+      "offset": 1544,
+      "ordinal": 186
+    },
+    {
+      "name": "SvmProcessLock",
+      "id": 4862,
+      "offset": 1552,
+      "ordinal": 187
+    },
+    {
+      "name": "SvmLock",
+      "id": 35,
+      "offset": 1560,
+      "ordinal": 188
+    },
+    {
+      "name": "SvmProcessDeviceListHead",
+      "id": 4209,
+      "offset": 1568,
+      "ordinal": 189
+    },
+    {
+      "name": "LastFreezeInterruptTime",
+      "id": 35,
+      "offset": 1584,
+      "ordinal": 190
+    },
+    {
+      "name": "DiskCounters",
+      "id": 7253,
+      "offset": 1592,
+      "ordinal": 191
+    },
+    {
+      "name": "PicoContext",
+      "id": 1539,
+      "offset": 1600,
+      "ordinal": 192
+    },
+    {
+      "name": "EnclaveTable",
+      "id": 1539,
+      "offset": 1608,
+      "ordinal": 193
+    },
+    {
+      "name": "EnclaveNumber",
+      "id": 35,
+      "offset": 1616,
+      "ordinal": 194
+    },
+    {
+      "name": "EnclaveLock",
+      "id": 4862,
+      "offset": 1624,
+      "ordinal": 195
+    },
+    {
+      "name": "HighPriorityFaultsAllowed",
+      "id": 4147,
+      "offset": 1632,
+      "ordinal": 196
+    },
+    {
+      "name": "EnergyContext",
+      "id": 7255,
+      "offset": 1640,
+      "ordinal": 197
+    },
+    {
+      "name": "VmContext",
+      "id": 1539,
+      "offset": 1648,
+      "ordinal": 198
+    },
+    {
+      "name": "SequenceNumber",
+      "id": 35,
+      "offset": 1656,
+      "ordinal": 199
+    },
+    {
+      "name": "CreateInterruptTime",
+      "id": 35,
+      "offset": 1664,
+      "ordinal": 200
+    },
+    {
+      "name": "CreateUnbiasedInterruptTime",
+      "id": 35,
+      "offset": 1672,
+      "ordinal": 201
+    },
+    {
+      "name": "TotalUnbiasedFrozenTime",
+      "id": 35,
+      "offset": 1680,
+      "ordinal": 202
+    },
+    {
+      "name": "LastAppStateUpdateTime",
+      "id": 35,
+      "offset": 1688,
+      "ordinal": 203
+    },
+    {
+      "name": "LastAppStateUptime",
+      "id": 35,
+      "offset": 1696,
+      "ordinal": 204,
+      "bitfieldWidth": 61,
+      "storageOffset": 1696
+    },
+    {
+      "name": "LastAppState",
+      "id": 35,
+      "offset": 1696,
+      "ordinal": 205,
+      "bitfieldWidth": 3,
+      "storageOffset": 1696
+    },
+    {
+      "name": "SharedCommitCharge",
+      "id": 4195,
+      "offset": 1704,
+      "ordinal": 206
+    },
+    {
+      "name": "SharedCommitLock",
+      "id": 4862,
+      "offset": 1712,
+      "ordinal": 207
+    },
+    {
+      "name": "SharedCommitLinks",
+      "id": 4209,
+      "offset": 1720,
+      "ordinal": 208
+    },
+    {
+      "name": "AllowedCpuSets",
+      "id": 35,
+      "offset": 1736,
+      "ordinal": 209
+    },
+    {
+      "name": "DefaultCpuSets",
+      "id": 35,
+      "offset": 1744,
+      "ordinal": 210
+    },
+    {
+      "name": "AllowedCpuSetsIndirect",
+      "id": 1571,
+      "offset": 1736,
+      "ordinal": 211
+    },
+    {
+      "name": "DefaultCpuSetsIndirect",
+      "id": 1571,
+      "offset": 1744,
+      "ordinal": 212
+    },
+    {
+      "name": "DiskIoAttribution",
+      "id": 1539,
+      "offset": 1752,
+      "ordinal": 213
+    },
+    {
+      "name": "DxgProcess",
+      "id": 1539,
+      "offset": 1760,
+      "ordinal": 214
+    },
+    {
+      "name": "Win32KFilterSet",
+      "id": 34,
+      "offset": 1768,
+      "ordinal": 215
+    },
+    {
+      "name": "Machine",
+      "id": 33,
+      "offset": 1772,
+      "ordinal": 216
+    },
+    {
+      "name": "MmSlabIdentity",
+      "id": 32,
+      "offset": 1774,
+      "ordinal": 217
+    },
+    {
+      "name": "VirtualTimersPaused",
+      "id": 32,
+      "offset": 1775,
+      "ordinal": 218
+    },
+    {
+      "name": "ProcessTimerDelay",
+      "id": 7259,
+      "offset": 1776,
+      "ordinal": 219
+    },
+    {
+      "name": "KTimerSets",
+      "id": 4147,
+      "offset": 1784,
+      "ordinal": 220
+    },
+    {
+      "name": "KTimer2Sets",
+      "id": 4147,
+      "offset": 1788,
+      "ordinal": 221
+    },
+    {
+      "name": "ThreadTimerSets",
+      "id": 4147,
+      "offset": 1792,
+      "ordinal": 222
+    },
+    {
+      "name": "VirtualTimerListLock",
+      "id": 35,
+      "offset": 1800,
+      "ordinal": 223
+    },
+    {
+      "name": "VirtualTimerListHead",
+      "id": 4209,
+      "offset": 1808,
+      "ordinal": 224
+    },
+    {
+      "name": "WakeInfo",
+      "id": 7260,
+      "offset": 1824,
+      "ordinal": 225
+    },
+    {
+      "name": "MitigationFlags",
+      "id": 34,
+      "offset": 1872,
+      "ordinal": 226
+    },
+    {
+      "name": "MitigationFlagsValues",
+      "id": 7262,
+      "offset": 1872,
+      "ordinal": 227
+    },
+    {
+      "name": "MitigationFlags2",
+      "id": 34,
+      "offset": 1876,
+      "ordinal": 228
+    },
+    {
+      "name": "MitigationFlags2Values",
+      "id": 7264,
+      "offset": 1876,
+      "ordinal": 229
+    },
+    {
+      "name": "PartitionObject",
+      "id": 1539,
+      "offset": 1880,
+      "ordinal": 230
+    },
+    {
+      "name": "SecurityDomain",
+      "id": 35,
+      "offset": 1888,
+      "ordinal": 231
+    },
+    {
+      "name": "ParentSecurityDomain",
+      "id": 35,
+      "offset": 1896,
+      "ordinal": 232
+    },
+    {
+      "name": "CoverageSamplerContext",
+      "id": 1539,
+      "offset": 1904,
+      "ordinal": 233
+    },
+    {
+      "name": "MmHotPatchContext",
+      "id": 1539,
+      "offset": 1912,
+      "ordinal": 234
+    },
+    {
+      "name": "DynamicEHContinuationTargetsTree",
+      "id": 4816,
+      "offset": 1920,
+      "ordinal": 235
+    },
+    {
+      "name": "DynamicEHContinuationTargetsLock",
+      "id": 4862,
+      "offset": 1928,
+      "ordinal": 236
+    },
+    {
+      "name": "DynamicEnforcedCetCompatibleRanges",
+      "id": 7265,
+      "offset": 1936,
+      "ordinal": 237
+    },
+    {
+      "name": "DisabledComponentFlags",
+      "id": 34,
+      "offset": 1952,
+      "ordinal": 238
+    },
+    {
+      "name": "PageCombineSequence",
+      "id": 4123,
+      "offset": 1956,
+      "ordinal": 239
+    },
+    {
+      "name": "EnableOptionalXStateFeaturesLock",
+      "id": 4862,
+      "offset": 1960,
+      "ordinal": 240
+    },
+    {
+      "name": "PathRedirectionHashes",
+      "id": 7266,
+      "offset": 1968,
+      "ordinal": 241
+    },
+    {
+      "name": "SyscallProvider",
+      "id": 7268,
+      "offset": 1976,
+      "ordinal": 242
+    },
+    {
+      "name": "SyscallProviderProcessLinks",
+      "id": 4209,
+      "offset": 1984,
+      "ordinal": 243
+    },
+    {
+      "name": "SyscallProviderDispatchContext",
+      "id": 7269,
+      "offset": 2000,
+      "ordinal": 244
+    },
+    {
+      "name": "MitigationFlags3",
+      "id": 34,
+      "offset": 2008,
+      "ordinal": 245
+    },
+    {
+      "name": "MitigationFlags3Values",
+      "id": 7271,
+      "offset": 2008,
+      "ordinal": 246
+    },
+    {
+      "name": "Flags4",
+      "id": 34,
+      "offset": 2012,
+      "ordinal": 247
+    },
+    {
+      "name": "ThreadWasActive",
+      "id": 34,
+      "offset": 2012,
+      "ordinal": 248,
+      "bitfieldWidth": 1,
+      "storageOffset": 2012
+    },
+    {
+      "name": "MinimalTerminate",
+      "id": 34,
+      "offset": 2012,
+      "ordinal": 249,
+      "bitfieldWidth": 1,
+      "storageOffset": 2012
+    },
+    {
+      "name": "ImageExpansionDisable",
+      "id": 34,
+      "offset": 2012,
+      "ordinal": 250,
+      "bitfieldWidth": 1,
+      "storageOffset": 2012
+    },
+    {
+      "name": "SessionFirstProcess",
+      "id": 34,
+      "offset": 2012,
+      "ordinal": 251,
+      "bitfieldWidth": 1,
+      "storageOffset": 2012
+    },
+    {
+      "name": "SyscallUsage",
+      "id": 34,
+      "offset": 2016,
+      "ordinal": 252
+    },
+    {
+      "name": "SyscallUsageValues",
+      "id": 7273,
+      "offset": 2016,
+      "ordinal": 253
+    },
+    {
+      "name": "SupervisorDeviceAsid",
+      "id": 18,
+      "offset": 2020,
+      "ordinal": 254
+    },
+    {
+      "name": "SupervisorSvmData",
+      "id": 1539,
+      "offset": 2024,
+      "ordinal": 255
+    },
+    {
+      "name": "NetworkCounters",
+      "id": 7275,
+      "offset": 2032,
+      "ordinal": 256
+    },
+    {
+      "name": "Execution",
+      "id": 7277,
+      "offset": 2040,
+      "ordinal": 257
+    },
+    {
+      "name": "ThreadIndexTable",
+      "id": 1539,
+      "offset": 2048,
+      "ordinal": 258
+    },
+    {
+      "name": "JobCpuPartitionObject",
+      "id": 1539,
+      "offset": 2056,
+      "ordinal": 259
+    },
+    {
+      "name": "FreezeWorkLinks",
+      "id": 4209,
+      "offset": 2064,
+      "ordinal": 260
+    },
+    {
+      "name": "PpmPolicyLock",
+      "id": 4862,
+      "offset": 2080,
+      "ordinal": 261
+    },
+    {
+      "name": "BamPpmPolicy",
+      "id": 34,
+      "offset": 2088,
+      "ordinal": 262
+    },
+    {
+      "name": "ProcessPowerThrottlingState",
+      "id": 7278,
+      "offset": 2092,
+      "ordinal": 263
+    },
+    {
+      "name": "ProcessQosCallbackListEntry",
+      "id": 4234,
+      "offset": 2104,
+      "ordinal": 264
+    }
+  ]
+}
