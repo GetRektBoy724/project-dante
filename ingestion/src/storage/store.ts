@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import type { DumpDocument } from "./dump.js";
 import { semanticHashOf } from "./dump.js";
-import { RENDERER_VERSION } from "@dante/shared";
+import { RENDERER_VERSION, compareVersionsDesc } from "@dante/shared";
 
 /**
  * Append-only bundle store: one brotli'd whole-build bundle per build under
@@ -55,7 +55,9 @@ export class BundleStore {
 
   private writeIndex(idx: StoreIndex): void {
     // stable ordering: builds by buildnumber desc; type names sorted
-    idx.builds.sort((a, b) => b.buildnumber.localeCompare(a.buildnumber));
+    // numeric, not lexicographic: "26100.863" sorts after "26100.8521" as
+    // text but is an older build
+    idx.builds.sort((a, b) => compareVersionsDesc(a.buildnumber, b.buildnumber));
     const types: Record<string, Record<string, string[]>> = {};
     for (const name of Object.keys(idx.types).sort()) {
       const perBinary: Record<string, string[]> = {};
