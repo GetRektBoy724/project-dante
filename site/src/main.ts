@@ -258,8 +258,8 @@ async function viewDocs(to: string | null): Promise<void> {
   }
 }
 
-/** The API caps a timeline at 20 builds; local fallback decodes per build. */
-const MAX_API_TIMELINE = 20;
+/** Mirrors the worker's cap (its CPU limit, measured at 14 OK / 16 killed). */
+const MAX_API_TIMELINE = 12;
 const MAX_LOCAL_TIMELINE = 6;
 
 interface TimelineResult {
@@ -294,9 +294,20 @@ async function loadTimeline(typeName: string, range: string[]): Promise<Timeline
       const problem = (await res.json()) as { detail?: string };
       throw new Error(problem.detail ?? `timeline request failed (${res.status})`);
     }
+    // 5xx: the worker decodes every build in range and the free plan caps
+    // CPU — an over-long range kills the request (Cloudflare 1102). That is
+    // not "unreachable", and the local fallback cannot do better either.
+    throw new Error(
+      `the API could not compute this timeline — it decodes every build in ` +
+        `the range, and this one is too long. Narrow it to ${MAX_API_TIMELINE} builds or fewer`,
+    );
   } catch (e) {
-    if (e instanceof Error && !/fetch|network|Failed to fetch/i.test(e.message)) throw e;
-    // fall through to local computation
+    // only network-level failures fall back to local computation
+    if (e instanceof TypeError) {
+      // fall through to local computation
+    } else {
+      throw e;
+    }
   }
 
   if (range.length > MAX_LOCAL_TIMELINE) {

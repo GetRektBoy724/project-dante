@@ -175,8 +175,13 @@ interface DiffQuery {
 }
 
 const MAX_BODY_BYTES = 1_000_000;
-/** A timeline decodes every build in range; keep a request bounded. */
-const MAX_TIMELINE_BUILDS = 20;
+/**
+ * A timeline decodes every build in range (~1 MB brotli, ~10 MB JSON each),
+ * and the Workers free plan caps CPU per request. Measured against the
+ * deployment: 14 builds complete, 16 are killed (Cloudflare error 1102).
+ * 12 leaves headroom; raise it only with evidence, not optimism.
+ */
+const MAX_TIMELINE_BUILDS = 12;
 
 /**
  * One implementation behind GET and POST /diff. GET is canonical: it is

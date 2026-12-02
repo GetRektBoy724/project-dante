@@ -454,7 +454,10 @@ pseudocode describing the layout's evolution.
 | `builds` | comma-separated build versions, oldest first |
 | `from`, `to` | alternative to `builds`: every published build between them |
 
-At most **20** builds per request — the worker decodes each one.
+At most **12** builds per request — the worker decodes every build in the
+range and the free plan caps CPU (measured: 14 complete, 16 are killed by
+Cloudflare with error 1102). A request beyond the cap is a `400`, not a
+silent timeout.
 
 ```bash
 curl "https://project-dante-api.dante-worker.workers.dev/timeline\

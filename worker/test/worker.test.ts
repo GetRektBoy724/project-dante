@@ -375,6 +375,15 @@ describe("worker: routing + contract", () => {
     expect(body.pseudocode).toContain("_LIST_ENTRY evolution across 2 builds");
   });
 
+  it("GET /timeline rejects a range over the CPU-limit cap", async () => {
+    const many = Array.from({ length: 13 }, () => "10.0.28000.3614").join(",");
+    const res = await worker.fetch(
+      new Request(`https://api.example.com/timeline?type=_LIST_ENTRY&builds=${many}`), env);
+    expect(res.status).toBe(400);
+    const body = await res.json<{ detail: string }>();
+    expect(body.detail).toContain("at most 12");
+  });
+
   it("GET /timeline rejects a missing type and an empty range", async () => {
     const noType = await worker.fetch(
       new Request("https://api.example.com/timeline?builds=10.0.28000.3614"), env);
