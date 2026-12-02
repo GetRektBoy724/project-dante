@@ -15,6 +15,35 @@ public symbols:
 - **Diffs & timelines**: cross-build structure diffs and per-field offset
   histories with generated build-aware pseudocode.
 
+## Using it
+
+- **Website** — <https://project-dante-site.pages.dev> — browse builds, read
+  rendered C for any type, search symbols, and diff builds in the browser.
+- **API** — <https://project-dante-api.dante-worker.workers.dev> — the same
+  corpus as JSON. Read-only, no key.
+
+Both are free and need no account. The full guide — site walkthrough, every
+endpoint with request/response examples, field-path syntax, and recipes for
+hardcoding an offset — is **[docs/usage.md](docs/usage.md)** (also rendered in
+the site under *docs*).
+
+Quick taste:
+
+```bash
+# which builds carry _EPROCESS?
+curl https://project-dante-api.dante-worker.workers.dev/types/_EPROCESS/builds
+
+# did these offsets move between two builds?
+curl "https://project-dante-api.dante-worker.workers.dev/diff\
+?from=10.0.28000.3501&to=10.0.28000.3614\
+&fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
+```
+
+A Postman collection exercising the whole API contract lives in
+[`postman/project-dante.postman_collection.json`](postman/project-dante.postman_collection.json)
+(regenerate with `python3 postman/generate.py`); CI runs it against every
+deployment.
+
 ## Architecture
 
 ```
