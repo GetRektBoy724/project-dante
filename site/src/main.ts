@@ -7,7 +7,12 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
-import { DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
+import {
+  DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
+  generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
+  generateTimelinePseudocode, timeline as buildTimeline,
+  type ChangeKind, type Change,
+} from "@dante/shared";
 import type { DumpType } from "@dante/shared";
 import { renderMarkdown } from "./markdown.js";
 import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
@@ -19,6 +24,9 @@ let INDEX: StoreIndex | null = null;
 
 // Repo link for the header nav (the footer's links are static HTML).
 const REPO_URL = "https://github.com/GetRektBoy724/project-dante";
+// The API answers timelines over a wide range; the site falls back to
+// computing locally (capped) when it is unreachable.
+const API_URL = "https://project-dante-api.dante-worker.workers.dev";
 
 // ---------- routing ----------
 
@@ -51,6 +59,7 @@ async function render(): Promise<void> {
       ${newest ? `<a href="#/build/${newest}">types</a>
       <a href="#/symbols/${newest}">symbols</a>` : ""}
       <a href="#/diff">diff</a>
+      <a href="#/timeline">timeline</a>
       <a href="#/docs">docs</a>
       <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>
       <a href="#/docs?to=api">api docs</a>`;
@@ -63,6 +72,7 @@ async function render(): Promise<void> {
     else if (route.view === "symbols") await viewSymbols(route.version, route.query.get("q") ?? "");
     else if (route.view === "docs") await viewDocs(route.query.get("to"));
     else if (route.view === "diff") await viewDiff(route.query);
+    else if (route.view === "timeline") await viewTimeline(route.query);
   } catch (e) {
     app.innerHTML = `<p class="muted">error: ${(e as Error).message}</p>`;
   }
@@ -151,6 +161,7 @@ async function viewType(name: string, version: string): Promise<void> {
         ${otherVersions.map((v) => `<option value="${v}">${v}</option>`).join("")}
       </select>
       <button id="go" type="button">diff</button>
+      <button id="tgo" type="button">timeline</button>
     </div>
     <pre>${linkifyTypes(t.cSource, doc.typeTable, version)}</pre>
     <h3>fields (${t.data.length})</h3>
@@ -161,6 +172,14 @@ async function viewType(name: string, version: string): Promise<void> {
     // the pair oldest -> newest so deltas do not come out sign-flipped.
     const [a, b] = orderPair(version, other, INDEX!.builds.map((x) => x.buildnumber));
     location.hash = diffHash({ from: a, to: b, mode: "types", specs: name, rva: false });
+  });
+  document.getElementById("tgo")!.addEventListener("click", () => {
+    // history for this type: the whole published range, oldest -> newest
+    const all = [...INDEX!.builds.map((x) => x.buildnumber)].reverse();
+    location.hash =
+      `#/timeline?type=${encodeURIComponent(name)}` +
+      `&from=${encodeURIComponent(all[0] ?? version)}` +
+      `&to=${encodeURIComponent(all[all.length - 1] ?? version)}`;
   });
 }
 
@@ -239,6 +258,190 @@ async function viewDocs(to: string | null): Promise<void> {
   }
 }
 
+/** The API caps a timeline at 20 builds; local fallback decodes per build. */
+const MAX_API_TIMELINE = 20;
+const MAX_LOCAL_TIMELINE = 6;
+
+interface TimelineResult {
+  type: string;
+  builds: string[];
+  presentIn: string[];
+  transitions: Array<{ from: string; to: string; changes: Change[] }>;
+  fieldHistories: Array<{
+    path: string;
+    points: Array<{ build: string; offset: number }>;
+    removedIn: string | null;
+  }>;
+  pseudocode: string;
+  source: "api" | "local";
+}
+
+/**
+ * Timeline, API first: the API computes it server-side over a wide range.
+ * The local fallback decodes whole builds in the browser (~10 MB each), so it
+ * is limited to a few builds and only runs when the API is unreachable.
+ */
+async function loadTimeline(typeName: string, range: string[]): Promise<TimelineResult> {
+  const q = new URLSearchParams({ type: typeName, builds: range.join(",") });
+  try {
+    const res = await fetch(`${API_URL}/timeline?${q.toString()}`);
+    if (res.ok) {
+      const body = (await res.json()) as Omit<TimelineResult, "source">;
+      return { ...body, source: "api" };
+    }
+    if (res.status === 400 || res.status === 404) {
+      // a real answer about the request; do not silently retry locally
+      const problem = (await res.json()) as { detail?: string };
+      throw new Error(problem.detail ?? `timeline request failed (${res.status})`);
+    }
+  } catch (e) {
+    if (e instanceof Error && !/fetch|network|Failed to fetch/i.test(e.message)) throw e;
+    // fall through to local computation
+  }
+
+  if (range.length > MAX_LOCAL_TIMELINE) {
+    throw new Error(
+      `the API is unreachable, and this range is ${range.length} builds — ` +
+        `the browser fallback decodes whole builds, so it is limited to ${MAX_LOCAL_TIMELINE}`,
+    );
+  }
+
+  const docs = await Promise.all(range.map((v) => loadBuild(v)));
+  const entries = range.map((label, i) => ({
+    label,
+    tree: new DumpAdapter(docs[i]!).typeByName(typeName),
+    present: docs[i]!.types.some((t) => t.name === typeName),
+  }));
+  const tl = buildTimeline(entries);
+  return {
+    type: typeName,
+    builds: range,
+    presentIn: entries.filter((e) => e.present).map((e) => e.label),
+    transitions: tl.transitions,
+    fieldHistories: tl.fieldHistories,
+    pseudocode: generateTimelinePseudocode(typeName, range, tl),
+    source: "local",
+  };
+}
+
+async function viewTimeline(params: URLSearchParams): Promise<void> {
+  const builds = INDEX!.builds.map((b) => b.buildnumber); // newest first
+  const oldestFirst = [...builds].reverse();
+  const typeName = params.get("type") ?? "_EPROCESS";
+
+  const defaultFrom = oldestFirst[Math.max(0, oldestFirst.length - 4)] ?? oldestFirst[0]!;
+  const defaultTo = builds[0]!;
+  const from = params.get("from") ?? defaultFrom;
+  const to = params.get("to") ?? defaultTo;
+
+  const rangeOf = (a: string, b: string): string[] => {
+    const ia = oldestFirst.indexOf(a);
+    const ib = oldestFirst.indexOf(b);
+    if (ia < 0 || ib < 0) return [];
+    return oldestFirst.slice(Math.min(ia, ib), Math.max(ia, ib) + 1);
+  };
+
+  const sel = (id: string, value: string, list: string[]): string =>
+    `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
+
+  app.innerHTML = `
+    <h2>timeline</h2>
+    <div class="controls">
+      <label>type <input id="ttype" type="text" value="${escapeHtml(typeName)}" style="min-width:28ch"></label>
+      <label>from ${sel("tfrom", from, oldestFirst)}</label>
+      <label>to ${sel("tto", to, oldestFirst)}</label>
+    </div>
+    <p class="muted">per-field offset history across the range, with generated accessor pseudocode · up to ${MAX_API_TIMELINE} builds</p>
+    <div id="tresult"><p class="loading">loading…</p></div>`;
+
+  const run = async (): Promise<void> => {
+    const out = document.getElementById("tresult")!;
+    const wantType = (document.getElementById("ttype") as HTMLInputElement).value.trim();
+    const a = (document.getElementById("tfrom") as HTMLSelectElement).value;
+    const b = (document.getElementById("tto") as HTMLSelectElement).value;
+    if (!wantType) {
+      out.innerHTML = `<p class="muted">enter a type name</p>`;
+      return;
+    }
+    const range = rangeOf(a, b);
+    if (range.length === 0) {
+      out.innerHTML = `<p class="muted">pick two published builds</p>`;
+      return;
+    }
+    if (range.length > MAX_API_TIMELINE) {
+      out.innerHTML = `<p class="muted">that range is ${range.length} builds; narrow it to ${MAX_API_TIMELINE} or fewer</p>`;
+      return;
+    }
+
+    history.replaceState(
+      null, "",
+      `#/timeline?type=${encodeURIComponent(wantType)}&from=${encodeURIComponent(a)}&to=${encodeURIComponent(b)}`,
+    );
+
+    out.innerHTML = `<p class="loading">loading ${range.length} build(s)…</p>`;
+    let tl: TimelineResult;
+    try {
+      tl = await loadTimeline(wantType, range);
+    } catch (e) {
+      out.innerHTML = `<p class="muted">${escapeHtml((e as Error).message)}</p>`;
+      return;
+    }
+
+    if (tl.presentIn.length === 0) {
+      out.innerHTML = `<p class="muted">${escapeHtml(wantType)} is not published in any of those builds</p>`;
+      return;
+    }
+
+    const missing = range.filter((v) => !tl.presentIn.includes(v));
+    const transitions = tl.transitions
+      .map(
+        (t) => `<h4>${escapeHtml(t.from)} → ${escapeHtml(t.to)} <span class="muted">· ${t.changes.length} change(s)</span></h4>
+        <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${t.changes
+          .map(
+            (ch) => `<tr>
+              <td><span class="chg chg-${ch.kind}">${ch.kind}</span></td>
+              <td class="n">${escapeHtml(ch.path)}</td>
+              <td>${ch.kind === "MOVED" ? fmtDelta(ch.offsetDelta) : ""}</td>
+              <td>${ch.fromOffset != null ? `0x${ch.fromOffset.toString(16)}` : ""}</td>
+              <td>${ch.toOffset != null ? `0x${ch.toOffset.toString(16)}` : ""}</td>
+            </tr>`,
+          )
+          .join("")}</table>`,
+      )
+      .join("");
+
+    const histories = tl.fieldHistories
+      .filter((h) => h.points.length > 1 || h.removedIn != null)
+      .slice(0, 200)
+      .map(
+        (h) => `<tr>
+          <td class="n">${escapeHtml(h.path)}</td>
+          <td>${h.points.map((p) => `0x${p.offset.toString(16)}`).join(" → ")}</td>
+          <td>${h.points.map((p) => escapeHtml(p.build)).join(" → ")}</td>
+          <td>${h.removedIn ? escapeHtml(h.removedIn) : ""}</td>
+        </tr>`,
+      )
+      .join("");
+
+    out.innerHTML = `
+      <h3>${escapeHtml(tl.type)} <span class="muted">· ${tl.builds.length} builds · ${tl.fieldHistories.length} tracked fields</span></h3>
+      ${missing.length > 0 ? `<p class="muted">absent in: ${missing.map(escapeHtml).join(", ")}</p>` : ""}
+      ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
+      <h3>pseudocode</h3>
+      <pre>${escapeHtml(tl.pseudocode)}</pre>
+      <h3>transitions (${tl.transitions.length})</h3>
+      ${transitions || `<p class="muted">no changes across this range</p>`}
+      ${histories ? `<h3>moving fields</h3>
+      <table><tr><th>field</th><th>offsets</th><th>builds</th><th>removed in</th></tr>${histories}</table>` : ""}`;
+  };
+
+  for (const id of ["tfrom", "tto"]) {
+    document.getElementById(id)!.addEventListener("change", () => void run());
+  }
+  document.getElementById("ttype")!.addEventListener("change", () => void run());
+  void run();
+}
+
 async function viewDiff(params: URLSearchParams): Promise<void> {
   const builds = INDEX!.builds.map((b) => b.buildnumber);
   const [from, to] = params.has("from") || params.has("to")
@@ -289,6 +492,10 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
   const parseSpecs = (): string[] =>
     specs.split(/[,\n]/).map((v) => v.trim()).filter((v) => v.length > 0);
 
+  /** Collapsible generated pseudocode; open by default (it is the point). */
+  const pseudo = (code: string, label: string): string =>
+    `<details open><summary>generated pseudocode · ${escapeHtml(label)}</summary><pre>${escapeHtml(code)}</pre></details>`;
+
   const renderSymbols = (changes: ReturnType<typeof diffSymbols>): string => {
     if (changes.length === 0) return `<h3>symbols: no changes</h3>`;
     const rows = changes
@@ -301,7 +508,8 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       </tr>`)
       .join("");
     return `<h3>symbols: ${changes.length} row(s)</h3>
-      <table><tr><th>kind</th><th>symbol</th><th>from</th><th>to</th><th>Δ</th></tr>${rows}</table>`;
+      <table><tr><th>kind</th><th>symbol</th><th>from</th><th>to</th><th>Δ</th></tr>${rows}</table>
+      ${pseudo(generateSymbolPseudocode(from, to, changes), "RVA per build")}`;
   };
 
   const renderFields = (changes: ReturnType<typeof diffFieldPaths>): string => {
@@ -319,7 +527,8 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       .join("");
     return `<h3>fields: ${changes.length} row(s)</h3>
       <p class="muted">offsets are absolute from the start of the root type</p>
-      <table><tr><th>kind</th><th>spec</th><th>from</th><th>to</th><th>Δ</th><th>type</th><th></th></tr>${rows}</table>`;
+      <table><tr><th>kind</th><th>spec</th><th>from</th><th>to</th><th>Δ</th><th>type</th><th></th></tr>${rows}</table>
+      ${pseudo(generateFieldPathPseudocode(from, to, changes), "offset per build")}`;
   };
 
   const renderTypes = (results: Array<{ name: string; status: string; changes: Array<{ kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }> }>): string => {
@@ -338,8 +547,13 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
             <td>${c.toType ? escapeHtml(String(c.toType)) : ""}</td>
           </tr>`)
           .join("");
+        const code = generateDiffPseudocode(
+          { fromBuild: from, toBuild: to, typeName: r.name },
+          r.changes as Parameters<typeof generateDiffPseudocode>[1],
+        );
         return `<h3>${escapeHtml(r.name)}: ${r.changes.length} change(s)</h3>
-          <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>`;
+          <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>
+          ${pseudo(code, "build-aware access")}`;
       })
       .join("");
   };

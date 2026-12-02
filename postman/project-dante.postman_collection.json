@@ -776,6 +776,13 @@
                   "    });",
                   "});",
                   "",
+                  "pm.test(\"12. Diff whitelisted types - each type result carries pseudocode\", function () {",
+                  "    pm.response.json().types.forEach(function (t) {",
+                  "      if (t.status === 'NOT_FOUND') return;",
+                  "      pm.expect(t.pseudocode, 'pseudocode for ' + t.name).to.be.a('string').that.is.not.empty;",
+                  "    });",
+                  "});",
+                  "",
                   "pm.test(\"12. Diff whitelisted types - a type diff does not descend into nested types\", function () {",
                   "    pm.response.json().types.forEach(function (t) {",
                   "      t.changes.forEach(function (c) {",
@@ -845,6 +852,12 @@
                   "    pm.expect(row.toType).to.eql('VOID*');",
                   "});",
                   "",
+                  "pm.test(\"13. Diff nested field paths to absolute offsets - field pseudocode is generated\", function () {",
+                  "    const code = pm.response.json().fieldsPseudocode;",
+                  "    pm.expect(code).to.be.a('string').that.is.not.empty;",
+                  "    pm.expect(code).to.include('offset across builds');",
+                  "});",
+                  "",
                   "pm.test(\"13. Diff nested field paths to absolute offsets - offsetDelta is consistent with the offsets\", function () {",
                   "    pm.response.json().fields.forEach(function (r) {",
                   "      if (r.kind !== 'MOVED') return;",
@@ -901,6 +914,111 @@
                   "    const row = pm.response.json().fields[0];",
                   "    pm.expect(row.kind).to.eql('UNRESOLVED');",
                   "    pm.expect(row.detail).to.be.a('string').that.is.not.empty;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14b. Timeline: per-field offset history with pseudocode",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/timeline?type=_EPROCESS&builds={{buildOld}},{{build}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "timeline"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "_EPROCESS"
+                },
+                {
+                  "key": "builds",
+                  "value": "{{buildOld}},{{build}}"
+                }
+              ]
+            },
+            "description": "GET /timeline?type=&builds=\nPer-field offset history across a range, plus generated pseudocode.\nExpected: 200, transitions and field histories, and pseudocode that\nnames the type and the range."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - covers exactly the requested builds\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.builds).to.have.lengthOf(2);",
+                  "    pm.expect(body.presentIn).to.include(body.builds[0]);",
+                  "});",
+                  "",
+                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - field histories carry offset points\", function () {",
+                  "    const h = pm.response.json().fieldHistories;",
+                  "    pm.expect(h).to.be.an('array').that.is.not.empty;",
+                  "    h.forEach(function (f) {",
+                  "      pm.expect(f.points).to.be.an('array').that.is.not.empty;",
+                  "      pm.expect(f.points[0]).to.have.property('offset');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - pseudocode names the type and the range\", function () {",
+                  "    const code = pm.response.json().pseudocode;",
+                  "    pm.expect(code).to.include('evolution across 2 builds');",
+                  "    pm.expect(code).to.include(pm.collectionVariables.get('buildOld'));",
+                  "    pm.expect(code).to.include(pm.collectionVariables.get('build'));",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14c. Timeline rejects an empty range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/timeline?type=_EPROCESS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "timeline"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "_EPROCESS"
+                }
+              ]
+            },
+            "description": "GET /timeline?type= (no builds)\nExpected: 400 naming the parameters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14c. Timeline rejects an empty range - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"14c. Timeline rejects an empty range - detail names the accepted parameters\", function () {",
+                  "    const d = pm.response.json().detail;",
+                  "    pm.expect(d).to.include('builds');",
                   "});",
                   ""
                 ]

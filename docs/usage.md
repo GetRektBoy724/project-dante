@@ -130,6 +130,7 @@ Errors look like:
 | GET | `/symbols?q=&build=` | symbol search within a build |
 | GET | `/symbols/diff?from=&to=` | symbol changes between two builds |
 | GET | `/diff?from=&to=` | whitelisted diff (types, symbols, fields) |
+| GET | `/timeline?type=&builds=` | per-field offset history across builds |
 | POST | `/diff` | the same, with a JSON body |
 
 ---
@@ -385,6 +386,9 @@ curl "https://project-dante-api.dante-worker.workers.dev/diff\
 
 `Cache-Control: public, max-age=300`.
 
+Each section also carries generated **pseudocode** describing build-aware
+access — see [Generated pseudocode](#generated-pseudocode).
+
 **Type results are shallow.** A type result reports the *root type's own*
 members; named aggregates stay opaque, so `_EPROCESS` will not report changes
 inside `_KPROCESS`. Whitelist the nested type separately if you need it.
@@ -436,6 +440,130 @@ Limits and behaviour:
 - invalid JSON is `400`,
 - **`Cache-Control: no-store`** — a body too large for a URL was never
   cacheable, so POST results are never cached.
+
+---
+
+### GET /timeline
+
+Per-field offset history for one type across a range of builds, plus
+pseudocode describing the layout's evolution.
+
+| Parameter | Meaning |
+|---|---|
+| `type` | type name (required) |
+| `builds` | comma-separated build versions, oldest first |
+| `from`, `to` | alternative to `builds`: every published build between them |
+
+At most **20** builds per request — the worker decodes each one.
+
+```bash
+curl "https://project-dante-api.dante-worker.workers.dev/timeline\
+?type=_EPROCESS\
+&builds=10.0.26100.9974,10.0.28000.3614"
+```
+
+```json
+{
+  "type": "_EPROCESS",
+  "builds": ["10.0.26100.9974", "10.0.28000.3614"],
+  "presentIn": ["10.0.26100.9974", "10.0.28000.3614"],
+  "transitions": [
+    {
+      "from": "10.0.26100.9974",
+      "to": "10.0.28000.3614",
+      "changes": [
+        { "path": "FreezeWorkLinks", "kind": "MOVED",
+          "fromOffset": 2056, "toOffset": 2064, "offsetDelta": 8 }
+      ]
+    }
+  ],
+  "fieldHistories": [
+    {
+      "path": "FreezeWorkLinks",
+      "points": [
+        { "build": "10.0.26100.9974", "offset": 2056 },
+        { "build": "10.0.28000.3614", "offset": 2064 }
+      ],
+      "addedIn": null,
+      "removedIn": null,
+      "typeChanges": []
+    }
+  ],
+  "pseudocode": "// _EPROCESS evolution across 2 builds\n//   10.0.26100.9974 -> 10.0.28000.3614\n…"
+}
+```
+
+- `transitions` — pairwise diffs that found something, oldest → newest.
+- `fieldHistories` — every tracked field's offset points (stable runs
+  collapsed), plus when it appeared or disappeared.
+- `pseudocode` — see below.
+
+`Cache-Control: public, max-age=300`. Errors: `400` for a missing type, an
+empty or over-long range; `404` for builds not in the store.
+
+---
+
+## Generated pseudocode
+
+Every diff and the timeline return a `pseudocode` string: a small,
+copy-pasteable sketch of build-aware access, so you do not have to translate
+the JSON into code by hand.
+
+**Type diff** — a layout comparison, an explanation when a field insertion
+shifted everything after it, and a per-build dispatch for moved fields:
+
+```
+// _EPROCESS: layout comparison
+//   from: 10.0.26100.9974 (sizeof 0x840)
+//   to:   10.0.28000.3614 (sizeof 0x840)
+
+// A new field (VOID* ) was inserted at 0x808; every field at or after
+// 0x808 shifted uniformly by +8 bytes.
+
+if (build == 10.0.28000.3614) {
+    freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x810);
+} else if (build == 10.0.26100.9974) {
+    freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x808);
+}
+
+// Added:
+//   + JobCpuPartitionObject @ 0x808 (VOID*)
+```
+
+**Symbol diff** — the RVA of each whitelisted symbol, per build. A symbol
+whose RVA never changed collapses to a `#define`:
+
+```
+// KiServiceTable: RVA across builds
+//   10.0.28000.3501: 0xe26e0
+//   10.0.28000.3614: 0xe2640
+// moved -160 (0xe26e0 -> 0xe2640)
+
+uintptr_t KiServiceTable_rva(uint32_t build) {
+    if (build == 10.0.28000.3614) return 0xe2640;
+    if (build == 10.0.28000.3501) return 0xe26e0;
+    return 0; // build not in this range
+}
+```
+
+**Field-path diff** — the absolute offset of each requested field, per build:
+
+```
+// _EPROCESS.Pcb.DirectoryTableBase: offset across builds
+//   10.0.28000.3501: 0x28
+//   10.0.28000.3614: 0x28
+// unchanged: 0x28 in both builds
+// type: ULONGLONG
+
+#define EPROCESS_PCB_DIRECTORYTABLEBASE_OFFSET 0x28
+```
+
+**Timeline** — a chronological change log, a build dispatch for fields whose
+offset varies, and the stable fields with their offsets.
+
+Generated identifiers drop leading underscores (`_EPROCESS` →
+`EPROCESS_…`): an identifier beginning with `_` and a capital is reserved in
+C, so emitting one would be a defect in the sketch.
 
 ---
 

@@ -13,7 +13,8 @@ export type Route =
   | { view: "type"; name: string; version: string }
   | { view: "diff"; query: URLSearchParams }
   | { view: "symbols"; version: string; query: URLSearchParams }
-  | { view: "docs"; query: URLSearchParams };
+  | { view: "docs"; query: URLSearchParams }
+  | { view: "timeline"; query: URLSearchParams };
 
 /**
  * @param hash     location.hash, with or without a leading "#"
@@ -28,6 +29,7 @@ export function parseRoute(hash: string, newest: string): Route {
 
   if (parts[0] === "diff") return { view: "diff", query };
   if (parts[0] === "docs") return { view: "docs", query };
+  if (parts[0] === "timeline") return { view: "timeline", query };
   if (parts[0] === "symbols") {
     return {
       view: "symbols",

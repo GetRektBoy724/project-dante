@@ -475,6 +475,13 @@ diff_folder = {
                     "});",
                 ),
                 custom(
+                    "each type result carries pseudocode",
+                    "pm.response.json().types.forEach(function (t) {\n"
+                    "  if (t.status === 'NOT_FOUND') return;\n"
+                    "  pm.expect(t.pseudocode, 'pseudocode for ' + t.name).to.be.a('string').that.is.not.empty;\n"
+                    "});",
+                ),
+                custom(
                     "a type diff does not descend into nested types",
                     "pm.response.json().types.forEach(function (t) {\n"
                     "  t.changes.forEach(function (c) {\n"
@@ -513,6 +520,12 @@ diff_folder = {
                     "pm.expect(row.toType).to.eql('VOID*');",
                 ),
                 custom(
+                    "field pseudocode is generated",
+                    "const code = pm.response.json().fieldsPseudocode;\n"
+                    "pm.expect(code).to.be.a('string').that.is.not.empty;\n"
+                    "pm.expect(code).to.include('offset across builds');",
+                ),
+                custom(
                     "offsetDelta is consistent with the offsets",
                     "pm.response.json().fields.forEach(function (r) {\n"
                     "  if (r.kind !== 'MOVED') return;\n"
@@ -544,6 +557,59 @@ diff_folder = {
                 ),
             ],
             query=[("from", "{{buildOld}}"), ("to", "{{build}}"), ("fields", "_EPROCESS.NoSuchField")],
+        ),
+        req(
+            "14b. Timeline: per-field offset history with pseudocode",
+            "GET",
+            "/timeline",
+            "GET /timeline?type=&builds=\n"
+            "Per-field offset history across a range, plus generated pseudocode.\n"
+            "Expected: 200, transitions and field histories, and pseudocode that\n"
+            "names the type and the range.",
+            [
+                status(200),
+                custom(
+                    "covers exactly the requested builds",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body.builds).to.have.lengthOf(2);\n"
+                    "pm.expect(body.presentIn).to.include(body.builds[0]);",
+                ),
+                custom(
+                    "field histories carry offset points",
+                    "const h = pm.response.json().fieldHistories;\n"
+                    "pm.expect(h).to.be.an('array').that.is.not.empty;\n"
+                    "h.forEach(function (f) {\n"
+                    "  pm.expect(f.points).to.be.an('array').that.is.not.empty;\n"
+                    "  pm.expect(f.points[0]).to.have.property('offset');\n"
+                    "});",
+                ),
+                custom(
+                    "pseudocode names the type and the range",
+                    "const code = pm.response.json().pseudocode;\n"
+                    "pm.expect(code).to.include('evolution across 2 builds');\n"
+                    "pm.expect(code).to.include(pm.collectionVariables.get('buildOld'));\n"
+                    "pm.expect(code).to.include(pm.collectionVariables.get('build'));",
+                ),
+            ],
+            query=[
+                ("type", "_EPROCESS"),
+                ("builds", "{{buildOld}},{{build}}"),
+            ],
+        ),
+        req(
+            "14c. Timeline rejects an empty range",
+            "GET",
+            "/timeline",
+            "GET /timeline?type= (no builds)\nExpected: 400 naming the parameters.",
+            [
+                status(400),
+                custom(
+                    "detail names the accepted parameters",
+                    "const d = pm.response.json().detail;\n"
+                    "pm.expect(d).to.include('builds');",
+                ),
+            ],
+            query=[("type", "_EPROCESS")],
         ),
         req(
             "15. Diff without any whitelist is rejected",
