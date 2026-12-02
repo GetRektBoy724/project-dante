@@ -1,0 +1,1 @@
+{"type":"reg_FeatureDescriptor","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.9611","sizeof":40,"fields":{"cachedFeatureState":0,"featureId":8,"defaultState":12,"hasExplicitVariants":16,"cachedVariant":24,"defaultVariant":32},"types":{"defaultState":"reg_FeatureStage"}}]}

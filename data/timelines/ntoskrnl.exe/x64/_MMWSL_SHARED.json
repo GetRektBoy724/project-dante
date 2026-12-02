@@ -1,0 +1,1 @@
+{"type":"_MMWSL_SHARED","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":96,"fields":{"FirstFree":0,"FirstDynamic":8,"LastEntry":16,"LastInitializedWsle":24,"WsleSize":32,"NonDirectCount":40,"LowestPagableAddress":48,"NonDirectHash":56,"HashTableStart":64,"HighestPermittedHashAddress":72,"Wsle":80}}]}

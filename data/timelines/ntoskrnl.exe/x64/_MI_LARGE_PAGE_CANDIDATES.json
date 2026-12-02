@@ -1,0 +1,1 @@
+{"type":"_MI_LARGE_PAGE_CANDIDATES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.3471","sizeof":520,"fields":{"Hand":0,"ActiveEntryCount":2,"Overflowed":4,"PageFrames":8}}]}
