@@ -1,0 +1,1 @@
+{"type":"wil_details_StagingConfigUsageTrigger","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":16,"fields":{"featureId":0,"trigger":4,"serviceReportingKind":12,"isVariantConfig":12,"unused":12},"types":{"trigger":"wil_details_StagingConfigWnfStateName"}}]}

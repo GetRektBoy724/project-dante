@@ -1,0 +1,1 @@
+{"type":"_RTL_RETPOLINE_ROUTINES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":76,"fields":{"SwitchtableJump":0,"CfgIndirectRax":64,"NonCfgIndirectRax":68,"ImportR10":72}},{"from":"10.0.17763.292","sizeof":80,"fields":{"UnwindDataOffset":0,"SwitchtableJump":4,"CfgIndirectRax":68,"NonCfgIndirectRax":72,"ImportR10":76}}]}

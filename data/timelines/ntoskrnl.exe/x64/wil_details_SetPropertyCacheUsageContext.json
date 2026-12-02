@@ -1,0 +1,1 @@
+{"type":"wil_details_SetPropertyCacheUsageContext","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":24,"fields":{"result":0,"kind":8,"addend":16},"types":{"kind":"wil_details_ServiceReportingKind"}}]}
