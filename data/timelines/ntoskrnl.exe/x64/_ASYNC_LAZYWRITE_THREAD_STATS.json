@@ -1,1 +1,1 @@
-{"type":"_ASYNC_LAZYWRITE_THREAD_STATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"CurrentLoad":0}}]}
+{"type":"_ASYNC_LAZYWRITE_THREAD_STATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":44,"fields":{"CurrentLoad":0}},{"from":"10.0.26100.863","sizeof":8,"fields":{"CurrentLoad":0}}]}
