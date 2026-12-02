@@ -49,6 +49,59 @@
       "name": "01. Index & discovery",
       "item": [
         {
+          "name": "00. Pinned builds still exist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds"
+              ]
+            },
+            "description": "GET /builds\nGuards the collection's own pins. The diff cases compare `buildOld` -> `build`, so if either variable stops resolving, every later diff case fails with a 404 that looks like a broken endpoint. This runs first and says plainly that the pin is stale.\nExpected: 200 with both pinned builds present in the index."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"00. Pinned builds still exist - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"00. Pinned builds still exist - {{build}} is published\", function () {",
+                  "    const want = pm.collectionVariables.get('build');",
+                  "    const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });",
+                  "    pm.expect(have, 'build=' + want + ' is not in the index — update the collection variable')",
+                  "      .to.include(want);",
+                  "});",
+                  "",
+                  "pm.test(\"00. Pinned builds still exist - {{buildOld}} is published\", function () {",
+                  "    const want = pm.collectionVariables.get('buildOld');",
+                  "    const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });",
+                  "    pm.expect(have, 'buildOld=' + want + ' is not in the index — update the collection variable')",
+                  "      .to.include(want);",
+                  "});",
+                  "",
+                  "pm.test(\"00. Pinned builds still exist - the pair is ordered oldest -> newest\", function () {",
+                  "    const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });",
+                  "    const from = have.indexOf(pm.collectionVariables.get('buildOld'));",
+                  "    const to = have.indexOf(pm.collectionVariables.get('build'));",
+                  "    // index is newest-first, so the newer pin must come first",
+                  "    pm.expect(to, 'build must be newer than buildOld').to.be.below(from);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "01. List builds",
           "request": {
             "method": "GET",

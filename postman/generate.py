@@ -92,6 +92,42 @@ index_folder = {
     "name": "01. Index & discovery",
     "item": [
         req(
+            "00. Pinned builds still exist",
+            "GET",
+            "/builds",
+            "GET /builds\n"
+            "Guards the collection's own pins. The diff cases compare `buildOld` -> "
+            "`build`, so if either variable stops resolving, every later diff case "
+            "fails with a 404 that looks like a broken endpoint. This runs first and "
+            "says plainly that the pin is stale.\n"
+            "Expected: 200 with both pinned builds present in the index.",
+            [
+                status(200),
+                custom(
+                    "{{build}} is published",
+                    "const want = pm.collectionVariables.get('build');\n"
+                    "const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });\n"
+                    "pm.expect(have, 'build=' + want + ' is not in the index — update the collection variable')\n"
+                    "  .to.include(want);",
+                ),
+                custom(
+                    "{{buildOld}} is published",
+                    "const want = pm.collectionVariables.get('buildOld');\n"
+                    "const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });\n"
+                    "pm.expect(have, 'buildOld=' + want + ' is not in the index — update the collection variable')\n"
+                    "  .to.include(want);",
+                ),
+                custom(
+                    "the pair is ordered oldest -> newest",
+                    "const have = pm.response.json().builds.map(function (b) { return b.buildnumber; });\n"
+                    "const from = have.indexOf(pm.collectionVariables.get('buildOld'));\n"
+                    "const to = have.indexOf(pm.collectionVariables.get('build'));\n"
+                    "// index is newest-first, so the newer pin must come first\n"
+                    "pm.expect(to, 'build must be newer than buildOld').to.be.below(from);",
+                ),
+            ],
+        ),
+        req(
             "01. List builds",
             "GET",
             "/builds",
