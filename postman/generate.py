@@ -265,7 +265,11 @@ types_folder = {
             "Expected: 200, immutable-cacheable, the requested build.",
             [
                 status(200),
-                json_field("body.buildnumber", "{{build}}"),
+                custom(
+                    "the document is the requested build",
+                    "pm.expect(pm.response.json().buildnumber)"
+                    ".to.eql(pm.collectionVariables.get('build'));",
+                ),
                 custom(
                     "carries types and symbols",
                     "const body = pm.response.json();\n"
