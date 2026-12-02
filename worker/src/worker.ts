@@ -12,6 +12,7 @@
  *   GET /symbols?q=                            symbol search within a build (?build=)
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds
  *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
+ *   GET /timeline?type=&builds=                per-field offset history across builds
  *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields=
  *                                              field specs are "Type.Field.SubField"
  *   POST /diff                                 the same, from a JSON body, for whitelists
@@ -23,7 +24,11 @@
  * (the demo origins + localhost) — never `*` even for read-only data.
  */
 
-import { typeDisplayName, diffSymbols, diffFieldPaths, DumpAdapter, diff as diffTypes } from "@dante/shared";
+import {
+  typeDisplayName, diffSymbols, diffFieldPaths, DumpAdapter, diff as diffTypes,
+  generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
+  generateTimelinePseudocode, timeline as buildTimeline,
+} from "@dante/shared";
 
 export interface Env {
   INDEX: KVNamespace;
@@ -170,6 +175,8 @@ interface DiffQuery {
 }
 
 const MAX_BODY_BYTES = 1_000_000;
+/** A timeline decodes every build in range; keep a request bounded. */
+const MAX_TIMELINE_BUILDS = 20;
 
 /**
  * One implementation behind GET and POST /diff. GET is canonical: it is
@@ -198,7 +205,11 @@ async function runDiff(
 
   if (symbols) {
     const changes = diffSymbols(da.symbols, db.symbols, { includeRva: rva, only: symbols });
-    body.symbols = { counts: countKinds(changes), changes };
+    body.symbols = {
+      counts: countKinds(changes),
+      changes,
+      pseudocode: generateSymbolPseudocode(from, to, changes),
+    };
   }
 
   if (types) {
@@ -211,11 +222,23 @@ async function runDiff(
       if (!ta) return { name, status: "ADDED", changes: [] };
       if (!tb) return { name, status: "REMOVED", changes: [] };
       const changes = diffTypes(ta, tb);
-      return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
+      return {
+        name,
+        status: changes.length === 0 ? "UNCHANGED" : "CHANGED",
+        changes,
+        pseudocode: generateDiffPseudocode(
+          { fromBuild: from, toBuild: to, typeName: name, fromSize: ta.sizeof, toSize: tb.sizeof },
+          changes,
+        ),
+      };
     });
   }
 
-  if (fields) body.fields = diffFieldPaths(da, db, fields);
+  if (fields) {
+    const changes = diffFieldPaths(da, db, fields);
+    body.fields = changes;
+    body.fieldsPseudocode = generateFieldPathPseudocode(from, to, changes);
+  }
 
   return json(body, 200, origin, cache);
 }
@@ -373,6 +396,75 @@ export default {
         const locations = idx.types[decodeURIComponent(m[1]!)];
         if (!locations) return problem(404, "Not found", `type ${m[1]} unknown`, origin);
         return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /timeline?type=_EPROCESS&builds=v1,v2,… (or from=/to= to pick a
+      // range of published builds). Per-field offset history plus generated
+      // pseudocode describing build-aware access.
+      if (path === "/timeline") {
+        const typeName = url.searchParams.get("type");
+        if (!typeName) return problem(400, "Bad request", "type= is required", origin);
+
+        const idx = await getIndex(env);
+        if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
+
+        // newest-first index; the timeline needs oldest-first
+        const published = idx.builds.map((b) => b.buildnumber).reverse();
+        let wanted = listParam(url, "builds");
+        if (!wanted) {
+          const from = url.searchParams.get("from");
+          const to = url.searchParams.get("to");
+          if (from && to) {
+            const ia = published.indexOf(from);
+            const ib = published.indexOf(to);
+            if (ia < 0 || ib < 0) {
+              return problem(400, "Bad request", "from and to must both be published builds", origin);
+            }
+            wanted = published.slice(Math.min(ia, ib), Math.max(ia, ib) + 1);
+          }
+        }
+        if (!wanted || wanted.length === 0) {
+          return problem(
+            400, "Bad request",
+            "give builds=v1,v2,… or from= and to=",
+            origin,
+          );
+        }
+        if (wanted.length > MAX_TIMELINE_BUILDS) {
+          return problem(
+            400, "Bad request",
+            `at most ${MAX_TIMELINE_BUILDS} builds per timeline (asked for ${wanted.length})`,
+            origin,
+          );
+        }
+
+        const dumps = await Promise.all(wanted.map((v) => getDump(env, v)));
+        const missing = wanted.filter((_, i) => !dumps[i]);
+        if (missing.length > 0) {
+          return problem(404, "Not found", `builds not in store: ${missing.join(", ")}`, origin);
+        }
+
+        const entries = wanted.map((label, i) => {
+          const dump = dumps[i]!;
+          return {
+            label,
+            tree: new DumpAdapter(dump).typeByName(typeName),
+            present: dump.types.some((t) => t.name === typeName),
+          };
+        });
+        const tl = buildTimeline(entries);
+
+        return json(
+          {
+            type: typeName,
+            builds: wanted,
+            presentIn: entries.filter((e) => e.present).map((e) => e.label),
+            transitions: tl.transitions,
+            fieldHistories: tl.fieldHistories,
+            pseudocode: generateTimelinePseudocode(typeName, wanted, tl),
+          },
+          200, origin, VOLATILE_CACHE,
+        );
       }
 
       // GET /diff?from=&to=&types=&symbols=&fields=&rva=

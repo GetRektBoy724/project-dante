@@ -329,6 +329,66 @@ describe("worker: routing + contract", () => {
     expect(res.status).toBe(405);
   });
 
+  it("GET /diff attaches pseudocode to every mode", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/diff?from=10.0.28000.3614&to=10.0.28000.4000" +
+          "&types=_LIST_ENTRY&symbols=KiInitializeKernel" +
+          "&fields=_LIST_ENTRY.Flink&rva=1",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      types: Array<{ name: string; pseudocode?: string }>;
+      symbols: { pseudocode?: string };
+      fieldsPseudocode?: string;
+    }>();
+    // type result carries a layout comparison
+    expect(body.types[0]!.pseudocode).toContain("_LIST_ENTRY: layout comparison");
+    // symbols carry a build-aware RVA lookup
+    expect(body.symbols.pseudocode).toContain("KiInitializeKernel_rva");
+    // field paths carry a build-aware offset lookup
+    expect(body.fieldsPseudocode).toContain("_LIST_ENTRY.Flink: offset across builds");
+  });
+
+  it("GET /timeline reports field history and pseudocode", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY" +
+          "&builds=10.0.28000.3614,10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      type: string;
+      builds: string[];
+      presentIn: string[];
+      fieldHistories: unknown[];
+      pseudocode: string;
+    }>();
+    expect(body.type).toBe("_LIST_ENTRY");
+    expect(body.builds).toEqual(["10.0.28000.3614", "10.0.28000.4000"]);
+    expect(body.presentIn).toEqual(["10.0.28000.3614", "10.0.28000.4000"]);
+    expect(body.fieldHistories.length).toBeGreaterThan(0);
+    expect(body.pseudocode).toContain("_LIST_ENTRY evolution across 2 builds");
+  });
+
+  it("GET /timeline rejects a missing type and an empty range", async () => {
+    const noType = await worker.fetch(
+      new Request("https://api.example.com/timeline?builds=10.0.28000.3614"), env);
+    expect(noType.status).toBe(400);
+
+    const noRange = await worker.fetch(
+      new Request("https://api.example.com/timeline?type=_LIST_ENTRY"), env);
+    expect(noRange.status).toBe(400);
+
+    const unknown = await worker.fetch(
+      new Request("https://api.example.com/timeline?type=_LIST_ENTRY&builds=9.9.9"), env);
+    expect(unknown.status).toBe(404);
+  });
+
   it("non-GET is 405; unknown route is 404", async () => {
     const post = await worker.fetch(
       new Request("https://api.example.com/builds", { method: "POST" }), env);
