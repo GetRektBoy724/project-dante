@@ -8,3 +8,6 @@ export * from "./diff/TypeDiffer.js";
 export * from "./diff/TimelineDiffer.js";
 export * from "./diff/SymbolDiffer.js";
 export * from "./diff/DumpAdapter.js";
+export * from "./diff/DiffPseudocode.js";
+export * from "./diff/TimelinePseudocode.js";
+export * from "./diff/ConstantPseudocode.js";
