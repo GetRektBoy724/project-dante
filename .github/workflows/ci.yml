@@ -59,8 +59,13 @@ jobs:
       - name: Shared tests
         run: pnpm --filter @dante/shared exec vitest run
 
-      # site: typecheck + production build (store must exist — the corpus
-      # is committed, so a cold checkout can build the site)
+      # site: routing tests, then typecheck + production build (store must
+      # exist — the corpus is committed, so a cold checkout can build it).
+      # The router had no tests and a query-string route silently fell back
+      # to the home page.
+      - name: Site tests
+        run: pnpm --filter @dante/site exec vitest run
+
       - name: Site build
         run: pnpm --filter @dante/site build
 
