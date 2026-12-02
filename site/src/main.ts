@@ -270,7 +270,7 @@ interface TimelineResult {
   states?: Array<{ from: string; sizeof: number; fields: Record<string, number> }>;
   fieldHistories: Array<{
     path: string;
-    points: Array<{ build: string; offset: number }>;
+    points: Array<{ build: string; offset: number | null }>;
     removedIn: string | null;
   }>;
   pseudocode: string;
@@ -389,6 +389,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       out.innerHTML = `<p class="muted">${escapeHtml((e as Error).message)}</p>`;
       return;
     }
+    try {
 
     const present = tl.presentIn ?? tl.builds;
     if (present.length === 0) {
@@ -420,7 +421,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       .map(
         (h) => `<tr>
           <td class="n">${escapeHtml(h.path)}</td>
-          <td>${h.points.map((p) => `0x${p.offset.toString(16)}`).join(" → ")}</td>
+          <td>${h.points.map((p) => (p.offset == null ? "—" : `0x${p.offset.toString(16)}`)).join(" → ")}</td>
           <td>${h.points.map((p) => escapeHtml(p.build)).join(" → ")}</td>
           <td>${h.removedIn ? escapeHtml(h.removedIn) : ""}</td>
         </tr>`,
@@ -437,6 +438,10 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       ${transitions || `<p class="muted">no changes across this range</p>`}` : ""}
       ${histories ? `<h3>moving fields</h3>
       <table><tr><th>field</th><th>offsets</th><th>builds</th><th>removed in</th></tr>${histories}</table>` : ""}`;
+    } catch (e) {
+      // a rendering slip must not blank the page
+      out.innerHTML = `<p class="muted">could not render this timeline: ${escapeHtml((e as Error).message)}</p>`;
+    }
   };
 
   for (const id of ["tfrom", "tto"]) {
