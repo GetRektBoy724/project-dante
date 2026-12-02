@@ -601,12 +601,6 @@ diff_folder = {
                     "pseudocode describes the states",
                     "pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                 ),
-                custom(
-                    "no fields= means every field",
-                    "// the site omits fields= for 'all fields'; the response then\n"
-                    "// carries far more than one history\n"
-                    "pm.expect(pm.response.json().fieldHistories.length).to.be.above(1);",
-                ),
             ],
             query=[
                 ("type", "_EPROCESS"),
@@ -614,6 +608,26 @@ diff_folder = {
                 ("to", "{{build}}"),
                 ("fields", "UniqueProcessId"),
             ],
+        ),
+        req(
+            "14b2. Timeline without fields= returns every field",
+            "GET",
+            "/timeline",
+            "GET /timeline?type=&from=&to= (no fields=)\n"
+            "Omitting the whitelist is what the site does when the field box is\n"
+            "empty: every member comes back, which is still small because the\n"
+            "response is change points, not builds.\n"
+            "Expected: 200, many field histories, one state per layout change.",
+            [
+                status(200),
+                custom(
+                    "every field is returned when no whitelist is given",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body.fieldHistories.length).to.be.above(50);\n"
+                    "pm.expect(body.states.length).to.be.below(body.builds.length);",
+                ),
+            ],
+            query=[("type", "_EPROCESS"), ("from", "{{buildOld}}"), ("to", "{{build}}")],
         ),
         req(
             "14c. Timeline rejects an empty range",
