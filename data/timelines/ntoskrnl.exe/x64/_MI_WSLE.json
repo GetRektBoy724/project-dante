@@ -1,1 +1,1 @@
-{"type":"_MI_WSLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":1,"fields":{"u1":0},"types":{"u1":"<unnamed-tag>"}}]}
+{"type":"_MI_WSLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":1,"fields":{"u1":0},"types":{"u1":"<unnamed-tag>"}},{"from":"10.0.18362.30","sizeof":1,"fields":{"u1":0},"types":{"u1":"<anonymous-tag>"}}]}

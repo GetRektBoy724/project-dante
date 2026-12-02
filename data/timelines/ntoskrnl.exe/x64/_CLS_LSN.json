@@ -1,1 +1,1 @@
-{"type":"_CLS_LSN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"offset":0,"ullOffset":0},"types":{"offset":"<unnamed-tag>"}}]}
+{"type":"_CLS_LSN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"offset":0,"ullOffset":0},"types":{"offset":"<anonymous-tag>"}},{"from":"10.0.26100.863","sizeof":8,"fields":{"offset":0,"ullOffset":0},"types":{"offset":"<unnamed-tag>"}}]}

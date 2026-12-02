@@ -1,1 +1,1 @@
-{"type":"PROCESSOR_IDLESTATE_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Revision":0,"Flags":2,"PolicyCount":4,"Policy":8},"types":{"Flags":"<unnamed-tag>"}}]}
+{"type":"PROCESSOR_IDLESTATE_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":32,"fields":{"Revision":0,"Flags":2,"PolicyCount":4,"Policy":8},"types":{"Flags":"<anonymous-tag>"}},{"from":"10.0.26100.863","sizeof":32,"fields":{"Revision":0,"Flags":2,"PolicyCount":4,"Policy":8},"types":{"Flags":"<unnamed-tag>"}}]}

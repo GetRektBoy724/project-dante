@@ -1,1 +1,1 @@
-{"type":"_LOADER_RESET_REASON","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Supplied":0,"Basic":8,"AdditionalInfo":16},"types":{"Basic":"<unnamed-tag>"}}]}
+{"type":"_LOADER_RESET_REASON","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":48,"fields":{"Supplied":0,"Basic":8,"AdditionalInfo":16},"types":{"Basic":"<anonymous-tag>"}},{"from":"10.0.26100.863","sizeof":48,"fields":{"Supplied":0,"Basic":8,"AdditionalInfo":16},"types":{"Basic":"<unnamed-tag>"}}]}

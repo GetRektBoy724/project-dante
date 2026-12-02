@@ -1,1 +1,1 @@
-{"type":"_HCELL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Size":0,"u":4},"types":{"u":"<unnamed-tag>"}}]}
+{"type":"_HCELL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Size":0,"u":4},"types":{"u":"<unnamed-tag>"}},{"from":"10.0.18362.30","sizeof":8,"fields":{"Size":0,"u":4},"types":{"u":"<anonymous-tag>"}}]}
