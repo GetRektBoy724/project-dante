@@ -997,6 +997,11 @@
                   "pm.test(\"14b. Timeline: change points across a long range - pseudocode describes the states\", function () {",
                   "    pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                   "});",
+                  "",
+                  "pm.test(\"14b. Timeline: change points across a long range - pseudocode names the requested range, not the last change point\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.pseudocode).to.include('range: ' + body.from + ' -> ' + body.to);",
+                  "});",
                   ""
                 ]
               }

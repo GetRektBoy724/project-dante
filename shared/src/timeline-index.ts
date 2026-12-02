@@ -118,10 +118,16 @@ export function generateIndexPseudocode(
   typeName: string,
   states: TimelineState[],
   fields: string[],
+  range?: { from: string; to: string; builds?: number },
 ): string {
   const out: string[] = [];
   out.push(`// ${typeName} evolution across ${states.length} layout state(s)`);
-  if (states.length > 0) {
+  if (range) {
+    // the header describes what was ASKED FOR, not the last change point:
+    // states are change points, so the newest one starts before the range end
+    const builds = range.builds != null ? `, ${range.builds} builds` : "";
+    out.push(`//   range: ${range.from} -> ${range.to}${builds}`);
+  } else if (states.length > 0) {
     out.push(`//   ${states[0]!.from} -> ${states[states.length - 1]!.from}`);
   }
   // the macro is only needed when at least one field actually varies

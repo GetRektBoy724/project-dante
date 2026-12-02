@@ -494,7 +494,13 @@ export default {
               path,
               points: states.map((st) => ({ build: st.from, offset: st.fields[path] ?? null })),
             })),
-            pseudocode: generateIndexPseudocode(typeName, states, fields),
+            pseudocode: generateIndexPseudocode(typeName, states, fields, {
+              from: rangeStart,
+              to: rangeEnd,
+              builds: published.filter(
+                (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
+              ).length,
+            }),
           },
           200, origin, VOLATILE_CACHE,
         );

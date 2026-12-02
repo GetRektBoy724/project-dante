@@ -116,6 +116,22 @@ describe("pseudocode from an index", () => {
     expect(out).not.toContain("WINVER_AT_LEAST");
   });
 
+  it("describes the requested range, not the last change point", () => {
+    // the bug this guards: states are change points, so the newest one starts
+    // BEFORE the range end, and the header claimed the range ended there
+    const states = [
+      { from: "10.0.26100.863", sizeof: 2112, fields: { A: 0 } },
+      { from: "10.0.28000.1575", sizeof: 2112, fields: { A: 4 } },
+    ];
+    const out = generateIndexPseudocode("_EPROCESS", states, ["A"], {
+      from: "10.0.26100.863",
+      to: "10.0.28000.3614",
+      builds: 78,
+    });
+    expect(out).toContain("//   range: 10.0.26100.863 -> 10.0.28000.3614, 78 builds");
+    expect(out).not.toContain("10.0.28000.1575\n");
+  });
+
   it("emits one branch per change point, newest first", () => {
     const states = [
       { from: "10.0.26100.1", sizeof: 16, fields: { A: 0 } },

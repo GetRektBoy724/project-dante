@@ -501,7 +501,7 @@ curl "https://project-dante-api.dante-worker.workers.dev/timeline\
       "points": [ { "build": "10.0.26100.863", "offset": 1176 },
                   { "build": "10.0.28000.1575", "offset": 1176 } ] }
   ],
-  "pseudocode": "// _EPROCESS evolution across 3 layout state(s)\n…"
+  "pseudocode": "// _EPROCESS evolution across 3 layout state(s)\n//   range: 10.0.26100.1301 -> 10.0.28000.3614, 78 builds\n…"
 }
 ```
 
@@ -513,6 +513,10 @@ cap.
 
 A `from` before the first change point still resolves: the state in effect at
 the start of the range is included as the first entry.
+
+The pseudocode header names **the range you asked for**, not the last change
+point — those differ, because the newest state begins before `to` and then
+holds to the end of the range.
 
 `fields` narrows the response to the members you care about — the same
 whitelist the site's timeline input sends. Omit it for every member (still

@@ -601,6 +601,11 @@ diff_folder = {
                     "pseudocode describes the states",
                     "pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                 ),
+                custom(
+                    "pseudocode names the requested range, not the last change point",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body.pseudocode).to.include('range: ' + body.from + ' -> ' + body.to);",
+                ),
             ],
             query=[
                 ("type", "_EPROCESS"),
