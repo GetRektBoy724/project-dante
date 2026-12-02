@@ -1,1 +1,1 @@
-{"type":"_KSR_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"MpwrResume":0,"Reserved":0,"AsULong":0}},{"from":"10.0.28000.1575","sizeof":4,"fields":{"Reserved":0,"AsULong":0}}]}
+{"type":"_KSR_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":4,"fields":{"MpwrResume":0,"Reserved":0,"AsULong":0}},{"from":"10.0.26100.863","sizeof":4,"fields":{"MpwrResume":0,"Reserved":0,"AsULong":0}},{"from":"10.0.28000.1575","sizeof":4,"fields":{"Reserved":0,"AsULong":0}}]}
