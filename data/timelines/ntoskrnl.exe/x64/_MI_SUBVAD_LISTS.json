@@ -1,1 +1,1 @@
-{"type":"_MI_SUBVAD_LISTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiSubVadPebTebAny":0,"MiSubVadMaximum":1}}]}
+{"type":"_MI_SUBVAD_LISTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10586.0","sizeof":0,"fields":{"MiSubVadAny":0,"MiSubVadBelow2gb":1,"MiSubVadBelow4gb":2,"MiSubVadMaximum":3}},{"from":"10.0.26100.863","sizeof":0,"fields":{"MiSubVadPebTebAny":0,"MiSubVadMaximum":1}}]}

@@ -1,0 +1,1 @@
+{"type":"_CMP_SILO_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10586.0","sizeof":32,"fields":{"LockEntryHead":0,"LockListUnderCleanup":16,"ContextLock":24},"types":{"LockEntryHead":"_LIST_ENTRY","ContextLock":"_EX_PUSH_LOCK"}}]}
