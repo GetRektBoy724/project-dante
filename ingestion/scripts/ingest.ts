@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SymsrvClient, peUrl, pdbUrl } from "../src/symsrv/symsrv.js";
+import { SymsrvClient, peUrl, pdbUrl, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
@@ -38,7 +38,7 @@ const BINARY = "ntoskrnl.exe";
 
 interface IngestResult {
   version: string;
-  action: "published" | "skipped" | "republished" | "failed";
+  action: "published" | "skipped" | "republished" | "failed" | "unavailable";
   detail?: string;
 }
 
@@ -114,6 +114,11 @@ async function main(): Promise<void> {
       if (!existsSync(pdbPath)) {
         console.log(`[ingest] ${version}: downloading PE+PDB from msdl...`);
         const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
+        if (pe.byteLength === 0) {
+          throw new ArtifactUnavailableError(
+            peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize), 200,
+          );
+        }
         const entry = parsePdbDebugEntry(pe);
         const pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));
         writeFileSync(pdbPath, pdb);
@@ -191,6 +196,14 @@ async function main(): Promise<void> {
       if (action !== "skipped") published++;
       console.log(`[ingest] ${version}: ${action} — ${results[results.length - 1]!.detail}`);
     } catch (e) {
+      // The build exists in the index but msdl no longer serves it: record
+      // it and carry on. Failing the run here would skip the mirror and the
+      // deploy for every run that walks past one dead build.
+      if (e instanceof ArtifactUnavailableError) {
+        results.push({ version, action: "unavailable", detail: e.message.slice(0, 200) });
+        console.warn(`[ingest] ${version}: unavailable — ${e.message.slice(0, 120)}`);
+        continue;
+      }
       results.push({ version, action: "failed", detail: (e as Error).message.slice(0, 200) });
       console.error(`[ingest] ${version}: FAILED — ${(e as Error).message.slice(0, 200)}`);
     }
@@ -200,6 +213,7 @@ async function main(): Promise<void> {
   console.log(`\n[ingest] done: ${results.filter((r) => r.action === "published").length} published, ` +
     `${results.filter((r) => r.action === "republished").length} republished, ` +
     `${results.filter((r) => r.action === "skipped").length} skipped, ` +
+    `${results.filter((r) => r.action === "unavailable").length} unavailable, ` +
     `${results.filter((r) => r.action === "failed").length} failed`);
   console.log(`[ingest] store: ${stats.bundles} bundles, ${(stats.totalBytes / 1e6).toFixed(1)}MB`);
 

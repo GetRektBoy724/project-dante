@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
-import { peUrl, pdbUrl, SymsrvClient, BudgetExceededError } from "../src/symsrv/symsrv.js";
+import {
+  peUrl, pdbUrl, SymsrvClient, BudgetExceededError, ArtifactUnavailableError,
+} from "../src/symsrv/symsrv.js";
 
 /**
  * Builds a minimal in-memory PE with a section table and an RSDS debug
@@ -114,6 +116,25 @@ describe("symsrv client budget", () => {
     expect(body.byteLength).toBe(4);
     expect(calls).toBe(2);
     expect(sleeps).toEqual([500]);
+  });
+
+  it("get() reports a 404 as ArtifactUnavailable, not an empty body", async () => {
+    // the old behaviour returned zero bytes, which the PE parser reported as
+    // "bad e_lfanew" and ingest counted as a pipeline failure
+    const fetchFn = (async () =>
+      new Response("", { status: 404 })) as unknown as typeof fetch;
+    const client = new SymsrvClient({ maxBytes: 1000, maxMs: 60_000, maxAttempts: 1 }, fetchFn);
+    const err = await client.get("https://x/y").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ArtifactUnavailableError);
+    expect((err as ArtifactUnavailableError).status).toBe(404);
+    expect((err as ArtifactUnavailableError).url).toBe("https://x/y");
+  });
+
+  it("get() still returns the body for a served artifact", async () => {
+    const fetchFn = (async () =>
+      new Response(new Uint8Array([1, 2, 3]), { status: 200 })) as unknown as typeof fetch;
+    const client = new SymsrvClient({ maxBytes: 1000, maxMs: 60_000, maxAttempts: 1 }, fetchFn);
+    expect((await client.get("https://x/y")).byteLength).toBe(3);
   });
 
   it("does not retry plain 404", async () => {

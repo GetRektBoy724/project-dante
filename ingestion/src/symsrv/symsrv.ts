@@ -27,6 +27,20 @@ export const DEFAULT_BUDGET: SymsrvBudget = {
 
 export class BudgetExceededError extends Error {}
 
+/**
+ * The symbol server does not serve this artifact (404, or a 0-byte body).
+ * This is a property of the build, not a defect in the pipeline: callers
+ * must record it and move on, never treat it as a failed ingest.
+ */
+export class ArtifactUnavailableError extends Error {
+  constructor(
+    readonly url: string,
+    readonly status: number,
+  ) {
+    super(`artifact unavailable (HTTP ${status}): ${url}`);
+  }
+}
+
 export class SymsrvClient {
   private bytesUsed = 0;
   private readonly start = Date.now();
@@ -44,7 +58,11 @@ export class SymsrvClient {
   }
 
   async get(url: string): Promise<Uint8Array> {
-    const { bytes } = await this.attempt(url, "GET");
+    const { ok, status, bytes } = await this.attempt(url, "GET");
+    // A 4xx is the artifact's absence, not a transport fault: returning the
+    // empty body here made the PE parser report "bad e_lfanew" and the
+    // ingest treat a build Microsoft does not host as a pipeline failure.
+    if (!ok) throw new ArtifactUnavailableError(url, status);
     return bytes;
   }
 
