@@ -404,6 +404,22 @@ describe("worker: routing + contract", () => {
     expect(body.pseudocode).toContain("layout state");
   });
 
+  it("GET /timeline returns the pairwise change table", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    const body = await res.json<{
+      transitions: Array<{ from: string; to: string; changes: Array<{ path: string; kind: string }> }>;
+    }>();
+    // the two seeded states differ only in sizeof, so the table is empty but
+    // present — the site renders "no field changes" from it
+    expect(Array.isArray(body.transitions)).toBe(true);
+  });
+
   it("GET /timeline honours the fields whitelist", async () => {
     const res = await worker.fetch(
       new Request(

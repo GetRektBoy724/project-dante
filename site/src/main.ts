@@ -10,7 +10,7 @@ import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
 import {
   DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
-  generateTimelinePseudocode, timeline as buildTimeline,
+  generateTimelinePseudocode, timeline as buildTimeline, transitionsFromStates,
   type ChangeKind, type Change,
 } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
@@ -416,7 +416,17 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     }
 
     const missing = range.filter((v) => !present.includes(v));
-    const transitions = (tl.transitions ?? [])
+    // the API returns transitions; derive them from states if it did not
+    // (an older response, or the local path's own shape)
+    const transitionList =
+      tl.transitions ??
+      (tl.states
+        ? transitionsFromStates(
+            tl.states.map((st) => ({ from: st.from, sizeof: st.sizeof, fields: st.fields })),
+          )
+        : []);
+
+    const transitions = transitionList
       .map(
         (t) => `<h4>${escapeHtml(t.from)} → ${escapeHtml(t.to)} <span class="muted">· ${t.changes.length} change(s)</span></h4>
         <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${t.changes
@@ -452,8 +462,8 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
       <h3>pseudocode</h3>
       <pre>${escapeHtml(tl.pseudocode)}</pre>
-      ${tl.transitions ? `<h3>transitions (${tl.transitions.length})</h3>
-      ${transitions || `<p class="muted">no changes across this range</p>`}` : ""}
+      <h3>changes (${transitionList.length})</h3>
+      ${transitions || `<p class="muted">no field changes across this range</p>`}
       ${histories ? `<h3>moving fields</h3>
       <table><tr><th>field</th><th>offsets</th><th>builds</th><th>removed in</th></tr>${histories}</table>` : ""}`;
     } catch (e) {

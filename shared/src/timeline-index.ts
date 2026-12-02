@@ -1,4 +1,5 @@
 import { parseVersion, compareVersions } from "./version.js";
+import { ChangeKind, type Change } from "./diff/TypeDiffer.js";
 import { winverAtLeast, WINVER_MACRO } from "./diff/TimelinePseudocode.js";
 
 /**
@@ -108,6 +109,59 @@ export function fieldHistoriesFromStates(
       offset: s.fields[path] ?? null,
     })),
   }));
+}
+
+export interface IndexedTransition {
+  from: string;
+  to: string;
+  changes: Change[];
+}
+
+/**
+ * Pairwise changes between consecutive layout states — the same table the
+ * diff view shows, derived from the index instead of walking builds.
+ *
+ * The index stores member offsets, not member types, so it can report
+ * ADDED / REMOVED / MOVED but not TYPE_CHANGED. That limit is stated in the
+ * response rather than silently omitted.
+ */
+export function transitionsFromStates(states: TimelineState[]): IndexedTransition[] {
+  const out: IndexedTransition[] = [];
+  for (let i = 0; i + 1 < states.length; i++) {
+    const from = states[i]!;
+    const to = states[i + 1]!;
+    const changes: Change[] = [];
+
+    for (const [name, offset] of Object.entries(from.fields)) {
+      const next = to.fields[name];
+      if (next == null) {
+        changes.push({
+          path: name,
+          kind: ChangeKind.REMOVED,
+          fromOffset: offset,
+        });
+      } else if (next !== offset) {
+        changes.push({
+          path: name,
+          kind: ChangeKind.MOVED,
+          fromOffset: offset,
+          toOffset: next,
+          offsetDelta: next - offset,
+        });
+      }
+    }
+    for (const [name, offset] of Object.entries(to.fields)) {
+      if (from.fields[name] == null) {
+        changes.push({ path: name, kind: ChangeKind.ADDED, toOffset: offset });
+      }
+    }
+
+    if (changes.length > 0) {
+      changes.sort((a, b) => a.path.localeCompare(b.path));
+      out.push({ from: from.from, to: to.from, changes });
+    }
+  }
+  return out;
 }
 
 /**

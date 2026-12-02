@@ -28,7 +28,7 @@ import {
   typeDisplayName, diffSymbols, diffFieldPaths, DumpAdapter, diff as diffTypes,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
   generateTimelinePseudocode, timeline as buildTimeline,
-  statesInRange, selectFields, generateIndexPseudocode, compareVersions,
+  statesInRange, selectFields, generateIndexPseudocode, compareVersions, transitionsFromStates,
   type TimelineIndex, type TimelineState,
 } from "@dante/shared";
 
@@ -494,6 +494,8 @@ export default {
               path,
               points: states.map((st) => ({ build: st.from, offset: st.fields[path] ?? null })),
             })),
+            // the same pairwise table the diff view shows, derived from states
+            transitions: transitionsFromStates(states),
             pseudocode: generateIndexPseudocode(typeName, states, fields, {
               from: rangeStart,
               to: rangeEnd,

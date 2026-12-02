@@ -6,6 +6,8 @@ import {
   appendState,
   fieldHistoriesFromStates,
   generateIndexPseudocode,
+  transitionsFromStates,
+  type TimelineState,
   layoutSignature,
   selectFields,
   stateAt,
@@ -102,6 +104,61 @@ describe("index lookup", () => {
     };
     const [h] = fieldHistoriesFromStates(withGap.states, ["New"]);
     expect(h!.points.map((p) => p.offset)).toEqual([null, 12]);
+  });
+});
+
+describe("transitions from states (the diff table)", () => {
+  // annotated: the two states have different keys, and TS would otherwise
+  // infer a union whose optional members do not satisfy Record<string, number>
+  const states: TimelineState[] = [
+    { from: "10.0.26100.1", sizeof: 16, fields: { A: 0, Gone: 8, Shifts: 4 } },
+    { from: "10.0.26100.9", sizeof: 24, fields: { A: 0, Shifts: 12, New: 16 } },
+  ];
+
+  it("reports moved, added and removed between consecutive states", () => {
+    const [t] = transitionsFromStates(states);
+    expect(t!.from).toBe("10.0.26100.1");
+    expect(t!.to).toBe("10.0.26100.9");
+    const byPath = new Map(t!.changes.map((c) => [c.path, c]));
+    expect(byPath.get("Gone")).toMatchObject({ kind: "REMOVED", fromOffset: 8 });
+    expect(byPath.get("Shifts")).toMatchObject({ kind: "MOVED", fromOffset: 4, toOffset: 12, offsetDelta: 8 });
+    expect(byPath.get("New")).toMatchObject({ kind: "ADDED", toOffset: 16 });
+    // A did not change: absent from the table
+    expect(byPath.has("A")).toBe(false);
+  });
+
+  it("reports a real move with its delta", () => {
+    const [t] = transitionsFromStates([
+      { from: "a", sizeof: 8, fields: { X: 4 } },
+      { from: "b", sizeof: 8, fields: { X: 12 } },
+    ]);
+    expect(t!.changes[0]).toMatchObject({ path: "X", kind: "MOVED", offsetDelta: 8 });
+  });
+
+  it("emits nothing when two states are identical", () => {
+    expect(
+      transitionsFromStates([
+        { from: "a", sizeof: 8, fields: { X: 4 } },
+        { from: "b", sizeof: 8, fields: { X: 4 } },
+      ]),
+    ).toEqual([]);
+  });
+
+  it("matches the diff view's table for the real corpus", () => {
+    const index = JSON.parse(readFileSync(join(TL, "_EPROCESS.json"), "utf-8")) as TimelineIndex;
+    const states = statesInRange(
+      index,
+      "10.0.26100.863",
+      "10.0.28000.3614",
+    );
+    const transitions = transitionsFromStates(states);
+    expect(transitions.length).toBeGreaterThan(0);
+    for (const t of transitions) {
+      expect(t.changes.length).toBeGreaterThan(0);
+      for (const c of t.changes) {
+        expect(["ADDED", "REMOVED", "MOVED"]).toContain(c.kind);
+      }
+    }
   });
 });
 

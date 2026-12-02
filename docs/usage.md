@@ -105,6 +105,11 @@ fields  [ leave empty for every field — e.g. VadRoot, ActiveProcessLinks ]
   listed separately — they inherit the previous state. Over the whole corpus,
   `_EPROCESS` has six distinct layouts across 78 builds, so a "78-build
   history" is really six rows.
+- **changes** is the same pairwise table the diff view shows — one block per
+  layout transition, with each field's kind (`ADDED`, `REMOVED`, `MOVED`), its
+  offset delta and the offsets on either side. The index stores member offsets
+  but not member types, so `TYPE_CHANGED` appears in `/diff` (which loads full
+  builds) and not here.
 - **pseudocode** is generated for the requested fields: a branch per layout
   state, or a single `#define` when the offset never moved.
 
@@ -500,6 +505,10 @@ curl "https://project-dante-api.dante-worker.workers.dev/timeline\
     { "path": "VadRoot",
       "points": [ { "build": "10.0.26100.863", "offset": 1176 },
                   { "build": "10.0.28000.1575", "offset": 1176 } ] }
+  ],
+  "transitions": [
+    { "from": "10.0.26100.863", "to": "10.0.26100.3037",
+      "changes": [ { "path": "FreezeWorkLinks", "kind": "ADDED", "toOffset": 2056 } ] }
   ],
   "pseudocode": "// _EPROCESS evolution across 3 layout state(s)\n//   range: 10.0.26100.1301 -> 10.0.28000.3614, 78 builds\n…"
 }

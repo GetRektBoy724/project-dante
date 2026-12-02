@@ -598,6 +598,17 @@ diff_folder = {
                     "});",
                 ),
                 custom(
+                    "the pairwise change table is present",
+                    "const t = pm.response.json().transitions;\n"
+                    "pm.expect(t).to.be.an('array');\n"
+                    "t.forEach(function (x) {\n"
+                    "  pm.expect(x.changes).to.be.an('array').that.is.not.empty;\n"
+                    "  x.changes.forEach(function (c) {\n"
+                    "    pm.expect(['ADDED','REMOVED','MOVED']).to.include(c.kind);\n"
+                    "  });\n"
+                    "});",
+                ),
+                custom(
                     "pseudocode describes the states",
                     "pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                 ),
