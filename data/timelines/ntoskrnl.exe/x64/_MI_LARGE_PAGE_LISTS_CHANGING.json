@@ -1,0 +1,1 @@
+{"type":"_MI_LARGE_PAGE_LISTS_CHANGING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":32,"fields":{"Next":0,"Gate":8},"types":{"Gate":"_KGATE"}}]}

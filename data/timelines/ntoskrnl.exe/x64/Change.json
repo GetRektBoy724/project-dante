@@ -1,0 +1,1 @@
+{"type":"Change","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.1682","sizeof":8,"fields":{"kind":0,"count":4},"types":{"kind":"wil_details_ServiceReportingKind"}}]}
