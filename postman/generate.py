@@ -152,9 +152,15 @@ index_folder = {
                     "pm.expect(b.buildHash).to.match(/^[a-f0-9]{64}$/);",
                 ),
                 custom(
-                    "builds are sorted newest-first",
+                    "builds are sorted newest-first by (build, ubr)",
+                    "// numeric, not lexicographic: \"26100.863\" is older than\n"
+                    "// \"26100.8521\" even though it sorts after it as text\n"
+                    "const num = function (v) { const p = v.split('.'); return [Number(p[2]), Number(p[3]) || 0]; };\n"
                     "const v = pm.response.json().builds.map(function (b) { return b.buildnumber; });\n"
-                    "const sorted = v.slice().sort(function (a, b) { return b.localeCompare(a); });\n"
+                    "const sorted = v.slice().sort(function (a, b) {\n"
+                    "  const x = num(a), y = num(b);\n"
+                    "  return y[0] - x[0] || y[1] - x[1];\n"
+                    "});\n"
                     "pm.expect(v).to.eql(sorted);",
                 ),
                 custom(
