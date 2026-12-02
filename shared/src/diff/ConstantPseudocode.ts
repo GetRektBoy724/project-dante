@@ -1,5 +1,6 @@
 import type { SymbolChange } from "./SymbolDiffer.js";
 import type { FieldPathChange } from "../fieldpaths.js";
+import { parseVersion, winverAtLeast, WINVER_MACRO } from "./TimelinePseudocode.js";
 
 /**
  * Build-aware constant pseudocode for the whitelisted diffs.
@@ -56,14 +57,27 @@ function dispatch(
     return;
   }
 
-  lines.push(`${returnType} ${fnName}(uint32_t build) {`);
-  if (known.length === 0) {
+  // full versions, not version strings: `build == 10.0.28000.3614` is not a
+  // valid C expression, and the build number alone cannot separate two builds
+  // of the same line (26100.1301 vs 26100.9974)
+  const versions = known
+    .map((b) => ({ version: parseVersion(b.label), value: b.value! }))
+    .filter((b): b is { version: NonNullable<ReturnType<typeof parseVersion>>; value: number } =>
+      b.version != null,
+    )
+    .sort((a, b) =>
+      a.version.build - b.version.build || a.version.ubr - b.version.ubr,
+    );
+
+  lines.push(WINVER_MACRO);
+  lines.push("");
+  lines.push(`${returnType} ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
+  if (versions.length === 0) {
     lines.push(`    return ${missing};`);
   } else {
-    // newest first so the common case leads; each branch returns, so plain
-    // `if` statements read better than an else-if chain
-    for (const b of [...known].reverse()) {
-      lines.push(`    if (build == ${b.label}) return 0x${hex(b.value!)};`);
+    // newest first so the common case leads
+    for (const b of [...versions].reverse()) {
+      lines.push(`    if (${winverAtLeast(b.version)}) return 0x${hex(b.value)};`);
     }
     lines.push(`    return ${missing}; // build not in this range`);
   }

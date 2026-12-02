@@ -169,6 +169,11 @@ jobs:
           LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
           pnpm --filter @dante/ingestion exec tsx scripts/ingest.ts --limit "$LIMIT"
 
+      # Timeline index: change points per type, from the corpus. Incremental,
+      # so a normal run touches only the new build's changed layouts.
+      - name: Build timeline index
+        run: pnpm --filter @dante/ingestion exec tsx scripts/build-timelines.ts
+
       # R2/KV mirror: re-push the corpus so the API serves the new builds
       # (needs CLOUDFLARE_API_TOKEN; skipped without it)
       - name: Mirror corpus to R2/KV
@@ -227,7 +232,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/store data/known-builds.json
+          git add data/store data/known-builds.json data/timelines
 
           # The registry and the store index stamp `updated` on every save,
           # so a run that ingests nothing still produces a diff. Compare the

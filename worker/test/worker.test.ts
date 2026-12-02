@@ -47,6 +47,29 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
     new TextEncoder().encode(JSON.stringify(dump)),
   );
 
+  // timeline shard for the fake binary: change points only
+  const shard = {
+    binary: "ntoskrnl.exe",
+    arch: "x64",
+    types: {
+      _LIST_ENTRY: {
+        type: "_LIST_ENTRY",
+        binary: "ntoskrnl.exe",
+        arch: "x64",
+        states: [
+          { from: "10.0.28000.3614", sizeof: 16, fields: { Flink: 0, Blink: 8 } },
+          { from: "10.0.28000.4000", sizeof: 24, fields: { Flink: 0, Blink: 8 } },
+        ],
+      },
+    },
+  };
+  const shardKey = (() => {
+    let h = 0;
+    for (let i = 0; i < "_LIST_ENTRY".length; i++) h = (h * 31 + "_LIST_ENTRY".charCodeAt(i)) >>> 0;
+    return `timelines/ntoskrnl.exe/x64/${h % 16}.json`;
+  })();
+  r2Store.set(shardKey, new TextEncoder().encode(JSON.stringify(shard)));
+
   // a later build: MmPagedPoolEnd removed, NtCreateFile added, and
   // KiInitializeKernel merely MOVED (RVA change must not count)
   const newer = {
@@ -72,10 +95,16 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
       async put(): Promise<void> { throw new Error("read-only API must not write KV"); },
     },
     DUMPS: {
-      async get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null> {
+      async get(key: string): Promise<{
+        arrayBuffer(): Promise<ArrayBuffer>;
+        json(): Promise<unknown>;
+      } | null> {
         const v = r2Store.get(key);
         if (!v) return null;
-        return { arrayBuffer: async () => v.slice().buffer as ArrayBuffer };
+        return {
+          arrayBuffer: async () => v.slice().buffer as ArrayBuffer,
+          json: async () => JSON.parse(new TextDecoder().decode(v)),
+        };
       },
     },
   } as unknown as Env & { kvStore: Map<string, string>; r2Store: Map<string, Uint8Array> };
@@ -352,41 +381,49 @@ describe("worker: routing + contract", () => {
     expect(body.fieldsPseudocode).toContain("_LIST_ENTRY.Flink: offset across builds");
   });
 
-  it("GET /timeline reports field history and pseudocode", async () => {
+  it("GET /timeline reads the sharded index, not full builds", async () => {
     const res = await worker.fetch(
       new Request(
         "https://api.example.com/timeline?type=_LIST_ENTRY" +
-          "&builds=10.0.28000.3614,10.0.28000.4000",
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
       ),
       env,
     );
     expect(res.status).toBe(200);
     const body = await res.json<{
       type: string;
-      builds: string[];
-      presentIn: string[];
-      fieldHistories: unknown[];
+      states: Array<{ from: string; fields: Record<string, number> }>;
+      fieldHistories: Array<{ path: string; points: Array<{ offset: number | null }> }>;
       pseudocode: string;
     }>();
     expect(body.type).toBe("_LIST_ENTRY");
-    expect(body.builds).toEqual(["10.0.28000.3614", "10.0.28000.4000"]);
-    expect(body.presentIn).toEqual(["10.0.28000.3614", "10.0.28000.4000"]);
-    expect(body.fieldHistories.length).toBeGreaterThan(0);
-    expect(body.pseudocode).toContain("_LIST_ENTRY evolution across 2 builds");
+    expect(body.states.length).toBeGreaterThan(0);
+    // change points only: the layout is identical across both builds
+    expect(body.states[0]!.fields.Flink).toBe(0);
+    expect(body.fieldHistories.find((h) => h.path === "Blink")!.points[0]!.offset).toBe(8);
+    expect(body.pseudocode).toContain("layout state");
   });
 
-  it("GET /timeline rejects a range over the CPU-limit cap", async () => {
-    const many = Array.from({ length: 13 }, () => "10.0.28000.3614").join(",");
+  it("GET /timeline honours the fields whitelist", async () => {
     const res = await worker.fetch(
-      new Request(`https://api.example.com/timeline?type=_LIST_ENTRY&builds=${many}`), env);
-    expect(res.status).toBe(400);
-    const body = await res.json<{ detail: string }>();
-    expect(body.detail).toContain("at most 12");
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY&fields=Flink" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      states: Array<{ fields: Record<string, number> }>;
+      fieldHistories: Array<{ path: string }>;
+    }>();
+    expect(body.fieldHistories.map((h) => h.path)).toEqual(["Flink"]);
+    expect(Object.keys(body.states[0]!.fields)).toEqual(["Flink"]);
   });
 
-  it("GET /timeline rejects a missing type and an empty range", async () => {
+  it("GET /timeline rejects a missing type or range", async () => {
     const noType = await worker.fetch(
-      new Request("https://api.example.com/timeline?builds=10.0.28000.3614"), env);
+      new Request("https://api.example.com/timeline?from=a&to=b"), env);
     expect(noType.status).toBe(400);
 
     const noRange = await worker.fetch(
@@ -394,7 +431,7 @@ describe("worker: routing + contract", () => {
     expect(noRange.status).toBe(400);
 
     const unknown = await worker.fetch(
-      new Request("https://api.example.com/timeline?type=_LIST_ENTRY&builds=9.9.9"), env);
+      new Request("https://api.example.com/timeline?type=_NOPE&from=a&to=b"), env);
     expect(unknown.status).toBe(404);
   });
 

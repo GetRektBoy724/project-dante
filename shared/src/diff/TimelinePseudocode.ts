@@ -1,4 +1,5 @@
 import { ChangeKind } from "./TypeDiffer.js";
+import { parseVersion, type ParsedVersion } from "../version.js";
 import type { FieldHistory, OffsetPoint, Timeline, Transition } from "./TimelineDiffer.js";
 import { camel, lastSegment } from "./DiffPseudocode.js";
 
@@ -24,7 +25,11 @@ export function generateTimelinePseudocode(
 
   changelog(out, timeline);
   if (timeline.fieldHistories.some((h) => h.points.length > 1)) {
-    dispatch(out, buildLabels, timeline);
+    out.push("");
+    out.push(WINVER_MACRO);
+  }
+  if (timeline.fieldHistories.some((h) => h.points.length > 1)) {
+    dispatch(out, buildLabels, timeline, typeName);
   }
   stableFields(out, timeline, buildLabels[0]);
   return out.join("\n") + "\n";
@@ -62,39 +67,102 @@ function describe(c: Transition["changes"][number], _t: Transition): string {
   }
 }
 
+/** The pseudocode modules share one version parser. */
+export { parseVersion };
+export type WinVersion = ParsedVersion;
+
+/** The condition for "this version or newer". */
+export function winverAtLeast(v: WinVersion): string {
+  return `WINVER_AT_LEAST(${v.build}, ${v.ubr})`;
+}
+
 /**
- * Newest build first, so the first branch is `if` and the rest `else if` —
- * the shape someone would actually write.
+ * Preamble emitted once per document: the macro plus where its inputs come
+ * from. Callers who cannot read UBR pass 0 and get build-level behaviour
+ * rather than a wrong answer.
  */
-function dispatch(out: string[], buildLabels: string[], timeline: Timeline): void {
-  out.push("");
+export const WINVER_MACRO = [
+  "// Compare against a full Windows version (build + UBR).",
+  "//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber",
+  "//   ubr:         HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\UBR",
+  "//                (0 when absent — older builds do not always set it)",
+  "#define WINVER_AT_LEAST(b, u) \\",
+  "    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))",
+].join("\n");
+
+interface Run {
+  lo: number;
+  hi: number;
+  value: number;
+}
+
+/** Consecutive builds holding the same value collapse into one run. */
+function groupRuns(values: number[]): Run[] {
+  const runs: Run[] = [];
+  for (let i = 0; i < values.length; i++) {
+    const last = runs[runs.length - 1];
+    if (last && last.value === values[i]) last.hi = i;
+    else runs.push({ lo: i, hi: i, value: values[i]! });
+  }
+  return runs;
+}
+
+/**
+ * Every branch's lower bound is its run's FIRST version, expressed as
+ * "this version or newer" — the branch above covers everything higher, so
+ * the bound is exact. No special case for the oldest run, and no
+ * unreachable duplicate: the UBR makes same-build-number versions distinct.
+ */
+function runCondition(run: Run, versions: WinVersion[]): string | null {
+  return winverAtLeast(versions[run.lo]!);
+}
+
+function fnNameFor(path: string, typeName: string): string {
+  const clean = `${typeName}_${path}`.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return `${clean || "field"}_offset`;
+}
+
+function dispatch(out: string[], buildLabels: string[], timeline: Timeline, typeName: string): void {
+  const versions = buildLabels.map(parseVersion);
+  if (versions.some((v) => v == null)) {
+    out.push("");
+    out.push("// Versions could not be parsed from the range; no dispatch emitted.");
+    return;
+  }
+  const vers = versions as WinVersion[];
+
   const movers = timeline.fieldHistories.filter(
     (h) => h.points.length > 1 && h.removedIn == null,
   );
-  let first = true;
 
-  for (const label of [...buildLabels].reverse()) {
-    const body: string[] = [];
-    for (const m of movers) {
-      const offset = offsetAtOrBefore(m.points, label, buildLabels);
-      const notYetAdded =
-        m.addedIn == null || !isAfter(m.addedIn, label, buildLabels);
-      if (offset >= 0 && notYetAdded) {
-        const last = lastSegment(m.path);
-        body.push(
-          `    ${camel(last)} = *(typeof(${last})*)(base + 0x${hex(offset)});`,
-        );
+  for (const m of movers) {
+    const values = buildLabels.map((label) => offsetAtOrBefore(m.points, label, buildLabels));
+    const runs = groupRuns(values);
+    const present = runs.filter((r) => r.value >= 0);
+    if (present.length === 0) continue;
+    if (present.length === 1 && present[0]!.lo === 0) {
+      // one value across every build in range: a constant, not a dispatch
+      continue;
+    }
+
+    out.push("");
+    out.push(`// ${typeName}.${m.path}`);
+    const fnName = fnNameFor(m.path, typeName);
+    out.push(`size_t ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
+
+    let first = true;
+    for (let r = runs.length - 1; r >= 0; r--) {
+      const run = runs[r]!;
+      if (run.value < 0) continue; // covered by the fallback
+      const cond = runCondition(run, vers);
+      if (cond == null) {
+        out.push(`    return 0x${hex(run.value)};`);
+        continue;
       }
-    }
-    if (body.length === 0) continue;
-    if (first) {
-      out.push(`if (build == ${label}) {`);
+      out.push(`    ${first ? "if" : "else if"} (${cond}) return 0x${hex(run.value)};`);
       first = false;
-    } else {
-      // "} else if (…) {" on one line, as the reference emits
-      out[out.length - 1] += ` else if (build == ${label}) {`;
     }
-    out.push(...body);
+    if (!first) out.push(`    else return SIZE_MAX; // outside this range`);
     out.push("}");
   }
 }

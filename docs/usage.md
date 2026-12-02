@@ -130,7 +130,7 @@ Errors look like:
 | GET | `/symbols?q=&build=` | symbol search within a build |
 | GET | `/symbols/diff?from=&to=` | symbol changes between two builds |
 | GET | `/diff?from=&to=` | whitelisted diff (types, symbols, fields) |
-| GET | `/timeline?type=&builds=` | per-field offset history across builds |
+| GET | `/timeline?type=&fields=&from=&to=` | per-field offset history across builds |
 | POST | `/diff` | the same, with a JSON body |
 
 ---
@@ -451,60 +451,61 @@ pseudocode describing the layout's evolution.
 | Parameter | Meaning |
 |---|---|
 | `type` | type name (required) |
-| `builds` | comma-separated build versions, oldest first |
-| `from`, `to` | alternative to `builds`: every published build between them |
-
-At most **12** builds per request — the worker decodes every build in the
-range and the free plan caps CPU (measured: 14 complete, 16 are killed by
-Cloudflare with error 1102). A request beyond the cap is a `400`, not a
-silent timeout.
+| `from`, `to` | the range, inclusive |
+| `builds` | alternative to `from`/`to`: an explicit comma-separated list |
+| `fields` | comma-separated whitelist of member names |
 
 ```bash
 curl "https://project-dante-api.dante-worker.workers.dev/timeline\
-?type=_EPROCESS\
-&builds=10.0.26100.9974,10.0.28000.3614"
+?type=_EPROCESS&fields=VadRoot,ActiveProcessLinks\
+&from=10.0.26100.1301&to=10.0.28000.3614"
 ```
 
 ```json
 {
   "type": "_EPROCESS",
-  "builds": ["10.0.26100.9974", "10.0.28000.3614"],
-  "presentIn": ["10.0.26100.9974", "10.0.28000.3614"],
-  "transitions": [
-    {
-      "from": "10.0.26100.9974",
-      "to": "10.0.28000.3614",
-      "changes": [
-        { "path": "FreezeWorkLinks", "kind": "MOVED",
-          "fromOffset": 2056, "toOffset": 2064, "offsetDelta": 8 }
-      ]
-    }
+  "from": "10.0.26100.1301",
+  "to": "10.0.28000.3614",
+  "builds": ["10.0.26100.1301", "10.0.26100.1455", "…"],
+  "states": [
+    { "from": "10.0.26100.863", "sizeof": 2112, "fields": { "VadRoot": 1176 } },
+    { "from": "10.0.26100.3037", "sizeof": 2112, "fields": { "VadRoot": 1176 } },
+    { "from": "10.0.28000.1575", "sizeof": 2112, "fields": { "VadRoot": 1176 } }
   ],
   "fieldHistories": [
-    {
-      "path": "FreezeWorkLinks",
-      "points": [
-        { "build": "10.0.26100.9974", "offset": 2056 },
-        { "build": "10.0.28000.3614", "offset": 2064 }
-      ],
-      "addedIn": null,
-      "removedIn": null,
-      "typeChanges": []
-    }
+    { "path": "VadRoot",
+      "points": [ { "build": "10.0.26100.863", "offset": 1176 },
+                  { "build": "10.0.28000.1575", "offset": 1176 } ] }
   ],
-  "pseudocode": "// _EPROCESS evolution across 2 builds\n//   10.0.26100.9974 -> 10.0.28000.3614\n…"
+  "pseudocode": "// _EPROCESS evolution across 3 layout state(s)\n…"
 }
 ```
 
-- `transitions` — pairwise diffs that found something, oldest → newest.
-- `fieldHistories` — every tracked field's offset points (stable runs
-  collapsed), plus when it appeared or disappeared.
-- `pseudocode` — see below.
+**`states` are change points, not builds.** A build whose layout matches the
+previous state's is not listed — it inherits. That is why a range can span the
+whole corpus: measured over 78 builds, `_EPROCESS` has **6 distinct layouts**,
+and all 2,270 types together have 1.3 states each. There is no build-count
+cap.
 
-`Cache-Control: public, max-age=300`. Errors: `400` for a missing type, an
-empty or over-long range; `404` for builds not in the store.
+A `from` before the first change point still resolves: the state in effect at
+the start of the range is included as the first entry.
+
+`fields` narrows the response to the members you care about. Omit it for
+every member (still small — a state is one offset per field).
+
+Offsets are byte offsets from the start of the type. A field absent from a
+state reports `null` in `fieldHistories`, not `0`.
+
+`Cache-Control: public, max-age=300`. Errors: `400` for a missing type or
+range, `404` when the type has no state in that range.
+
+**Nested paths are not supported here.** `Pcb.DirectoryTableBase` needs each
+member's type name, which the index does not carry — use `GET /diff?fields=`
+for those (it loads two full builds, so nesting is free there).
 
 ---
+
+## Generated pseudocode---
 
 ## Generated pseudocode
 
@@ -523,9 +524,9 @@ shifted everything after it, and a per-build dispatch for moved fields:
 // A new field (VOID* ) was inserted at 0x808; every field at or after
 // 0x808 shifted uniformly by +8 bytes.
 
-if (build == 10.0.28000.3614) {
+if (WINVER_AT_LEAST(28000, 3614)) {
     freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x810);
-} else if (build == 10.0.26100.9974) {
+} else if (WINVER_AT_LEAST(26100, 9974)) {
     freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x808);
 }
 
@@ -542,9 +543,9 @@ whose RVA never changed collapses to a `#define`:
 //   10.0.28000.3614: 0xe2640
 // moved -160 (0xe26e0 -> 0xe2640)
 
-uintptr_t KiServiceTable_rva(uint32_t build) {
-    if (build == 10.0.28000.3614) return 0xe2640;
-    if (build == 10.0.28000.3501) return 0xe26e0;
+uintptr_t KiServiceTable_rva(uint32_t buildNumber, uint32_t ubr) {
+    if (WINVER_AT_LEAST(28000, 3614)) return 0xe2640;
+    if (WINVER_AT_LEAST(28000, 3501)) return 0xe26e0;
     return 0; // build not in this range
 }
 ```
@@ -562,7 +563,53 @@ uintptr_t KiServiceTable_rva(uint32_t build) {
 ```
 
 **Timeline** — a chronological change log, a build dispatch for fields whose
-offset varies, and the stable fields with their offsets.
+offset varies, and the stable fields with their offsets. Builds that share an
+offset collapse into a single range check, so a long history stays readable:
+
+```
+// Compare against a full Windows version (build + UBR).
+//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber
+//   ubr:         HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\UBR
+//                (0 when absent — older builds do not always set it)
+#define WINVER_AT_LEAST(b, u) \
+    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))
+
+// _EPROCESS.ActiveProcessLinks
+size_t EPROCESS_ActiveProcessLinks_offset(uint32_t buildNumber, uint32_t ubr) {
+    if (WINVER_AT_LEAST(22631, 1)) return 0x1d8;
+    else if (WINVER_AT_LEAST(17763, 1)) return 0x2f0;
+    else if (WINVER_AT_LEAST(14393, 0)) return 0x620;
+    else if (WINVER_AT_LEAST(10240, 16384)) return 0x2f0;
+    else return SIZE_MAX; // outside this range
+}
+```
+
+Adjacent builds that share an offset collapse into one branch, and every
+branch's bound is the FIRST version of its run: the branch above already
+covers everything newer, so the bound is exact.
+
+**Why `build + UBR` and not just the build number.** `10.0.26100.1301` and
+`10.0.26100.9974` are the same build number but different layouts, so a
+`dwBuildNumber`-only check cannot separate them. The UBR is a single registry
+read:
+
+```
+HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    CurrentBuild / CurrentBuildNumber   "26100"
+    UBR                                 DWORD   9974
+```
+
+Beware the usual traps: `Win32_OperatingSystem.Version`,
+`[Environment]::OSVersion` and `Get-ComputerInfo` all omit the UBR
+(`OSVersion.Version.Revision` is always 0). `ver`, `winver.exe` and the
+registry value include it.
+
+A caller who cannot read UBR passes `0` and gets build-level behaviour —
+slightly conservative, never wrong.
+
+**Version strings are never emitted as literals.** `build == 10.0.28000.3614`
+is not a valid C expression, which is why every condition compares a parsed
+version instead.
 
 Generated identifiers drop leading underscores (`_EPROCESS` →
 `EPROCESS_…`): an identifier beginning with `_` and a capital is reserved in

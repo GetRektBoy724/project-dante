@@ -28,6 +28,8 @@ import {
   typeDisplayName, diffSymbols, diffFieldPaths, DumpAdapter, diff as diffTypes,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
   generateTimelinePseudocode, timeline as buildTimeline,
+  statesInRange, selectFields, generateIndexPseudocode, compareVersions,
+  type TimelineIndex, type TimelineState,
 } from "@dante/shared";
 
 export interface Env {
@@ -127,6 +129,35 @@ interface DumpDocument {
   symbols: Array<{ name: string; rva: number; section: string | number; isFunction: boolean }>;
 }
 
+/**
+ * Timelines are mirrored as shards (hash(type) % 16) so one read serves one
+ * type without decoding any build. Cached per isolate.
+ */
+const TIMELINE_SHARDS = 16;
+const timelineCache = new Map<string, Record<string, TimelineIndex> | null>();
+
+function shardOf(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return h % TIMELINE_SHARDS;
+}
+
+async function getTimelineIndex(
+  env: Env,
+  binary: string,
+  arch: string,
+  typeName: string,
+): Promise<TimelineIndex | null> {
+  const key = `timelines/${binary}/${arch}/${shardOf(typeName)}.json`;
+  let shard = timelineCache.get(key);
+  if (shard === undefined) {
+    const obj = await env.DUMPS.get(key);
+    shard = obj ? ((await obj.json()) as { types: Record<string, TimelineIndex> }).types : null;
+    timelineCache.set(key, shard);
+  }
+  return shard?.[typeName] ?? null;
+}
+
 async function getIndex(env: Env): Promise<StoreIndex | null> {
   const cached = await env.INDEX.get("index", "json");
   return (cached as StoreIndex | null) ?? null;
@@ -175,13 +206,6 @@ interface DiffQuery {
 }
 
 const MAX_BODY_BYTES = 1_000_000;
-/**
- * A timeline decodes every build in range (~1 MB brotli, ~10 MB JSON each),
- * and the Workers free plan caps CPU per request. Measured against the
- * deployment: 14 builds complete, 16 are killed (Cloudflare error 1102).
- * 12 leaves headroom; raise it only with evidence, not optimism.
- */
-const MAX_TIMELINE_BUILDS = 12;
 
 /**
  * One implementation behind GET and POST /diff. GET is canonical: it is
@@ -403,9 +427,10 @@ export default {
         return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
       }
 
-      // GET /timeline?type=_EPROCESS&builds=v1,v2,… (or from=/to= to pick a
-      // range of published builds). Per-field offset history plus generated
-      // pseudocode describing build-aware access.
+      // GET /timeline?type=&fields=&from=&to=&builds=
+      // Layout history from the sharded index: change points only, so the
+      // range is not capped — a build whose layout did not change inherits
+      // the previous state instead of being stored (and decoded).
       if (path === "/timeline") {
         const typeName = url.searchParams.get("type");
         if (!typeName) return problem(400, "Bad request", "type= is required", origin);
@@ -413,60 +438,63 @@ export default {
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
 
-        // newest-first index; the timeline needs oldest-first
-        const published = idx.builds.map((b) => b.buildnumber).reverse();
-        let wanted = listParam(url, "builds");
-        if (!wanted) {
-          const from = url.searchParams.get("from");
-          const to = url.searchParams.get("to");
-          if (from && to) {
-            const ia = published.indexOf(from);
-            const ib = published.indexOf(to);
-            if (ia < 0 || ib < 0) {
-              return problem(400, "Bad request", "from and to must both be published builds", origin);
-            }
-            wanted = published.slice(Math.min(ia, ib), Math.max(ia, ib) + 1);
-          }
-        }
-        if (!wanted || wanted.length === 0) {
+        // newest-first index; timelines read oldest-first
+        const published = idx.builds
+          .map((b) => b.buildnumber)
+          .sort(compareVersions);
+
+        const requested = listParam(url, "builds");
+        const from = url.searchParams.get("from");
+        const to = url.searchParams.get("to");
+        const rangeStart = requested ? requested[0]! : from;
+        const rangeEnd = requested ? requested[requested.length - 1]! : to;
+        if (!rangeStart || !rangeEnd) {
           return problem(
             400, "Bad request",
-            "give builds=v1,v2,… or from= and to=",
-            origin,
-          );
-        }
-        if (wanted.length > MAX_TIMELINE_BUILDS) {
-          return problem(
-            400, "Bad request",
-            `at most ${MAX_TIMELINE_BUILDS} builds per timeline (asked for ${wanted.length})`,
+            "give from= and to=, or builds=v1,v2,…",
             origin,
           );
         }
 
-        const dumps = await Promise.all(wanted.map((v) => getDump(env, v)));
-        const missing = wanted.filter((_, i) => !dumps[i]);
-        if (missing.length > 0) {
-          return problem(404, "Not found", `builds not in store: ${missing.join(", ")}`, origin);
+        const entry = idx.builds[0];
+        const binary = entry?.binary ?? "ntoskrnl.exe";
+        const arch = entry?.arch ?? "x64";
+        const index = await getTimelineIndex(env, binary, arch, typeName);
+        if (!index) {
+          return problem(404, "Not found", `no timeline index for ${typeName}`, origin);
         }
 
-        const entries = wanted.map((label, i) => {
-          const dump = dumps[i]!;
-          return {
-            label,
-            tree: new DumpAdapter(dump).typeByName(typeName),
-            present: dump.types.some((t) => t.name === typeName),
-          };
-        });
-        const tl = buildTimeline(entries);
+        const states = statesInRange(index, rangeStart, rangeEnd);
+        if (states.length === 0) {
+          return problem(
+            404, "Not found",
+            `${typeName} has no state in that range`,
+            origin,
+          );
+        }
+
+        const fields = selectFields(states, listParam(url, "fields"));
 
         return json(
           {
             type: typeName,
-            builds: wanted,
-            presentIn: entries.filter((e) => e.present).map((e) => e.label),
-            transitions: tl.transitions,
-            fieldHistories: tl.fieldHistories,
-            pseudocode: generateTimelinePseudocode(typeName, wanted, tl),
+            from: rangeStart,
+            to: rangeEnd,
+            builds: published.filter(
+              (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
+            ),
+            states: states.map((st) => ({
+              from: st.from,
+              sizeof: st.sizeof,
+              fields: Object.fromEntries(
+                fields.filter((f) => st.fields[f] != null).map((f) => [f, st.fields[f]]),
+              ),
+            })),
+            fieldHistories: fields.map((path) => ({
+              path,
+              points: states.map((st) => ({ build: st.from, offset: st.fields[path] ?? null })),
+            })),
+            pseudocode: generateIndexPseudocode(typeName, states, fields),
           },
           200, origin, VOLATILE_CACHE,
         );

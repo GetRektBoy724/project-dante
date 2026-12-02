@@ -20,7 +20,8 @@ function load(version: string): any {
   );
 }
 
-const OLD = "10.0.28000.3501";
+// distinct build numbers, so a build-number dispatch is expressible
+const OLD = "10.0.26100.9974";
 const NEW = "10.0.28000.3614";
 
 describe("type diff pseudocode", () => {
@@ -57,9 +58,9 @@ describe("type diff pseudocode", () => {
       { fromBuild: OLD, toBuild: NEW, typeName: "_LIST_ENTRY" },
       changes,
     );
-    expect(out).toContain(`if (build == ${NEW}) {`);
+    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) {");
     expect(out).toContain("flink = *(typeof(Flink)*)(base + 0x18);");
-    expect(out).toContain(`} else if (build == ${OLD}) {`);
+    expect(out).toContain("} else if (WINVER_AT_LEAST(26100, 9974)) {");
     expect(out).toContain("flink = *(typeof(Flink)*)(base + 0x10);");
   });
 
@@ -115,6 +116,54 @@ describe("timeline pseudocode on the real corpus", () => {
   });
 });
 
+describe("timeline dispatch: adjacent equal offsets collapse into ranges", () => {
+  // mirrors the reported shape: builds sharing an offset become one `>`
+  // condition, a lone build stays `==`, and the oldest run is `>=`
+  const labels = [
+    "10.0.10240.16384",
+    "10.0.10586.0",
+    "10.0.14393.0",
+    "10.0.17763.1",
+    "10.0.18363.1",
+    "10.0.22631.1",
+    "10.0.26100.1",
+  ];
+  const offsets = [0x2f0, 0x2f0, 0x620, 0x2f0, 0x2f0, 0x1d8, 0x1d8];
+  const tl = {
+    transitions: [],
+    fieldHistories: [
+      {
+        path: "ActiveProcessLinks",
+        points: labels.map((build, i) => ({ build, offset: offsets[i]! })),
+        addedIn: null,
+        removedIn: null,
+        typeChanges: [],
+      },
+    ],
+  };
+  const out = generateTimelinePseudocode("_EPROCESS", labels, tl as never);
+
+  it("uses full versions, never version strings as literals", () => {
+    expect(out).not.toContain("build == 10.");
+    expect(out).toContain("uint32_t buildNumber, uint32_t ubr");
+    expect(out).toContain("#define WINVER_AT_LEAST(b, u)");
+  });
+
+  it("emits one branch per run, newest first", () => {
+    const branches = out.split("\n").filter((l) => /WINVER_AT_LEAST\(\d/.test(l));
+    expect(branches).toEqual([
+      "    if (WINVER_AT_LEAST(22631, 1)) return 0x1d8;",
+      "    else if (WINVER_AT_LEAST(17763, 1)) return 0x2f0;",
+      "    else if (WINVER_AT_LEAST(14393, 0)) return 0x620;",
+      "    else if (WINVER_AT_LEAST(10240, 16384)) return 0x2f0;",
+    ]);
+  });
+
+  it("keeps an out-of-range fallback", () => {
+    expect(out).toContain("else return SIZE_MAX; // outside this range");
+  });
+});
+
 describe("symbol pseudocode", () => {
   it("emits one constant per build for a moved symbol", () => {
     const a = load(OLD);
@@ -128,9 +177,10 @@ describe("symbol pseudocode", () => {
     expect(out).toContain(`//   ${OLD}: 0x`);
     expect(out).toContain(`//   ${NEW}: 0x`);
     expect(out).toContain("// moved ");
-    expect(out).toContain("uintptr_t KiServiceTable_rva(uint32_t build) {");
-    expect(out).toContain(`if (build == ${NEW}) return 0x`);
-    expect(out).toContain(`if (build == ${OLD}) return 0x`);
+    expect(out).toContain("uintptr_t KiServiceTable_rva(uint32_t buildNumber, uint32_t ubr) {");
+    // the UBR distinguishes two builds of the same line
+    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) return 0x");
+    expect(out).toContain("if (WINVER_AT_LEAST(26100, 9974)) return 0x");
     expect(out).toContain("return 0;");
   });
 
@@ -158,8 +208,8 @@ describe("symbol pseudocode", () => {
     });
     const out = generateSymbolPseudocode(OLD, NEW, changes);
     expect(out).toContain("2 symbols: RVA across builds");
-    expect(out).toContain("uintptr_t KiServiceTable_rva(uint32_t build)");
-    expect(out).toContain("uintptr_t PspNotifyEnableMask_rva(uint32_t build)");
+    expect(out).toContain("uintptr_t KiServiceTable_rva(uint32_t buildNumber, uint32_t ubr)");
+    expect(out).toContain("uintptr_t PspNotifyEnableMask_rva(uint32_t buildNumber, uint32_t ubr)");
   });
 });
 
@@ -192,8 +242,8 @@ describe("field path pseudocode", () => {
     ];
     const out = generateFieldPathPseudocode(OLD, NEW, changes);
     expect(out).toContain("// moved +8 (0x10 -> 0x18)");
-    expect(out).toContain(`if (build == ${NEW}) return 0x18;`);
-    expect(out).toContain(`if (build == ${OLD}) return 0x10;`);
+    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) return 0x18;");
+    expect(out).toContain("if (WINVER_AT_LEAST(26100, 9974)) return 0x10;");
   });
 
   it("carries the reason for an unresolved path", () => {

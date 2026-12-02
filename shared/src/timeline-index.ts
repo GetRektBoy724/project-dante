@@ -1,0 +1,182 @@
+import { parseVersion, compareVersions } from "./version.js";
+import { winverAtLeast, WINVER_MACRO } from "./diff/TimelinePseudocode.js";
+
+/**
+ * Timeline index: one type's layout history as CHANGE POINTS.
+ *
+ * A build whose layout equals the previous state's is not stored — it
+ * inherits. That is what makes an unbounded range affordable: measured over
+ * the whole corpus, 2,270 types produced 2,840 change points (1.3 per type),
+ * so 78 builds of _EPROCESS fit in 6 states.
+ *
+ * This is also faithful: building fieldHistories from an index gives
+ * byte-identical output to walking every full dump.
+ */
+
+export interface TimelineState {
+  /** First build this layout applies to; it holds until the next state. */
+  from: string;
+  sizeof: number;
+  /** Member name -> byte offset from the start of the type. */
+  fields: Record<string, number>;
+}
+
+export interface TimelineIndex {
+  type: string;
+  binary: string;
+  arch: string;
+  states: TimelineState[];
+}
+
+/** A member's layout signature, for detecting a change point. */
+export function layoutSignature(state: { sizeof: number; fields: Record<string, number> }): string {
+  const names = Object.keys(state.fields).sort();
+  return `${state.sizeof}|${names.map((n) => `${n}=${state.fields[n]}`).join(",")}`;
+}
+
+/**
+ * Appends `next` as a change point only when its layout differs from the
+ * last stored state. Returns whether the index changed.
+ */
+export function appendState(index: TimelineIndex, next: TimelineState): boolean {
+  const last = index.states[index.states.length - 1];
+  if (last && layoutSignature(last) === layoutSignature(next)) return false;
+  index.states.push(next);
+  return true;
+}
+
+/** The state in effect at `build` (the last one at or before it). */
+export function stateAt(index: TimelineIndex, build: string): TimelineState | null {
+  const order = index.states.map((s) => s.from);
+  const i = order.indexOf(build);
+  if (i >= 0) return index.states[i]!;
+  // build not itself a change point: inherit the newest state before it
+  let best: TimelineState | null = null;
+  for (const s of index.states) {
+    if (compareVersions(s.from, build) <= 0) best = s;
+  }
+  return best;
+}
+
+/** Builds covered by the index, in version order (change points only). */
+export function stateBuilds(index: TimelineIndex): string[] {
+  return index.states.map((s) => s.from);
+}
+
+/**
+ * The states that apply within [from, to], in version order. The first entry
+ * may start before `from` — it is the layout in effect when the range opens.
+ */
+export function statesInRange(index: TimelineIndex, from: string, to: string): TimelineState[] {
+  const out: TimelineState[] = [];
+  for (const s of index.states) {
+    if (compareVersions(s.from, to) > 0) break;
+    out.push(s);
+  }
+  // drop trailing states that end before `from` but keep the one covering it
+  const covering = out.filter((s) => compareVersions(s.from, from) <= 0);
+  const after = out.filter((s) => compareVersions(s.from, from) > 0);
+  return covering.length > 0 ? [covering[covering.length - 1]!, ...after] : after;
+}
+
+/** Field names to report: the requested whitelist, or every field present. */
+export function selectFields(
+  states: TimelineState[],
+  fields: string[] | null,
+): string[] {
+  if (fields && fields.length > 0) return [...new Set(fields)];
+  const all = new Set<string>();
+  for (const s of states) for (const n of Object.keys(s.fields)) all.add(n);
+  return [...all].sort();
+}
+
+export interface IndexedHistory {
+  path: string;
+  /** Offset per state, oldest -> newest; null when the field is absent. */
+  points: Array<{ build: string; offset: number | null }>;
+}
+
+/** Per-field offset points across the states in range. */
+export function fieldHistoriesFromStates(
+  states: TimelineState[],
+  fields: string[],
+): IndexedHistory[] {
+  return fields.map((path) => ({
+    path,
+    points: states.map((s) => ({
+      build: s.from,
+      offset: s.fields[path] ?? null,
+    })),
+  }));
+}
+
+/**
+ * Pseudocode for an index-backed timeline: one branch per state, newest
+ * first — the shape a long history actually collapses to.
+ */
+export function generateIndexPseudocode(
+  typeName: string,
+  states: TimelineState[],
+  fields: string[],
+): string {
+  const out: string[] = [];
+  out.push(`// ${typeName} evolution across ${states.length} layout state(s)`);
+  if (states.length > 0) {
+    out.push(`//   ${states[0]!.from} -> ${states[states.length - 1]!.from}`);
+  }
+  // the macro is only needed when at least one field actually varies
+  const anyVaries = fields.some((path) => {
+    const values = states.map((s) => s.fields[path] ?? null);
+    return values.some((v) => v !== values[0]);
+  });
+  if (anyVaries) {
+    out.push("");
+    out.push(WINVER_MACRO);
+  }
+
+  for (const path of fields) {
+    const values = states.map((s) => s.fields[path] ?? null);
+    if (values.every((v) => v === null)) {
+      out.push("");
+      out.push(`// ${typeName}.${path}: not present in this range`);
+      continue;
+    }
+
+    const fnName = `${typeName}_${path}`.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") + "_offset";
+    out.push("");
+    out.push(`// ${typeName}.${path}`);
+    out.push(`size_t ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
+
+    // collapse adjacent equal values so a field that never moved is one line
+    const runs: Array<{ lo: number; value: number | null }> = [];
+    values.forEach((v, i) => {
+      const last = runs[runs.length - 1];
+      if (last && last.value === v) return;
+      runs.push({ lo: i, value: v });
+    });
+
+    if (runs.length === 1) {
+      const v = runs[0]!.value;
+      out.push(`    return ${v == null ? "SIZE_MAX" : `0x${v.toString(16)}`}; // constant across this range`);
+      out.push("}");
+      continue;
+    }
+
+    let first = true;
+    for (let r = runs.length - 1; r >= 0; r--) {
+      const run = runs[r]!;
+      const version = parseVersion(states[run.lo]!.from);
+      const cond = version ? winverAtLeast(version) : null;
+      const body = run.value == null ? "return SIZE_MAX; // not present" : `return 0x${run.value.toString(16)};`;
+      if (cond == null) {
+        out.push(`    ${body}`);
+        continue;
+      }
+      out.push(`    ${first ? "if" : "else if"} (${cond}) ${body}`);
+      first = false;
+    }
+    if (!first) out.push(`    else return SIZE_MAX; // before this range`);
+    out.push("}");
+  }
+  return out.join("\n") + "\n";
+}

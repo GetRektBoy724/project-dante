@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, writeFileSync, rmSync, existsSync, mkdirSync
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { brotliDecompressSync } from "node:zlib";
+import { createHash } from "node:crypto";
 
 /**
  * Pushes the corpus to the Worker's backing stores — DELTA-ONLY:
@@ -20,6 +21,11 @@ import { brotliDecompressSync } from "node:zlib";
  * --max explicitly.
  *
  * R2 contract: JSON variant under dumps/<binary>/<arch>/<build>.json.
+ *
+ * Timelines are mirrored as SHARDED bundles (timelines/<binary>/<arch>/<n>.json,
+ * n = hash(type) % 16). One object per type would be 2,270 writes per run;
+ * one object for everything would be tens of MB to parse per request. A shard
+ * is ~100 KB and one read.
  * Usage: pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts [--max N]
  */
 
@@ -123,6 +129,58 @@ function main(): void {
     n++;
   }
   console.log(`push: R2 DUMPS <- ${n} bundle(s) (${skipped} skipped, 0 Class A ops)`);
+
+  // 3. timelines: sharded bundles from data/timelines (per-type files stay
+  //    in git for visibility; these shards are what the worker reads)
+  const TL = join(WORKER, "..", "data", "timelines");
+  if (existsSync(TL)) {
+    const SHARDS = 16;
+    const shardOf = (name: string): number => {
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return h % SHARDS;
+    };
+    const shards: Record<number, Record<string, unknown>> = {};
+    const walkTypes = (dir: string, binary: string, arch: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          walkTypes(join(dir, entry.name), binary, entry.name);
+          continue;
+        }
+        if (!entry.name.endsWith(".json") || entry.name === "covered.json") continue;
+        const name = entry.name.replace(/\.json$/, "");
+        const s2 = shardOf(name);
+        const bucket = (shards[s2] ??= { binary, arch, types: {} as Record<string, unknown> });
+        (bucket.types as Record<string, unknown>)[name] = JSON.parse(
+          readFileSync(join(dir, entry.name), "utf-8"),
+        );
+      }
+    };
+    for (const binary of readdirSync(TL, { withFileTypes: true })) {
+      if (!binary.isDirectory()) continue;
+      for (const arch of readdirSync(join(TL, binary.name), { withFileTypes: true })) {
+        if (!arch.isDirectory()) continue;
+        walkTypes(join(TL, binary.name, arch.name), binary.name, arch.name);
+      }
+    }
+
+    let pushedShards = 0;
+    for (const [n, body] of Object.entries(shards)) {
+      const binary = (body as { binary: string }).binary;
+      const arch = (body as { arch: string }).arch;
+      const key = `timelines/${binary}/${arch}/${n}.json`;
+      const json = JSON.stringify(body);
+      const hash = createHash("sha256").update(json).digest("hex");
+      if (manifest.pushed[key] === hash) continue;
+      const tmp = `/tmp/dante-tl-${n}.json`;
+      writeFileSync(tmp, json);
+      sh(`npx wrangler r2 object put project-dante-dumps/${key} --file ${tmp} --content-type application/json --remote`);
+      rmSync(tmp);
+      manifest.pushed[key] = hash;
+      pushedShards++;
+    }
+    console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${Object.keys(shards).length}`);
+  }
 
   // 3. persist the manifest so the next run's delta starts from here
   mkdirSync(STORE, { recursive: true });

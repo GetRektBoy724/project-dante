@@ -1,4 +1,5 @@
 import { Change, ChangeKind } from "./TypeDiffer.js";
+import { parseVersion, winverAtLeast, WINVER_MACRO } from "./TimelinePseudocode.js";
 
 /**
  * Type-diff pseudocode — transcription of the Java reference
@@ -81,8 +82,18 @@ function insertionAnalysis(out: string[], added: Change[], moved: Change[]): voi
 
 function branch(out: string[], ctx: PseudocodeContext, moved: Change[], typed: Change[]): void {
   if (moved.length === 0 && typed.length === 0) return;
+
+  // `build == 10.0.28000.3614` is not a valid C expression, and the build
+  // number alone cannot separate two builds of the same line — so compare the
+  // full version (build + UBR).
+  const to = parseVersion(ctx.toBuild);
+  const from = parseVersion(ctx.fromBuild);
+  if (to == null || from == null) return;
+
   out.push("");
-  out.push(`if (build == ${ctx.toBuild}) {`);
+  out.push(WINVER_MACRO);
+  out.push("");
+  out.push(`if (${winverAtLeast(to)}) {`);
   for (const c of typed) {
     if (c.kind === ChangeKind.TYPE_CHANGED && c.detail === "whole type removed") continue;
     out.push(`    // ${c.path}: ${c.fromType ?? "?"} -> ${c.toType ?? "?"}`);
@@ -93,7 +104,7 @@ function branch(out: string[], ctx: PseudocodeContext, moved: Change[], typed: C
       `    ${camel(last)} = *(typeof(${last})*)(base + 0x${hex(c.toOffset ?? 0)});`,
     );
   }
-  out.push(`} else if (build == ${ctx.fromBuild}) {`);
+  out.push(`} else if (${winverAtLeast(from)}) {`);
   for (const c of moved) {
     const last = lastSegment(c.path);
     out.push(

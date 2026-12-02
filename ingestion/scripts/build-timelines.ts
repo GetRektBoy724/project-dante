@@ -1,0 +1,120 @@
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliDecompressSync } from "node:zlib";
+import {
+  appendState,
+  compareVersions,
+  type TimelineIndex,
+} from "@dante/shared";
+
+/**
+ * Builds the timeline index from the committed corpus.
+ *
+ * One file per type holding CHANGE POINTS only: a build whose layout matches
+ * the previous state's is not stored, it inherits. Over the whole corpus that
+ * is ~1.3 states per type, which is what makes an unbounded range affordable
+ * — 78 builds of _EPROCESS fit in 6 entries.
+ *
+ * Incremental by default: builds already covered are skipped, so a normal
+ * ingest run touches only the new build's types. `--full` rebuilds from
+ * scratch (use after changing the format).
+ *
+ * Usage: tsx scripts/build-timelines.ts [--full]
+ */
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const STORE = join(ROOT, "data", "store");
+const OUT = join(ROOT, "data", "timelines");
+const BINARY = "ntoskrnl.exe";
+const ARCH = "x64";
+
+const full = process.argv.includes("--full");
+
+function coveredBuilds(dir: string): Set<string> {
+  const p = join(dir, "covered.json");
+  if (!existsSync(p)) return new Set();
+  return new Set(JSON.parse(readFileSync(p, "utf-8")) as string[]);
+}
+
+function loadDump(version: string): { types: Array<{ name: string; sizeof: number; data: Array<{ name: string; offset: number }> }> } {
+  const p = join(STORE, "dumps", BINARY, ARCH, `${version}.json.br`);
+  return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
+}
+
+function safeName(typeName: string): string {
+  // a type name is a C identifier; keep it readable, refuse anything that
+  // would escape the directory
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(typeName)) return "";
+  return typeName;
+}
+
+function main(): void {
+  const outDir = join(OUT, BINARY, ARCH);
+  if (full && existsSync(outDir)) {
+    // a full rebuild must start from nothing, or appendState() would stack
+    // new states on top of the old ones
+    rmSync(outDir, { recursive: true, force: true });
+  }
+  mkdirSync(outDir, { recursive: true });
+
+  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
+    builds: Array<{ buildnumber: string }>;
+  };
+  const all = index.builds
+    .map((b) => b.buildnumber)
+    .sort((a, b) => compareVersions(a, b));
+
+  const done = full ? new Set<string>() : coveredBuilds(outDir);
+  const todo = all.filter((v) => !done.has(v));
+
+  if (todo.length === 0) {
+    console.log(`[timelines] up to date (${all.length} builds covered)`);
+    return;
+  }
+  console.log(`[timelines] ${todo.length} new build(s) of ${all.length}`);
+
+  // load every existing type index once, mutate in memory, write back only
+  // the ones that changed
+  const cache = new Map<string, TimelineIndex>();
+  const load = (typeName: string): TimelineIndex => {
+    const hit = cache.get(typeName);
+    if (hit) return hit;
+    const p = join(outDir, `${typeName}.json`);
+    const idx: TimelineIndex = existsSync(p)
+      ? (JSON.parse(readFileSync(p, "utf-8")) as TimelineIndex)
+      : { type: typeName, binary: BINARY, arch: ARCH, states: [] };
+    cache.set(typeName, idx);
+    return idx;
+  };
+
+  const dirty = new Set<string>();
+  for (const version of todo) {
+    const dump = loadDump(version);
+    for (const t of dump.types) {
+      const name = safeName(t.name);
+      if (name === "") continue;
+      const fields: Record<string, number> = {};
+      for (const row of t.data) fields[row.name] = row.offset;
+      if (appendState(load(name), { from: version, sizeof: t.sizeof, fields })) {
+        dirty.add(name);
+      }
+    }
+  }
+
+  for (const name of dirty) {
+    const idx = cache.get(name)!;
+    // newest last, so stateAt() can inherit forward from any point
+    idx.states.sort((a, b) => compareVersions(a.from, b.from));
+    writeFileSync(join(outDir, `${name}.json`), JSON.stringify(idx) + "\n");
+  }
+
+  const covered = [...done, ...todo].sort((a, b) => compareVersions(a, b));
+  writeFileSync(join(outDir, "covered.json"), JSON.stringify(covered) + "\n");
+
+  const types = readdirSync(outDir).filter((f) => f.endsWith(".json") && f !== "covered.json").length;
+  console.log(
+    `[timelines] ${dirty.size} type(s) updated, ${types} type file(s), ${covered.length} build(s) covered`,
+  );
+}
+
+main();

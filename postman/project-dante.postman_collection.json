@@ -922,12 +922,12 @@
           ]
         },
         {
-          "name": "14b. Timeline: per-field offset history with pseudocode",
+          "name": "14b. Timeline: change points across a long range",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/timeline?type=_EPROCESS&builds={{buildOld}},{{build}}",
+              "raw": "{{baseUrl}}/timeline?type=_EPROCESS&from={{buildOld}}&to={{build}}&fields=UniqueProcessId",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -940,12 +940,20 @@
                   "value": "_EPROCESS"
                 },
                 {
-                  "key": "builds",
-                  "value": "{{buildOld}},{{build}}"
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "fields",
+                  "value": "UniqueProcessId"
                 }
               ]
             },
-            "description": "GET /timeline?type=&builds=\nPer-field offset history across a range, plus generated pseudocode.\nExpected: 200, transitions and field histories, and pseudocode that\nnames the type and the range."
+            "description": "GET /timeline?type=&from=&to=&fields=\nLayout history as change points: builds whose layout did not change\ninherit the previous state, so the range is not capped.\nExpected: 200, states + per-field points + pseudocode."
           },
           "event": [
             {
@@ -953,30 +961,35 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - status 200\", function () {",
+                  "pm.test(\"14b. Timeline: change points across a long range - status 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
-                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - covers exactly the requested builds\", function () {",
+                  "pm.test(\"14b. Timeline: change points across a long range - states are fewer than builds (change points only)\", function () {",
                   "    const body = pm.response.json();",
-                  "    pm.expect(body.builds).to.have.lengthOf(2);",
-                  "    pm.expect(body.presentIn).to.include(body.builds[0]);",
+                  "    pm.expect(body.states.length).to.be.above(0);",
+                  "    pm.expect(body.states.length).to.be.at.most(body.builds.length);",
                   "});",
                   "",
-                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - field histories carry offset points\", function () {",
-                  "    const h = pm.response.json().fieldHistories;",
-                  "    pm.expect(h).to.be.an('array').that.is.not.empty;",
-                  "    h.forEach(function (f) {",
-                  "      pm.expect(f.points).to.be.an('array').that.is.not.empty;",
-                  "      pm.expect(f.points[0]).to.have.property('offset');",
+                  "pm.test(\"14b. Timeline: change points across a long range - the fields whitelist narrows the response\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.fieldHistories).to.have.lengthOf(1);",
+                  "    pm.expect(body.fieldHistories[0].path).to.eql('UniqueProcessId');",
+                  "    Object.keys(body.states[0].fields).forEach(function (k) {",
+                  "      pm.expect(k).to.eql('UniqueProcessId');",
                   "    });",
                   "});",
                   "",
-                  "pm.test(\"14b. Timeline: per-field offset history with pseudocode - pseudocode names the type and the range\", function () {",
-                  "    const code = pm.response.json().pseudocode;",
-                  "    pm.expect(code).to.include('evolution across 2 builds');",
-                  "    pm.expect(code).to.include(pm.collectionVariables.get('buildOld'));",
-                  "    pm.expect(code).to.include(pm.collectionVariables.get('build'));",
+                  "pm.test(\"14b. Timeline: change points across a long range - offsets are absolute and consistent\", function () {",
+                  "    const body = pm.response.json();",
+                  "    body.fieldHistories[0].points.forEach(function (p) {",
+                  "      if (p.offset === null) return;",
+                  "      pm.expect(p.offset).to.be.at.least(0);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"14b. Timeline: change points across a long range - pseudocode describes the states\", function () {",
+                  "    pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                   "});",
                   ""
                 ]
@@ -1018,7 +1031,7 @@
                   "",
                   "pm.test(\"14c. Timeline rejects an empty range - detail names the accepted parameters\", function () {",
                   "    const d = pm.response.json().detail;",
-                  "    pm.expect(d).to.include('builds');",
+                  "    pm.expect(d).to.match(/from|builds/);",
                   "});",
                   ""
                 ]

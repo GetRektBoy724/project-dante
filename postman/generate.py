@@ -559,41 +559,48 @@ diff_folder = {
             query=[("from", "{{buildOld}}"), ("to", "{{build}}"), ("fields", "_EPROCESS.NoSuchField")],
         ),
         req(
-            "14b. Timeline: per-field offset history with pseudocode",
+            "14b. Timeline: change points across a long range",
             "GET",
             "/timeline",
-            "GET /timeline?type=&builds=\n"
-            "Per-field offset history across a range, plus generated pseudocode.\n"
-            "Expected: 200, transitions and field histories, and pseudocode that\n"
-            "names the type and the range.",
+            "GET /timeline?type=&from=&to=&fields=\n"
+            "Layout history as change points: builds whose layout did not change\n"
+            "inherit the previous state, so the range is not capped.\n"
+            "Expected: 200, states + per-field points + pseudocode.",
             [
                 status(200),
                 custom(
-                    "covers exactly the requested builds",
+                    "states are fewer than builds (change points only)",
                     "const body = pm.response.json();\n"
-                    "pm.expect(body.builds).to.have.lengthOf(2);\n"
-                    "pm.expect(body.presentIn).to.include(body.builds[0]);",
+                    "pm.expect(body.states.length).to.be.above(0);\n"
+                    "pm.expect(body.states.length).to.be.at.most(body.builds.length);",
                 ),
                 custom(
-                    "field histories carry offset points",
-                    "const h = pm.response.json().fieldHistories;\n"
-                    "pm.expect(h).to.be.an('array').that.is.not.empty;\n"
-                    "h.forEach(function (f) {\n"
-                    "  pm.expect(f.points).to.be.an('array').that.is.not.empty;\n"
-                    "  pm.expect(f.points[0]).to.have.property('offset');\n"
+                    "the fields whitelist narrows the response",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body.fieldHistories).to.have.lengthOf(1);\n"
+                    "pm.expect(body.fieldHistories[0].path).to.eql('UniqueProcessId');\n"
+                    "Object.keys(body.states[0].fields).forEach(function (k) {\n"
+                    "  pm.expect(k).to.eql('UniqueProcessId');\n"
                     "});",
                 ),
                 custom(
-                    "pseudocode names the type and the range",
-                    "const code = pm.response.json().pseudocode;\n"
-                    "pm.expect(code).to.include('evolution across 2 builds');\n"
-                    "pm.expect(code).to.include(pm.collectionVariables.get('buildOld'));\n"
-                    "pm.expect(code).to.include(pm.collectionVariables.get('build'));",
+                    "offsets are absolute and consistent",
+                    "const body = pm.response.json();\n"
+                    "body.fieldHistories[0].points.forEach(function (p) {\n"
+                    "  if (p.offset === null) return;\n"
+                    "  pm.expect(p.offset).to.be.at.least(0);\n"
+                    "});",
+                ),
+                custom(
+                    "pseudocode describes the states",
+                    "pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                 ),
             ],
             query=[
                 ("type", "_EPROCESS"),
-                ("builds", "{{buildOld}},{{build}}"),
+                ("from", "{{buildOld}}"),
+                ("to", "{{build}}"),
+                ("fields", "UniqueProcessId"),
             ],
         ),
         req(
@@ -606,7 +613,7 @@ diff_folder = {
                 custom(
                     "detail names the accepted parameters",
                     "const d = pm.response.json().detail;\n"
-                    "pm.expect(d).to.include('builds');",
+                    "pm.expect(d).to.match(/from|builds/);",
                 ),
             ],
             query=[("type", "_EPROCESS")],

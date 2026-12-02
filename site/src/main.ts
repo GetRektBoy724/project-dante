@@ -258,15 +258,16 @@ async function viewDocs(to: string | null): Promise<void> {
   }
 }
 
-/** Mirrors the worker's cap (its CPU limit, measured at 14 OK / 16 killed). */
-const MAX_API_TIMELINE = 12;
+/** The API serves the index, so there is no build-count cap; the local
+ *  fallback still decodes whole builds and stays small. */
 const MAX_LOCAL_TIMELINE = 6;
 
 interface TimelineResult {
   type: string;
   builds: string[];
-  presentIn: string[];
-  transitions: Array<{ from: string; to: string; changes: Change[] }>;
+  presentIn?: string[];
+  transitions?: Array<{ from: string; to: string; changes: Change[] }>;
+  states?: Array<{ from: string; sizeof: number; fields: Record<string, number> }>;
   fieldHistories: Array<{
     path: string;
     points: Array<{ build: string; offset: number }>;
@@ -294,13 +295,9 @@ async function loadTimeline(typeName: string, range: string[]): Promise<Timeline
       const problem = (await res.json()) as { detail?: string };
       throw new Error(problem.detail ?? `timeline request failed (${res.status})`);
     }
-    // 5xx: the worker decodes every build in range and the free plan caps
-    // CPU — an over-long range kills the request (Cloudflare 1102). That is
-    // not "unreachable", and the local fallback cannot do better either.
-    throw new Error(
-      `the API could not compute this timeline — it decodes every build in ` +
-        `the range, and this one is too long. Narrow it to ${MAX_API_TIMELINE} builds or fewer`,
-    );
+    // 5xx is the API failing, not the network: say so rather than
+    // pretending the API is unreachable
+    throw new Error(`the API failed to build this timeline (HTTP ${res.status})`);
   } catch (e) {
     // only network-level failures fall back to local computation
     if (e instanceof TypeError) {
@@ -362,7 +359,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       <label>from ${sel("tfrom", from, oldestFirst)}</label>
       <label>to ${sel("tto", to, oldestFirst)}</label>
     </div>
-    <p class="muted">per-field offset history across the range, with generated accessor pseudocode · up to ${MAX_API_TIMELINE} builds</p>
+    <p class="muted">per-field offset history across the range, with generated accessor pseudocode</p>
     <div id="tresult"><p class="loading">loading…</p></div>`;
 
   const run = async (): Promise<void> => {
@@ -379,11 +376,6 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       out.innerHTML = `<p class="muted">pick two published builds</p>`;
       return;
     }
-    if (range.length > MAX_API_TIMELINE) {
-      out.innerHTML = `<p class="muted">that range is ${range.length} builds; narrow it to ${MAX_API_TIMELINE} or fewer</p>`;
-      return;
-    }
-
     history.replaceState(
       null, "",
       `#/timeline?type=${encodeURIComponent(wantType)}&from=${encodeURIComponent(a)}&to=${encodeURIComponent(b)}`,
@@ -398,13 +390,14 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       return;
     }
 
-    if (tl.presentIn.length === 0) {
+    const present = tl.presentIn ?? tl.builds;
+    if (present.length === 0) {
       out.innerHTML = `<p class="muted">${escapeHtml(wantType)} is not published in any of those builds</p>`;
       return;
     }
 
-    const missing = range.filter((v) => !tl.presentIn.includes(v));
-    const transitions = tl.transitions
+    const missing = range.filter((v) => !present.includes(v));
+    const transitions = (tl.transitions ?? [])
       .map(
         (t) => `<h4>${escapeHtml(t.from)} → ${escapeHtml(t.to)} <span class="muted">· ${t.changes.length} change(s)</span></h4>
         <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${t.changes
@@ -440,8 +433,8 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
       <h3>pseudocode</h3>
       <pre>${escapeHtml(tl.pseudocode)}</pre>
-      <h3>transitions (${tl.transitions.length})</h3>
-      ${transitions || `<p class="muted">no changes across this range</p>`}
+      ${tl.transitions ? `<h3>transitions (${tl.transitions.length})</h3>
+      ${transitions || `<p class="muted">no changes across this range</p>`}` : ""}
       ${histories ? `<h3>moving fields</h3>
       <table><tr><th>field</th><th>offsets</th><th>builds</th><th>removed in</th></tr>${histories}</table>` : ""}`;
   };
