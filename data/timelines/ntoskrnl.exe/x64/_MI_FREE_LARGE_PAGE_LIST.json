@@ -1,0 +1,1 @@
+{"type":"_MI_FREE_LARGE_PAGE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":24,"fields":{"ListHead":0,"EntryCount":16},"types":{"ListHead":"_LIST_ENTRY"}}]}

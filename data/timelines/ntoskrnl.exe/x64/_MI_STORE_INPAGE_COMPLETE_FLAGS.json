@@ -1,1 +1,1 @@
-{"type":"_MI_STORE_INPAGE_COMPLETE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"EntireFlags":0,"StoreFault":0,"LowResourceFailure":0,"Spare":0}}]}
+{"type":"_MI_STORE_INPAGE_COMPLETE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":4,"fields":{"EntireFlags":0,"StoreFault":0,"LowResourceFailure":0,"Spare":0,"RemainingPageCount":0}},{"from":"10.0.26100.863","sizeof":4,"fields":{"EntireFlags":0,"StoreFault":0,"LowResourceFailure":0,"Spare":0}}]}

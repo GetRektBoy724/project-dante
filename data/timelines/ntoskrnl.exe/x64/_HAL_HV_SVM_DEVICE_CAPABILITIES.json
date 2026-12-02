@@ -1,0 +1,1 @@
+{"type":"_HAL_HV_SVM_DEVICE_CAPABILITIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":12,"fields":{"SvmSupported":0,"PciExecute":0,"NoExecute":0,"Reserved":0,"OverflowPossible":0,"PasidCount":4,"IommuIndex":8}}]}
