@@ -101,7 +101,7 @@ describe("G5: T_NOTYPE argument slots", () => {
   // 0 is T_NOTYPE, not a type index: it must collapse to an empty parameter
   // list, never render as "/* unresolved 0x0 */".
   const records = new Map<number, PdbRecord>([
-    [102, { typeIndex: 102, kind: "pointer", underlying_type: 103 }],
+    [102, { typeIndex: 102, kind: "pointer", underlying_type: 103, data: [] }],
     [103, { typeIndex: 103, kind: "procedure", underlying_type: 3, data: [104, 0] }],
     [104, { typeIndex: 104, kind: "arglist", data: [0] }],
   ]);
