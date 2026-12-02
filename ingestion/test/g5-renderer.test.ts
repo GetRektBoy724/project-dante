@@ -95,3 +95,27 @@ describe("G5: regenerated cases carry real structure (PDB ground truth)", () => 
     expect(rendered).toContain("ULONG B;");
   });
 });
+
+describe("G5: T_NOTYPE argument slots", () => {
+  // Old PDBs (10240-era) emit an arglist of [0] for a `f(void)` procedure.
+  // 0 is T_NOTYPE, not a type index: it must collapse to an empty parameter
+  // list, never render as "/* unresolved 0x0 */".
+  const records = new Map<number, PdbRecord>([
+    [102, { typeIndex: 102, kind: "pointer", underlying_type: 103 }],
+    [103, { typeIndex: 103, kind: "procedure", underlying_type: 3, data: [104, 0] }],
+    [104, { typeIndex: 104, kind: "arglist", data: [0] }],
+  ]);
+
+  it("renders an empty parameter list", () => {
+    const rendered = renderType(records, 103);
+    expect(rendered).toBe("VOID (%FIELD%)() ");
+    expect(rendered).not.toContain("unresolved");
+  });
+
+  it("keeps real parameters numbered from 1", () => {
+    const mixed = new Map(records);
+    mixed.set(104, { typeIndex: 104, kind: "arglist", data: [0, 0x22] });
+    const rendered = renderType(mixed, 103);
+    expect(rendered).toBe("VOID (%FIELD%)(ULONG arg1) ");
+  });
+});

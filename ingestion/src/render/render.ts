@@ -177,7 +177,11 @@ function renderNode(
       // and the raw argument type indexes (fixtures / legacy envelopes)
       const data = (rec.data ?? []).map(Number);
       const argRec = data.length > 0 ? lookup(records, data[0] ?? UNKNOWN_TI) : undefined;
-      const args = argRec?.kind === "arglist" ? (argRec.data ?? []).map(Number) : data;
+      const args = (argRec?.kind === "arglist" ? (argRec.data ?? []).map(Number) : data)
+        // T_NOTYPE (index 0) is an unspecified/void parameter slot, not a
+        // type: older PDBs emit a lone 0 in the arglist for `f(void)`.
+        // Rendering it leaked "/* unresolved 0x0 */" into real C.
+        .filter((ti) => ti !== 0);
       const argList = args
         .map((ti, i) => {
           // a function pointer in argument position has no field name: "(*)"
