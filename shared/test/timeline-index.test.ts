@@ -254,10 +254,12 @@ describe("the real index equals the full-dump walk", () => {
   const index = JSON.parse(readFileSync(join(TL, "_EPROCESS.json"), "utf-8")) as TimelineIndex;
 
   it("covers the corpus in change points", () => {
+    const covered = JSON.parse(readFileSync(join(TL, "covered.json"), "utf-8")) as string[];
     expect(index.type).toBe("_EPROCESS");
     expect(index.states.length).toBeGreaterThan(1);
-    // far fewer states than builds published
-    expect(index.states.length).toBeLessThan(20);
+    // the index compresses builds into layouts; a state per build would mean
+    // it stored every dump instead of its change points
+    expect(index.states.length * 10).toBeLessThan(covered.length);
   });
 
   it("stateAt agrees with reading the build's own dump", () => {
