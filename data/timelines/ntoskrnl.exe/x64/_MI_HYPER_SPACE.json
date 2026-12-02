@@ -1,0 +1,1 @@
+{"type":"_MI_HYPER_SPACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":276840448,"fields":{"VadBitmap":0,"PageDirectoryCommitmentBitmap":268435456,"PageTableCommitmentBitmap":268451840}}]}
