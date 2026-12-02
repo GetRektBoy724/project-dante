@@ -7,9 +7,16 @@ import worker, { type Env } from "../src/worker.js";
  * allowlist, immutable vs volatile cache headers, ProblemDetail errors.
  */
 
-function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, Uint8Array> } {
+interface FakeEnv extends Env {
+  kvStore: Map<string, string>;
+  r2Store: Map<string, Uint8Array>;
+  r2Gets: { count: number };
+}
+
+function fakeEnv(): FakeEnv {
   const kvStore = new Map<string, string>();
   const r2Store = new Map<string, Uint8Array>();
+  const r2Gets = { count: 0 };
 
   const index = {
     format: 1,
@@ -123,6 +130,7 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
         arrayBuffer(): Promise<ArrayBuffer>;
         json(): Promise<unknown>;
       } | null> {
+        r2Gets.count++;
         const v = r2Store.get(key);
         if (!v) return null;
         return {
@@ -131,14 +139,45 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
         };
       },
     },
-  } as unknown as Env & { kvStore: Map<string, string>; r2Store: Map<string, Uint8Array> };
+  } as unknown as FakeEnv;
+  env.r2Gets = r2Gets;
   return env;
 }
+
+class FakeCache {
+  private store = new Map<string, Response>();
+  private keyOf(req: RequestInfo | URL): string {
+    if (typeof req === "string") return req;
+    if (req instanceof URL) return req.toString();
+    return req.url;
+  }
+  async match(req: RequestInfo | URL): Promise<Response | undefined> {
+    return this.store.get(this.keyOf(req))?.clone();
+  }
+  async put(req: RequestInfo | URL, res: Response): Promise<void> {
+    this.store.set(this.keyOf(req), res.clone());
+  }
+  async delete(req: RequestInfo | URL): Promise<boolean> {
+    return this.store.delete(this.keyOf(req));
+  }
+  get size(): number {
+    return this.store.size;
+  }
+}
+
+const edgeCache = new FakeCache();
+(globalThis as unknown as { caches: unknown }).caches = {
+  default: edgeCache,
+  open: async () => edgeCache,
+};
 
 describe("worker: routing + contract", () => {
   let env: ReturnType<typeof fakeEnv>;
   beforeEach(() => {
     env = fakeEnv();
+    edgeCache.delete("https://api.example.com/builds");
+    edgeCache.delete("https://api.example.com/builds?types=0");
+    edgeCache.delete("https://api.example.com/dump?version=10.0.28000.3614");
   });
 
   it("GET /builds serves the index with volatile cache + CORS for allowed origin", async () => {
@@ -155,6 +194,35 @@ describe("worker: routing + contract", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("https://getrektboy724.github.io");
   });
 
+  it("GET /builds?types=0 omits the inverted type index", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds?types=0"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<Record<string, unknown>>();
+    expect(body.builds).toHaveLength(1);
+    expect(body).not.toHaveProperty("types");
+    expect(body.format).toBe(1);
+  });
+
+  it("GET /dump serves one build's document", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/dump?version=10.0.28000.3614"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ buildnumber: string; types: unknown[] }>();
+    expect(body.buildnumber).toBe("10.0.28000.3614");
+    expect(body.types).toHaveLength(1);
+    expect(res.headers.get("cache-control")).toContain("max-age=86400");
+  });
+
+  it("GET /dump requires version and 404s an unknown build", async () => {
+    const missing = await worker.fetch(
+      new Request("https://api.example.com/dump"), env);
+    expect(missing.status).toBe(400);
+    const unknown = await worker.fetch(
+      new Request("https://api.example.com/dump?version=10.0.1.1"), env);
+    expect(unknown.status).toBe(404);
+  });
+
   it("CORS: responses vary on Origin (edge cache must not cross-serve)", async () => {
     // the ACAO header depends on the request origin, so a shared cache entry
     // would hand one origin's grant to another (or drop a legitimate one)
@@ -169,6 +237,55 @@ describe("worker: routing + contract", () => {
     const withoutOrigin = await worker.fetch(
       new Request("https://api.example.com/builds"), env);
     expect(withoutOrigin.headers.get("vary")?.toLowerCase()).toContain("origin");
+  });
+
+  it("edge cache: a second request is served without touching R2, with CORS re-applied", async () => {
+    // a build no earlier test has fetched, so the isolate's own dump Map is
+    // cold and any saving observed is the edge cache's
+    const version = "10.0.28000.9999";
+    const seed = JSON.parse(
+      new TextDecoder().decode(env.r2Store.get("dumps/ntoskrnl.exe/x64/10.0.28000.3614.json")!),
+    ) as Record<string, unknown>;
+    env.r2Store.set(
+      `dumps/ntoskrnl.exe/x64/${version}.json`,
+      new TextEncoder().encode(JSON.stringify({ ...seed, buildnumber: version })),
+    );
+
+    const first = await worker.fetch(
+      new Request(`https://api.example.com/dump?version=${version}`, {
+        headers: { origin: "https://project-dante-site.pages.dev" },
+      }),
+      env,
+    );
+    expect(first.status).toBe(200);
+    const firstBody = await first.text();
+
+    // second request, different origin: the body comes from cache but the
+    // grant must be recomputed for this origin, never inherited
+    const second = await worker.fetch(
+      new Request(`https://api.example.com/dump?version=${version}`, {
+        headers: { origin: "https://getrektboy724.github.io" },
+      }),
+      env,
+    );
+    expect(second.status).toBe(200);
+    expect(await second.text()).toBe(firstBody);
+    // one R2 read for two requests: the second was served from the edge cache
+    expect(env.r2Gets.count).toBe(1);
+    expect(second.headers.get("access-control-allow-origin"))
+      .toBe("https://getrektboy724.github.io");
+
+    const anon = await worker.fetch(
+      new Request(`https://api.example.com/dump?version=${version}`), env);
+    expect(anon.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("edge cache: error responses are never stored", async () => {
+    const miss = await worker.fetch(
+      new Request("https://api.example.com/dump?version=10.0.9.9"), env);
+    expect(miss.status).toBe(404);
+    expect(await edgeCache.match("https://api.example.com/dump?version=10.0.9.9"))
+      .toBeUndefined();
   });
 
   it("CORS: disallowed origin gets no ACAO header", async () => {

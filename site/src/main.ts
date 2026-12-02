@@ -7,6 +7,7 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
+import { API_URL } from "./api.js";
 import {
   DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
@@ -27,7 +28,7 @@ let INDEX: StoreIndex | null = null;
 const REPO_URL = "https://github.com/GetRektBoy724/project-dante";
 // The API answers timelines over a wide range; the site falls back to
 // computing locally (capped) when it is unreachable.
-const API_URL = "https://project-dante-api.dante-worker.workers.dev";
+
 
 // ---------- routing ----------
 

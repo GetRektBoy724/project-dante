@@ -5,13 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/copy-store.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/copy-docs.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@dante/shared": "workspace:*",
-    "brotli-dec-wasm": "^2.3.2"
+    "@dante/shared": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

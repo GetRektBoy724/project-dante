@@ -170,6 +170,25 @@ index_folder = {
             ],
         ),
         req(
+            "01b. List builds without the type index",
+            "GET",
+            "/builds?types=0",
+            "GET /builds?types=0\n"
+            "The build list alone. The reverse type index is ~25MB at full "
+            "corpus, so clients that do not need it opt out.\n"
+            "Expected: 200 with the same builds, and no types key.",
+            [
+                status(200),
+                json_field("body.format", 1),
+                custom(
+                    "the types map is omitted",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body).to.not.have.property('types');\n"
+                    "pm.expect(body.builds.length).to.be.above(0);",
+                ),
+            ],
+        ),
+        req(
             "02. Type reverse-index (which builds carry _EPROCESS)",
             "GET",
             "/types/_EPROCESS/builds",
@@ -248,6 +267,39 @@ types_folder = {
                     "pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
                 ),
             ],
+        ),
+        req(
+            "04b. One build's full document",
+            "GET",
+            "/dump?version={{build}}",
+            "GET /dump?version=\n"
+            "One build's whole document: every type, every symbol, the type "
+            "table. This is what the site reads instead of shipping a copy "
+            "of the corpus in its static bundle.\n"
+            "Expected: 200, immutable-cacheable, the requested build.",
+            [
+                status(200),
+                json_field("body.buildnumber", "{{build}}"),
+                custom(
+                    "carries types and symbols",
+                    "const body = pm.response.json();\n"
+                    "pm.expect(body.types.length).to.be.above(0);\n"
+                    "pm.expect(body.symbols.length).to.be.above(0);\n"
+                    "pm.expect(body.buildHash).to.match(/^[a-f0-9]{64}$/);",
+                ),
+                custom(
+                    "a build document is immutable-cacheable",
+                    "pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
+                ),
+            ],
+        ),
+        req(
+            "04c. Build document requires a version",
+            "GET",
+            "/dump",
+            "GET /dump without version=\n"
+            "Expected: 400 problem+json naming the missing parameter.",
+            [status(400)],
         ),
         req(
             "05. Type detail (_LIST_ENTRY)",

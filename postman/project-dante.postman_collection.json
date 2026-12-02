@@ -167,6 +167,48 @@
           ]
         },
         {
+          "name": "01b. List builds without the type index",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds?types=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds?types=0"
+              ]
+            },
+            "description": "GET /builds?types=0\nThe build list alone. The reverse type index is ~25MB at full corpus, so clients that do not need it opt out.\nExpected: 200 with the same builds, and no types key."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01b. List builds without the type index - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"01b. List builds without the type index - body.format is 1\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.format).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"01b. List builds without the type index - the types map is omitted\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.not.have.property('types');",
+                  "    pm.expect(body.builds.length).to.be.above(0);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "02. Type reverse-index (which builds carry _EPROCESS)",
           "request": {
             "method": "GET",
@@ -314,6 +356,84 @@
                   "",
                   "pm.test(\"04. Type list for a build - type lists are immutable-cached\", function () {",
                   "    pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04b. One build's full document",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dump?version={{build}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dump?version={{build}}"
+              ]
+            },
+            "description": "GET /dump?version=\nOne build's whole document: every type, every symbol, the type table. This is what the site reads instead of shipping a copy of the corpus in its static bundle.\nExpected: 200, immutable-cacheable, the requested build."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04b. One build's full document - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"04b. One build's full document - body.buildnumber is '{{build}}'\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.buildnumber).to.eql(\"{{build}}\");",
+                  "});",
+                  "",
+                  "pm.test(\"04b. One build's full document - carries types and symbols\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.types.length).to.be.above(0);",
+                  "    pm.expect(body.symbols.length).to.be.above(0);",
+                  "    pm.expect(body.buildHash).to.match(/^[a-f0-9]{64}$/);",
+                  "});",
+                  "",
+                  "pm.test(\"04b. One build's full document - a build document is immutable-cacheable\", function () {",
+                  "    pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04c. Build document requires a version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dump",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dump"
+              ]
+            },
+            "description": "GET /dump without version=\nExpected: 400 problem+json naming the missing parameter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04c. Build document requires a version - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
                   "});",
                   ""
                 ]

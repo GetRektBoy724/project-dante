@@ -214,6 +214,35 @@ curl https://project-dante-api.dante-worker.workers.dev/builds
 
 `builds` is sorted newest-first. `Cache-Control: public, max-age=300`.
 
+Add `?types=0` to omit the reverse type index — it is the bulk of the payload
+(~25 MB at full corpus) and most clients only need the build list:
+
+```bash
+curl "https://project-dante-api.dante-worker.workers.dev/builds?types=0"
+```
+
+```json
+{ "format": 1, "updated": "2026-12-02T00:12:11.000Z", "builds": [ … ] }
+```
+
+---
+
+### GET /dump
+
+One build's entire document: every type, every symbol, the type table. This is
+what the site reads at runtime instead of shipping a copy of the corpus in its
+static bundle.
+
+```bash
+curl "https://project-dante-api.dante-worker.workers.dev/dump?version=10.0.28000.3614"
+```
+
+Optional `arch` (default `x64`) and `binary` (default `ntoskrnl.exe`). Returns
+the same shape the store holds. `Cache-Control: public, max-age=86400` — a
+build's document does not change once published.
+
+Missing `version` is a `400`; an unpublished build is a `404`.
+
 ---
 
 ### GET /builds/:version/types

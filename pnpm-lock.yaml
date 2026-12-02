@@ -233,9 +233,6 @@ importers:
       '@dante/shared':
         specifier: workspace:*
         version: link:../shared
-      brotli-dec-wasm:
-        specifier: ^2.3.2
-        version: 2.3.2
     devDependencies:
       typescript:
         specifier: ^5.7.0
@@ -1042,9 +1039,6 @@ packages:
 
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
-
-  brotli-dec-wasm@2.3.2:
-    resolution: {integrity: sha512-5H+k8eVLIJY6B4olN2HP9QzJAxcplf0jV7mWnkpxvOSeUE9Npg3dQ2pgLn30a9MUFHNro1iSmtdu6VNdlb+TIw==}
 
   cac@6.7.14:
     resolution: {integrity: sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==}
@@ -2034,8 +2028,6 @@ snapshots:
   assertion-error@2.0.1: {}
 
   asynckit@0.4.0: {}
-
-  brotli-dec-wasm@2.3.2: {}
 
   cac@6.7.14: {}
 

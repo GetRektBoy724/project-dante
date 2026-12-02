@@ -95,6 +95,60 @@ function problem(status: number, title: string, detail: string, origin: string |
   );
 }
 
+function withCors(base: Headers, origin: string | null): Headers {
+  const headers = new Headers(base);
+  for (const [name, value] of Object.entries(corsHeaders(origin))) {
+    headers.set(name, value);
+  }
+  return headers;
+}
+
+/**
+ * Edge cache for successful GET responses. Without it every build view is
+ * one R2 Class B read and every page load one KV read — per visitor, not
+ * per PoP, because the worker's Maps live inside a single isolate.
+ *
+ * Only the body is cached: Access-Control-Allow-Origin depends on the
+ * request's Origin, so it is re-applied per response. A shared cache entry
+ * carrying one origin's grant would hand it to every other origin.
+ */
+async function withEdgeCache(
+  request: Request,
+  origin: string | null,
+  compute: () => Promise<Response>,
+): Promise<Response> {
+  const cache = caches.default;
+  const key = new Request(request.url, { method: "GET" });
+
+  const hit = await cache.match(key);
+  if (hit) {
+    return new Response(hit.body, {
+      status: hit.status,
+      headers: withCors(hit.headers, origin),
+    });
+  }
+
+  const res = await compute();
+  if (res.status !== 200) return res;
+
+  const cacheControl = res.headers.get("cache-control") ?? "";
+  if (cacheControl.includes("no-store")) return res;
+
+  const body = await res.arrayBuffer();
+  const headers = withCors(res.headers, origin);
+  await cache.put(
+    key,
+    new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": res.headers.get("content-type") ?? "application/json",
+        "cache-control": cacheControl,
+      },
+    }),
+  );
+  return new Response(body, { status: 200, headers });
+}
+
 interface StoreIndex {
   format: number;
   updated: string;
@@ -423,11 +477,47 @@ export default {
     }
 
     try {
+      return await withEdgeCache(request, origin, () => routeGet(request, env, origin));
+    } catch (e) {
+      return problem(500, "Internal", (e as Error).message, origin);
+    }
+  },
+};
+
+async function routeGet(request: Request, env: Env, origin: string | null): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  {
+    {
       // GET /builds
       if (path === "/builds") {
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
+        // The inverted type index (type -> binary -> builds) is the bulk of
+        // this payload — ~25MB at full corpus, growing with every build.
+        // Clients that only need the build list opt out of it.
+        if (url.searchParams.get("types") === "0") {
+          return json(
+            { format: idx.format, updated: idx.updated, builds: idx.builds },
+            200, origin, VOLATILE_CACHE,
+          );
+        }
         return json(idx, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /dump?version=&binary=&arch= — one build's full document, the
+      // same shape the store holds. Lets the site read the corpus from R2
+      // instead of shipping a copy of it in its static bundle.
+      if (path === "/dump") {
+        const version = url.searchParams.get("version");
+        if (!version) return problem(400, "Bad request", "version= is required", origin);
+        const doc = await getDump(
+          env, version,
+          url.searchParams.get("arch") ?? "x64",
+          url.searchParams.get("binary") ?? "ntoskrnl.exe",
+        );
+        if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
+        return json(doc, 200, origin, IMMUTABLE_CACHE);
       }
 
       // GET /builds/:version/types
@@ -661,8 +751,6 @@ export default {
       }
 
       return problem(404, "Not found", `no route for ${path}`, origin);
-    } catch (e) {
-      return problem(500, "Internal", (e as Error).message, origin);
     }
-  },
-};
+  }
+}

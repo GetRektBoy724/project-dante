@@ -1,19 +1,9 @@
 /**
- * Site store client — fetches the bundled store (public/store, copied from
- * data/store at build time), decompresses brotli in-browser, caches decoded
- * docs. The DumpAdapter + TypeDiffer from @dante/shared run client-side:
- * the deployed site is fully static, no worker required for v1.
+ * Site store client — reads the corpus from the API, which serves it out of
+ * R2. Decoded builds are cached in memory for the session.
  */
-import wasmPromise from "brotli-dec-wasm";
 import type { DumpDocument } from "@dante/shared";
-
-type BrotliModule = Awaited<typeof wasmPromise>;
-let brotli: BrotliModule | undefined;
-
-async function ensureBrotli(): Promise<BrotliModule> {
-  if (!brotli) brotli = await wasmPromise;
-  return brotli;
-}
+import { API_URL } from "./api.js";
 
 export interface StoreIndex {
   format: number;
@@ -28,34 +18,30 @@ export interface StoreIndex {
     timestamp: number;
     file: string;
   }>;
-  types: Record<string, Record<string, string[]>>;
 }
 
 const cache = new Map<string, DumpDocument>();
 
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { detail?: string } | null;
+    throw new Error(body?.detail ?? `${path} failed (HTTP ${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
 export async function loadIndex(): Promise<StoreIndex> {
-  const res = await fetch("store/index.json");
-  if (!res.ok) throw new Error(`index fetch failed: ${res.status}`);
-  return res.json() as Promise<StoreIndex>;
+  // types=0: the inverted type index is ~25MB and the site does not use it
+  return getJson<StoreIndex>("/builds?types=0");
 }
 
 export async function loadBuild(version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument> {
   const key = `${binary}/${arch}/${version}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const mod = await ensureBrotli();
-  const res = await fetch(`store/dumps/${binary}/${arch}/${version}.json.br`);
-  if (!res.ok) throw new Error(`bundle fetch failed: ${res.status}`);
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  // Some servers (vite preview, some CDNs) serve .br with Content-Encoding:
-  // br, so the browser already decompressed it — the bytes arrive as plain
-  // JSON. Others serve it opaque. Sniff: plain JSON starts with '{' (0x7b);
-  // our brotli bundles start with 0xcb.
-  const json =
-    bytes.length > 0 && bytes[0] === 0x7b
-      ? new TextDecoder().decode(bytes)
-      : new TextDecoder().decode(mod.decompress(bytes));
-  const doc = JSON.parse(json) as DumpDocument;
+  const q = new URLSearchParams({ version, arch, binary });
+  const doc = await getJson<DumpDocument>(`/dump?${q.toString()}`);
   cache.set(key, doc);
   return doc;
 }
