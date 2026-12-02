@@ -39,8 +39,29 @@ interface MirrorManifest {
   pushed: Record<string, string>;
 }
 
-function sh(cmd: string): void {
-  execSync(cmd, { cwd: WORKER, stdio: "inherit" });
+/**
+ * Runs a wrangler command, retrying transient failures. A single 502 from
+ * the Cloudflare API used to abort a thousand-object mirror with no
+ * progress kept; uploads are idempotent (same key, same bytes), so a retry
+ * costs nothing but time.
+ */
+function sh(cmd: string, attempts = 4): void {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execSync(cmd, { cwd: WORKER, stdio: "inherit" });
+      return;
+    } catch (e) {
+      if (attempt >= attempts) throw e;
+      const wait = 2_000 * 2 ** (attempt - 1);
+      console.warn(`push: retry ${attempt}/${attempts - 1} in ${wait}ms`);
+      execSync(`sleep ${wait / 1000}`);
+    }
+  }
+}
+
+function saveManifest(manifest: MirrorManifest): void {
+  mkdirSync(STORE, { recursive: true });
+  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
 }
 
 function shQuiet(cmd: string): string {
@@ -160,7 +181,10 @@ function main(): void {
     rmSync(tmp);
     manifest.pushed[f.key] = f.hash;
     n++;
+    // persist as we go: a run that dies mid-mirror keeps what it pushed
+    if (n % 25 === 0) saveManifest(manifest);
   }
+  saveManifest(manifest);
   console.log(`push: R2 DUMPS <- ${n} bundle(s) (${skipped} skipped, 0 Class A ops)`);
 
   // 3. timelines: sharded bundles from data/timelines (per-type files stay
@@ -210,8 +234,7 @@ function main(): void {
   }
 
   // 3. persist the manifest so the next run's delta starts from here
-  mkdirSync(STORE, { recursive: true });
-  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  saveManifest(manifest);
   console.log("push: mirror manifest updated (data/r2-mirror.json)");
   void shQuiet;
 }
