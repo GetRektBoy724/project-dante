@@ -1,0 +1,1 @@
+{"type":"_MI_SYSTEM_VIEWS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":24,"fields":{"SystemSpaceViewLock":0,"ViewRoot":8,"ViewCount":16},"types":{"SystemSpaceViewLock":"_EX_PUSH_LOCK","ViewRoot":"_RTL_AVL_TREE"}}]}

@@ -1,0 +1,1 @@
+{"type":"_MI_HOT_PATCH_PROCESS_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":24,"fields":{"Process":0,"ProcessHandle":8,"TbFlushStamp":16}}]}

@@ -1,0 +1,1 @@
+{"type":"_KE_IDEAL_PROCESSOR_SET_BREAKPOINTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"Low":0,"High":4},"types":{"Low":"_KE_PROCESS_CONCURRENCY_COUNT","High":"_KE_PROCESS_CONCURRENCY_COUNT"}}]}
