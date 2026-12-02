@@ -1,1 +1,1 @@
-{"type":"_CONFIGURATION_COMPONENT_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Parent":0,"Child":8,"Sibling":16,"ComponentEntry":24,"ConfigurationData":64}}]}
+{"type":"_CONFIGURATION_COMPONENT_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Parent":0,"Child":8,"Sibling":16,"ComponentEntry":24,"ConfigurationData":64},"types":{"ComponentEntry":"_CONFIGURATION_COMPONENT"}}]}

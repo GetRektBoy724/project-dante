@@ -1,1 +1,1 @@
-{"type":"_ETW_PROVIDER_TRAITS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Node":0,"ReferenceCount":24,"Traits":28}}]}
+{"type":"_ETW_PROVIDER_TRAITS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Node":0,"ReferenceCount":24,"Traits":28},"types":{"Node":"_RTL_BALANCED_NODE"}}]}

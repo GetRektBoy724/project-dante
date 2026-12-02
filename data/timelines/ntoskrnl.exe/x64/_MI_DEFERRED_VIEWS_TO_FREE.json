@@ -1,1 +1,1 @@
-{"type":"_MI_DEFERRED_VIEWS_TO_FREE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"ListHead":0,"NumberOfPages":16,"TbFlushStamp":24}}]}
+{"type":"_MI_DEFERRED_VIEWS_TO_FREE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"ListHead":0,"NumberOfPages":16,"TbFlushStamp":24},"types":{"ListHead":"_LIST_ENTRY"}}]}

@@ -1,1 +1,1 @@
-{"type":"_HIVE_WAIT_PACKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"WakeEvent":0,"Status":24,"Next":32}}]}
+{"type":"_HIVE_WAIT_PACKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"WakeEvent":0,"Status":24,"Next":32},"types":{"WakeEvent":"_KEVENT"}}]}

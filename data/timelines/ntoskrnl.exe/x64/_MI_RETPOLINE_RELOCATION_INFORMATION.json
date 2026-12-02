@@ -1,1 +1,1 @@
-{"type":"_MI_RETPOLINE_RELOCATION_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":72,"fields":{"BinaryInfo":0,"RelocationBuffer":56,"Index":64}}]}
+{"type":"_MI_RETPOLINE_RELOCATION_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":72,"fields":{"BinaryInfo":0,"RelocationBuffer":56,"Index":64},"types":{"BinaryInfo":"_RTL_RETPOLINE_BINARY_INFO"}}]}

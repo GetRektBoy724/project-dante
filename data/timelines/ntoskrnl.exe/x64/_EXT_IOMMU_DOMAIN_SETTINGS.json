@@ -1,1 +1,1 @@
-{"type":"_EXT_IOMMU_DOMAIN_SETTINGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"S1":0,"S2":16}}]}
+{"type":"_EXT_IOMMU_DOMAIN_SETTINGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"S1":0,"S2":16},"types":{"S1":"_EXT_IOMMU_S1_X64_DOMAIN_SETTINGS","S2":"<unnamed-tag>"}}]}

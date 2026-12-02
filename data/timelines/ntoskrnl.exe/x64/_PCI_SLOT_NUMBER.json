@@ -1,1 +1,1 @@
-{"type":"_PCI_SLOT_NUMBER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"u":0}}]}
+{"type":"_PCI_SLOT_NUMBER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"u":0},"types":{"u":"<unnamed-tag>"}}]}

@@ -1,1 +1,1 @@
-{"type":"_MI_LDW_WORK_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"WorkItem":0,"FileObject":32,"ErrorStatus":40,"Active":44,"FreeWhenDone":48}}]}
+{"type":"_MI_LDW_WORK_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"WorkItem":0,"FileObject":32,"ErrorStatus":40,"Active":44,"FreeWhenDone":48},"types":{"WorkItem":"_WORK_QUEUE_ITEM"}}]}

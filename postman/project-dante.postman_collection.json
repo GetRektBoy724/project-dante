@@ -1025,6 +1025,68 @@
           ]
         },
         {
+          "name": "14b1. Timeline resolves a nested field path",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/timeline?type=_EPROCESS&from={{buildOld}}&to={{build}}&fields=Pcb.DirectoryTableBase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "timeline"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "_EPROCESS"
+                },
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "fields",
+                  "value": "Pcb.DirectoryTableBase"
+                }
+              ]
+            },
+            "description": "GET /timeline?type=&fields=Pcb.DirectoryTableBase\nNested paths walk the member's own type index and accumulate\noffsets, so the reported value is absolute from the root type.\nExpected: 200, offset 0x28, type ULONGLONG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14b1. Timeline resolves a nested field path - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"14b1. Timeline resolves a nested field path - the nested path resolves to an absolute offset\", function () {",
+                  "    const h = pm.response.json().fieldHistories.find(function (x) {",
+                  "      return x.path === 'Pcb.DirectoryTableBase';",
+                  "    });",
+                  "    pm.expect(h, 'nested history present').to.exist;",
+                  "    pm.expect(h.points.length).to.be.above(0);",
+                  "    pm.expect(h.points[0].offset).to.eql(0x28);",
+                  "});",
+                  "",
+                  "pm.test(\"14b1. Timeline resolves a nested field path - pseudocode covers the nested field\", function () {",
+                  "    pm.expect(pm.response.json().pseudocode).to.include('Pcb.DirectoryTableBase');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "14b2. Timeline without fields= returns every field",
           "request": {
             "method": "GET",

@@ -1,1 +1,1 @@
-{"type":"_KTMOBJECT_NAMESPACE_LINK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Links":0,"Expired":32}}]}
+{"type":"_KTMOBJECT_NAMESPACE_LINK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Links":0,"Expired":32},"types":{"Links":"_RTL_BALANCED_LINKS"}}]}

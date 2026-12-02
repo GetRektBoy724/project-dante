@@ -1,1 +1,1 @@
-{"type":"_HEAP_VAMGR_CTX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":14400,"fields":{"VaSpace":0,"AllocatorLock":2144,"DefaultRegionSize":2152,"AllocatorCount":2156,"Allocators":2160}}]}
+{"type":"_HEAP_VAMGR_CTX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":14400,"fields":{"VaSpace":0,"AllocatorLock":2144,"DefaultRegionSize":2152,"AllocatorCount":2156,"Allocators":2160},"types":{"VaSpace":"_HEAP_VAMGR_VASPACE"}}]}

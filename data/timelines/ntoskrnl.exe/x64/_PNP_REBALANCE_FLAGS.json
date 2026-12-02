@@ -1,1 +1,1 @@
-{"type":"_PNP_REBALANCE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"u":0,"AsUlong":0}}]}
+{"type":"_PNP_REBALANCE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"u":0,"AsUlong":0},"types":{"u":"<unnamed-tag>"}}]}

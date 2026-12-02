@@ -1,1 +1,1 @@
-{"type":"_CM_NAME_HASH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"ConvKey":0,"NextHash":8,"NameLength":16,"Name":18}}]}
+{"type":"_CM_NAME_HASH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"ConvKey":0,"NextHash":8,"NameLength":16,"Name":18},"types":{"ConvKey":"_CM_COMPONENT_HASH"}}]}

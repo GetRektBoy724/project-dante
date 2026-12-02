@@ -1,1 +1,1 @@
-{"type":"_PNP_DEVICE_ACTION_REQUEST_ARGUMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"PdcActivatorHandle":0,"u":8}}]}
+{"type":"_PNP_DEVICE_ACTION_REQUEST_ARGUMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"PdcActivatorHandle":0,"u":8},"types":{"u":"<unnamed-tag>"}}]}

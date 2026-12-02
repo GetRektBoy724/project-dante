@@ -1,1 +1,1 @@
-{"type":"_POP_POLICY_DEVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"Link":0,"DeviceType":16,"Notification":24,"Name":32,"Device":48,"Irp":56}}]}
+{"type":"_POP_POLICY_DEVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"Link":0,"DeviceType":16,"Notification":24,"Name":32,"Device":48,"Irp":56},"types":{"Link":"_LIST_ENTRY","DeviceType":"POWER_POLICY_DEVICE_TYPE","Name":"_UNICODE_STRING"}}]}

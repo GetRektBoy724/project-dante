@@ -1,1 +1,1 @@
-{"type":"_LOADER_BOOT_APPLICATION_SVN_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4652","sizeof":16,"fields":{"BootStlCreationTime":0,"HiberrsmMinSvn":8}}]}
+{"type":"_LOADER_BOOT_APPLICATION_SVN_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4652","sizeof":16,"fields":{"BootStlCreationTime":0,"HiberrsmMinSvn":8},"types":{"BootStlCreationTime":"_LARGE_INTEGER"}}]}

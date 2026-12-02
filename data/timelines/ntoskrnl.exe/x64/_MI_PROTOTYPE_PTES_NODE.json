@@ -1,1 +1,1 @@
-{"type":"_MI_PROTOTYPE_PTES_NODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Node":0,"u1":24}}]}
+{"type":"_MI_PROTOTYPE_PTES_NODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Node":0,"u1":24},"types":{"Node":"_RTL_BALANCED_NODE","u1":"<unnamed-tag>"}}]}

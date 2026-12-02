@@ -1,1 +1,1 @@
-{"type":"_DMA_TRANSFER_CONTEXT_V1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"DmaState":0,"TransferState":4,"Wcb":8,"HalWcb":80}}]}
+{"type":"_DMA_TRANSFER_CONTEXT_V1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"DmaState":0,"TransferState":4,"Wcb":8,"HalWcb":80},"types":{"Wcb":"_WAIT_CONTEXT_BLOCK"}}]}

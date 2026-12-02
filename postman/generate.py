@@ -631,6 +631,37 @@ diff_folder = {
             ],
         ),
         req(
+            "14b1. Timeline resolves a nested field path",
+            "GET",
+            "/timeline",
+            "GET /timeline?type=&fields=Pcb.DirectoryTableBase\n"
+            "Nested paths walk the member's own type index and accumulate\n"
+            "offsets, so the reported value is absolute from the root type.\n"
+            "Expected: 200, offset 0x28, type ULONGLONG.",
+            [
+                status(200),
+                custom(
+                    "the nested path resolves to an absolute offset",
+                    "const h = pm.response.json().fieldHistories.find(function (x) {\n"
+                    "  return x.path === 'Pcb.DirectoryTableBase';\n"
+                    "});\n"
+                    "pm.expect(h, 'nested history present').to.exist;\n"
+                    "pm.expect(h.points.length).to.be.above(0);\n"
+                    "pm.expect(h.points[0].offset).to.eql(0x28);",
+                ),
+                custom(
+                    "pseudocode covers the nested field",
+                    "pm.expect(pm.response.json().pseudocode).to.include('Pcb.DirectoryTableBase');",
+                ),
+            ],
+            query=[
+                ("type", "_EPROCESS"),
+                ("from", "{{buildOld}}"),
+                ("to", "{{build}}"),
+                ("fields", "Pcb.DirectoryTableBase"),
+            ],
+        ),
+        req(
             "14b2. Timeline without fields= returns every field",
             "GET",
             "/timeline",

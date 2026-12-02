@@ -1,1 +1,1 @@
-{"type":"_XSTATE_SAVE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Prev":0,"Thread":8,"Level":16,"XStateContext":24}}]}
+{"type":"_XSTATE_SAVE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Prev":0,"Thread":8,"Level":16,"XStateContext":24},"types":{"XStateContext":"_XSTATE_CONTEXT"}}]}

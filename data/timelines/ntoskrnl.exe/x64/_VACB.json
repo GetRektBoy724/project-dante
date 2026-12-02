@@ -1,1 +1,1 @@
-{"type":"_VACB","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"BaseAddress":0,"SharedCacheMap":8,"Overlay":16,"ArrayHead":32}}]}
+{"type":"_VACB","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"BaseAddress":0,"SharedCacheMap":8,"Overlay":16,"ArrayHead":32},"types":{"Overlay":"<unnamed-tag>"}}]}

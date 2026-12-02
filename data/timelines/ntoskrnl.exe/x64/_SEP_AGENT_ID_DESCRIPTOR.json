@@ -1,1 +1,1 @@
-{"type":"_SEP_AGENT_ID_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9974","sizeof":32,"fields":{"Lock":0,"ReferenceCount":8,"Value":16}}]}
+{"type":"_SEP_AGENT_ID_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9974","sizeof":32,"fields":{"Lock":0,"ReferenceCount":8,"Value":16},"types":{"Lock":"_EX_PUSH_LOCK","Value":"_UNICODE_STRING"}}]}

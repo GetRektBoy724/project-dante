@@ -1,1 +1,1 @@
-{"type":"_MI_REBUILD_LARGE_PAGE_TIMER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"WorkItem":0,"SecondsLeft":32,"RebuildActive":33,"NextPassDelta":34,"LargeSubPagesActive":35}}]}
+{"type":"_MI_REBUILD_LARGE_PAGE_TIMER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"WorkItem":0,"SecondsLeft":32,"RebuildActive":33,"NextPassDelta":34,"LargeSubPagesActive":35},"types":{"WorkItem":"_WORK_QUEUE_ITEM"}}]}

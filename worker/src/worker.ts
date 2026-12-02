@@ -29,6 +29,7 @@ import {
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
   generateTimelinePseudocode, timeline as buildTimeline,
   statesInRange, selectFields, generateIndexPseudocode, compareVersions, transitionsFromStates,
+  resolveNestedPath,
   type TimelineIndex, type TimelineState,
 } from "@dante/shared";
 
@@ -140,6 +141,50 @@ function shardOf(name: string): number {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return h % TIMELINE_SHARDS;
+}
+
+/**
+ * Loads the indexes a field whitelist needs: the root type, plus any nested
+ * type a "Pcb.DirectoryTableBase" style path descends into. Nested types are
+ * discovered from the states' member-type map, so the walk is explicit.
+ */
+async function loadIndexesFor(
+  env: Env,
+  binary: string,
+  arch: string,
+  rootType: string,
+  fieldSpecs: string[],
+): Promise<Map<string, TimelineIndex>> {
+  const out = new Map<string, TimelineIndex>();
+  const load = async (name: string): Promise<TimelineIndex | null> => {
+    if (out.has(name)) return out.get(name)!;
+    const idx = await getTimelineIndex(env, binary, arch, name);
+    if (idx) out.set(name, idx);
+    return idx;
+  };
+
+  const root = await load(rootType);
+  if (!root) return out;
+
+  // walk each spec's segments, loading the type each one names. A spec may
+  // name its own root ("_EPROCESS.Pcb.X") or omit it ("Pcb.X"); drop a
+  // leading root segment so both forms walk the same way.
+  for (const spec of fieldSpecs) {
+    const parts = spec.split(".").filter(Boolean);
+    const segments = parts[0] === rootType ? parts.slice(1) : parts;
+    if (segments.length < 2) continue;
+    let current = rootType;
+    for (let i = 0; i < segments.length - 1; i++) {
+      const segment = segments[i]!;
+      const idx = out.get(current);
+      if (!idx) break;
+      const nextName = idx.states.map((st) => st.types?.[segment]).find((n) => n != null);
+      if (!nextName) break;
+      if (!(await load(nextName))) break;
+      current = nextName;
+    }
+  }
+  return out;
 }
 
 async function getTimelineIndex(
@@ -473,7 +518,29 @@ export default {
           );
         }
 
-        const fields = selectFields(states, listParam(url, "fields"));
+        const requestedFields = listParam(url, "fields");
+        // "Pcb.DirectoryTableBase" descends into _KPROCESS; plain names are
+        // this type's own members
+        const nestedSpecs = (requestedFields ?? []).filter((f) => f.includes("."));
+        const plainSpecs = (requestedFields ?? []).filter((f) => !f.includes("."));
+        const fields = selectFields(states, plainSpecs.length > 0 ? plainSpecs : null);
+
+        // resolve nested paths through their own type indexes
+        const nestedHistories: Array<{ path: string; points: Array<{ build: string; offset: number | null }> }> = [];
+        if (nestedSpecs.length > 0) {
+          const indexes = await loadIndexesFor(env, binary, arch, typeName, nestedSpecs);
+          for (const spec of nestedSpecs) {
+            const segments = spec.split(".").filter(Boolean);
+            const rootName = segments[0]!;
+            // a spec may name its own root ("_EPROCESS.Pcb.X") or omit it
+            const path = rootName === typeName ? segments.slice(1) : segments;
+            const totals = resolveNestedPath(indexes, typeName, path);
+            nestedHistories.push({
+              path: spec,
+              points: states.map((st, i) => ({ build: st.from, offset: totals?.[i] ?? null })),
+            });
+          }
+        }
 
         return json(
           {
@@ -490,19 +557,39 @@ export default {
                 fields.filter((f) => st.fields[f] != null).map((f) => [f, st.fields[f]]),
               ),
             })),
-            fieldHistories: fields.map((path) => ({
-              path,
-              points: states.map((st) => ({ build: st.from, offset: st.fields[path] ?? null })),
-            })),
+            fieldHistories: [
+              ...fields.map((path) => ({
+                path,
+                points: states.map((st) => ({ build: st.from, offset: st.fields[path] ?? null })),
+              })),
+              ...nestedHistories,
+            ],
             // the same pairwise table the diff view shows, derived from states
             transitions: transitionsFromStates(states),
-            pseudocode: generateIndexPseudocode(typeName, states, fields, {
+            pseudocode: generateIndexPseudocode(
+              typeName,
+              // nested values are folded into the root states so one generator
+              // covers both shapes
+              states.map((st, i) => ({
+                ...st,
+                fields: {
+                  ...st.fields,
+                  ...Object.fromEntries(
+                    nestedHistories
+                      .filter((h) => h.points[i]?.offset != null)
+                      .map((h) => [h.path, h.points[i]!.offset as number]),
+                  ),
+                },
+              })),
+              [...fields, ...nestedSpecs],
+              {
               from: rangeStart,
               to: rangeEnd,
-              builds: published.filter(
-                (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
-              ).length,
-            }),
+                builds: published.filter(
+                  (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
+                ).length,
+              },
+            ),
           },
           200, origin, VOLATILE_CACHE,
         );

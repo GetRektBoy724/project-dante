@@ -1,1 +1,1 @@
-{"type":"_CACHE_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Level":0,"Associativity":1,"LineSize":2,"Size":4,"Type":8}}]}
+{"type":"_CACHE_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Level":0,"Associativity":1,"LineSize":2,"Size":4,"Type":8},"types":{"Type":"_PROCESSOR_CACHE_TYPE"}}]}

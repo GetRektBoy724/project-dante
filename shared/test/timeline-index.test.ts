@@ -7,6 +7,7 @@ import {
   fieldHistoriesFromStates,
   generateIndexPseudocode,
   transitionsFromStates,
+  resolveNestedPath,
   type TimelineState,
   layoutSignature,
   selectFields,
@@ -159,6 +160,49 @@ describe("transitions from states (the diff table)", () => {
         expect(["ADDED", "REMOVED", "MOVED"]).toContain(c.kind);
       }
     }
+  });
+});
+
+describe("nested field paths", () => {
+  const root: TimelineIndex = {
+    type: "_EPROCESS", binary: "b", arch: "x64",
+    states: [
+      { from: "10.0.26100.1", sizeof: 16, fields: { Pcb: 0, Other: 8 }, types: { Pcb: "_KPROCESS" } },
+      { from: "10.0.26100.9", sizeof: 16, fields: { Pcb: 4, Other: 8 }, types: { Pcb: "_KPROCESS" } },
+      { from: "10.0.28000.1", sizeof: 16, fields: { Pcb: 4, Other: 8 }, types: { Pcb: "_KPROCESS" } },
+    ],
+  };
+  // the nested type has FEWER change points than the root: 3 root states,
+  // 2 nested states, so the lookup must be by build and not by position
+  const inner: TimelineIndex = {
+    type: "_KPROCESS", binary: "b", arch: "x64",
+    states: [
+      { from: "10.0.26100.1", sizeof: 8, fields: { DirectoryTableBase: 0x28 } },
+      { from: "10.0.28000.1", sizeof: 8, fields: { DirectoryTableBase: 0x30 } },
+    ],
+  };
+  const indexes = new Map([
+    ["_EPROCESS", root],
+    ["_KPROCESS", inner],
+  ]);
+
+  it("accumulates offsets through a nested type, by build", () => {
+    // 0x0+0x28, 0x4+0x28 (nested inherits), 0x4+0x30 (nested changed)
+    expect(resolveNestedPath(indexes, "_EPROCESS", ["Pcb", "DirectoryTableBase"])).toEqual([
+      0x28, 0x2c, 0x34,
+    ]);
+  });
+
+  it("returns null per state when a segment is missing", () => {
+    expect(resolveNestedPath(indexes, "_EPROCESS", ["Pcb", "Nope"])).toEqual([null, null, null]);
+  });
+
+  it("returns null when the member is not a named aggregate", () => {
+    expect(resolveNestedPath(indexes, "_EPROCESS", ["Other", "X"])).toEqual([null, null, null]);
+  });
+
+  it("returns null for an unknown root", () => {
+    expect(resolveNestedPath(indexes, "_NOPE", ["A"])).toBeNull();
   });
 });
 

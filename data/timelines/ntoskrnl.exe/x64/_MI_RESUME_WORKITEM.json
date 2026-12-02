@@ -1,1 +1,1 @@
-{"type":"_MI_RESUME_WORKITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"ResumeCompleteEvent":0,"WorkItem":24}}]}
+{"type":"_MI_RESUME_WORKITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"ResumeCompleteEvent":0,"WorkItem":24},"types":{"ResumeCompleteEvent":"_KEVENT","WorkItem":"_WORK_QUEUE_ITEM"}}]}

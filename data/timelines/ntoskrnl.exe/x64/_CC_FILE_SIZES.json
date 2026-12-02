@@ -1,1 +1,1 @@
-{"type":"_CC_FILE_SIZES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"AllocationSize":0,"FileSize":8,"ValidDataLength":16}}]}
+{"type":"_CC_FILE_SIZES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"AllocationSize":0,"FileSize":8,"ValidDataLength":16},"types":{"AllocationSize":"_LARGE_INTEGER","FileSize":"_LARGE_INTEGER","ValidDataLength":"_LARGE_INTEGER"}}]}

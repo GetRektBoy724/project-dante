@@ -1,1 +1,1 @@
-{"type":"_HVP_VIEW_MAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"SectionReference":0,"StorageEndFileOffset":8,"SectionEndFileOffset":16,"ProcessTuple":24,"Flags":32,"ViewTree":40}}]}
+{"type":"_HVP_VIEW_MAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"SectionReference":0,"StorageEndFileOffset":8,"SectionEndFileOffset":16,"ProcessTuple":24,"Flags":32,"ViewTree":40},"types":{"ViewTree":"_RTL_RB_TREE"}}]}

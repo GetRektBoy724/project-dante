@@ -1,1 +1,1 @@
-{"type":"_RSDT_32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Header":0,"Tables":36}}]}
+{"type":"_RSDT_32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Header":0,"Tables":36},"types":{"Header":"_DESCRIPTION_HEADER"}}]}

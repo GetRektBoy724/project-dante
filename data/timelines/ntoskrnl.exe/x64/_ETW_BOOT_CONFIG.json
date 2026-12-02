@@ -1,1 +1,1 @@
-{"type":"_ETW_BOOT_CONFIG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"MaxLoggers":0,"BootLoggersList":8}}]}
+{"type":"_ETW_BOOT_CONFIG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"MaxLoggers":0,"BootLoggersList":8},"types":{"BootLoggersList":"_LIST_ENTRY"}}]}

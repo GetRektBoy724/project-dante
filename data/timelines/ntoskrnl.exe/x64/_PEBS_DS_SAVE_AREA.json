@@ -1,1 +1,1 @@
-{"type":"_PEBS_DS_SAVE_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"As32Bit":0,"As64Bit":0}}]}
+{"type":"_PEBS_DS_SAVE_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"As32Bit":0,"As64Bit":0},"types":{"As32Bit":"_PEBS_DS_SAVE_AREA32","As64Bit":"_PEBS_DS_SAVE_AREA64"}}]}

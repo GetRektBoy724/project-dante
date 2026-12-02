@@ -1,1 +1,1 @@
-{"type":"_CM_KEY_SECURITY_CACHE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Cell":0,"ConvKey":4,"List":8,"DescriptorLength":24,"RealRefCount":28,"Descriptor":32}}]}
+{"type":"_CM_KEY_SECURITY_CACHE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Cell":0,"ConvKey":4,"List":8,"DescriptorLength":24,"RealRefCount":28,"Descriptor":32},"types":{"List":"_LIST_ENTRY","Descriptor":"_SECURITY_DESCRIPTOR_RELATIVE"}}]}

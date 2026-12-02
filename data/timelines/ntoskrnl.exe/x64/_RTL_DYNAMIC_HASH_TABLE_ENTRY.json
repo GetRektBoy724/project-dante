@@ -1,1 +1,1 @@
-{"type":"_RTL_DYNAMIC_HASH_TABLE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Linkage":0,"Signature":16}}]}
+{"type":"_RTL_DYNAMIC_HASH_TABLE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Linkage":0,"Signature":16},"types":{"Linkage":"_LIST_ENTRY"}}]}

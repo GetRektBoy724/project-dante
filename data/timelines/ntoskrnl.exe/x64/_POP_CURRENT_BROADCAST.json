@@ -1,1 +1,1 @@
-{"type":"_POP_CURRENT_BROADCAST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"InProgress":0,"SystemContext":4,"PowerAction":8,"DeviceState":16}}]}
+{"type":"_POP_CURRENT_BROADCAST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"InProgress":0,"SystemContext":4,"PowerAction":8,"DeviceState":16},"types":{"SystemContext":"_SYSTEM_POWER_STATE_CONTEXT","PowerAction":"POWER_ACTION"}}]}

@@ -1,1 +1,1 @@
-{"type":"_FILE_STANDARD_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"AllocationSize":0,"EndOfFile":8,"NumberOfLinks":16,"DeletePending":20,"Directory":21}}]}
+{"type":"_FILE_STANDARD_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"AllocationSize":0,"EndOfFile":8,"NumberOfLinks":16,"DeletePending":20,"Directory":21},"types":{"AllocationSize":"_LARGE_INTEGER","EndOfFile":"_LARGE_INTEGER"}}]}

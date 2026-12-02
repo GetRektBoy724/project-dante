@@ -1,1 +1,1 @@
-{"type":"_MMCLONE_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ProtoPte":0,"CrossPartitionReferences":8,"u1":16,"UseCount":24}}]}
+{"type":"_MMCLONE_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ProtoPte":0,"CrossPartitionReferences":8,"u1":16,"UseCount":24},"types":{"ProtoPte":"_MMPTE"}}]}

@@ -1,1 +1,1 @@
-{"type":"_DMA_TRANSFER_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Version":0,"V1":4,"V2":4}}]}
+{"type":"_DMA_TRANSFER_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Version":0,"V1":4,"V2":4},"types":{"V1":"_DMA_TRANSFER_INFO_V1","V2":"_DMA_TRANSFER_INFO_V2"}}]}

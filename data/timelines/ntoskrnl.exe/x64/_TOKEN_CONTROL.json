@@ -1,1 +1,1 @@
-{"type":"_TOKEN_CONTROL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"TokenId":0,"AuthenticationId":8,"ModifiedId":16,"TokenSource":24}}]}
+{"type":"_TOKEN_CONTROL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"TokenId":0,"AuthenticationId":8,"ModifiedId":16,"TokenSource":24},"types":{"TokenId":"_LUID","AuthenticationId":"_LUID","ModifiedId":"_LUID","TokenSource":"_TOKEN_SOURCE"}}]}

@@ -1,1 +1,1 @@
-{"type":"_INTERRUPT_TARGET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Target":0,"PhysicalTarget":8,"LogicalFlatTarget":8,"RemapIndex":8,"ClusterId":8,"ClusterMask":12,"HypervisorTarget":8}}]}
+{"type":"_INTERRUPT_TARGET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Target":0,"PhysicalTarget":8,"LogicalFlatTarget":8,"RemapIndex":8,"ClusterId":8,"ClusterMask":12,"HypervisorTarget":8},"types":{"Target":"_INTERRUPT_TARGET_TYPE","HypervisorTarget":"<unnamed-tag>"}}]}

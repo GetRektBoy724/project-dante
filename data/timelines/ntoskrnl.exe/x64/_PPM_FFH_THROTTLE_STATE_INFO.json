@@ -1,1 +1,1 @@
-{"type":"_PPM_FFH_THROTTLE_STATE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"EnableLogging":0,"MismatchCount":4,"Initialized":8,"LastValue":16,"LastLogTickCount":24}}]}
+{"type":"_PPM_FFH_THROTTLE_STATE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"EnableLogging":0,"MismatchCount":4,"Initialized":8,"LastValue":16,"LastLogTickCount":24},"types":{"LastLogTickCount":"_LARGE_INTEGER"}}]}

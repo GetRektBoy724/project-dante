@@ -1,1 +1,1 @@
-{"type":"_KSINGLE_DPC_SOFT_TIMEOUT_EVENT_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"EventDpc":0,"DeferredRoutine":64,"TickCount":72}}]}
+{"type":"_KSINGLE_DPC_SOFT_TIMEOUT_EVENT_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"EventDpc":0,"DeferredRoutine":64,"TickCount":72},"types":{"EventDpc":"_KDPC"}}]}

@@ -1,1 +1,1 @@
-{"type":"_IOMMU_INTERFACE_CALLBACK_RECORD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ListEntry":0,"CallbackRoutine":16,"CallbackContext":24,"DmaDevice":32,"LastReportedState":40}}]}
+{"type":"_IOMMU_INTERFACE_CALLBACK_RECORD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ListEntry":0,"CallbackRoutine":16,"CallbackContext":24,"DmaDevice":32,"LastReportedState":40},"types":{"ListEntry":"_LIST_ENTRY","LastReportedState":"_IOMMU_INTERFACE_STATE_CHANGE"}}]}

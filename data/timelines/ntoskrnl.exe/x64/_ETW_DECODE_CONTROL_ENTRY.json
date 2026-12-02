@@ -1,1 +1,1 @@
-{"type":"_ETW_DECODE_CONTROL_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Next":0,"Decode":8,"Control":24,"ConsumersNotified":40}}]}
+{"type":"_ETW_DECODE_CONTROL_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Next":0,"Decode":8,"Control":24,"ConsumersNotified":40},"types":{"Decode":"_GUID","Control":"_GUID"}}]}

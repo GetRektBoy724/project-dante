@@ -1,1 +1,1 @@
-{"type":"_XSAVE_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":576,"fields":{"LegacyState":0,"Header":512}}]}
+{"type":"_XSAVE_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":576,"fields":{"LegacyState":0,"Header":512},"types":{"LegacyState":"_XSAVE_FORMAT","Header":"_XSAVE_AREA_HEADER"}}]}

@@ -1,1 +1,1 @@
-{"type":"_IO_PRIORITY_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Size":0,"ThreadPriority":4,"PagePriority":8,"IoPriority":12}}]}
+{"type":"_IO_PRIORITY_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Size":0,"ThreadPriority":4,"PagePriority":8,"IoPriority":12},"types":{"IoPriority":"_IO_PRIORITY_HINT"}}]}

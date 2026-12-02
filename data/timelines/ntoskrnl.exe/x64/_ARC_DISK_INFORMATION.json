@@ -1,1 +1,1 @@
-{"type":"_ARC_DISK_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"DiskSignatures":0}}]}
+{"type":"_ARC_DISK_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"DiskSignatures":0},"types":{"DiskSignatures":"_LIST_ENTRY"}}]}

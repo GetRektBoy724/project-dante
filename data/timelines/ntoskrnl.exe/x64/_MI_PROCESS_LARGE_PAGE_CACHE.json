@@ -1,1 +1,1 @@
-{"type":"_MI_PROCESS_LARGE_PAGE_CACHE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3323","sizeof":224,"fields":{"Links":0,"OwningUserVaInfo":16,"PeriodicStamp":24,"Node":32}}]}
+{"type":"_MI_PROCESS_LARGE_PAGE_CACHE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3323","sizeof":224,"fields":{"Links":0,"OwningUserVaInfo":16,"PeriodicStamp":24,"Node":32},"types":{"Links":"_LIST_ENTRY"}}]}

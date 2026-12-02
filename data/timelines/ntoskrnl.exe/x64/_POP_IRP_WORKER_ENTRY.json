@@ -1,1 +1,1 @@
-{"type":"_POP_IRP_WORKER_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Link":0,"Thread":16,"Irp":24,"Device":32,"Static":40}}]}
+{"type":"_POP_IRP_WORKER_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Link":0,"Thread":16,"Irp":24,"Device":32,"Static":40},"types":{"Link":"_LIST_ENTRY"}}]}

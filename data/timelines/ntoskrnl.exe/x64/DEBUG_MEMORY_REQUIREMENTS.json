@@ -1,1 +1,1 @@
-{"type":"DEBUG_MEMORY_REQUIREMENTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Start":0,"MaxEnd":8,"VirtualAddress":16,"Length":24,"Cached":28,"Aligned":29}}]}
+{"type":"DEBUG_MEMORY_REQUIREMENTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Start":0,"MaxEnd":8,"VirtualAddress":16,"Length":24,"Cached":28,"Aligned":29},"types":{"Start":"_LARGE_INTEGER","MaxEnd":"_LARGE_INTEGER"}}]}

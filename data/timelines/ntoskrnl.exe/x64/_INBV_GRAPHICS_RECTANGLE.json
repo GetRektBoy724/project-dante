@@ -1,1 +1,1 @@
-{"type":"_INBV_GRAPHICS_RECTANGLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Height":0,"Width":4,"PixelFormat":8,"Size":12,"Data":16}}]}
+{"type":"_INBV_GRAPHICS_RECTANGLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Height":0,"Width":4,"PixelFormat":8,"Size":12,"Data":16},"types":{"PixelFormat":"_INBV_PIXEL_FORMAT"}}]}

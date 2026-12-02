@@ -1,1 +1,1 @@
-{"type":"_WHEAP_ERROR_SOURCE_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Signature":0,"Count":4,"NextId":8,"Items":16,"InsertLock":32}}]}
+{"type":"_WHEAP_ERROR_SOURCE_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Signature":0,"Count":4,"NextId":8,"Items":16,"InsertLock":32},"types":{"Items":"_LIST_ENTRY","InsertLock":"_KEVENT"}}]}

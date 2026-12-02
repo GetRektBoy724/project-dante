@@ -1,1 +1,1 @@
-{"type":"_POP_DEVICE_POWER_PROFILE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"DeviceId":0,"PowerPlane":16,"FxDevice":24,"PowerDrawMw":32,"DxPower":36,"ComponentCount":72,"Components":80}}]}
+{"type":"_POP_DEVICE_POWER_PROFILE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"DeviceId":0,"PowerPlane":16,"FxDevice":24,"PowerDrawMw":32,"DxPower":36,"ComponentCount":72,"Components":80},"types":{"DeviceId":"_UNICODE_STRING"}}]}

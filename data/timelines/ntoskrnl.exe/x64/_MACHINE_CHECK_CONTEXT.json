@@ -1,1 +1,1 @@
-{"type":"_MACHINE_CHECK_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"MachineFrame":0,"Rax":40,"Rcx":48,"Rdx":56,"GsBase":64,"Cr3":72}}]}
+{"type":"_MACHINE_CHECK_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"MachineFrame":0,"Rax":40,"Rcx":48,"Rdx":56,"GsBase":64,"Cr3":72},"types":{"MachineFrame":"_MACHINE_FRAME"}}]}

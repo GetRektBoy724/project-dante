@@ -1,1 +1,1 @@
-{"type":"_WNF_PERMANENT_DATA_STORE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Header":0,"Lock":8,"Handle":16,"Links":24,"DataScopeType":40,"ScopeInstanceIdSize":44}}]}
+{"type":"_WNF_PERMANENT_DATA_STORE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Header":0,"Lock":8,"Handle":16,"Links":24,"DataScopeType":40,"ScopeInstanceIdSize":44},"types":{"Header":"_WNF_NODE_HEADER","Lock":"_WNF_LOCK","Links":"_LIST_ENTRY","DataScopeType":"_WNF_DATA_SCOPE"}}]}

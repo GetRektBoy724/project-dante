@@ -1,1 +1,1 @@
-{"type":"_OBJECT_CLOSE_RESULT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":12,"fields":{"Version":0,"ObjectType":4,"File":8}}]}
+{"type":"_OBJECT_CLOSE_RESULT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":12,"fields":{"Version":0,"ObjectType":4,"File":8},"types":{"ObjectType":"_OBJECT_CLOSE_TYPE"}}]}

@@ -1,1 +1,1 @@
-{"type":"_PHYSICAL_MEMORY_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"BaseAddress":0,"NumberOfBytes":8}}]}
+{"type":"_PHYSICAL_MEMORY_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"BaseAddress":0,"NumberOfBytes":8},"types":{"BaseAddress":"_LARGE_INTEGER","NumberOfBytes":"_LARGE_INTEGER"}}]}

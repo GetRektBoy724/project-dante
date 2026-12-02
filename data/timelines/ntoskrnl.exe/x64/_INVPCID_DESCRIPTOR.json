@@ -1,1 +1,1 @@
-{"type":"_INVPCID_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"IndividualAddress":0,"SingleContext":0,"AllContextAndGlobals":0,"AllContext":0}}]}
+{"type":"_INVPCID_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"IndividualAddress":0,"SingleContext":0,"AllContextAndGlobals":0,"AllContext":0},"types":{"IndividualAddress":"<unnamed-tag>","SingleContext":"<unnamed-tag>","AllContextAndGlobals":"<unnamed-tag>","AllContext":"<unnamed-tag>"}}]}

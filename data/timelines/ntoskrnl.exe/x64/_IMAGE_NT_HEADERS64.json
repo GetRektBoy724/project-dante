@@ -1,1 +1,1 @@
-{"type":"_IMAGE_NT_HEADERS64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":264,"fields":{"Signature":0,"FileHeader":4,"OptionalHeader":24}}]}
+{"type":"_IMAGE_NT_HEADERS64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":264,"fields":{"Signature":0,"FileHeader":4,"OptionalHeader":24},"types":{"FileHeader":"_IMAGE_FILE_HEADER","OptionalHeader":"_IMAGE_OPTIONAL_HEADER64"}}]}

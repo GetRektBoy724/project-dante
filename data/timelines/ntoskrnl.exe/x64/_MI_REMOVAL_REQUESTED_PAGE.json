@@ -1,1 +1,1 @@
-{"type":"_MI_REMOVAL_REQUESTED_PAGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"TreeNode":0,"Link":0,"Pfn":24}}]}
+{"type":"_MI_REMOVAL_REQUESTED_PAGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"TreeNode":0,"Link":0,"Pfn":24},"types":{"TreeNode":"_RTL_BALANCED_NODE","Link":"_LIST_ENTRY"}}]}

@@ -1,1 +1,1 @@
-{"type":"_KTIMER_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16920,"fields":{"TimerExpiry":0,"TimerEntries":512,"TableState":16896}}]}
+{"type":"_KTIMER_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16920,"fields":{"TimerExpiry":0,"TimerEntries":512,"TableState":16896},"types":{"TableState":"_KTIMER_TABLE_STATE"}}]}

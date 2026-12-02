@@ -1,1 +1,1 @@
-{"type":"_ISRDPCSTATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":96,"fields":{"IsrTime":0,"IsrTimeStart":8,"IsrCount":16,"DpcTime":24,"DpcTimeStart":32,"DpcCount":40,"IsrActive":48,"Reserved":49,"DpcWatchdog":56}}]}
+{"type":"_ISRDPCSTATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":96,"fields":{"IsrTime":0,"IsrTimeStart":8,"IsrCount":16,"DpcTime":24,"DpcTimeStart":32,"DpcCount":40,"IsrActive":48,"Reserved":49,"DpcWatchdog":56},"types":{"DpcWatchdog":"_ISRDPCSTATS_SEQUENCE"}}]}

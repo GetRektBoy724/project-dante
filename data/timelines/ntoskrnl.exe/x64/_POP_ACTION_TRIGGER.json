@@ -1,1 +1,1 @@
-{"type":"_POP_ACTION_TRIGGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Type":0,"Flags":4,"Wait":8,"DiagnosticContext":16,"Battery":24,"Button":24}}]}
+{"type":"_POP_ACTION_TRIGGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Type":0,"Flags":4,"Wait":8,"DiagnosticContext":16,"Battery":24,"Button":24},"types":{"Type":"POWER_POLICY_DEVICE_TYPE","Battery":"<unnamed-tag>","Button":"<unnamed-tag>"}}]}

@@ -1,1 +1,1 @@
-{"type":"_IO_REMOVE_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Common":0}}]}
+{"type":"_IO_REMOVE_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Common":0},"types":{"Common":"_IO_REMOVE_LOCK_COMMON_BLOCK"}}]}

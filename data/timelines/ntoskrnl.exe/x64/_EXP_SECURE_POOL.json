@@ -1,1 +1,1 @@
-{"type":"_EXP_SECURE_POOL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":16,"fields":{"Header":0,"Handle":8}}]}
+{"type":"_EXP_SECURE_POOL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":16,"fields":{"Header":0,"Handle":8},"types":{"Header":"_EXP_POOL_COMMON_HEADER"}}]}

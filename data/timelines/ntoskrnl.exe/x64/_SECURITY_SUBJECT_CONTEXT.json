@@ -1,1 +1,1 @@
-{"type":"_SECURITY_SUBJECT_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ClientToken":0,"ImpersonationLevel":8,"PrimaryToken":16,"ProcessAuditId":24}}]}
+{"type":"_SECURITY_SUBJECT_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ClientToken":0,"ImpersonationLevel":8,"PrimaryToken":16,"ProcessAuditId":24},"types":{"ImpersonationLevel":"_SECURITY_IMPERSONATION_LEVEL"}}]}

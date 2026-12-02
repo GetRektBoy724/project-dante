@@ -1,1 +1,1 @@
-{"type":"_PO_IRP_MANAGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"DeviceIrpQueue":0,"SystemIrpQueue":16}}]}
+{"type":"_PO_IRP_MANAGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"DeviceIrpQueue":0,"SystemIrpQueue":16},"types":{"DeviceIrpQueue":"_PO_IRP_QUEUE","SystemIrpQueue":"_PO_IRP_QUEUE"}}]}

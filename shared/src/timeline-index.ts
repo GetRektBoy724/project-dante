@@ -20,6 +20,12 @@ export interface TimelineState {
   sizeof: number;
   /** Member name -> byte offset from the start of the type. */
   fields: Record<string, number>;
+  /**
+   * Member name -> the type it declares, for members that are NAMED
+   * aggregates ("struct _KPROCESS"). Only those can be descended into, so
+   * only those are stored: 13% of members, +37% on a state.
+   */
+  types?: Record<string, string>;
 }
 
 export interface TimelineIndex {
@@ -30,9 +36,19 @@ export interface TimelineIndex {
 }
 
 /** A member's layout signature, for detecting a change point. */
-export function layoutSignature(state: { sizeof: number; fields: Record<string, number> }): string {
+export function layoutSignature(state: {
+  sizeof: number;
+  fields: Record<string, number>;
+  types?: Record<string, string>;
+}): string {
   const names = Object.keys(state.fields).sort();
-  return `${state.sizeof}|${names.map((n) => `${n}=${state.fields[n]}`).join(",")}`;
+  const fields = names.map((n) => `${n}=${state.fields[n]}`).join(",");
+  // a member's declared type changing is a layout change too, and it is what
+  // makes nested paths resolvable
+  const types = state.types
+    ? Object.keys(state.types).sort().map((n) => `${n}:${state.types![n]}`).join(",")
+    : "";
+  return `${state.sizeof}|${fields}|${types}`;
 }
 
 /**
@@ -89,6 +105,57 @@ export function selectFields(
   const all = new Set<string>();
   for (const s of states) for (const n of Object.keys(s.fields)) all.add(n);
   return [...all].sort();
+}
+
+/**
+ * Resolves "Pcb.DirectoryTableBase" against a type's states by walking each
+ * segment's type name into its own index. Returns per-segment absolute
+ * offsets for each state, or null when a segment does not resolve.
+ *
+ * Offsets accumulate: the reported value is absolute from the ROOT type,
+ * which is the number worth hardcoding.
+ */
+export function resolveNestedPath(
+  indexes: Map<string, TimelineIndex>,
+  rootType: string,
+  path: string[],
+): Array<number | null> | null {
+  const root = indexes.get(rootType);
+  if (!root) return null;
+
+  // resolve per ROOT STATE, and look the nested offset up by BUILD: a nested
+  // type has its own change points, so its states do not line up with the
+  // root's by position (a 7-state root can contain a 3-state member).
+  const totals: Array<number | null> = [];
+
+  for (const rootState of root.states) {
+    let typeName = rootType;
+    let build = rootState.from;
+    let total: number | null = 0;
+
+    for (let i = 0; i < path.length; i++) {
+      const segment = path[i]!;
+      const idx = indexes.get(typeName);
+      if (!idx) { total = null; break; }
+
+      const state = stateAt(idx, build);
+      if (!state) { total = null; break; }
+
+      const offset = state.fields[segment];
+      if (offset == null) { total = null; break; }
+      total += offset;
+
+      if (i === path.length - 1) break;
+
+      const nextName = state.types?.[segment];
+      if (!nextName) { total = null; break; }
+      typeName = nextName;
+    }
+
+    totals.push(total);
+  }
+
+  return totals;
 }
 
 export interface IndexedHistory {

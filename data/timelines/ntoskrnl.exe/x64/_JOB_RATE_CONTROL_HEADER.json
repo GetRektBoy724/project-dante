@@ -1,1 +1,1 @@
-{"type":"_JOB_RATE_CONTROL_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"RateControlQuotaReference":0,"OverQuotaHistory":8,"BitMapBuffer":24,"BitMapBufferSize":32}}]}
+{"type":"_JOB_RATE_CONTROL_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"RateControlQuotaReference":0,"OverQuotaHistory":8,"BitMapBuffer":24,"BitMapBufferSize":32},"types":{"OverQuotaHistory":"_RTL_BITMAP"}}]}

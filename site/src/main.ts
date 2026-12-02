@@ -399,7 +399,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     <div class="controls">
       <label style="flex:1 1 100%">fields
         <input id="tfields" type="text" style="width:100%" spellcheck="false"
-               placeholder="leave empty for every field — e.g. VadRoot, ActiveProcessLinks"
+               placeholder="leave empty for every field — e.g. VadRoot, Pcb.DirectoryTableBase"
                value="${escapeHtml(fieldsSpec)}">
       </label>
     </div>

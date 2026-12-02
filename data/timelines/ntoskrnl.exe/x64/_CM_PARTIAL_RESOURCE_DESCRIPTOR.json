@@ -1,1 +1,1 @@
-{"type":"_CM_PARTIAL_RESOURCE_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Type":0,"ShareDisposition":1,"Flags":2,"u":4}}]}
+{"type":"_CM_PARTIAL_RESOURCE_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Type":0,"ShareDisposition":1,"Flags":2,"u":4},"types":{"u":"<unnamed-tag>"}}]}

@@ -1,1 +1,1 @@
-{"type":"_KSWAPPABLE_PAGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"RegionStart":0,"TransitionLock":8,"LockCount":16,"Mdl":24,"PageNumber":72}}]}
+{"type":"_KSWAPPABLE_PAGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"RegionStart":0,"TransitionLock":8,"LockCount":16,"Mdl":24,"PageNumber":72},"types":{"Mdl":"_MDL"}}]}

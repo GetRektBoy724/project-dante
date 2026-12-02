@@ -1,1 +1,1 @@
-{"type":"_CACHE_MANAGER_CALLBACKS_EX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Version":0,"Size":2,"Functions":8}}]}
+{"type":"_CACHE_MANAGER_CALLBACKS_EX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Version":0,"Size":2,"Functions":8},"types":{"Functions":"_CACHE_MANAGER_CALLBACK_FUNCTIONS"}}]}

@@ -57,8 +57,16 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
         binary: "ntoskrnl.exe",
         arch: "x64",
         states: [
-          { from: "10.0.28000.3614", sizeof: 16, fields: { Flink: 0, Blink: 8 } },
-          { from: "10.0.28000.4000", sizeof: 24, fields: { Flink: 0, Blink: 8 } },
+          {
+            from: "10.0.28000.3614", sizeof: 16,
+            fields: { Flink: 0, Blink: 8, Inner: 4 },
+            types: { Inner: "_INNER" },
+          },
+          {
+            from: "10.0.28000.4000", sizeof: 24,
+            fields: { Flink: 0, Blink: 8, Inner: 4 },
+            types: { Inner: "_INNER" },
+          },
         ],
       },
     },
@@ -69,6 +77,22 @@ function fakeEnv(): Env & { kvStore: Map<string, string>; r2Store: Map<string, U
     return `timelines/ntoskrnl.exe/x64/${h % 16}.json`;
   })();
   r2Store.set(shardKey, new TextEncoder().encode(JSON.stringify(shard)));
+
+  // a nested type, so "Inner.Value" resolves through it
+  const innerIndex = {
+    type: "_INNER", binary: "ntoskrnl.exe", arch: "x64",
+    states: [
+      { from: "10.0.28000.3614", sizeof: 8, fields: { Value: 4 } },
+      { from: "10.0.28000.4000", sizeof: 8, fields: { Value: 8 } },
+    ],
+  };
+  const innerKey = (() => {
+    let h = 0;
+    for (let i = 0; i < "_INNER".length; i++) h = (h * 31 + "_INNER".charCodeAt(i)) >>> 0;
+    return `timelines/ntoskrnl.exe/x64/${h % 16}.json`;
+  })();
+  const innerShard = { types: { _INNER: innerIndex } };
+  r2Store.set(innerKey, new TextEncoder().encode(JSON.stringify(innerShard)));
 
   // a later build: MmPagedPoolEnd removed, NtCreateFile added, and
   // KiInitializeKernel merely MOVED (RVA change must not count)
@@ -435,6 +459,40 @@ describe("worker: routing + contract", () => {
     }>();
     expect(body.fieldHistories.map((h) => h.path)).toEqual(["Flink"]);
     expect(Object.keys(body.states[0]!.fields)).toEqual(["Flink"]);
+  });
+
+  it("GET /timeline resolves a nested field path through its own index", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY&fields=Inner.Value" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      fieldHistories: Array<{ path: string; points: Array<{ offset: number | null }> }>;
+      pseudocode: string;
+    }>();
+    const h = body.fieldHistories.find((x) => x.path === "Inner.Value");
+    expect(h, "nested history present").toBeDefined();
+    // Inner at 0x4 in _LIST_ENTRY + Value at 0x4 then 0x8 in _INNER
+    expect(h!.points.map((p) => p.offset)).toEqual([8, 12]);
+    expect(body.pseudocode).toContain("Inner.Value");
+  });
+
+  it("GET /timeline accepts a spec that names its own root", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY&fields=_LIST_ENTRY.Inner.Value" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{ fieldHistories: Array<{ path: string; points: Array<{ offset: number | null }> }> }>();
+    const h = body.fieldHistories.find((x) => x.path === "_LIST_ENTRY.Inner.Value");
+    expect(h!.points.map((p) => p.offset)).toEqual([8, 12]);
   });
 
   it("GET /timeline rejects a missing type or range", async () => {

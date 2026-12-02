@@ -1,1 +1,1 @@
-{"type":"_JOB_WORKING_SET_CHANGE_HEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":24,"fields":{"Links":0,"Lock":16}}]}
+{"type":"_JOB_WORKING_SET_CHANGE_HEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":24,"fields":{"Links":0,"Lock":16},"types":{"Links":"_LIST_ENTRY","Lock":"_EX_PUSH_LOCK"}}]}

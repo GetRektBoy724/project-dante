@@ -1,1 +1,1 @@
-{"type":"_CM_INDEX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Cell":0,"NameHint":4,"HashKey":4}}]}
+{"type":"_CM_INDEX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Cell":0,"NameHint":4,"HashKey":4},"types":{"NameHint":"_CM_FAST_LEAF_HINT","HashKey":"_CM_COMPONENT_HASH"}}]}

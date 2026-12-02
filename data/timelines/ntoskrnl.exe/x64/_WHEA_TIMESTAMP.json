@@ -1,1 +1,1 @@
-{"type":"_WHEA_TIMESTAMP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Seconds":0,"Minutes":0,"Hours":0,"Precise":0,"Reserved":0,"Day":0,"Month":0,"Year":0,"Century":0,"AsLARGE_INTEGER":0}}]}
+{"type":"_WHEA_TIMESTAMP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Seconds":0,"Minutes":0,"Hours":0,"Precise":0,"Reserved":0,"Day":0,"Month":0,"Year":0,"Century":0,"AsLARGE_INTEGER":0},"types":{"AsLARGE_INTEGER":"_LARGE_INTEGER"}}]}

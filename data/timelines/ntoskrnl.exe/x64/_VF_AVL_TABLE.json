@@ -1,1 +1,1 @@
-{"type":"_VF_AVL_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":192,"fields":{"RtlTable":0,"ReservedNode":104,"NodeToFree":112,"Lock":128,"ExclusiveOwnerThread":136}}]}
+{"type":"_VF_AVL_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":192,"fields":{"RtlTable":0,"ReservedNode":104,"NodeToFree":112,"Lock":128,"ExclusiveOwnerThread":136},"types":{"RtlTable":"_RTL_AVL_TABLE"}}]}

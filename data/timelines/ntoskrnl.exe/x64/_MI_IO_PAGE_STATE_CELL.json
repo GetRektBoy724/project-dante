@@ -1,1 +1,1 @@
-{"type":"_MI_IO_PAGE_STATE_CELL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"PfnRoot":0,"UnmappedNodeCount":8,"UnmappedHugeIoSpaceNodeCount":16,"TotalNodeCount":24,"ResumePageForDeleteScans":32}}]}
+{"type":"_MI_IO_PAGE_STATE_CELL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"PfnRoot":0,"UnmappedNodeCount":8,"UnmappedHugeIoSpaceNodeCount":16,"TotalNodeCount":24,"ResumePageForDeleteScans":32},"types":{"PfnRoot":"_RTL_AVL_TREE"}}]}

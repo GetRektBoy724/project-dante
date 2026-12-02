@@ -497,7 +497,7 @@ pseudocode describing the layout's evolution.
 | `type` | type name (required) |
 | `from`, `to` | the range, inclusive |
 | `builds` | alternative to `from`/`to`: an explicit comma-separated list |
-| `fields` | comma-separated whitelist of member names |
+| `fields` | comma-separated member names or nested paths (`Pcb.DirectoryTableBase`) |
 
 ```bash
 curl "https://project-dante-api.dante-worker.workers.dev/timeline\
@@ -552,9 +552,15 @@ state reports `null` in `fieldHistories`, not `0`.
 `Cache-Control: public, max-age=300`. Errors: `400` for a missing type or
 range, `404` when the type has no state in that range.
 
-**Nested paths are not supported here.** `Pcb.DirectoryTableBase` needs each
-member's type name, which the index does not carry — use `GET /diff?fields=`
-for those (it loads two full builds, so nesting is free there).
+**Nested paths work here.** `Pcb.DirectoryTableBase` walks `_EPROCESS` into
+`_KPROCESS` and accumulates offsets, reporting the absolute value — `0x28`.
+The index stores a member's type name when that member is a named aggregate
+(13% of members), which is what makes the descent possible. A path may also
+name its own root (`_EPROCESS.Pcb.DirectoryTableBase`).
+
+A nested type has its own change points, so its states do not line up with
+the root's by position; the offset is looked up **by build**. A segment that
+does not resolve reports `null` for that state rather than a wrong number.
 
 ---
 

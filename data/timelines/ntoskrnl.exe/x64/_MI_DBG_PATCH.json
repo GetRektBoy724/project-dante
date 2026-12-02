@@ -1,1 +1,1 @@
-{"type":"_MI_DBG_PATCH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"u1":0,"u2":8,"OriginalBytes":12,"NewBytes":16,"Padding":20}}]}
+{"type":"_MI_DBG_PATCH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"u1":0,"u2":8,"OriginalBytes":12,"NewBytes":16,"Padding":20},"types":{"u1":"<unnamed-tag>","u2":"<unnamed-tag>"}}]}

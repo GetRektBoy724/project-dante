@@ -1,1 +1,1 @@
-{"type":"_DBGKM_EXCEPTION64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"ExceptionRecord":0,"FirstChance":152}}]}
+{"type":"_DBGKM_EXCEPTION64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"ExceptionRecord":0,"FirstChance":152},"types":{"ExceptionRecord":"_EXCEPTION_RECORD64"}}]}

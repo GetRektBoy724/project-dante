@@ -1,1 +1,1 @@
-{"type":"_IOMMU_INTERFACE_STATE_CHANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"PresentFields":0,"AvailableDomainTypes":4}}]}
+{"type":"_IOMMU_INTERFACE_STATE_CHANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"PresentFields":0,"AvailableDomainTypes":4},"types":{"PresentFields":"_IOMMU_INTERFACE_STATE_CHANGE_FIELDS"}}]}

@@ -1,1 +1,1 @@
-{"type":"_HAL_HV_DMA_DOMAIN_CONFIG_X64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"FirstLevelPageTableRoot":0,"TranslationEnabled":8,"Blocked":9}}]}
+{"type":"_HAL_HV_DMA_DOMAIN_CONFIG_X64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"FirstLevelPageTableRoot":0,"TranslationEnabled":8,"Blocked":9},"types":{"FirstLevelPageTableRoot":"_LARGE_INTEGER"}}]}

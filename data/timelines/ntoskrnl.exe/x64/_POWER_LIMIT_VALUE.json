@@ -1,1 +1,1 @@
-{"type":"_POWER_LIMIT_VALUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Type":0,"DomainId":4,"TargetValue":8,"TimeParameter":12}}]}
+{"type":"_POWER_LIMIT_VALUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Type":0,"DomainId":4,"TargetValue":8,"TimeParameter":12},"types":{"Type":"_POWER_LIMIT_TYPES"}}]}

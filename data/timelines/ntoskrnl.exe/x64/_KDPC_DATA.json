@@ -1,1 +1,1 @@
-{"type":"_KDPC_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"DpcList":0,"DpcLock":16,"DpcQueueDepth":24,"DpcCount":28,"ActiveDpc":32,"LongDpcPresent":40,"Padding":44}}]}
+{"type":"_KDPC_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"DpcList":0,"DpcLock":16,"DpcQueueDepth":24,"DpcCount":28,"ActiveDpc":32,"LongDpcPresent":40,"Padding":44},"types":{"DpcList":"_KDPC_LIST"}}]}

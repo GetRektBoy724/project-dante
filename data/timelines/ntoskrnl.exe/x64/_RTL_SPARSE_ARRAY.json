@@ -1,1 +1,1 @@
-{"type":"_RTL_SPARSE_ARRAY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"ElementCount":0,"ElementSizeShift":8,"Bitmap":16}}]}
+{"type":"_RTL_SPARSE_ARRAY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"ElementCount":0,"ElementSizeShift":8,"Bitmap":16},"types":{"Bitmap":"_RTL_CSPARSE_BITMAP"}}]}

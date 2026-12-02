@@ -1,1 +1,1 @@
-{"type":"_NT_IORING_BUFFERREF","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Address":0,"FixedBuffer":0}}]}
+{"type":"_NT_IORING_BUFFERREF","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Address":0,"FixedBuffer":0},"types":{"FixedBuffer":"IORING_REGISTERED_BUFFER"}}]}

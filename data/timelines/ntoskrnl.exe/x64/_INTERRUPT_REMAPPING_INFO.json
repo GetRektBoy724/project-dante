@@ -1,1 +1,1 @@
-{"type":"_INTERRUPT_REMAPPING_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"IrtIndex":0,"FlagHalInternal":0,"FlagTranslated":0,"u":4}}]}
+{"type":"_INTERRUPT_REMAPPING_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"IrtIndex":0,"FlagHalInternal":0,"FlagTranslated":0,"u":4},"types":{"u":"<unnamed-tag>"}}]}

@@ -1,1 +1,1 @@
-{"type":"_VF_SUSPECT_DRIVER_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Links":0,"Loads":16,"Unloads":20,"FullName":24,"BaseName":40}}]}
+{"type":"_VF_SUSPECT_DRIVER_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Links":0,"Loads":16,"Unloads":20,"FullName":24,"BaseName":40},"types":{"Links":"_LIST_ENTRY","FullName":"_UNICODE_STRING","BaseName":"_UNICODE_STRING"}}]}

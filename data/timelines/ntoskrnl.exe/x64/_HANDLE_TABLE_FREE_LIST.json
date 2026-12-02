@@ -1,1 +1,1 @@
-{"type":"_HANDLE_TABLE_FREE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"FreeListLock":0,"FirstFreeHandleEntry":8,"LastFreeHandleEntry":16,"HandleCount":24,"HighWaterMark":28}}]}
+{"type":"_HANDLE_TABLE_FREE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"FreeListLock":0,"FirstFreeHandleEntry":8,"LastFreeHandleEntry":16,"HandleCount":24,"HighWaterMark":28},"types":{"FreeListLock":"_EX_PUSH_LOCK"}}]}

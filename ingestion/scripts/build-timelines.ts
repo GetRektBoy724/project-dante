@@ -36,7 +36,14 @@ function coveredBuilds(dir: string): Set<string> {
   return new Set(JSON.parse(readFileSync(p, "utf-8")) as string[]);
 }
 
-function loadDump(version: string): { types: Array<{ name: string; sizeof: number; data: Array<{ name: string; offset: number }> }> } {
+function loadDump(version: string): {
+  types: Array<{
+    name: string;
+    sizeof: number;
+    data: Array<{ name: string; offset: number; id: number }>;
+  }>;
+  typeTable: Record<string, { k: string; n?: string }>;
+} {
   const p = join(STORE, "dumps", BINARY, ARCH, `${version}.json.br`);
   return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
 }
@@ -94,8 +101,19 @@ function main(): void {
       const name = safeName(t.name);
       if (name === "") continue;
       const fields: Record<string, number> = {};
-      for (const row of t.data) fields[row.name] = row.offset;
-      if (appendState(load(name), { from: version, sizeof: t.sizeof, fields })) {
+      // only members that are NAMED aggregates can be walked into, so only
+      // those need their type name stored (13% of members)
+      const types: Record<string, string> = {};
+      for (const row of t.data) {
+        fields[row.name] = row.offset;
+        const tt = dump.typeTable?.[String(row.id)];
+        if (tt && (tt.k === "struct" || tt.k === "union" || tt.k === "enum") && tt.n) {
+          types[row.name] = tt.n;
+        }
+      }
+      const next: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
+      if (Object.keys(types).length > 0) next.types = types;
+      if (appendState(load(name), next)) {
         dirty.add(name);
       }
     }

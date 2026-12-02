@@ -1,1 +1,1 @@
-{"type":"_PS_DYNAMIC_ENFORCED_ADDRESS_RANGES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Tree":0,"Lock":8}}]}
+{"type":"_PS_DYNAMIC_ENFORCED_ADDRESS_RANGES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Tree":0,"Lock":8},"types":{"Tree":"_RTL_AVL_TREE","Lock":"_EX_PUSH_LOCK"}}]}

@@ -1,1 +1,1 @@
-{"type":"_KALPC_HANDLE_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ObjectType":0,"Count":4,"DuplicateContext":8}}]}
+{"type":"_KALPC_HANDLE_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ObjectType":0,"Count":4,"DuplicateContext":8},"types":{"DuplicateContext":"_OB_DUPLICATE_OBJECT_STATE"}}]}
