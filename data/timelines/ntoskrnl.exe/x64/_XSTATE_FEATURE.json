@@ -1,0 +1,1 @@
+{"type":"_XSTATE_FEATURE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Offset":0,"Size":4}}]}

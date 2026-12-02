@@ -1,0 +1,1 @@
+{"type":"_NUMA_MEMORY_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"ProximityId":0,"BasePage":8,"EndPage":16}}]}

@@ -1,0 +1,1 @@
+{"type":"_WORK_QUEUE_ITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"List":0,"WorkerRoutine":16,"Parameter":24}}]}

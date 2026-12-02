@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_STEERING_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"IntSteerModeNone":0,"IntSteerModeController":1,"IntSteerModeRedirect":2,"IntSteerModeControllerFixed":3}}]}

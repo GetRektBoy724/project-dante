@@ -1,0 +1,1 @@
+{"type":"_KSTATIC_AFFINITY_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":2080,"fields":{"KeFlushTbAffinity":0,"KeFlushWbAffinity":0,"KeSlistRollbackAffinity":0,"KeSyncContextAffinity":0,"KeRcuAffinity":0,"KeFlushTbDeepIdleAffinity":264,"KeIpiSendAffinity":528,"KeIpiSendIpiSet":792,"Padding":1056}}]}

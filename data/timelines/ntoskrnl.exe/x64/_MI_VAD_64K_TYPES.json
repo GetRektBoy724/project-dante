@@ -1,0 +1,1 @@
+{"type":"_MI_VAD_64K_TYPES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiVad64KPrivate":0,"MiVad64KShared":1,"MiVad64KTypes":2}}]}

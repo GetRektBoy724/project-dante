@@ -1,0 +1,1 @@
+{"type":"_DMA_COMMON_BUFFER_EXTENDED_CONFIGURATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"ConfigType":0,"LogicalAddressLimits":8,"SubSection":8,"HardwareAccessType":8,"Reserved":8}}]}

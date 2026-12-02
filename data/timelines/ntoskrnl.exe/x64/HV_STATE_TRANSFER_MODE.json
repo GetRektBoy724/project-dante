@@ -1,0 +1,1 @@
+{"type":"HV_STATE_TRANSFER_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"HvStateTransferModeNone":0,"HvStateTransferModeSource":1,"HvStateTransferModeTarget":2,"HvStateTransferModeCount":2}}]}

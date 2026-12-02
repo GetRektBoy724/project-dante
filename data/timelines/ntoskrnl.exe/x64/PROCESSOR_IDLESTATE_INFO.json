@@ -1,0 +1,1 @@
+{"type":"PROCESSOR_IDLESTATE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"TimeCheck":0,"DemotePercent":4,"PromotePercent":5,"Spare":6}}]}

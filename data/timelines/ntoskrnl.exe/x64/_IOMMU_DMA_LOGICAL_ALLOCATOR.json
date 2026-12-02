@@ -1,0 +1,1 @@
+{"type":"_IOMMU_DMA_LOGICAL_ALLOCATOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Operations":0,"Version":8,"Size":12,"AllocatorType":16}}]}

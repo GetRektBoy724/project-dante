@@ -1,0 +1,1 @@
+{"type":"_DYNAMIC_FUNCTION_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":136,"fields":{"ListEntry":0,"FunctionTable":16,"TimeStamp":24,"MinimumAddress":32,"MaximumAddress":40,"BaseAddress":48,"Callback":56,"Context":64,"OutOfProcessCallbackDll":72,"Type":80,"EntryCount":84,"TreeNodeMin":88,"TreeNodeMax":112}}]}

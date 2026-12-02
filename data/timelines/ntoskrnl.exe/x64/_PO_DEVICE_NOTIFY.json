@@ -1,0 +1,1 @@
+{"type":"_PO_DEVICE_NOTIFY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":104,"fields":{"Link":0,"PowerChildren":16,"PowerParents":32,"TargetDevice":48,"OrderLevel":56,"DeviceObject":64,"DeviceName":72,"DriverName":80,"ChildCount":88,"ActiveChild":92,"ParentCount":96,"ActiveParent":100}}]}

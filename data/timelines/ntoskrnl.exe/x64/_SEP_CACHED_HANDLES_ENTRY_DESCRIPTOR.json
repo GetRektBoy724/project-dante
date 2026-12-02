@@ -1,0 +1,1 @@
+{"type":"_SEP_CACHED_HANDLES_ENTRY_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"DescriptorType":0,"PackageSid":8,"IsolationPrefix":8}}]}

@@ -1,0 +1,1 @@
+{"type":"_BUGCHECK_RECOVERY_LOG_EVENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"RecoveryEventStart":0,"RecoveryEventPhase1Status":1,"RecoveryEventPhase2Status":2,"RecoveryEventMultipleBugcheckStatus":3,"RecoveryEventMax":4}}]}

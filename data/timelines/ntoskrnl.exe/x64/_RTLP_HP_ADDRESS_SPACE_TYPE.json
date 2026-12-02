@@ -1,0 +1,1 @@
+{"type":"_RTLP_HP_ADDRESS_SPACE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"HeapAddressUser":0,"HeapAddressKernel":1,"HeapAddressSession":2,"HeapAddressSecure":3,"HeapAddressTypeMax":4}}]}

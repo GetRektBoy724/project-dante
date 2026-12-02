@@ -1,0 +1,1 @@
+{"type":"_MI_AWE_ATTRIBUTE_CHANGE_WAIT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Next":0,"BasePfn":8,"Gate":16}}]}

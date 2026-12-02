@@ -1,0 +1,1 @@
+{"type":"_EXP_POOL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":96,"fields":{"Header":0,"VolatileFlags":4,"EnvHandle":8,"Rundown":24,"PoolLink":32,"Name":48,"ValidRequiredPoolFlags":64,"UniqueNodeCount":72,"Node":80}}]}

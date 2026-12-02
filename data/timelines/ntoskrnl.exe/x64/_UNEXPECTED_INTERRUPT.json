@@ -1,0 +1,1 @@
+{"type":"_UNEXPECTED_INTERRUPT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"PushImm":0,"Vector":1,"PushRbp":2,"JmpOp":3,"JmpOffset":4}}]}

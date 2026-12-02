@@ -1,0 +1,1 @@
+{"type":"_TRIAGE_POP_FX_DEVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Link":0,"Irp":16,"IrpData":24,"Status":32,"PowerReqCall":36,"PowerNotReqCall":40,"DeviceNode":48}}]}

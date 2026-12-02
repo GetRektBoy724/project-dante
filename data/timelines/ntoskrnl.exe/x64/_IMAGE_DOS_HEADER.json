@@ -1,0 +1,1 @@
+{"type":"_IMAGE_DOS_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"e_magic":0,"e_cblp":2,"e_cp":4,"e_crlc":6,"e_cparhdr":8,"e_minalloc":10,"e_maxalloc":12,"e_ss":14,"e_sp":16,"e_csum":18,"e_ip":20,"e_cs":22,"e_lfarlc":24,"e_ovno":26,"e_res":28,"e_oemid":36,"e_oeminfo":38,"e_res2":40,"e_lfanew":60}}]}

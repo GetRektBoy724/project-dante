@@ -1,0 +1,1 @@
+{"type":"_HAL_LBR_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"FromAddress":0,"ToAddress":8,"Reserved":16}},{"from":"10.0.26100.2033","sizeof":24,"fields":{"FromAddress":0,"ToAddress":8,"Information":16}}]}

@@ -1,0 +1,1 @@
+{"type":"_PROC_IDLE_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":6,"fields":{"PromotePercent":0,"DemotePercent":1,"PromotePercentBase":2,"DemotePercentBase":3,"AllowScaling":4,"ForceLightIdle":5}}]}

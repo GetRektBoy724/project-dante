@@ -1,0 +1,1 @@
+{"type":"_HARDWARE_PTE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Valid":0,"Write":0,"Owner":0,"WriteThrough":0,"CacheDisable":0,"Accessed":0,"Dirty":0,"LargePage":0,"Global":0,"CopyOnWrite":0,"Prototype":0,"reserved0":0,"PageFrameNumber":0,"SoftwareWsIndex":0,"NoExecute":0}}]}

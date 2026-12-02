@@ -1,0 +1,1 @@
+{"type":"_MI_COMMIT_CHARGE_FAILURES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"ExpandFailed":0,"AtMaximum":4,"ExpandNoWait":8,"Wrap":12,"ExpandTimedOut":16,"ExpandFailures":20}}]}

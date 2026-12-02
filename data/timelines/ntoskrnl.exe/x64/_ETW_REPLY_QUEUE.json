@@ -1,0 +1,1 @@
+{"type":"_ETW_REPLY_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Queue":0,"EventsLost":64}}]}

@@ -1,0 +1,1 @@
+{"type":"_EXT_IOMMU_CAPABILITIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AsUINT64":0,"GeneratesMsiInterrupts":0,"CoherentTableWalks":0,"InterruptsNotSubjectToRemapping":0,"InterruptRemapping":0,"Stage2DmaRemapping":0,"Svm":0,"PcieFunctionBased":0}}]}

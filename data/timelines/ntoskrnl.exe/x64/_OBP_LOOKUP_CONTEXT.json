@@ -1,0 +1,1 @@
+{"type":"_OBP_LOOKUP_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Directory":0,"EntryLink":8,"HashValue":16,"HashIndex":20,"LockedExclusive":21,"DirectoryReferenced":22,"Unused":23}}]}

@@ -1,0 +1,1 @@
+{"type":"_DELAY_ACK_FO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Links":0,"OriginalFileObject":16}},{"from":"10.0.26100.4768","sizeof":48,"fields":{"Links":0,"OriginalFileObject":16,"TelemetryData":24,"AckTimeout":40}}]}

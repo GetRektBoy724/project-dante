@@ -1,0 +1,1 @@
+{"type":"_DUAL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":632,"fields":{"Length":0,"Map":8,"SmallDir":16,"Guard":24,"FreeDisplay":32,"FreeBins":608,"FreeSummary":624}}]}

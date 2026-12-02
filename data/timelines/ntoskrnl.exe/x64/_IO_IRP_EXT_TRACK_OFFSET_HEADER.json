@@ -1,0 +1,1 @@
+{"type":"_IO_IRP_EXT_TRACK_OFFSET_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Validation":0,"Flags":2,"TrackedOffsetCallback":8}}]}

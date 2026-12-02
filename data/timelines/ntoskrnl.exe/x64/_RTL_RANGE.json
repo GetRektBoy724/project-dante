@@ -1,0 +1,1 @@
+{"type":"_RTL_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Start":0,"End":8,"UserData":16,"Owner":24,"Attributes":32,"Flags":33}}]}

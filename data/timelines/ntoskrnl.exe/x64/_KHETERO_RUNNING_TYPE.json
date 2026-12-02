@@ -1,0 +1,1 @@
+{"type":"_KHETERO_RUNNING_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KHeteroShortRunning":0,"KHeteroLongRunning":1,"KHeteroRunningTypeMax":2}}]}

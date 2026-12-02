@@ -1,0 +1,1 @@
+{"type":"_BOOT_ENTROPY_LDR_RESULT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":2152,"fields":{"maxEntropySources":0,"EntropySourceResult":8,"SeedBytesForCng":1048,"RngBytesForNtoskrnl":1096,"KdEntropy":2120}}]}

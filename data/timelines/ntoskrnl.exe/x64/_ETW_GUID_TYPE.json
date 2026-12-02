@@ -1,0 +1,1 @@
+{"type":"_ETW_GUID_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"EtwTraceGuidType":0,"EtwNotificationGuidType":1,"EtwGroupGuidType":2,"EtwGuidTypeMax":3}}]}

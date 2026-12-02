@@ -1,0 +1,1 @@
+{"type":"_POP_COMPONENT_POWER_PROFILE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"ComponentGuid":0,"Device":16,"FxCount":24,"FxPower":32}}]}

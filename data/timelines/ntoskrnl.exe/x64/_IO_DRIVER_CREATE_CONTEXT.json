@@ -1,0 +1,1 @@
+{"type":"_IO_DRIVER_CREATE_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Size":0,"ExtraCreateParameter":8,"DeviceObjectHint":16,"TxnParameters":24,"SiloContext":32}}]}

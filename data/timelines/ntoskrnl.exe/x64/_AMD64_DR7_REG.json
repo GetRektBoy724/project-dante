@@ -1,0 +1,1 @@
+{"type":"_AMD64_DR7_REG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.8737","sizeof":8,"fields":{"Value":0,"LGFlags":0,"L0":0,"G0":0,"L1":0,"G1":0,"L2":0,"G2":0,"L3":0,"G3":0,"LE":1,"GE":1,"res1":1,"res0_1":1,"GD":1,"res0_2":1,"Len_RW":2,"RW0":2,"Len0":2,"RW1":2,"Len1":2,"RW2":2,"Len2":2,"RW3":2,"Len3":2,"res0_3":4}}]}

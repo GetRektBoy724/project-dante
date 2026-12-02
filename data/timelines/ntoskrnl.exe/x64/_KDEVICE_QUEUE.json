@@ -1,0 +1,1 @@
+{"type":"_KDEVICE_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Type":0,"Size":2,"DeviceListHead":8,"Lock":24,"Busy":32,"Reserved":32,"Hint":32}}]}

@@ -1,0 +1,1 @@
+{"type":"_PS_JOB_WAKE_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"NotificationChannel":0,"WakeCounters":8,"NoWakeCounter":64}}]}

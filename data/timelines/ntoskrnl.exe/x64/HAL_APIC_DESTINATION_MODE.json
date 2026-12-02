@@ -1,0 +1,1 @@
+{"type":"HAL_APIC_DESTINATION_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ApicDestinationModePhysical":1,"ApicDestinationModeLogicalFlat":2,"ApicDestinationModeLogicalClustered":3,"ApicDestinationModeUnknown":4}}]}

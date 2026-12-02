@@ -1,0 +1,1 @@
+{"type":"_RTLP_HP_HEAP_MANAGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":14560,"fields":{"Globals":0,"AllocTracker":8,"VaMgr":88,"MetadataHeaps":14488,"SubAllocConfigs":14552}}]}

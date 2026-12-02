@@ -1,0 +1,1 @@
+{"type":"_BOOT_OSL_RAMDISK_ENTRY_V2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"BlockSize":0,"BaseAddress":8,"Size":16,"Flags":24,"SiblingIndex":28}}]}

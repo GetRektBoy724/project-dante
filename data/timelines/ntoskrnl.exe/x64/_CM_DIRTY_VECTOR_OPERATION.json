@@ -1,0 +1,1 @@
+{"type":"_CM_DIRTY_VECTOR_OPERATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DirtyVectorModified":0,"DirtyDataCaptureStart":1,"DirtyDataCaptureEnd":2}}]}

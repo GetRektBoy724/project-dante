@@ -1,0 +1,1 @@
+{"type":"_GIC_REDISTRIBUTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Type":0,"Length":1,"Reserved":2,"DiscoveryRangeBaseAddress":4,"DiscoveryRangeLength":12}}]}

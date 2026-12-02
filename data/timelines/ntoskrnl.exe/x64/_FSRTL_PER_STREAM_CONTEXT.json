@@ -1,0 +1,1 @@
+{"type":"_FSRTL_PER_STREAM_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Links":0,"OwnerId":16,"InstanceId":24,"FreeCallback":32}}]}

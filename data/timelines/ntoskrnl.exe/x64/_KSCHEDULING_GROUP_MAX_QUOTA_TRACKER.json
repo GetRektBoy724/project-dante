@@ -1,0 +1,1 @@
+{"type":"_KSCHEDULING_GROUP_MAX_QUOTA_TRACKER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":16,"fields":{"CyclesRemaining":0,"LastRefill":8,"AsLong64s":0}}]}

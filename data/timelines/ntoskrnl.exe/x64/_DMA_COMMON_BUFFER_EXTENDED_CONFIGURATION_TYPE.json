@@ -1,0 +1,1 @@
+{"type":"_DMA_COMMON_BUFFER_EXTENDED_CONFIGURATION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"CommonBufferConfigTypeLogicalAddressLimits":0,"CommonBufferConfigTypeSubSection":1,"CommonBufferConfigTypeHardwareAccessPermissions":2,"CommonBufferConfigTypeMax":3}}]}

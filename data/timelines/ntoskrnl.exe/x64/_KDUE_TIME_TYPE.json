@@ -1,0 +1,1 @@
+{"type":"_KDUE_TIME_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"DueTimeNone":0,"DueTimeAbsolute":1,"DueTimeRelative":2,"DueTimeRelativeWake":3,"DueTimeMaxTypes":4}}]}

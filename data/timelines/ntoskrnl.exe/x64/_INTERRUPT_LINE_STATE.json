@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_LINE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Polarity":0,"EmulateActiveBoth":4,"TriggerMode":8,"Flags":12,"Routing":16,"ProcessorTarget":24,"Vector":48,"Priority":52}}]}

@@ -1,0 +1,1 @@
+{"type":"_KCLOCK_TIMER_DEADLINE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"DueTime":0,"TolerableDelay":8,"TypeFlags":12,"Valid":12,"NoWake":12,"Unused":12}}]}

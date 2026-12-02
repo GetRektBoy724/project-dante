@@ -1,0 +1,1 @@
+{"type":"_RTL_FEATURE_DESCRIPTOR_LAYOUT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9818","sizeof":16,"fields":{"Size":0,"Alignment":4,"StateCacheOffset":8,"FeatureIdOffset":12}}]}

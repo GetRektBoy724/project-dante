@@ -1,0 +1,1 @@
+{"type":"_DEVICE_DSM_DEFINITION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":28,"fields":{"Action":0,"SingleRange":4,"ParameterBlockAlignment":8,"ParameterBlockLength":12,"HasOutput":16,"OutputBlockAlignment":20,"OutputBlockLength":24}}]}

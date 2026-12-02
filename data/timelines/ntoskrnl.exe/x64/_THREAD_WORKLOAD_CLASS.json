@@ -1,0 +1,1 @@
+{"type":"_THREAD_WORKLOAD_CLASS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ThreadWorkloadClassDefault":0,"ThreadWorkloadClassGraphics":1,"MaxThreadWorkloadClass":2}}]}

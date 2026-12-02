@@ -1,0 +1,1 @@
+{"type":"_KRESOURCEMANAGER_COMPLETION_BINDING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"NotificationListHead":0,"Port":16,"Key":24,"BindingProcess":32}}]}

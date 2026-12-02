@@ -1,0 +1,1 @@
+{"type":"_RTLP_HP_ALLOCATOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"RtlpHpSegmentSm":0,"RtlpHpSegmentLg":1,"RtlpHpSegmentTypes":2,"RtlpHpHugeAllocator":2,"RtlpHpAllocatorMax":3}}]}

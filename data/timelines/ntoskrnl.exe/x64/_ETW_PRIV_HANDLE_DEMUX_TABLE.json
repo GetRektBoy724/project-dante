@@ -1,0 +1,1 @@
+{"type":"_ETW_PRIV_HANDLE_DEMUX_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Tree":0,"Lock":16,"SequenceNumber":24}}]}

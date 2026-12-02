@@ -1,0 +1,1 @@
+{"type":"PROFILE_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DOCK_NOTDOCKDEVICE":0,"DOCK_QUIESCENT":1,"DOCK_ARRIVING":2,"DOCK_DEPARTING":3,"DOCK_EJECTIRP_COMPLETED":4}}]}

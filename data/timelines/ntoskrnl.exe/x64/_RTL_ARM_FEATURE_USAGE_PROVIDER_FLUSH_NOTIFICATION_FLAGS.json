@@ -1,0 +1,1 @@
+{"type":"_RTL_ARM_FEATURE_USAGE_PROVIDER_FLUSH_NOTIFICATION_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ArmFeatureUsageProviderFlushNotificationFlagsNone":0,"ArmFeatureUsageProviderFlushNotificationFlagsSetTimer":1}}]}

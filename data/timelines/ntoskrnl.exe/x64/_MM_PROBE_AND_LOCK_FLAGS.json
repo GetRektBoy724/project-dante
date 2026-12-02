@@ -1,0 +1,1 @@
+{"type":"_MM_PROBE_AND_LOCK_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"EntireField":0,"AccessMode":0,"Operation":0,"MustBeZero":0}}]}

@@ -1,0 +1,1 @@
+{"type":"_KALPC_SECTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"SectionObject":0,"Size":8,"HandleTable":16,"SectionHandle":24,"OwnerProcess":32,"OwnerPort":40,"u1":48,"NumberOfRegions":52,"RegionListHead":56}}]}

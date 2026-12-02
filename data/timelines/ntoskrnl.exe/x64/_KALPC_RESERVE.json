@@ -1,0 +1,1 @@
+{"type":"_KALPC_RESERVE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"OwnerPort":0,"HandleTable":8,"Handle":16,"Message":24,"Size":32,"Active":40}}]}

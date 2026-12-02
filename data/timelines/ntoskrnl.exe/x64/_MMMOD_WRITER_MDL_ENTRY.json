@@ -1,0 +1,1 @@
+{"type":"_MMMOD_WRITER_MDL_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"Links":0,"Irp":16,"IoStatus":24,"u1":40,"ByteCount":44,"ChargedPages":48,"Partition":56,"Pf":64,"Fs":64,"WriteOffset":88,"PointerMdl":96,"Mdl":104,"Page":152}}]}

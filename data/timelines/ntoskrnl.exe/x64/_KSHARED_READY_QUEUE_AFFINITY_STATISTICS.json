@@ -1,0 +1,1 @@
+{"type":"_KSHARED_READY_QUEUE_AFFINITY_STATISTICS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AffinitySummary":0}}]}

@@ -1,0 +1,1 @@
+{"type":"_WNF_DELIVERY_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"SubscriptionId":0,"StateName":8,"ChangeStamp":16,"StateDataSize":20,"EventMask":24,"TypeId":28,"StateDataOffset":44}}]}

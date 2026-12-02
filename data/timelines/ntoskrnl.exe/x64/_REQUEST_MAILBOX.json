@@ -1,0 +1,1 @@
+{"type":"_REQUEST_MAILBOX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"Next":0,"RequestSummary":8,"RequestPacket":16,"SubNodeTargetCountAddr":48,"SubNodeTargetCount":56}}]}

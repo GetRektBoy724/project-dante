@@ -1,0 +1,1 @@
+{"type":"_PROCESS_DISK_COUNTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"BytesRead":0,"BytesWritten":8,"ReadOperationCount":16,"WriteOperationCount":24,"FlushOperationCount":32}}]}

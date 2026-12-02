@@ -1,0 +1,1 @@
+{"type":"_MMDEREFERENCE_SEGMENT_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Event":0,"ControlAreaDeleteListHead":24,"UnusedSegmentDeleteListHead":40,"PagefileExtensionListHead":56}},{"from":"10.0.28000.1575","sizeof":56,"fields":{"Event":0,"UnusedSegmentDeleteListHead":24,"PagefileExtensionListHead":40}}]}

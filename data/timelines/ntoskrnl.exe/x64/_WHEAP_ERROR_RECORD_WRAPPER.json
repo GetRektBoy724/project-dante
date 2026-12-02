@@ -1,0 +1,1 @@
+{"type":"_WHEAP_ERROR_RECORD_WRAPPER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":240,"fields":{"WorkEntry":0,"Length":16,"ProcessorNumber":20,"Flags":24,"InUse":28,"ErrorSource":32,"ErrorRecord":40}}]}

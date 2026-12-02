@@ -1,0 +1,1 @@
+{"type":"_HAL_HV_SYSTEM_PASID_CAPABILITIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"SvmSupported":0,"GpaAlwaysValid":0,"PasidSupported":0,"MaxPasidSpacePasidCount":4,"MaxPrqSize":8,"SvmIommuCount":12,"MinIommuPasidCount":16}}]}

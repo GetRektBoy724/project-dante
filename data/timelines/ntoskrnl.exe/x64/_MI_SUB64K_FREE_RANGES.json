@@ -1,0 +1,1 @@
+{"type":"_MI_SUB64K_FREE_RANGES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"BitMap":0,"ListEntry":16,"Vad":32,"SetBits":40,"FullSetBits":44,"SubListIndex":48,"Hint":48}}]}

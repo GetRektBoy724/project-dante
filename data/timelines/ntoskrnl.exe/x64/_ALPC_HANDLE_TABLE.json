@@ -1,0 +1,1 @@
+{"type":"_ALPC_HANDLE_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Handles":0,"Lock":8,"TotalHandles":16,"Flags":24}}]}

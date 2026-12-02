@@ -1,0 +1,1 @@
+{"type":"_SEP_SILOSTATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"SystemLogonSession":0,"AnonymousLogonSession":8,"AnonymousLogonToken":16,"AnonymousLogonTokenNoEveryone":24,"UncSystemPaths":32,"NgenPaths":40}}]}

@@ -1,0 +1,1 @@
+{"type":"_DMA_ADAPTER_INFO_V1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"ReadDmaCounterAvailable":0,"ScatterGatherLimit":4,"DmaAddressWidth":8,"Flags":12,"MinimumTransferUnit":16}}]}

@@ -1,0 +1,1 @@
+{"type":"_CM_UOW_SET_VALUE_KEY_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"PreparedCell":0,"OldValueCell":4,"NameLength":8,"DataSize":12}}]}

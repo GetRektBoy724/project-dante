@@ -1,0 +1,1 @@
+{"type":"_IOMMU_TRACKED_DEVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4184,"fields":{"ListEntry":0,"Lock":16,"Iommu":24,"IommuCapabilities":32,"ReferenceCount":36,"SourceId":40,"Capabilities":48,"Flags":52,"ActiveDeviceListHead":56,"DmaDevice":72,"LastGroupFaultSequenceNumber":80,"GroupFaultReferences":88}}]}

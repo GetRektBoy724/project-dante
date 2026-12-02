@@ -1,0 +1,1 @@
+{"type":"_IOMMU_DEVICE_CREATION_CONFIGURATION_DEFAULT_DMA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"AlwaysBlockDefaultDma":0,"Reserved":0}}]}

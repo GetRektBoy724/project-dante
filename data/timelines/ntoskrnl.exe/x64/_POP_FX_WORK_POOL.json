@@ -1,0 +1,1 @@
+{"type":"_POP_FX_WORK_POOL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":304,"fields":{"Plugin":0,"EmergencyWorkQueueLock":8,"EmergencyWorkQueue":16,"WorkPoolQueues":32,"WorkItemStatus":96,"WorkItems":104,"PoolWorkerThreads":264}}]}

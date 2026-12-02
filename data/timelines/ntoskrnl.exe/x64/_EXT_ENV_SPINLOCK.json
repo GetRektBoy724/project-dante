@@ -1,0 +1,1 @@
+{"type":"_EXT_ENV_SPINLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ListEntry":0,"Lock":16,"OldIrql":24}}]}

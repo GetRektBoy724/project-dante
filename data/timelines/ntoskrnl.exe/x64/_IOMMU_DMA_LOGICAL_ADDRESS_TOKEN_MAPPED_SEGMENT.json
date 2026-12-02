@@ -1,0 +1,1 @@
+{"type":"_IOMMU_DMA_LOGICAL_ADDRESS_TOKEN_MAPPED_SEGMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"OwningToken":0,"Offset":8,"Size":16}}]}

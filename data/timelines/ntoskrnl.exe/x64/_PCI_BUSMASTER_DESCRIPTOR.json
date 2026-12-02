@@ -1,0 +1,1 @@
+{"type":"_PCI_BUSMASTER_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Type":0,"Segment":4,"DeviceRid":8,"BridgeRid":8,"MultipleBridges":8}}]}

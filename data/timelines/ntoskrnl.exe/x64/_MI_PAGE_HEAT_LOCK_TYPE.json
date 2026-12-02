@@ -1,0 +1,1 @@
+{"type":"_MI_PAGE_HEAT_LOCK_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiPageHeatLockTypeNone":0,"MiPageHeatLockTypeShared":1,"MiPageHeatLockTypeTryShared":2,"MiPageHeatLockTypeMax":3}}]}

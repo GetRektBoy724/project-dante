@@ -1,0 +1,1 @@
+{"type":"_MI_CREATE_PFN_TIMINGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"StartTime":0,"ElapsedTime":8,"DescriptorCount":16,"DescriptorPages":24}}]}

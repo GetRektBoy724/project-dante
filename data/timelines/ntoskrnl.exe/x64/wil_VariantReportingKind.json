@@ -1,0 +1,1 @@
+{"type":"wil_VariantReportingKind","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"wil_VariantReportingKind_None":0,"wil_VariantReportingKind_UniqueUsage":1,"wil_VariantReportingKind_DeviceUsage":2}}]}

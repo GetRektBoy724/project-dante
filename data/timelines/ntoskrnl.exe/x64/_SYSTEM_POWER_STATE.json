@@ -1,0 +1,1 @@
+{"type":"_SYSTEM_POWER_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PowerSystemUnspecified":0,"PowerSystemWorking":1,"PowerSystemSleeping1":2,"PowerSystemSleeping2":3,"PowerSystemSleeping3":4,"PowerSystemHibernate":5,"PowerSystemShutdown":6,"PowerSystemMaximum":7}}]}

@@ -1,0 +1,1 @@
+{"type":"_DUMP_STACK_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":376,"fields":{"Init":0,"PartitionOffset":264,"DumpPointers":272,"StorageInfo":272,"UseStorageInfo":280,"PointersLength":284,"ModulePrefix":288,"DriverList":296,"InitMsg":312,"ProgMsg":328,"DoneMsg":344,"FileObject":360,"UsageType":368}}]}

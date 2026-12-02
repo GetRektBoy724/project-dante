@@ -1,0 +1,1 @@
+{"type":"_KSECONDARY_IDT_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"SpinLock":0,"ConnectLock":8,"LineMasked":32,"InterruptList":40}}]}

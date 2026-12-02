@@ -1,0 +1,1 @@
+{"type":"_MI_PAGE_HASH_ERROR_BEHAVIOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiPageHashErrorBugcheck":0,"MiPageHashErrorReturnError":1,"MiPageHashErrorIgnore":2}}]}

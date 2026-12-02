@@ -1,0 +1,1 @@
+{"type":"_MAPPED_FILE_SEGMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ControlArea":0,"TotalNumberOfPtes":8,"SegmentFlags":12,"NumberOfCommittedPages":16,"SizeOfSegment":24,"ExtendInfo":32,"BasedAddress":32,"SegmentLock":40}}]}

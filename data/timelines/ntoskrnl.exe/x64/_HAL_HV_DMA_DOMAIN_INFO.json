@@ -1,0 +1,1 @@
+{"type":"_HAL_HV_DMA_DOMAIN_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"DomainId":0,"IsStage1":4}}]}

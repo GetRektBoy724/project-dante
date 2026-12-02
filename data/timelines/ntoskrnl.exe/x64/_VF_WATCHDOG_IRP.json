@@ -1,0 +1,1 @@
+{"type":"_VF_WATCHDOG_IRP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ListEntry":0,"Irp":16,"DueTickCount":24,"Inserted":28,"TrackedStackLocation":29,"CancelTimeoutTicks":30}}]}

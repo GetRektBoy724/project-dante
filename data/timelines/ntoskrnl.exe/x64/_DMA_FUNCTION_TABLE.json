@@ -1,0 +1,1 @@
+{"type":"_DMA_FUNCTION_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"InitializeController":0,"ValidateRequestLineBinding":8,"QueryMaxFragments":16,"ProgramChannel":24,"ConfigureChannel":32,"FlushChannel":40,"HandleInterrupt":48,"ReadDmaCounter":56,"ReportCommonBuffer":64,"CancelTransfer":72}}]}

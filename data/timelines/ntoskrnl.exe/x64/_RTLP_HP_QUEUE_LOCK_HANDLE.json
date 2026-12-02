@@ -1,0 +1,1 @@
+{"type":"_RTLP_HP_QUEUE_LOCK_HANDLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Reserved1":0,"LockPtr":8,"HandleData":16}}]}

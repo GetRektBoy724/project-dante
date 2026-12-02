@@ -1,0 +1,1 @@
+{"type":"_PROCESS_EXTENDED_ENERGY_VALUES_V1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1591","sizeof":440,"fields":{"Base":0,"Extension":272,"NpuWorkUnits":432}}]}

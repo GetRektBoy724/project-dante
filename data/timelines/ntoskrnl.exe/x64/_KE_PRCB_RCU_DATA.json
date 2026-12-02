@@ -1,0 +1,1 @@
+{"type":"_KE_PRCB_RCU_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"NestingLevel":0,"DispatchPin":4,"GracePeriodNeeded":5,"ExpediteReporting":6,"IdleState":7,"GraceSequenceQuiescent":8,"GraceSequenceReported":16,"AwaitingCompletion":24}}]}

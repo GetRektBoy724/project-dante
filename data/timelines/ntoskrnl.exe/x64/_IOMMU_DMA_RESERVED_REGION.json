@@ -1,0 +1,1 @@
+{"type":"_IOMMU_DMA_RESERVED_REGION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"RegionNext":0,"Base":8,"NumberOfPages":16,"ShouldMap":24}}]}

@@ -1,0 +1,1 @@
+{"type":"_ISA_VECTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":10,"fields":{"Type":0,"Length":1,"Bus":2,"Source":3,"GlobalSystemInterruptVector":4,"Flags":8}}]}

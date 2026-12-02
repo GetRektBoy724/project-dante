@@ -1,0 +1,1 @@
+{"type":"_MMVAD_FLAGS2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"Large":0,"TrimBehind":0,"Inherit":0,"NoValidationNeeded":0,"PrivateDemandZero":0,"ImageMappingExtended":0,"Spare":0,"LongFlags":0}}]}

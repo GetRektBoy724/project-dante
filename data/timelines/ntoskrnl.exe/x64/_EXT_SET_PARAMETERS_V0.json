@@ -1,0 +1,1 @@
+{"type":"_EXT_SET_PARAMETERS_V0","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Version":0,"Reserved":4,"NoWakeTolerance":8}}]}

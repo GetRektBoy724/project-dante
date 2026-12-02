@@ -1,0 +1,1 @@
+{"type":"_KPRCB_TRACEPOINT_LOG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8200,"fields":{"Entries":0,"LogIndex":8192}}]}

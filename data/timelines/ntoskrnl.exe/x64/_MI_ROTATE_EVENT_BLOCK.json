@@ -1,0 +1,1 @@
+{"type":"_MI_ROTATE_EVENT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":16,"fields":{"InPageSupport":0,"Flags":8}}]}

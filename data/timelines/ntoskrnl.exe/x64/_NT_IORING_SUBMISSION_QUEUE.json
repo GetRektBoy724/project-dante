@@ -1,0 +1,1 @@
+{"type":"_NT_IORING_SUBMISSION_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"Head":0,"Tail":4,"Flags":8,"Entries":16}}]}

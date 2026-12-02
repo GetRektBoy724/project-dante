@@ -1,0 +1,1 @@
+{"type":"_EXP_PULLED_FILE_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"NumberOfFiles":0,"TableSize":4,"Hashes":8}}]}

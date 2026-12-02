@@ -1,0 +1,1 @@
+{"type":"_MI_THREAD_FAULT_CLUSTER_BLOCK_ENTRY_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"MiThreadFaultClusterNoActiveDescriptors":0,"MiThreadFaultClusterActiveDescriptorsAge0":1,"MiThreadFaultClusterActiveDescriptorsAge1":2,"MiThreadFaultClusterActiveDescriptorsMaxAge":3,"MiThreadFaultClusterBlockStateMax":4}}]}

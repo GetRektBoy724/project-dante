@@ -1,0 +1,1 @@
+{"type":"_NAMED_PIPE_CREATE_PARAMETERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"NamedPipeType":0,"ReadMode":4,"CompletionMode":8,"MaximumInstances":12,"InboundQuota":16,"OutboundQuota":20,"DefaultTimeout":24,"TimeoutSpecified":32}}]}

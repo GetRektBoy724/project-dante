@@ -1,0 +1,1 @@
+{"type":"_RTL_HP_PG_CONFIG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":1,"fields":{"UnderflowRate":0,"PageAlignLargeAllocs":0,"AllFields":0}},{"from":"10.0.28000.3365","sizeof":1,"fields":{"UnderflowRate":0,"PageAlignLargeAllocs":0,"Spare":0,"AllFields":0}}]}

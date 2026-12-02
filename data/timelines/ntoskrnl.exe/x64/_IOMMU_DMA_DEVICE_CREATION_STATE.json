@@ -1,0 +1,1 @@
+{"type":"_IOMMU_DMA_DEVICE_CREATION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DmaDeviceCreationStateRemapping":0,"DmaDeviceCreationStateSvm":1,"DmaDeviceCreationStateUnblocked":2,"DmaDeviceCreationStateAtsOnly":3,"DmaDeviceCreationStateMax":4}}]}

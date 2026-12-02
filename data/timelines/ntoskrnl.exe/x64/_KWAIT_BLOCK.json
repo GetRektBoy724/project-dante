@@ -1,0 +1,1 @@
+{"type":"_KWAIT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"WaitListEntry":0,"WaitType":16,"BlockState":17,"WaitKey":18,"SpareLong":20,"Thread":24,"NotificationQueue":24,"Dpc":24,"Object":32,"SparePtr":40}}]}

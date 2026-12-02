@@ -1,0 +1,1 @@
+{"type":"_DMA_TRANSFER_INFO_V1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"MapRegisterCount":0,"ScatterGatherElementCount":4,"ScatterGatherListSize":8}}]}

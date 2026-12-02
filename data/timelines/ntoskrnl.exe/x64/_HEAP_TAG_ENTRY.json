@@ -1,0 +1,1 @@
+{"type":"_HEAP_TAG_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Allocs":0,"Frees":4,"Size":8,"TagIndex":16,"CreatorBackTraceIndex":18,"TagName":20}}]}

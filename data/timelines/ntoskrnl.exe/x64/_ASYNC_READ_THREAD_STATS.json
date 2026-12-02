@@ -1,0 +1,1 @@
+{"type":"_ASYNC_READ_THREAD_STATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":404,"fields":{"CurrentLoad":0}}]}

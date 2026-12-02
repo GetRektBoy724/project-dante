@@ -1,0 +1,1 @@
+{"type":"_PPM_SELECTION_MENU_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"StrictDependency":0,"InitiatingState":1,"DependentState":2,"StateIndex":4,"Dependencies":8,"DependencyList":16}}]}

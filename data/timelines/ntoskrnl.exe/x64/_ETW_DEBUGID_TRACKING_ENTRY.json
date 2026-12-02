@@ -1,0 +1,1 @@
+{"type":"_ETW_DEBUGID_TRACKING_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"ListEntry":0,"ConsumersNotified":16,"Spare":17,"DebugIdSize":20,"DebugId":24}}]}

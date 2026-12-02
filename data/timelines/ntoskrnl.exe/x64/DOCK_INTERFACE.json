@@ -1,0 +1,1 @@
+{"type":"DOCK_INTERFACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Size":0,"Version":2,"Context":8,"InterfaceReference":16,"InterfaceDereference":24,"ProfileDepartureSetMode":32,"ProfileDepartureUpdate":40}}]}

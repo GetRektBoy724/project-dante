@@ -1,0 +1,1 @@
+{"type":"_DOMAIN_CONFIGURATION_ARM64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Ttbr0":0,"Ttbr1":8,"Mair0":16,"Mair1":20,"InputSize0":24,"InputSize1":25,"CoherentTableWalks":26,"TranslationEnabled":27}}]}

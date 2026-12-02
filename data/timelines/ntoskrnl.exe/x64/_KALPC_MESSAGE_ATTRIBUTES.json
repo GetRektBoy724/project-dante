@@ -1,0 +1,1 @@
+{"type":"_KALPC_MESSAGE_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"ClientContext":0,"ServerContext":8,"PortContext":16,"CancelPortContext":24,"SecurityData":32,"View":40,"HandleData":48,"DirectEvent":56,"WorkOnBehalfData":64}}]}

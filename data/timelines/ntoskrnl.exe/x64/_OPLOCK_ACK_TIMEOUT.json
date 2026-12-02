@@ -1,0 +1,1 @@
+{"type":"_OPLOCK_ACK_TIMEOUT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4768","sizeof":184,"fields":{"Timer":0,"Dpc":64,"WorkItem":128,"Oplock":160,"OplockRequestFileObject":168,"OplockOwnerIntegrityLevel":176,"TimerSet":180,"AckDone":181}}]}

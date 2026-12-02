@@ -1,0 +1,1 @@
+{"type":"_ETW_PMC_SUPPORT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Source":0,"HookIdCount":8,"HookId":12,"CountersCount":20,"ProcessorCtrs":24}}]}

@@ -1,0 +1,1 @@
+{"type":"_MMSUPPORT_SHARED","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":128,"fields":{"WorkingSetLockArray":0,"ReleasedCommitDebt":8,"ResetPagesRepurposedCount":16,"WsSwapSupport":24,"CommitReleaseContext":32,"AccessLog":40,"ChargedWslePages":48,"ActualWslePages":56,"WorkingSetCoreLock":64,"ShadowMapping":72}}]}

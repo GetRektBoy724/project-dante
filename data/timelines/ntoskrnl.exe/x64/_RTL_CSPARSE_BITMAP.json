@@ -1,0 +1,1 @@
+{"type":"_RTL_CSPARSE_BITMAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"CommitBitmap":0,"UserBitmap":8,"BitCount":16,"BitmapLock":24,"DecommitPageIndex":32,"RtlpCSparseBitmapWakeLock":40,"LockType":48,"AddressSpace":49,"MemType":50,"AllocAlignment":51,"CommitDirectoryMaxSize":52,"CommitDirectory":56}}]}

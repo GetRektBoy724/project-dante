@@ -1,0 +1,1 @@
+{"type":"_HEAP_VAMGR_VASPACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":2144,"fields":{"AddressSpaceType":0,"BaseAddress":8,"VaRangeArray":16,"VaRangeArrayBuffer":16}}]}

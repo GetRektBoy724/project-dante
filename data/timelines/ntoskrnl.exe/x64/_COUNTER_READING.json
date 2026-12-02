@@ -1,0 +1,1 @@
+{"type":"_COUNTER_READING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Type":0,"Index":4,"Start":8,"Total":16}}]}

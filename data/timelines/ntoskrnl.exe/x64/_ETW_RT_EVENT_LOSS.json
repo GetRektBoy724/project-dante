@@ -1,0 +1,1 @@
+{"type":"_ETW_RT_EVENT_LOSS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"EtwRtEventNoLoss":0,"EtwRtEventLost":1,"EtwRtBufferLost":2,"EtwRtBackupLost":3,"EtwRtEventLossMax":4}}]}

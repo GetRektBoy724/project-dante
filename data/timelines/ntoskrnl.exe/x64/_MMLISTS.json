@@ -1,0 +1,1 @@
+{"type":"_MMLISTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ZeroedPageList":0,"FreePageList":1,"StandbyPageList":2,"ModifiedPageList":3,"ModifiedNoWritePageList":4,"BadPageList":5,"ActiveAndValid":6,"TransitionPage":7}}]}

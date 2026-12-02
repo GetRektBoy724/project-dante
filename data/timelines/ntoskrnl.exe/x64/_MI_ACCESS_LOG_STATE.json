@@ -1,0 +1,1 @@
+{"type":"_MI_ACCESS_LOG_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":192,"fields":{"CcAccessLog":0,"DisableAccessLoggingWorkItem":8,"DisableAccessLoggingState":40,"Enabled":44,"MinLoggingPriority":48,"PfnRepurposeLog":56,"AllocatePfnRepurposeDpc":64,"AccessLoggingLock":128}}]}

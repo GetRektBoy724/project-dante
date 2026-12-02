@@ -1,0 +1,1 @@
+{"type":"_MEMORY_ALLOCATION_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ListEntry":0,"Node":0,"MemoryType":24,"BasePage":32,"PageCount":40}},{"from":"10.0.28000.1575","sizeof":48,"fields":{"ListEntry":0,"Node":0,"MemoryType":24,"Flags":28,"BasePage":32,"PageCount":40}}]}

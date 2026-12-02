@@ -1,0 +1,1 @@
+{"type":"_HEAP_PAGE_SEGMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8192,"fields":{"ListEntry":0,"Signature":16,"SegmentCommitState":24,"UnusedWatermark":32,"DescArray":0}}]}

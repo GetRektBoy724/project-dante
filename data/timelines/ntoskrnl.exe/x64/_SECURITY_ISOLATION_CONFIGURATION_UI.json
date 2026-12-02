@@ -1,0 +1,1 @@
+{"type":"_SECURITY_ISOLATION_CONFIGURATION_UI","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9278","sizeof":4,"fields":{"Flags":0,"BlockUiAccess":0,"AllowExternalHook":0,"AllowHandleAccess":0,"AllowWindowMessages":0,"AllowSyntheticInput":0,"Reserved":0}}]}

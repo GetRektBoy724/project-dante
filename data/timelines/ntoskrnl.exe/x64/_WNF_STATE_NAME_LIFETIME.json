@@ -1,0 +1,1 @@
+{"type":"_WNF_STATE_NAME_LIFETIME","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"WnfWellKnownStateName":0,"WnfPermanentStateName":1,"WnfPersistentStateName":2,"WnfTemporaryStateName":3}}]}

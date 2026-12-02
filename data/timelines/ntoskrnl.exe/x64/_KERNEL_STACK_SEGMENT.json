@@ -1,0 +1,1 @@
+{"type":"_KERNEL_STACK_SEGMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"StackBase":0,"StackLimit":8,"KernelStack":16,"InitialStack":24,"KernelShadowStackBase":32,"KernelShadowStackLimit":40,"KernelShadowStack":48,"KernelShadowStackInitial":56}}]}

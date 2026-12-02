@@ -1,0 +1,1 @@
+{"type":"_POP_IO_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"IoReady":0,"IoPending":1,"IoDone":2}}]}

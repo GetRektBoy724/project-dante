@@ -1,0 +1,1 @@
+{"type":"_SUPPORTED_RANGES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":192,"fields":{"Version":0,"Sorted":2,"Reserved":3,"NoIO":4,"IO":8,"NoMemory":48,"Memory":56,"NoPrefetchMemory":96,"PrefetchMemory":104,"NoDma":144,"Dma":152}}]}

@@ -1,0 +1,1 @@
+{"type":"_POP_FX_WORK_POOL_ITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"WorkPool":0,"WorkItem":8}}]}

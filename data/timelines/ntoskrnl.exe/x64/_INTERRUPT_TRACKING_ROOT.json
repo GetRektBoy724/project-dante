@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_TRACKING_ROOT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":224,"fields":{"ListEntry":0,"TrackingEntryList":16,"Gsiv":32,"VectorData":40,"SteeringMode":128,"EnableSteering":132,"CpuSetMask":136,"AffinityEpoch":152,"CurrentTarget":160,"NextTarget":176,"TimeDelta":192,"RedirectHandle":200,"SteerQueueLink":208}}]}

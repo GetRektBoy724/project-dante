@@ -1,0 +1,1 @@
+{"type":"_DBGKD_MANIPULATE_STATE64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"ApiNumber":0,"ProcessorLevel":4,"Processor":6,"ReturnStatus":8,"u":16}}]}

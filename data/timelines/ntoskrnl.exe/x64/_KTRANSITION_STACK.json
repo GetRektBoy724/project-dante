@@ -1,0 +1,1 @@
+{"type":"_KTRANSITION_STACK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":512,"fields":{"Stack":0,"IstStack":0,"IstFrame":464}}]}

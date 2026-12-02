@@ -1,0 +1,1 @@
+{"type":"_CM_HIVE_CACHE_OPLOCK_FILE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"OplockOnPrimary":0,"OplockOnLog1":1,"OplockOnLog2":2,"OplocksOnFilesMax":3}}]}

@@ -1,0 +1,1 @@
+{"type":"_INBV_DISPLAY_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"FrameBufferValid":0,"FrameBufferMapped":1,"DisplayRotation":2,"ModeInformation":4,"ShadowBuffer":24,"VideoMemory":32}}]}

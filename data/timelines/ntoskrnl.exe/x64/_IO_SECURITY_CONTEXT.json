@@ -1,0 +1,1 @@
+{"type":"_IO_SECURITY_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"SecurityQos":0,"AccessState":8,"DesiredAccess":16,"FullCreateOptions":20}}]}

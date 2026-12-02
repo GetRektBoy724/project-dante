@@ -1,0 +1,1 @@
+{"type":"_MI_NO_STEAL_NON_PAGED_POOL_SIZE_HISTOGRAM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":24,"fields":{"Histogram":0}}]}

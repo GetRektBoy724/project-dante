@@ -1,0 +1,1 @@
+{"type":"_MI_AGING_FACTORS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":80,"fields":{"AvailablePages":0,"AverageAvailValue":64,"AvailableDeviationPosition":72}}]}

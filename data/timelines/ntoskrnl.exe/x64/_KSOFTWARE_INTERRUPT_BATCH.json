@@ -1,0 +1,1 @@
+{"type":"_KSOFTWARE_INTERRUPT_BATCH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":528,"fields":{"Level":0,"TargetType":1,"ReservedBatchInProgress":2,"Spare":3,"SingleTargetIndex":4,"MultipleTargetAffinity":8,"Padding":272}}]}

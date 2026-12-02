@@ -1,0 +1,1 @@
+{"type":"_PEP_ACPI_INTERRUPT_RESOURCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Type":0,"InterruptType":4,"InterruptPolarity":8,"Flags":12,"Count":16,"Pins":24}}]}

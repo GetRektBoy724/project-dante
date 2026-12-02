@@ -1,0 +1,1 @@
+{"type":"_HEAP_EXTENDED_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Reserved":0,"FunctionIndex":8,"ContextValue":10,"InterceptorValue":8,"UnusedBytesLength":12,"EntryOffset":14,"ExtendedBlockSignature":15}}]}

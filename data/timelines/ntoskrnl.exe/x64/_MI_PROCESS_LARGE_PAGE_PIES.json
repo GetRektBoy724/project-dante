@@ -1,0 +1,1 @@
+{"type":"_MI_PROCESS_LARGE_PAGE_PIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3323","sizeof":192,"fields":{"Pies":0}}]}

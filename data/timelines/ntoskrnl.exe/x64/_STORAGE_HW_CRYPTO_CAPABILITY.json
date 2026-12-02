@@ -1,0 +1,1 @@
+{"type":"_STORAGE_HW_CRYPTO_CAPABILITY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3912","sizeof":32,"fields":{"Version":0,"Size":4,"CryptoCapabilityIndex":8,"AlgorithmId":12,"KeySize":16,"DataUnitSizeBitmask":20,"MaxIVBitSize":24,"Reserved":26,"SecurityComplianceBitmask":28}}]}

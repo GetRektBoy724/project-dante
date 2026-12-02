@@ -1,0 +1,1 @@
+{"type":"_PERFINFO_MM_STAT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PerfInfoMMStatNotUsed":0,"PerfInfoMMStatAggregatePageCombine":1,"PerfInfoMMStatIterationPageCombine":2,"PerfInfoMMStatMax":3}}]}

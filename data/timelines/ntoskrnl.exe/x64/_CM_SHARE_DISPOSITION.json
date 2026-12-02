@@ -1,0 +1,1 @@
+{"type":"_CM_SHARE_DISPOSITION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"CmResourceShareUndetermined":0,"CmResourceShareDeviceExclusive":1,"CmResourceShareDriverExclusive":2,"CmResourceShareShared":3}}]}

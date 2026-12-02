@@ -1,0 +1,1 @@
+{"type":"_MI_WRITE_TYPES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"WriteTypeCached":0,"WriteTypeNonTemporal":1,"WriteTypeMaximum":2}}]}

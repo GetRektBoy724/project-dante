@@ -1,0 +1,1 @@
+{"type":"DMA_COMPLETION_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DmaComplete":0,"DmaAborted":1,"DmaError":2,"DmaCancelled":3}}]}

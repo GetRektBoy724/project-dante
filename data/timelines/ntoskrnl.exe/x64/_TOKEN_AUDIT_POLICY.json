@@ -1,0 +1,1 @@
+{"type":"_TOKEN_AUDIT_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":30,"fields":{"PerUserPolicy":0}},{"from":"10.0.26100.3624","sizeof":31,"fields":{"PerUserPolicy":0}},{"from":"10.0.26100.3775","sizeof":30,"fields":{"PerUserPolicy":0}},{"from":"10.0.26100.4202","sizeof":31,"fields":{"PerUserPolicy":0}}]}

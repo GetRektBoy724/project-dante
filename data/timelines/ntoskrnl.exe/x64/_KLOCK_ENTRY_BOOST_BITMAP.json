@@ -1,0 +1,1 @@
+{"type":"_KLOCK_ENTRY_BOOST_BITMAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AllFields":0,"AllBoosts":0,"WaiterCounts":4,"CpuBoostsBitmap":0,"IoBoost":0,"IoQoSBoost":0,"IoNormalPriorityWaiterCount":4,"IoQoSWaiterCount":4}}]}

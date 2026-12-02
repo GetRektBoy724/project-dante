@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_LINE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"InterruptLineInvalidType":0,"InterruptLineUnusable":1,"InterruptLineStandardPin":2,"InterruptLineProcessorLocal":3,"InterruptLineSoftwareOnly":4,"InterruptLineSoftwareOnlyProcessorLocal":5,"InterruptLineOutputPin":6,"InterruptLineMsi":7}}]}

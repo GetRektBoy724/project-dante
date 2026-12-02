@@ -1,0 +1,1 @@
+{"type":"_DUMP_EVENTS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DUMP_EVENT_NONE":0,"DUMP_EVENT_HIBER_RESUME":1,"DUMP_EVENT_HIBER_RESUME_END":2}}]}

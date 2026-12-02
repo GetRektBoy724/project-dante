@@ -1,0 +1,1 @@
+{"type":"_MI_STANDBY_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":352,"fields":{"FirstDecayPage":0,"PfnDecayFreeSList":16,"DecayPfnLock":32,"DecayPfnsToBeFreed":40,"DecayPfnsToBeFreedBuffer":56,"PageHeatListSlist":320,"PageHeatListDisableAllocation":336,"TransitionPagesMadeCold":340}}]}

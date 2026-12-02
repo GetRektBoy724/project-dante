@@ -1,0 +1,1 @@
+{"type":"_MI_ENGINE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiEngineAccelerator":0,"MiEngineFastProcessor":1,"MiEngineSlowProcessor":2,"MiEngineMaximumTypes":3}}]}

@@ -1,0 +1,1 @@
+{"type":"_PEP_ACPI_RESOURCE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PepAcpiMemory":0,"PepAcpiIoPort":1,"PepAcpiInterrupt":2,"PepAcpiGpioIo":3,"PepAcpiGpioInt":4,"PepAcpiSpbI2c":5,"PepAcpiSpbSpi":6,"PepAcpiSpbUart":7,"PepAcpiExtendedMemory":8,"PepAcpiExtendedIo":9}}]}

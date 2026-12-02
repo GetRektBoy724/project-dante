@@ -1,0 +1,1 @@
+{"type":"_MI_RESERVATION_CLUSTER_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"ClusterSize":0,"SequenceNumber":0,"EntireInfo":0}}]}

@@ -1,0 +1,1 @@
+{"type":"wil_details_FeatureDescriptorMapping","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3037","sizeof":16,"fields":{"featureId":0,"descriptor":8}}]}

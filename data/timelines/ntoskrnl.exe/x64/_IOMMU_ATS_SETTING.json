@@ -1,0 +1,1 @@
+{"type":"_IOMMU_ATS_SETTING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"AtsSettingPreserve":0,"AtsSettingEnable":1,"AtsSettingDisable":2}}]}

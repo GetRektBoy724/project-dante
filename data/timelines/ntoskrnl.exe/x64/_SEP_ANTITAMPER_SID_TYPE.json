@@ -1,0 +1,1 @@
+{"type":"_SEP_ANTITAMPER_SID_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.2804","sizeof":0,"fields":{"AntiTamperSidTypeUser":0,"AntiTamperSidTypeAppIdentity":1,"AntiTamperSidTypeAppInstance":2,"AntiTamperSidTypeAppSuite":3}}]}

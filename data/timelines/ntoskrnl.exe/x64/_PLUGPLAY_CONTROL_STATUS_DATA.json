@@ -1,0 +1,1 @@
+{"type":"_PLUGPLAY_CONTROL_STATUS_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"DeviceInstance":0,"Operation":16,"DeviceStatus":20,"DeviceProblem":24,"Flags":28,"ProblemStatus":32}}]}

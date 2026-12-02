@@ -1,0 +1,1 @@
+{"type":"_MCGEN_TRACE_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"RegistrationHandle":0,"Logger":8,"MatchAnyKeyword":16,"MatchAllKeyword":24,"Flags":32,"IsEnabled":36,"Level":40,"Reserve":41,"EnableBitsCount":42,"EnableBitMask":48,"EnableKeyWords":56,"EnableLevel":64}}]}

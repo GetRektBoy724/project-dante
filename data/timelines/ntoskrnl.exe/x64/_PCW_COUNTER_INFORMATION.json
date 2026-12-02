@@ -1,0 +1,1 @@
+{"type":"_PCW_COUNTER_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"CounterMask":0,"InstanceMask":8}}]}

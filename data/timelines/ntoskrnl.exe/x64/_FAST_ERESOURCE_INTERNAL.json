@@ -1,0 +1,1 @@
+{"type":"_FAST_ERESOURCE_INTERNAL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":104,"fields":{"LockWord":0,"SharedWaiters":8,"ExclusiveWaiters":16,"Reserved":24,"MiscFlags":25,"Flag":26,"ResourceTimeoutCount":28,"Reserved1":32,"CreatorBackTraceIndex":40,"SpinLock":48,"NumberOfSharedWaiters":56,"ContentionCount":60,"ExclusiveOwnerEntry":64}}]}

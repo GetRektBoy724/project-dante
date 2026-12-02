@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_LINE_SUBTYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"InterruptLineSubTypeNone":0,"InterruptLineSubTypeV2m":1,"InterruptLineSubTypeLpi":2}}]}

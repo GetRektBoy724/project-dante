@@ -1,0 +1,1 @@
+{"type":"_MI_COMMON_PAGE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":128,"fields":{"DummyPagePfn":0,"DummyPage":8,"GapFrames":16}},{"from":"10.0.28000.1575","sizeof":144,"fields":{"DummyPagePfn":0,"DummyPage":8,"GapFrames":16,"TbFlushPage":128,"TbFlushVa":136}}]}

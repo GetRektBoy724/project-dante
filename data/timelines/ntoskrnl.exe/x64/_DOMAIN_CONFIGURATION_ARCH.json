@@ -1,0 +1,1 @@
+{"type":"_DOMAIN_CONFIGURATION_ARCH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"DomainConfigurationArm64":0,"DomainConfigurationX64":1,"DomainConfigurationInvalid":2}}]}

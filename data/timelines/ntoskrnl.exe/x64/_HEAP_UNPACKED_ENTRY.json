@@ -1,0 +1,1 @@
+{"type":"_HEAP_UNPACKED_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"PreviousBlockPrivateData":0,"Size":8,"Flags":10,"SmallTagIndex":11,"SubSegmentCode":8,"PreviousSize":12,"SegmentOffset":14,"LFHFlags":14,"UnusedBytes":15,"CompactHeader":8}}]}

@@ -1,0 +1,1 @@
+{"type":"_TraceLoggingMetadata_t","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Signature":0,"Size":4,"Version":6,"Flags":7,"Magic":8}}]}

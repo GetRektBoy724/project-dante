@@ -1,0 +1,1 @@
+{"type":"_IMAGE_FILE_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Machine":0,"NumberOfSections":2,"TimeDateStamp":4,"PointerToSymbolTable":8,"NumberOfSymbols":12,"SizeOfOptionalHeader":16,"Characteristics":18}}]}

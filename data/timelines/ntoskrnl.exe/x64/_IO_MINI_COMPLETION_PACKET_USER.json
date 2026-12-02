@@ -1,0 +1,1 @@
+{"type":"_IO_MINI_COMPLETION_PACKET_USER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":80,"fields":{"ListEntry":0,"PacketType":16,"KeyContext":24,"ApcContext":32,"IoStatus":40,"IoStatusInformation":48,"MiniPacketCallback":56,"Context":64,"Allocated":72}}]}

@@ -1,0 +1,1 @@
+{"type":"_PEBS_DS_SAVE_AREA64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":160,"fields":{"BtsBufferBase":0,"BtsIndex":8,"BtsAbsoluteMaximum":16,"BtsInterruptThreshold":24,"PebsBufferBase":32,"PebsIndex":40,"PebsAbsoluteMaximum":48,"PebsInterruptThreshold":56,"PebsGpCounterReset":64,"PebsFixedCounterReset":128}}]}

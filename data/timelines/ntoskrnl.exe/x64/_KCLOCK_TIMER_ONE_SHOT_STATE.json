@@ -1,0 +1,1 @@
+{"type":"_KCLOCK_TIMER_ONE_SHOT_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KClockTimerOneShotUnarmed":0,"KClockTimerOneShotArmed":1,"KClockTimerOneShotRearmRequired":2,"KClockTimerOneShotInvalid":3}}]}

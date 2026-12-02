@@ -1,0 +1,1 @@
+{"type":"_WHEA_XPF_PROCESSOR_ERROR_SECTION_VALIDBITS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"LocalAPICId":0,"CpuId":0,"ProcInfoCount":0,"ContextInfoCount":0,"Reserved":0,"ValidBits":0}}]}

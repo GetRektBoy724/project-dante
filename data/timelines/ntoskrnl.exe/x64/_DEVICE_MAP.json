@@ -1,0 +1,1 @@
+{"type":"_DEVICE_MAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":296,"fields":{"DosDevicesDirectory":0,"GlobalDosDevicesDirectory":8,"ServerSilo":16,"GlobalDeviceMap":24,"DriveObject":32,"ReferenceCount":240,"DosDevicesDirectoryHandle":248,"DriveMap":256,"DriveType":260}}]}

@@ -1,0 +1,1 @@
+{"type":"_OPLOCK_TELEMETRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4768","sizeof":16,"fields":{"OplockBreakQpc":0,"TelemetryFlags":8}}]}

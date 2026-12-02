@@ -1,0 +1,1 @@
+{"type":"_MI_LARGE_PAGE_COALESCE_WORKER_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"CandidatesExistEvent":0,"InProgressBitmapIndex":24,"DemandCoalesceAttempted":32,"DemandCoalesceTimedOut":36,"DemandCoalesceTimedOutCSwitch":40,"DemandCoalesceSucceeded":44}}]}

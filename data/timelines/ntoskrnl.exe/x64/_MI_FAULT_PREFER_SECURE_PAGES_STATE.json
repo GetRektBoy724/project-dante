@@ -1,0 +1,1 @@
+{"type":"_MI_FAULT_PREFER_SECURE_PAGES_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"MiFaultPreferSecurePagesNone":0,"MiFaultPreferSecurePagesPrivate":1,"MiFaultPreferSecurePagesAlways":2,"MiFaultPreferSecurePagesMax":3}}]}

@@ -1,0 +1,1 @@
+{"type":"wil_FeatureState","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"enabledState":0,"variant":4,"payloadKind":8,"payload":12,"hasNotification":16,"isWexpConfiguration":20}}]}

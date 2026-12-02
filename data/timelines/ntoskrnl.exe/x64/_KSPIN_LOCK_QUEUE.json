@@ -1,0 +1,1 @@
+{"type":"_KSPIN_LOCK_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Next":0,"Lock":8}}]}

@@ -1,0 +1,1 @@
+{"type":"_MI_SYSTEM_NODE_NONPAGED_POOL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":384,"fields":{"DynamicBitMapNonPagedPool":0,"NonPagedPoolSpinLock":72,"CachedNonPagedPool":80,"NonPagedPoolFirstVa":104,"NonPagedPoolLastVa":112,"OptimalZeroingAttribute":120,"ZeroCostCounts":184,"SystemNodeInformation":376}}]}

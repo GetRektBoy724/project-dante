@@ -1,0 +1,1 @@
+{"type":"_EX_WORK_QUEUE_MANAGER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":280,"fields":{"Partition":0,"Node":8,"Event":16,"DeadlockTimer":40,"ReaperEvent":104,"ReaperTimer":128,"ThreadHandle":264,"ExitThread":272,"ThreadSeed":276}}]}

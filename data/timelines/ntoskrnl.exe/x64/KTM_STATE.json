@@ -1,0 +1,1 @@
+{"type":"KTM_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KKtmUninitialized":0,"KKtmInitialized":1,"KKtmRecovering":2,"KKtmOnline":3,"KKtmRecoveryFailed":4,"KKtmOffline":5}}]}

@@ -1,0 +1,1 @@
+{"type":"_IO_RESOURCE_REQUIREMENTS_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"ListSize":0,"InterfaceType":4,"BusNumber":8,"SlotNumber":12,"Reserved":16,"AlternativeLists":28,"List":32}}]}

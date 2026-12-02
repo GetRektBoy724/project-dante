@@ -1,0 +1,1 @@
+{"type":"_HEAP_SEGMGR_LARGE_PAGE_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"HeapSegMgrNoLargePages":0,"HeapSegMgrEnableLargePages":1,"HeapSegMgrNormalPolicy":1,"HeapSegMgrForceSmall":2,"HeapSegMgrForceLarge":3,"HeapSegMgrForceRandom":4,"HeapSegMgrLargePagePolicyMax":5}}]}

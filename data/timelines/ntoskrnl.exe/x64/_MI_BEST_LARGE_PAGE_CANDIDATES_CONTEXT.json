@@ -1,0 +1,1 @@
+{"type":"_MI_BEST_LARGE_PAGE_CANDIDATES_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"BestCandidateCountMax":0,"BestCandidateCount":4,"BestCandidatesTried":8,"CandidateUsed":12,"NextLargePage":16,"BestCandidatesBasePage":24}}]}

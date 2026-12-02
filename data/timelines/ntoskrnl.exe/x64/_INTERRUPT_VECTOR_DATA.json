@@ -1,0 +1,1 @@
+{"type":"_INTERRUPT_VECTOR_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"Type":0,"Vector":4,"Irql":8,"Polarity":12,"Mode":16,"TargetProcessors":24,"IntRemapInfo":40,"ControllerInput":56,"HvDeviceId":64,"XapicMessage":72,"Hypertransport":72,"GenericMessage":72,"MessageRequest":72}}]}

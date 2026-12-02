@@ -1,0 +1,1 @@
+{"type":"_INITIAL_PRIVILEGE_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":44,"fields":{"PrivilegeCount":0,"Control":4,"Privilege":8}}]}

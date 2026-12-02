@@ -1,0 +1,1 @@
+{"type":"_DMA_IOMMU_INTERFACE_EX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":232,"fields":{"Size":0,"Version":8,"V1":16,"V2":16,"V3":16}}]}

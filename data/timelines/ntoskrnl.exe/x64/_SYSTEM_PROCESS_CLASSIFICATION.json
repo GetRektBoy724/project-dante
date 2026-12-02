@@ -1,0 +1,1 @@
+{"type":"_SYSTEM_PROCESS_CLASSIFICATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"SystemProcessClassificationNormal":0,"SystemProcessClassificationSystem":1,"SystemProcessClassificationSecureSystem":2,"SystemProcessClassificationMemCompression":3,"SystemProcessClassificationRegistry":4,"SystemProcessClassificationMaximum":5}}]}

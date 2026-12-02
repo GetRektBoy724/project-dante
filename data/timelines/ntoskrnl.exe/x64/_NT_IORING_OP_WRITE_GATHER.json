@@ -1,0 +1,1 @@
+{"type":"_NT_IORING_OP_WRITE_GATHER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"CommonOpFlags":0,"Flags":4,"File":8,"SegmentCount":16,"SegmentArray":24,"Offset":32,"Length":40,"Key":44}}]}

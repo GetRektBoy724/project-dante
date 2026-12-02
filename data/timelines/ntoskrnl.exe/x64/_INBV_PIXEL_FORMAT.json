@@ -1,0 +1,1 @@
+{"type":"_INBV_PIXEL_FORMAT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PixelFormatUnknown":0,"PixelFormat4BitPlanar":1,"PixelFormatR8G8B8":2,"PixelFormatR8G8B8X8":3,"PixelFormatB8G8R8":4,"PixelFormatB8G8R8X8":5}}]}

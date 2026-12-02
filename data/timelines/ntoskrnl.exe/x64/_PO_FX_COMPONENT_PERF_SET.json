@@ -1,0 +1,1 @@
+{"type":"_PO_FX_COMPONENT_PERF_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Name":0,"Flags":16,"Unit":24,"Type":28,"Discrete":32,"Range":32}}]}

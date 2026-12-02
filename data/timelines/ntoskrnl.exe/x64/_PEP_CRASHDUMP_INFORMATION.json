@@ -1,0 +1,1 @@
+{"type":"_PEP_CRASHDUMP_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"DeviceHandle":0,"DeviceContext":8}}]}

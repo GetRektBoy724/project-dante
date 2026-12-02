@@ -1,0 +1,1 @@
+{"type":"_PNP_REPLACE_PROCESSOR_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Affinity":0,"GroupCount":8,"AllocatedCount":12,"Count":16,"ApicIds":20}}]}

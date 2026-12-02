@@ -1,0 +1,1 @@
+{"type":"_MI_STORE_VIRTUAL_PAGEFILE_VALUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiStoreVirtualPagefileValueInvalid":0,"MiStoreVirtualPagefileValueStart":2,"MiStoreVirtualPagefileSwap":2,"MiStoreVirtualPagefileCompress":3,"MiStoreVirtualPagefileNoCompress":4,"MiStoreVirtualPagefileMax":5}}]}

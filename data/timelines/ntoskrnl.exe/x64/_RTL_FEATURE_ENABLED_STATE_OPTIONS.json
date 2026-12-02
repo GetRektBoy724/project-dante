@@ -1,0 +1,1 @@
+{"type":"_RTL_FEATURE_ENABLED_STATE_OPTIONS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"FeatureEnabledStateOptionsNone":0,"FeatureEnabledStateOptionsWexpConfig":1}}]}

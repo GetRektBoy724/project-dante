@@ -1,0 +1,1 @@
+{"type":"_NT_IORING_OP_RESERVED","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"Argument1":0,"Argument2":8,"Argument3":16,"Argument4":24,"Argument5":32,"Argument6":40}}]}

@@ -1,0 +1,1 @@
+{"type":"_SEP_LOWBOX_NUMBER_MAPPING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Lock":0,"Bitmap":8,"HashTable":24,"Active":32}}]}

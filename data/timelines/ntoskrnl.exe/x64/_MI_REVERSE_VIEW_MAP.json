@@ -1,0 +1,1 @@
+{"type":"_MI_REVERSE_VIEW_MAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"ViewLinks":0,"SystemCacheVa":16,"VadsProcess":16,"Type":16,"Subsection":24,"SubsectionType":24,"Attributes":32}}]}

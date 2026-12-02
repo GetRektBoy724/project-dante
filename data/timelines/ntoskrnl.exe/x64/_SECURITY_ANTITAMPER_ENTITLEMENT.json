@@ -1,0 +1,1 @@
+{"type":"_SECURITY_ANTITAMPER_ENTITLEMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9278","sizeof":16,"fields":{"RequiredSigningLevel":0,"RequiredSidCount":4,"RequiredSids":8}}]}

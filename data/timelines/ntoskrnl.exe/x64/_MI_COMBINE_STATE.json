@@ -1,0 +1,1 @@
+{"type":"_MI_COMBINE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ActiveSpinLock":0,"CombiningThreadCount":4,"ActiveThreadTree":8,"CommonPageCombineDomain":16,"CommonCombineDomainAssigned":24,"CombineSequence":28}}]}

@@ -1,0 +1,1 @@
+{"type":"_MI_PERIODIC_WS_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"MiPeriodicAging":0,"MiPeriodicTrimming":1,"MiPeriodicHardLimits":2,"MiPeriodicMaximum":3}}]}

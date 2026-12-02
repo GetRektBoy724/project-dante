@@ -1,0 +1,1 @@
+{"type":"_SERVERSILO_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"SERVERSILO_INITING":0,"SERVERSILO_STARTED":1,"SERVERSILO_SHUTTING_DOWN":2,"SERVERSILO_TERMINATING":3,"SERVERSILO_TERMINATED":4}}]}

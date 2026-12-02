@@ -1,0 +1,1 @@
+{"type":"CMP_OFFSET_ARRAY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"FileOffset":0,"DataBuffer":8,"DataLength":16}}]}

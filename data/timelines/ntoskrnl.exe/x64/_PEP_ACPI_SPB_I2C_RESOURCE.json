@@ -1,0 +1,1 @@
+{"type":"_PEP_ACPI_SPB_I2C_RESOURCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"SpbCommon":0,"ConnectionSpeed":40,"SlaveAddress":44}}]}

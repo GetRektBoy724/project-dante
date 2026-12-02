@@ -1,0 +1,1 @@
+{"type":"_SHARED_CACHE_MAP_LIST_CURSOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"SharedCacheMapLinks":0,"Flags":16}}]}

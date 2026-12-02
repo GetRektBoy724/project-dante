@@ -1,0 +1,1 @@
+{"type":"_iobuf","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"_ptr":0,"_cnt":8,"_base":16,"_flag":24,"_file":28,"_charbuf":32,"_bufsiz":36,"_tmpfname":40}}]}

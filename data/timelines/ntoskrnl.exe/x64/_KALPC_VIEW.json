@@ -1,0 +1,1 @@
+{"type":"_KALPC_VIEW","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":96,"fields":{"ViewListEntry":0,"Region":16,"OwnerPort":24,"OwnerProcess":32,"Address":40,"Size":48,"SecureViewHandle":56,"WriteAccessHandle":64,"u1":72,"NumberOfOwnerMessages":76,"ProcessViewListEntry":80}}]}

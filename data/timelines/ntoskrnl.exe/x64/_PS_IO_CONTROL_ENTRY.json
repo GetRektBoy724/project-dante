@@ -1,0 +1,1 @@
+{"type":"_PS_IO_CONTROL_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"VolumeTreeNode":0,"FreeListEntry":0,"ReservedForParentValue":16,"VolumeKey":24,"Rundown":32,"IoControl":40,"VolumeIoAttribution":48}}]}

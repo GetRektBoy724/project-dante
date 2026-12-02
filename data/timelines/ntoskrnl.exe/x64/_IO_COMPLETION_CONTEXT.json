@@ -1,0 +1,1 @@
+{"type":"_IO_COMPLETION_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Port":0,"Key":8,"UsageCount":16}}]}

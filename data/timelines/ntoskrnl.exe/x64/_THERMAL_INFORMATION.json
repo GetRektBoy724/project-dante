@@ -1,0 +1,1 @@
+{"type":"_THERMAL_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"ThermalStamp":0,"ThermalConstant1":4,"ThermalConstant2":8,"Processors":16,"SamplingPeriod":24,"CurrentTemperature":28,"PassiveTripPoint":32,"CriticalTripPoint":36,"ActiveTripPointCount":40,"ActiveTripPoint":44}}]}

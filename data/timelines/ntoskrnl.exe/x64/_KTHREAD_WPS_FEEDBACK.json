@@ -1,0 +1,1 @@
+{"type":"_KTHREAD_WPS_FEEDBACK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"FeedbackStartTime":0,"FeedbackCycles":8,"InvalidFeedbackCount":16,"LowerPerfClassFeedbackCount":20,"HigherPerfClassFeedbackCount":24}}]}

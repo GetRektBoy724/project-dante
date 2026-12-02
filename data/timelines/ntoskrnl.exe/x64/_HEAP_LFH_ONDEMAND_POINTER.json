@@ -1,0 +1,1 @@
+{"type":"_HEAP_LFH_ONDEMAND_POINTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Invalid":0,"AllocationInProgress":0,"Spare0":0,"UsageData":2,"AllBits":0}}]}

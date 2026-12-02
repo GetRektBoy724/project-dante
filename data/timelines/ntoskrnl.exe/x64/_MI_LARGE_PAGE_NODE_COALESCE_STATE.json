@@ -1,0 +1,1 @@
+{"type":"_MI_LARGE_PAGE_NODE_COALESCE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"CandidateCount":0,"NewCandidateSequence":24}}]}

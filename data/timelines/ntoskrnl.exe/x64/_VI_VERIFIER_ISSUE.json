@@ -1,0 +1,1 @@
+{"type":"_VI_VERIFIER_ISSUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"IssueType":0,"Address":8,"Parameters":16}}]}

@@ -1,0 +1,1 @@
+{"type":"_GIC_ITS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"Type":0,"Length":1,"Reserved1":2,"Identifier":4,"PhysicalAddress":8,"Reserved2":16}}]}

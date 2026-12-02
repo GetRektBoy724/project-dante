@@ -1,0 +1,1 @@
+{"type":"_KCORE_CONTROL_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ProcessorCount":0,"ScanStartIndex":1,"Spare":2,"Prcbs":8,"CoreControlBlockShadow":40}}]}

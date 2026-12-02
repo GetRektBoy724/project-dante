@@ -1,0 +1,1 @@
+{"type":"_RTL_DYNAMIC_HASH_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Flags":0,"Shift":4,"TableSize":8,"Pivot":12,"DivisorMask":16,"NumEntries":20,"NonEmptyBuckets":24,"NumEnumerators":28,"Directory":32}}]}

@@ -1,0 +1,1 @@
+{"type":"_POP_FX_PERF_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"PerfSet":0,"CurrentPerf":8,"CurrentPerfStamp":16,"CurrentPerfNominal":24}}]}

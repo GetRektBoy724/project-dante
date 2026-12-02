@@ -1,0 +1,1 @@
+{"type":"_WNF_SCOPE_MAP_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"MapEntryLock":0,"MapEntryHead":8}}]}

@@ -1,0 +1,1 @@
+{"type":"_MI_SECURED_VAD_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"u1":0,"EndVa":8,"SecuredProcess":16,"SecuredVad":24}}]}

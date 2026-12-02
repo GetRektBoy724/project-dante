@@ -1,0 +1,1 @@
+{"type":"_WOB_INFORMATION_CLASS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9549","sizeof":0,"fields":{"WobInfoClassQueryQos":0,"WobInfoClassQueryCpuPriority":1,"WobInfoClassMax":2}}]}

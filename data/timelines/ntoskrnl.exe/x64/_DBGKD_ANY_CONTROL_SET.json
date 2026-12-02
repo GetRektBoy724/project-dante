@@ -1,0 +1,1 @@
+{"type":"_DBGKD_ANY_CONTROL_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":28,"fields":{"X86ControlSet":0,"AlphaControlSet":0,"IA64ControlSet":0,"Amd64ControlSet":0,"ArmControlSet":0,"Arm64ControlSet":0,"ArmCeControlSet":0,"PpcControlSet":0}}]}

@@ -1,0 +1,1 @@
+{"type":"_PF_KERNEL_GLOBALS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"AccessBufferAgeThreshold":0,"StreamSequenceNumber":8,"Flags":12,"ScenarioPrefetchCount":16}}]}

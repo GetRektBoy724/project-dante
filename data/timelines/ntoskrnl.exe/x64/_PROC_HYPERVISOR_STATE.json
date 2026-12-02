@@ -1,0 +1,1 @@
+{"type":"_PROC_HYPERVISOR_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ProcHypervisorNone":0,"ProcHypervisorPresent":1,"ProcHypervisorPower":2,"ProcHypervisorHvCounters":3}}]}

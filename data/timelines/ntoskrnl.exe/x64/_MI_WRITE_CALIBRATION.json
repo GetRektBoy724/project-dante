@@ -1,0 +1,1 @@
+{"type":"_MI_WRITE_CALIBRATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"MaximumNumberProcessors":0,"OptimalWriteType":4,"CalibrationCompleted":5,"CalibrationFinal":6,"PerProcessorNumberOfBytes":8,"PerProcessorBandwidth":16,"OptimalWriteProcessors":32,"PureZeroing":48}}]}

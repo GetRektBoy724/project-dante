@@ -1,0 +1,1 @@
+{"type":"_MI_PFN_FLAGS4","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"PteFrame":0,"ResidentPage":0,"ResidentPageContainsBadPages":0,"Unused1":0,"Partition":0,"FileOnly":0,"PfnExists":0,"NodeFlinkHigh":0,"PageIdentity":0,"PrototypePte":0,"EntireField":0}}]}

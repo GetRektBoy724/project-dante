@@ -1,0 +1,1 @@
+{"type":"_BOOT_ENTROPY_SOURCE_RESULT_CODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"BootEntropySourceStructureUninitialized":0,"BootEntropySourceDisabledByPolicy":1,"BootEntropySourceNotPresent":2,"BootEntropySourceError":3,"BootEntropySourceSuccess":4}}]}

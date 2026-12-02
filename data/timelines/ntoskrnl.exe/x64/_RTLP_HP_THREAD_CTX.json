@@ -1,0 +1,1 @@
+{"type":"_RTLP_HP_THREAD_CTX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3624","sizeof":4,"fields":{"LegacyVirtualAffinity":0,"CachedProcIndex":1,"LFHDataSlot":2,"EntireUlong":0}}]}

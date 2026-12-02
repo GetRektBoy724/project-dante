@@ -1,0 +1,1 @@
+{"type":"_SMBIOS3_TABLE_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Signature":0,"Checksum":5,"Length":6,"MajorVersion":7,"MinorVersion":8,"Docrev":9,"EntryPointRevision":10,"Reserved":11,"StructureTableMaximumSize":12,"StructureTableAddress":16}}]}

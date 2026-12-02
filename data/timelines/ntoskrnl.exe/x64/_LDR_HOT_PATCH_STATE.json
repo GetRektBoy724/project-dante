@@ -1,0 +1,1 @@
+{"type":"_LDR_HOT_PATCH_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"LdrHotPatchBaseImage":0,"LdrHotPatchNotApplied":1,"LdrHotPatchAppliedReverse":2,"LdrHotPatchAppliedForward":3,"LdrHotPatchFailedToPatch":4,"LdrHotPatchStateMax":5}}]}

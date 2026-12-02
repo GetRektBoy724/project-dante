@@ -1,0 +1,1 @@
+{"type":"_ETW_WMITRACE_WORK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":240,"fields":{"LoggerId":0,"SiloSessionId":4,"LoggerName":8,"FileName":73,"MaximumFileSize":204,"MinBuffers":208,"MaxBuffers":212,"BufferSize":216,"Mode":220,"FlushTimer":224,"MatchAny":8,"MatchAll":16,"EnableProperty":24,"Guid":28,"Level":44,"Status":232}}]}

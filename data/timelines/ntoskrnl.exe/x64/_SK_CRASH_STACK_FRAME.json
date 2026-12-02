@@ -1,0 +1,1 @@
+{"type":"_SK_CRASH_STACK_FRAME","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"ModuleId":0,"Rva":4,"Pc":0}}]}

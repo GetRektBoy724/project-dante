@@ -1,0 +1,1 @@
+{"type":"PDC_RESOURCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PdcResourceSystemForeground":0,"PdcResourceUniversalApplications":1,"PdcResourceWin32":2,"PdcResourceNetwork":3,"PdcResourceSystemBackground":4,"PdcResourceAutonomousClient":5,"PdcResourceMin":0,"PdcResourceMax":5}}]}

@@ -1,0 +1,1 @@
+{"type":"_MEM_DEDICATED_ATTRIBUTE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MemDedicatedAttributeReadBandwidth":0,"MemDedicatedAttributeReadLatency":1,"MemDedicatedAttributeWriteBandwidth":2,"MemDedicatedAttributeWriteLatency":3,"MemDedicatedAttributeMax":4}}]}

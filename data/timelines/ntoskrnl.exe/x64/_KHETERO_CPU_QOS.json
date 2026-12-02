@@ -1,0 +1,1 @@
+{"type":"_KHETERO_CPU_QOS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KHeteroCpuQosDefault":0,"KHeteroCpuQosHigh":0,"KHeteroCpuQosMedium":1,"KHeteroCpuQosLow":2,"KHeteroCpuQosMultimedia":3,"KHeteroCpuQosDeadline":4,"KHeteroCpuQosEco":5,"KHeteroCpuQosUtility":6,"KHeteroCpuQosDynamic":7,"KHeteroCpuQosMax":7}}]}

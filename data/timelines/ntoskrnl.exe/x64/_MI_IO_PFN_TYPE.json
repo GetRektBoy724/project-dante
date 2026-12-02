@@ -1,0 +1,1 @@
+{"type":"_MI_IO_PFN_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiIoPfnProbes":0,"MiIoPfnMaps":1,"MiMaximumIoPfnType":2}}]}

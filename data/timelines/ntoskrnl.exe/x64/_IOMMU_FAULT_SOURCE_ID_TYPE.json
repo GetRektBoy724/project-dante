@@ -1,0 +1,1 @@
+{"type":"_IOMMU_FAULT_SOURCE_ID_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"IommuFaultSourceIdTypeHvLogicalId":0,"IommuFaultTypeHalPciRid":1,"IommuFaultTypeHalIommuStreamId":2,"IommuFaultSourceIdTypeMax":3}}]}

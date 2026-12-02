@@ -1,0 +1,1 @@
+{"type":"_ETW_FILTER_EVENT_NAME_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"FilterIn":0,"Level":1,"MatchAnyKeyword":8,"MatchAllKeyword":16,"NameTable":24}}]}

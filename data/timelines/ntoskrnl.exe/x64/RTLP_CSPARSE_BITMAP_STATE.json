@@ -1,0 +1,1 @@
+{"type":"RTLP_CSPARSE_BITMAP_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"CommitBitmapInvalid":0,"UserBitmapInvalid":1,"UserBitmapValid":2}}]}

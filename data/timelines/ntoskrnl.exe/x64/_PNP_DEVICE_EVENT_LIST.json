@@ -1,0 +1,1 @@
+{"type":"_PNP_DEVICE_EVENT_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":136,"fields":{"Status":0,"EventQueueMutex":8,"Lock":64,"List":120}}]}

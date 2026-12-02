@@ -1,0 +1,1 @@
+{"type":"_NT_IORING_OP_CANCEL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"CommonOpFlags":0,"File":8,"CancelId":16}}]}

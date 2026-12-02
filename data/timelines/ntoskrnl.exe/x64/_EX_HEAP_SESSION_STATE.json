@@ -1,0 +1,1 @@
+{"type":"_EX_HEAP_SESSION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":14592,"fields":{"HeapManager":0,"PagedEnv":14560,"PagedHeap":14576,"SpecialPoolHeap":14584}}]}

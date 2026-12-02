@@ -1,0 +1,1 @@
+{"type":"_SUPPORTED_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Next":0,"SystemAddressSpace":8,"SystemBase":16,"Base":24,"Limit":32}}]}

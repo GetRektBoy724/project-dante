@@ -1,0 +1,1 @@
+{"type":"_SEP_TOKEN_DIAG_TRACK_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":288,"fields":{"ProcessCid":0,"ThreadCid":8,"ImageFileName":16,"CreateMethod":32,"CreateTrace":40,"Count":280,"CaptureCount":284}}]}

@@ -1,0 +1,1 @@
+{"type":"_PHYSICAL_MEMORY_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"NumberOfRuns":0,"NumberOfPages":8,"Run":16}}]}

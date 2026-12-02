@@ -1,0 +1,1 @@
+{"type":"_POP_FX_DRIPS_WATCHDOG_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Link":0,"ComponentIndex":16,"ChildDevices":24,"ChildDeviceCount":32}}]}

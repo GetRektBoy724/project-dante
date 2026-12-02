@@ -1,0 +1,1 @@
+{"type":"_PROCLOCALX2APIC","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Type":0,"Length":1,"Reserved":2,"APICID":4,"Flags":8,"ACPIProcessorID":12}}]}

@@ -1,0 +1,1 @@
+{"type":"_PNP_PROBLEM_CODE_LOG_OPERATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ProblemCodeOpInvalid":0,"ProblemCodeOpSet":1,"ProblemCodeOpClear":2,"ProblemCodeOpMax":3}}]}

@@ -1,0 +1,1 @@
+{"type":"_HAL_HV_DMA_DOMAIN_CONFIG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Type":0,"Arm64":8,"X64":8}}]}

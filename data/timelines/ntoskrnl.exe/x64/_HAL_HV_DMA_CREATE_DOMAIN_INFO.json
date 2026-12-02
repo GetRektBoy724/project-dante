@@ -1,0 +1,1 @@
+{"type":"_HAL_HV_DMA_CREATE_DOMAIN_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"DomainInfo":0,"InheritPassthroughDomain":8,"ForwardProgressRequired":9}}]}

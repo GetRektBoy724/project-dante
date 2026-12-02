@@ -1,0 +1,1 @@
+{"type":"_PEP_WORK_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"WorkType":0,"ActiveComplete":8,"IdleState":8,"DevicePower":8,"PowerControl":8,"DeviceIdle":8,"CompleteIdleState":8,"CompletePerfState":8,"AcpiNotify":8,"ControlMethodComplete":8}}]}

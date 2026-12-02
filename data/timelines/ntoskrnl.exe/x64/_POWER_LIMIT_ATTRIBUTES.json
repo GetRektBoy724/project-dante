@@ -1,0 +1,1 @@
+{"type":"_POWER_LIMIT_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":36,"fields":{"Type":0,"DomainId":4,"MaxValue":8,"MinValue":12,"MinTimeParameter":16,"MaxTimeParameter":20,"DefaultACValue":24,"DefaultDCValue":28,"Flags":32}}]}

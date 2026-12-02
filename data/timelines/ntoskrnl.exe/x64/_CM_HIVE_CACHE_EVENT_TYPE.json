@@ -1,0 +1,1 @@
+{"type":"_CM_HIVE_CACHE_EVENT_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"OplockEventOnPrimary":0,"OplockEventOnLog1":1,"OplockEventOnLog2":2,"OplockBreakThreadKillEvent":3,"HiveCachePopulateFinished":4,"HiveCachePopulateExit":5,"OplockBreakThreadWaitEventsMax":4,"HiveCacheRelatedEventsMax":6}}]}

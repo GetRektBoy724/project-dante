@@ -1,0 +1,1 @@
+{"type":"_POOL_LIMIT_TABLE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":112,"fields":{"HashEntry":0,"Reserved":0,"SListEntry":8,"LimitInfo":16,"NotificationObject":64,"NotificationEntry":80,"Scheduled":96}}]}

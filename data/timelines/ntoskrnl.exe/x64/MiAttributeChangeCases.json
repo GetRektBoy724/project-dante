@@ -1,0 +1,1 @@
+{"type":"MiAttributeChangeCases","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PreZeroAttributeChangePfnList":0,"PostZeroAttributeChangePfnList":1,"MakeCachedPfnList":2,"AlreadyCachedPfnList":3,"PageAttributeChangeMaximum":4}}]}

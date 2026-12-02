@@ -1,0 +1,1 @@
+{"type":"_DBGKD_CONTEXT_EX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Offset":0,"ByteCount":4,"BytesCopied":8}}]}

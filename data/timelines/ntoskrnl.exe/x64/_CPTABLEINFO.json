@@ -1,0 +1,1 @@
+{"type":"_CPTABLEINFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"CodePage":0,"MaximumCharacterSize":2,"DefaultChar":4,"UniDefaultChar":6,"TransDefaultChar":8,"TransUniDefaultChar":10,"DBCSCodePage":12,"LeadByte":14,"MultiByteTable":32,"WideCharTable":40,"DBCSRanges":48,"DBCSOffsets":56}}]}

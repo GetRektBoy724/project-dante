@@ -1,0 +1,1 @@
+{"type":"_FAULT_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Type":0,"IsStage1":4,"Arm64":8,"X64":8}}]}

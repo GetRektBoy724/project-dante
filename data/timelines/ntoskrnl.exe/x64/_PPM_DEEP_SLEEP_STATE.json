@@ -1,0 +1,1 @@
+{"type":"_PPM_DEEP_SLEEP_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PpmDeepSleepStateDisabled":0,"PpmDeepSleepStateEnabled":1,"PpmDeepSleepStateAusterity":2}},{"from":"10.0.28000.1575","sizeof":0,"fields":{"PpmDeepSleepStateDisabled":0,"PpmDeepSleepStateEnabled":1,"PpmDeepSleepStateRestrictedStandby":2}}]}

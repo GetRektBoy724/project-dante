@@ -1,0 +1,1 @@
+{"type":"_IO_APIC_REGISTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":68,"fields":{"RegisterIndex":0,"Reserved1":4,"RegisterValue":16,"Reserved2":20,"EndOfInterrupt":64}}]}

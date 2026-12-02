@@ -1,0 +1,1 @@
+{"type":"_MI_PAGING_FILE_SPACE_BITMAPS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"RefCount":0,"Anchor":0,"AllocationBitmap":8,"ReservationBitmap":24,"EvictedBitmap":24}}]}

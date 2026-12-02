@@ -1,0 +1,1 @@
+{"type":"_HAL_CHANNEL_MEMORY_RANGES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"PageFrameIndex":0,"MpnId":8,"Node":10,"Channel":12,"IsPowerManageable":14,"DeepPowerState":15}}]}

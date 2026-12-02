@@ -1,0 +1,1 @@
+{"type":"_ACL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AclRevision":0,"Sbz1":1,"AclSize":2,"AceCount":4,"Sbz2":6}}]}

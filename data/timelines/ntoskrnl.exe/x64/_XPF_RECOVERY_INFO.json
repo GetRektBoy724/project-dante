@@ -1,0 +1,1 @@
+{"type":"_XPF_RECOVERY_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"FailureReason":0,"Action":4,"ActionRequired":8,"RecoverySucceeded":9,"RecoveryKernel":10,"Reserved":11,"Reserved2":12,"Reserved3":14,"Reserved4":16}}]}

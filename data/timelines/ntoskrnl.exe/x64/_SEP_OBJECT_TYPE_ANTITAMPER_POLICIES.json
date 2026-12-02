@@ -1,0 +1,1 @@
+{"type":"_SEP_OBJECT_TYPE_ANTITAMPER_POLICIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9278","sizeof":272,"fields":{"IndexMap":0,"PolicyCount":256,"Policies":264}}]}

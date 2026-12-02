@@ -1,0 +1,1 @@
+{"type":"_POP_FX_DEVICE_DIRECTED_TRANSITION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"CompletionContext":0,"CompletionStatus":8,"DIrpPending":12,"DIrpCompleted":12}}]}

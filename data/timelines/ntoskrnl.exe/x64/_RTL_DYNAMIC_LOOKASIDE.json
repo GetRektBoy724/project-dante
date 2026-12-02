@@ -1,0 +1,1 @@
+{"type":"_RTL_DYNAMIC_LOOKASIDE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4160,"fields":{"EnabledBucketBitmap":0,"BucketCount":8,"ActiveBucketCount":12,"Buckets":64}}]}

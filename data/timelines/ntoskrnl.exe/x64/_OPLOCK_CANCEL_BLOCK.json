@@ -1,0 +1,1 @@
+{"type":"_OPLOCK_CANCEL_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9711","sizeof":16,"fields":{"Oplock":0,"CancelRoutinesActive":8}}]}

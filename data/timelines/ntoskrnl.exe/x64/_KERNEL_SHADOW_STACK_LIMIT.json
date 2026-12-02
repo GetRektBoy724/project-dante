@@ -1,0 +1,1 @@
+{"type":"_KERNEL_SHADOW_STACK_LIMIT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AllFields":0,"ShadowStackType":0,"Unused":0,"ShadowStackLimitPfn":0}}]}

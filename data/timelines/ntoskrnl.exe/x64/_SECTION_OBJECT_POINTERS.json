@@ -1,0 +1,1 @@
+{"type":"_SECTION_OBJECT_POINTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"DataSectionObject":0,"SharedCacheMap":8,"ImageSectionObject":16}}]}

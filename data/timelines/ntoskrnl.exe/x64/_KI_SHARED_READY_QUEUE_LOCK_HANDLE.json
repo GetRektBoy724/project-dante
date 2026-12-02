@@ -1,0 +1,1 @@
+{"type":"_KI_SHARED_READY_QUEUE_LOCK_HANDLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4484","sizeof":16,"fields":{"Queue":0}}]}

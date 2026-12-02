@@ -1,0 +1,1 @@
+{"type":"_POP_POWER_PLANE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"PowerPlaneId":0,"Lock":16,"OldIrql":24,"DevicePowerMw":28,"PmaxHandle":32,"NotifyDevicePowerDraw":40,"DeviceCount":48,"Devices":56}}]}

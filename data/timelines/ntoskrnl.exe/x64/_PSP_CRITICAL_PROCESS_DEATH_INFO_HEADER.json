@@ -1,0 +1,1 @@
+{"type":"_PSP_CRITICAL_PROCESS_DEATH_INFO_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"Signature":0,"Size":4}}]}

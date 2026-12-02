@@ -1,0 +1,1 @@
+{"type":"_ARBITER_LIST_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":96,"fields":{"ListEntry":0,"AlternativeCount":16,"Alternatives":24,"PhysicalDeviceObject":32,"RequestSource":40,"Flags":44,"WorkSpace":48,"InterfaceType":56,"SlotNumber":60,"BusNumber":64,"Assignment":72,"SelectedAlternative":80,"Result":88}}]}

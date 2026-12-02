@@ -1,0 +1,1 @@
+{"type":"_EXT_IOMMU_ADDRESS_TRANSLATION_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ExtIommuAddressTranslationPolicyDisable":0,"ExtIommuAddressTranslationPolicyEnableDefaultBypass":1,"ExtIommuAddressTranslationPolicyEnableDefaultBlock":2,"ExtIommuAddressTranslationPolicyEnableDefaultTranslate":3}}]}

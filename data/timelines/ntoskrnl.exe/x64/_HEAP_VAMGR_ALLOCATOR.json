@@ -1,0 +1,1 @@
+{"type":"_HEAP_VAMGR_ALLOCATOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"TreeLock":0,"FreeRanges":8,"VaSpace":24,"ContextHandle":32,"ChunksPerRegion":40,"RefCount":42,"AllocatorIndex":44,"NumaNode":45,"LockType":46,"MemoryType":46,"ConstrainedVA":46,"AllowFreeHead":46,"Spare0":46,"Spare1":47}}]}

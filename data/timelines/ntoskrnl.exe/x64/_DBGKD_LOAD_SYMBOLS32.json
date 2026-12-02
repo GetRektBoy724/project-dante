@@ -1,0 +1,1 @@
+{"type":"_DBGKD_LOAD_SYMBOLS32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"PathNameLength":0,"BaseOfDll":4,"ProcessId":8,"CheckSum":12,"SizeOfImage":16,"UnloadSymbols":20}}]}

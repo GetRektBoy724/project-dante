@@ -1,0 +1,1 @@
+{"type":"_THERMAL_ZONE_COUNTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Temperature":0,"ThrottleLimit":4,"ThrottleReasons":8,"TemperatureHighPrecision":12}}]}

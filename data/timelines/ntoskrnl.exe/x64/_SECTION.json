@@ -1,0 +1,1 @@
+{"type":"_SECTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"SectionNode":0,"StartingVpn":24,"EndingVpn":32,"u1":40,"SizeOfSection":48,"u":56,"InitialPageProtection":60,"SessionId":60,"NoValidationNeeded":60}}]}

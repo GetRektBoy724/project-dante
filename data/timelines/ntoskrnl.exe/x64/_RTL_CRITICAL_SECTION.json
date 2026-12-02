@@ -1,0 +1,1 @@
+{"type":"_RTL_CRITICAL_SECTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"DebugInfo":0,"LockCount":8,"RecursionCount":12,"OwningThread":16,"LockSemaphore":24,"SpinCount":32}}]}

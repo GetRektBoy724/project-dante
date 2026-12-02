@@ -1,0 +1,1 @@
+{"type":"_IMAGE_SWITCHTABLE_BRANCH_DYNAMIC_RELOCATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":2,"fields":{"PageRelativeOffset":0,"RegisterNumber":0}}]}

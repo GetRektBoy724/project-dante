@@ -1,0 +1,1 @@
+{"type":"_NT_IORING_COMPLETION_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Head":0,"Tail":4,"Entries":8}}]}

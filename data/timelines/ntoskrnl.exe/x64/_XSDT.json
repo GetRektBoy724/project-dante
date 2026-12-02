@@ -1,0 +1,1 @@
+{"type":"_XSDT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":44,"fields":{"Header":0,"Tables":36}}]}

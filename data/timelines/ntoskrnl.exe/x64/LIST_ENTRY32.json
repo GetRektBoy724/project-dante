@@ -1,0 +1,1 @@
+{"type":"LIST_ENTRY32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Flink":0,"Blink":4}}]}

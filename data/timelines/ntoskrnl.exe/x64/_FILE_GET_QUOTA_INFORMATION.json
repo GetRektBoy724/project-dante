@@ -1,0 +1,1 @@
+{"type":"_FILE_GET_QUOTA_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"NextEntryOffset":0,"SidLength":4,"Sid":8}}]}

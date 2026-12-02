@@ -1,0 +1,1 @@
+{"type":"_EX_HEAP_POOL_NODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8384,"fields":{"Heaps":0,"Lookasides":64}},{"from":"10.0.28000.1575","sizeof":8384,"fields":{"Heaps":0,"HeapStateTokens":32,"Lookasides":64}}]}

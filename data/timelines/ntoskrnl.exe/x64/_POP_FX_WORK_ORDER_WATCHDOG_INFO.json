@@ -1,0 +1,1 @@
+{"type":"_POP_FX_WORK_ORDER_WATCHDOG_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":176,"fields":{"Link":0,"Timer":16,"Dpc":80,"WorkOrder":144,"CurrentWorkInfo":152,"WatchdogStart":160,"WorkerThread":168}}]}

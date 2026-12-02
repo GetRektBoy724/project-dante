@@ -1,0 +1,1 @@
+{"type":"_RTL_FEATURE_CONFIGURATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"FeatureId":0,"Priority":4,"EnabledState":4,"IsWexpConfiguration":4,"HasSubscriptions":4,"Variant":4,"VariantPayloadKind":4,"VariantPayload":8}}]}

@@ -1,0 +1,1 @@
+{"type":"_KTHREAD_CORE_ISOLATION_REASON","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KThreadCoreIsolationReasonSimulation":0,"KThreadCoreIsolationReasonMitigationPolicy":1,"KThreadCoreIsolationReasonSecureCall":2,"KThreadCoreIsolationReasonMax":3}}]}

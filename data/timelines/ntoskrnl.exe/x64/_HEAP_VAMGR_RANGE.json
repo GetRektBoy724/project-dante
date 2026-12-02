@@ -1,0 +1,1 @@
+{"type":"_HEAP_VAMGR_RANGE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"RbNode":0,"Next":0,"Allocated":0,"Internal":0,"Standalone":0,"Spare0":0,"AllocatorIndex":1,"CommitBitmap":2,"OwnerCtx":8,"SizeInChunks":24,"ChunkCount":24,"PrevChunkCount":26,"Signature":24}}]}
