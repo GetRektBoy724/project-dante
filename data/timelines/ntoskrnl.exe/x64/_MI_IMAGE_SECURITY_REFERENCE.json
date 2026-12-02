@@ -1,0 +1,1 @@
+{"type":"_MI_IMAGE_SECURITY_REFERENCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"DynamicRelocations":0,"SecurityContext":8,"StrongImageReference":16},"types":{"SecurityContext":"_IMAGE_SECURITY_CONTEXT"}}]}

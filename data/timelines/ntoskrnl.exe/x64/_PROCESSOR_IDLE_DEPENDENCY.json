@@ -1,0 +1,1 @@
+{"type":"_PROCESSOR_IDLE_DEPENDENCY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ProcessorIndex":0,"ExpectedState":4,"AllowDeeperStates":5,"LooseDependency":6}}]}

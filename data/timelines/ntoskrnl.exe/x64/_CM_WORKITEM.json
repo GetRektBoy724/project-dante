@@ -1,0 +1,1 @@
+{"type":"_CM_WORKITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"ListEntry":0,"Private":16,"WorkerRoutine":24,"Parameter":32},"types":{"ListEntry":"_LIST_ENTRY"}}]}

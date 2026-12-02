@@ -1,0 +1,1 @@
+{"type":"_MMWSLE_FREE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"MustBeZero":0,"PreviousFree":0,"NextFree":0}}]}

@@ -1,0 +1,1 @@
+{"type":"_HVIEW_MAP_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"ViewStart":0,"IsPinned":0,"Bcb":8,"PinnedPages":16,"Size":24}}]}

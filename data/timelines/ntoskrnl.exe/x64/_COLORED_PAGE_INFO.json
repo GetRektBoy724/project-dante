@@ -1,0 +1,1 @@
+{"type":"_COLORED_PAGE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"BeingZeroed":0,"Processor":4,"PagesQueued":8,"PfnAllocation":16}}]}

@@ -1,1 +1,1 @@
-{"type":"_KLOCK_ENTRY_LOCK_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"CrossThreadReleasable":0,"Busy":0,"Reserved":0,"InTree":0,"LockState":0}}]}
+{"type":"_KLOCK_ENTRY_LOCK_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"CrossThreadReleasable":0,"Busy":0,"Reserved":0,"InTree":0,"LockState":0,"SessionState":8,"SessionId":8,"SessionPad":12}},{"from":"10.0.26100.863","sizeof":8,"fields":{"CrossThreadReleasable":0,"Busy":0,"Reserved":0,"InTree":0,"LockState":0}}]}

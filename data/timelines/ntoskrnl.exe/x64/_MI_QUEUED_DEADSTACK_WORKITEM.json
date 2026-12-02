@@ -1,0 +1,1 @@
+{"type":"_MI_QUEUED_DEADSTACK_WORKITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"WorkItem":0,"Active":32},"types":{"WorkItem":"_WORK_QUEUE_ITEM"}}]}

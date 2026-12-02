@@ -1,0 +1,1 @@
+{"type":"_SEGMENT_OBJECT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":64,"fields":{"BaseAddress":0,"TotalNumberOfPtes":8,"SizeOfSegment":16,"NonExtendedPtes":24,"ImageCommitment":28,"ControlArea":32,"Subsection":40,"MmSectionFlags":48,"MmSubSectionFlags":56},"types":{"SizeOfSegment":"_LARGE_INTEGER"}}]}

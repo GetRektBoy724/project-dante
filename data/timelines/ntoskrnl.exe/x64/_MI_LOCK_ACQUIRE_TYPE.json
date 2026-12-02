@@ -1,0 +1,1 @@
+{"type":"_MI_LOCK_ACQUIRE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"MiAcquireExclusive":0,"MiAcquireExclusiveAutoExpand":1,"MiAcquireShared":2,"MiAcquireSharedAutoExpand":3}}]}

@@ -1,0 +1,1 @@
+{"type":"_PROVIDER_BINARY_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"ListEntry":0,"ConsumersNotified":16,"Spare":17,"DebugIdSize":20,"DebugId":24},"types":{"ListEntry":"_LIST_ENTRY","DebugId":"_CVDD"}}]}

@@ -1,0 +1,1 @@
+{"type":"_HVIEW_MAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":1200,"fields":{"MappedLength":0,"Lock":8,"FileObject":16,"Directory":24,"PagesCharged":32,"PinLog":40},"types":{"Lock":"_EX_PUSH_LOCK","PinLog":"_HVIEW_MAP_PIN_LOG"}}]}

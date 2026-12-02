@@ -1,0 +1,1 @@
+{"type":"_OBJECT_HEADER_HANDLE_REVOCATION_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"ListEntry":0,"RevocationBlock":16,"Padding1":24,"Padding2":28},"types":{"ListEntry":"_LIST_ENTRY"}}]}

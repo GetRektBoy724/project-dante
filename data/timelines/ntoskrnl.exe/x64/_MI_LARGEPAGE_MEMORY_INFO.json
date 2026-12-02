@@ -1,0 +1,1 @@
+{"type":"_MI_LARGEPAGE_MEMORY_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"ListHead":0,"ColoredPageInfoBase":16,"PagesNeedZeroing":24,"LargeImageBias":28,"Spare":29,"ActualImageViewSize":32},"types":{"ListHead":"_LIST_ENTRY"}}]}

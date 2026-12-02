@@ -1,0 +1,1 @@
+{"type":"_PROCESSOR_IDLE_PREPARE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":88,"fields":{"Context":0,"Constraints":8,"DependencyCount":56,"DependencyUsed":60,"DependencyArray":64,"PlatformIdleStateIndex":72,"ProcessorIdleStateIndex":76,"IdleSelectFailureMask":80},"types":{"Constraints":"_PROCESSOR_IDLE_CONSTRAINTS"}}]}

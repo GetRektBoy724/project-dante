@@ -1,0 +1,1 @@
+{"type":"_SEP_LOWBOX_HANDLES_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Lock":0,"HashTable":8},"types":{"Lock":"_EX_PUSH_LOCK"}}]}

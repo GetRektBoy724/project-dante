@@ -1,0 +1,1 @@
+{"type":"_MM_POOL_TYPES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"MmNonPagedPool":0,"MmPagedPool":1,"MmSessionPagedPool":2,"MmMaximumPoolType":3}}]}

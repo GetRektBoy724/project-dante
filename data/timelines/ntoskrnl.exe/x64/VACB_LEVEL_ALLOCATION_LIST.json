@@ -1,0 +1,1 @@
+{"type":"VACB_LEVEL_ALLOCATION_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"VacbLevelList":0,"VacbLevelWithBcbListHeads":16,"VacbLevelsAllocated":24},"types":{"VacbLevelList":"_LIST_ENTRY"}}]}

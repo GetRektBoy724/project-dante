@@ -1,1 +1,1 @@
-{"type":"_IOP_FILE_OBJECT_EXTENSION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{}}]}
+{"type":"_IOP_FILE_OBJECT_EXTENSION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":72,"fields":{"FoExtFlags":0,"FoExtPerTypeExtension":8,"FoIoPriorityHint":64},"types":{"FoIoPriorityHint":"_IOP_PRIORITY_HINT"}},{"from":"10.0.26100.863","sizeof":0,"fields":{}}]}

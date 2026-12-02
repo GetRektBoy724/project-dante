@@ -1,0 +1,1 @@
+{"type":"_CC_EXTERNAL_CACHE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"Callback":0,"DirtyPageStatistics":8,"Links":32},"types":{"DirtyPageStatistics":"_DIRTY_PAGE_STATISTICS","Links":"_LIST_ENTRY"}}]}

@@ -1,0 +1,1 @@
+{"type":"_MM_PREEMPTIVE_TRIMS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"MmPreemptForNonPaged":0,"MmPreemptForPaged":1,"MmPreemptForNonPagedPriority":2,"MmPreemptForPagedPriority":3,"MmMaximumPreempt":4}}]}

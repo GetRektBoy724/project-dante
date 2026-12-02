@@ -1,0 +1,1 @@
+{"type":"_POOL_BLOCK_HEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Header":0,"List":16},"types":{"Header":"_POOL_HEADER","List":"_LIST_ENTRY"}}]}

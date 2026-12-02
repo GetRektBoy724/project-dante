@@ -1,0 +1,1 @@
+{"type":"_MI_FILE_EXTENTS_WAIT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Next":0,"Gate":8},"types":{"Gate":"_KGATE"}}]}

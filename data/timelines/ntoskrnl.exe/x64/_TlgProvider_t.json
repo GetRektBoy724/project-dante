@@ -1,0 +1,1 @@
+{"type":"_TlgProvider_t","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":64,"fields":{"LevelPlus1":0,"ProviderMetadataPtr":8,"KeywordAny":16,"KeywordAll":24,"RegHandle":32,"EnableCallback":40,"CallbackContext":48,"AnnotationFunc":56}}]}

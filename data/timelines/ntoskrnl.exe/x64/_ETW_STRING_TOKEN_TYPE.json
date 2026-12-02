@@ -1,0 +1,1 @@
+{"type":"_ETW_STRING_TOKEN_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"ETW_STRING_TOKEN_EXE":0,"ETW_STRING_TOKEN_PACKAGE_ID":1,"ETW_STRING_TOKEN_PKG_APP_ID":2,"ETW_STRING_TOKEN_MAX_COUNT":3}}]}

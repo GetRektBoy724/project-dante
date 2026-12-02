@@ -1,0 +1,1 @@
+{"type":"_MI_PTE_CHAIN_HEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Flink":0,"Blink":8,"PteBase":16},"types":{"Flink":"_MMPTE","Blink":"_MMPTE"}}]}

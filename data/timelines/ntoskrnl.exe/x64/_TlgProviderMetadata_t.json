@@ -1,0 +1,1 @@
+{"type":"_TlgProviderMetadata_t","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":19,"fields":{"Type":0,"ProviderId":1,"RemainingSize":17},"types":{"ProviderId":"_GUID"}}]}

@@ -1,0 +1,1 @@
+{"type":"_MI_VERIFIER_POOL_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"VerifierPoolEntry":0}}]}

@@ -1,0 +1,1 @@
+{"type":"_KUMS_CONTEXT_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":112,"fields":{"P1Home":0,"P2Home":8,"P3Home":16,"P4Home":24,"StackTop":32,"StackSize":40,"RspOffset":48,"Rip":56,"FltSave":64,"Volatile":72,"Reserved":72,"Flags":72,"TrapFrame":80,"ExceptionFrame":88,"SourceThread":96,"Return":104}}]}

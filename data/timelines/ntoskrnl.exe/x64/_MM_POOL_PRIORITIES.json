@@ -1,0 +1,1 @@
+{"type":"_MM_POOL_PRIORITIES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"MmHighPriority":0,"MmNormalPriority":1,"MmLowPriority":2,"MmMaximumPoolPriority":3}}]}

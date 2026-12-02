@@ -1,0 +1,1 @@
+{"type":"_MMWSLENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Valid":0,"Spare":0,"Hashed":0,"Direct":0,"Protection":0,"Age":0,"VirtualPageNumber":0,"HighActiveFlink":0,"HighActiveBlink":0,"Unused":0}}]}
