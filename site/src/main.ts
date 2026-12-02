@@ -15,6 +15,7 @@ import {
 } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
 import { renderMarkdown } from "./markdown.js";
+import { renderList, parseListState, serializeListState, type Column, type ListState } from "./listview.js";
 import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
 
 const app = document.getElementById("app")!;
@@ -67,9 +68,9 @@ async function render(): Promise<void> {
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
   try {
     if (route.view === "builds") await viewBuilds();
-    else if (route.view === "build") await viewBuild(route.version);
+    else if (route.view === "build") await viewBuild(route.version, route.query);
     else if (route.view === "type") await viewType(route.name, route.version);
-    else if (route.view === "symbols") await viewSymbols(route.version, route.query.get("q") ?? "");
+    else if (route.view === "symbols") await viewSymbols(route.version, route.query);
     else if (route.view === "docs") await viewDocs(route.query.get("to"));
     else if (route.view === "diff") await viewDiff(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
@@ -93,39 +94,57 @@ async function viewBuilds(): Promise<void> {
     <table><tr><th>build</th><th>binary</th><th>arch</th><th>release</th><th>hash</th></tr>${rows}</table>`;
 }
 
-async function viewBuild(version: string): Promise<void> {
+async function viewBuild(version: string, params: URLSearchParams): Promise<void> {
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
   const doc = await loadBuild(version);
   app.innerHTML = `<p class="loading">indexing…</p>`;
 
-  let query = "";
-  const all: DumpType[] = doc.types;
+  let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
+  const list = document.createElement("div");
+
+  app.innerHTML = `
+    <h2>${version} <span class="muted">· ${doc.types.length} types</span></h2>
+    <p class="muted">click a column header to sort</p>`;
+  app.appendChild(list);
+
+  const columns: Column<DumpType>[] = [
+    {
+      key: "name",
+      label: "name",
+      sortValue: (t) => t.name,
+      render: (t) => `<a href="#/type/${encodeURIComponent(t.name)}/${version}">${escapeHtml(t.name)}</a>`,
+    },
+    {
+      key: "kind",
+      label: "kind",
+      sortValue: (t) => t.kind,
+      render: (t) => `<span class="kind kind-${t.kind}">${t.kind}</span>`,
+    },
+    {
+      key: "sizeof",
+      label: "sizeof",
+      numeric: true,
+      sortValue: (t) => t.sizeof,
+      render: (t) => `0x${t.sizeof.toString(16)}`,
+    },
+  ];
 
   const draw = (): void => {
-    const q = query.toLowerCase();
-    const rows: string = all
-      .filter((t) => !q || t.name.toLowerCase().includes(q))
-      .slice(0, 400)
-      .map((t: DumpType) => `<tr>
-        <td class="n"><a href="#/type/${t.name}/${version}">${t.name}</a></td>
-        <td><span class="kind kind-${t.kind}">${t.kind}</span></td>
-        <td>0x${t.sizeof.toString(16)}</td></tr>`)
-      .join("");
-    app.innerHTML = `
-      <h2>${version} <span class="muted">· ${all.length} types · ${doc.symbols.length} symbols</span></h2>
-      <div class="controls">
-        <input id="q" type="search" placeholder="filter types…" value="${query.replace(/"/g, "&quot;")}">
-        <span class="muted">${q ? `showing ${Math.min(400, all.filter((t) => t.name.toLowerCase().includes(q)).length)} of ${all.length}` : `showing first 400 of ${all.length}`}</span>
-      </div>
-      <table><tr><th>name</th><th>kind</th><th>sizeof</th></tr>${rows}</table>`;
-    const input = document.getElementById("q") as HTMLInputElement;
-    input.addEventListener("input", () => {
-      query = input.value;
-      const pos = input.selectionStart;
-      draw();
-      const fresh = document.getElementById("q") as HTMLInputElement;
-      fresh.focus();
-      fresh.setSelectionRange(pos, pos);
+    renderList({
+      container: list,
+      columns,
+      rows: doc.types,
+      matches: (t, q) => t.name.toLowerCase().includes(q),
+      state,
+      onStateChange: (next) => {
+        state = next;
+        history.replaceState(
+          null, "",
+          `#/build/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
+        );
+      },
+      placeholder: "filter types…",
+      emptyHtml: `<span class="muted">no types match “${escapeHtml(state.q)}”</span>`,
     });
   };
   draw();
@@ -183,46 +202,57 @@ async function viewType(name: string, version: string): Promise<void> {
   });
 }
 
-async function viewSymbols(version: string, initialQuery: string): Promise<void> {
+async function viewSymbols(version: string, params: URLSearchParams): Promise<void> {
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
   const doc = await loadBuild(version);
-  const all = doc.symbols;
 
-  let query = initialQuery;
+  let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
+  const list = document.createElement("div");
 
-  const draw = (): void => {
-    const q = query.toLowerCase();
-    const hits = q ? all.filter((s) => s.name.toLowerCase().includes(q)) : all;
-    const shown = hits.slice(0, 500);
-    const rows = shown
-      .map(
-        (s) => `<tr>
-          <td class="n">${escapeHtml(s.name)}</td>
-          <td>0x${Number(s.rva).toString(16)}</td>
-          <td>${escapeHtml(String(s.section))}</td>
-          <td>${s.isFunction ? "fn" : ""}</td>
-        </tr>`,
-      )
-      .join("");
-    app.innerHTML = `
-      <h2>${version} <span class="muted">· ${all.length} symbols</span></h2>
-      <div class="controls">
-        <input id="sq" type="search" placeholder="filter symbols…" value="${escapeHtml(query)}">
-        <span class="muted">${q ? `showing ${shown.length} of ${hits.length}` : `showing first ${shown.length} of ${all.length}`}</span>
-      </div>
-      <table><tr><th>name</th><th>rva</th><th>section</th><th></th></tr>${rows}</table>`;
-    const input = document.getElementById("sq") as HTMLInputElement;
-    input.addEventListener("input", () => {
-      query = input.value;
-      const pos = input.selectionStart;
-      history.replaceState(null, "", `#/symbols/${encodeURIComponent(version)}?q=${encodeURIComponent(query)}`);
-      draw();
-      const fresh = document.getElementById("sq") as HTMLInputElement;
-      fresh.focus();
-      fresh.setSelectionRange(pos, pos);
-    });
-  };
-  draw();
+  app.innerHTML = `
+    <h2>${version} <span class="muted">· ${doc.symbols.length} symbols</span></h2>
+    <p class="muted">click a column header to sort</p>`;
+  app.appendChild(list);
+
+  const columns: Column<(typeof doc.symbols)[number]>[] = [
+    { key: "name", label: "name", sortValue: (x) => x.name, render: (x) => escapeHtml(x.name) },
+    {
+      key: "rva",
+      label: "rva",
+      numeric: true,
+      sortValue: (x) => Number(x.rva),
+      render: (x) => `0x${Number(x.rva).toString(16)}`,
+    },
+    {
+      key: "section",
+      label: "section",
+      sortValue: (x) => String(x.section),
+      render: (x) => escapeHtml(String(x.section)),
+    },
+    {
+      key: "kind",
+      label: "kind",
+      sortValue: (x) => (x.isFunction ? "function" : "data"),
+      render: (x) => (x.isFunction ? "fn" : "data"),
+    },
+  ];
+
+  renderList({
+    container: list,
+    columns,
+    rows: doc.symbols,
+    matches: (x, q) => x.name.toLowerCase().includes(q),
+    state,
+    onStateChange: (next) => {
+      state = next;
+      history.replaceState(
+        null, "",
+        `#/symbols/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
+      );
+    },
+    placeholder: "filter symbols…",
+    emptyHtml: `<span class="muted">no symbols match “${escapeHtml(state.q)}”</span>`,
+  });
 }
 
 let DOCS_CACHE: Promise<string> | null = null;
@@ -460,8 +490,10 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       <h3>${escapeHtml(tl.type)} <span class="muted">· ${tl.builds.length} builds · ${tl.fieldHistories.length} tracked fields</span></h3>
       ${missing.length > 0 ? `<p class="muted">absent in: ${missing.map(escapeHtml).join(", ")}</p>` : ""}
       ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
-      <h3>pseudocode</h3>
-      <pre>${escapeHtml(tl.pseudocode)}</pre>
+      <details open>
+        <summary>generated pseudocode</summary>
+        <pre>${escapeHtml(tl.pseudocode)}</pre>
+      </details>
       <h3>changes (${transitionList.length})</h3>
       ${transitions || `<p class="muted">no field changes across this range</p>`}
       ${histories ? `<h3>moving fields</h3>

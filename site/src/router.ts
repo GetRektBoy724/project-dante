@@ -9,7 +9,7 @@
 
 export type Route =
   | { view: "builds" }
-  | { view: "build"; version: string }
+  | { view: "build"; version: string; query: URLSearchParams }
   | { view: "type"; name: string; version: string }
   | { view: "diff"; query: URLSearchParams }
   | { view: "symbols"; version: string; query: URLSearchParams }
@@ -38,7 +38,7 @@ export function parseRoute(hash: string, newest: string): Route {
     };
   }
   if (parts[0] === "build" && parts[1]) {
-    return { view: "build", version: decodeURIComponent(parts[1]) };
+    return { view: "build", version: decodeURIComponent(parts[1]), query };
   }
   if (parts[0] === "type" && parts[1]) {
     return {

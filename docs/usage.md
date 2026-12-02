@@ -45,8 +45,17 @@ name, and content hash. Pick one to browse its types.
 ### Types
 
 `#/build/<version>` lists that build's types — a few thousand rows of name,
-kind and size. Type into the filter box to narrow the list; the filter is a
-substring match on the type name.
+kind and size.
+
+- **Filter** is a substring match on the type name.
+- **Sort** by clicking a column header (`name`, `kind`, `sizeof`); clicking the
+  active column flips the direction.
+- **Paginate** with the pager: first / previous / next / last, or type a page
+  number. **per page** offers 100, 250, 500, 1000 or *all* (the default is 100).
+
+The whole list state — filter, sort, page, page size — lives in the URL, so
+`#/build/<version>?sort=sizeof&dir=desc&page=4&size=250` is a link you can
+share and it reopens exactly there.
 
 ### Type detail
 
@@ -60,9 +69,13 @@ Type names inside the C are links — click `struct _KPROCESS` and you land on
 
 ### Symbols
 
-`#/symbols/<version>` lists the build's public symbols (name, RVA, section).
-The filter box narrows the list. A symbol marked `fn` is a function; unmarked
-symbols are data.
+`#/symbols/<version>` lists the build's public symbols, with the same
+filter / sort / pagination as the type list: sort by `name`, `rva`, `section`
+or `kind`, and page through the ~52,000 symbols with the same per-page control.
+A symbol marked `fn` is a function; `data` symbols are globals.
+
+The start RVA of a symbol depends on its position within the section, so sorting
+by RVA answers "what sits near the front of the image" rather than "what changed".
 
 ### Diff
 
@@ -110,8 +123,10 @@ fields  [ leave empty for every field — e.g. VadRoot, ActiveProcessLinks ]
   offset delta and the offsets on either side. The index stores member offsets
   but not member types, so `TYPE_CHANGED` appears in `/diff` (which loads full
   builds) and not here.
-- **pseudocode** is generated for the requested fields: a branch per layout
-  state, or a single `#define` when the offset never moved.
+- **pseudocode** is generated for the requested fields — a branch per layout
+  state, or a single `#define` when the offset never moved. It is a collapsible
+  block like the one in the diff view, so a long history does not push the
+  change table off the screen.
 
 You can also reach it from any type page — the **timeline** button next to
 *diff against* opens that type's history across the whole published range.

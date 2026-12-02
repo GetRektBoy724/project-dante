@@ -52,3 +52,13 @@ details summary:hover { color: #c9d4ff; }
 details[open] summary { border-bottom: 1px solid #262633; }
 details pre { margin: 0; border: 0; border-radius: 0 0 6px 6px; }
 .docs details { background: #101019; }
+
+/* paginated, sortable lists */
+th.sorted { color: #c9d4ff; }
+th[data-sort]:hover { background: #232338; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pager { display: inline-flex; gap: 4px; align-items: center; }
+.pager button { background: #1c1c2c; color: #9db8ff; border: 1px solid #2e2e44; border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
+.pager button:hover:not(:disabled) { background: #262640; }
+.pager button:disabled { color: #444458; cursor: default; }
+.pager input { min-width: 0; }

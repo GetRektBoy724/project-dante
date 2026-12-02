@@ -239,6 +239,11 @@ types_folder = {
                     "pm.expect(bad, 'anonymous types must not be published').to.be.empty;",
                 ),
                 custom(
+                    "the list is large enough to need paging",
+                    "// the site pages client-side; the endpoint returns everything\n"
+                    "pm.expect(pm.response.json().length).to.be.above(1000);",
+                ),
+                custom(
                     "type lists are immutable-cached",
                     "pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
                 ),
