@@ -8,7 +8,7 @@
  *   GET /builds                                the index (KV, edge-cached)
  *   GET /builds/:version/types                 type list (summary rows)
  *   GET /builds/:version/types/:name           one type: cSource + rows + fields
- *   GET /types/:name/builds                    reverse-index lookup (KV)
+ *   GET /types/:name/builds                    reverse-index lookup (R2 shard)
  *   GET /symbols?q=                            symbol search within a build (?build=)
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds
  *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
@@ -29,7 +29,7 @@ import {
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
   generateTimelinePseudocode, timeline as buildTimeline,
   statesInRange, selectFields, generateIndexPseudocode, compareVersions, transitionsFromStates,
-  resolveNestedPath,
+  resolveNestedPath, shardOf,
   type TimelineIndex, type TimelineState,
 } from "@dante/shared";
 
@@ -162,7 +162,7 @@ interface StoreIndex {
     timestamp: number;
     file: string;
   }>;
-  types: Record<string, Record<string, string[]>>;
+  types?: Record<string, Record<string, string[]>>;
 }
 
 interface DumpDocument {
@@ -188,14 +188,7 @@ interface DumpDocument {
  * Timelines are mirrored as shards (hash(type) % 16) so one read serves one
  * type without decoding any build. Cached per isolate.
  */
-const TIMELINE_SHARDS = 16;
 const timelineCache = new Map<string, Record<string, TimelineIndex> | null>();
-
-function shardOf(name: string): number {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return h % TIMELINE_SHARDS;
-}
 
 /**
  * Loads the indexes a field whitelist needs: the root type, plus any nested
@@ -260,6 +253,27 @@ async function getTimelineIndex(
 async function getIndex(env: Env): Promise<StoreIndex | null> {
   const cached = await env.INDEX.get("index", "json");
   return (cached as StoreIndex | null) ?? null;
+}
+
+const typeShardCache = new Map<string, Record<string, Record<string, string[]>> | null>();
+
+/**
+ * The reverse type index (type -> binary -> builds) is too large for one KV
+ * value (KV caps at 25MiB), so it is mirrored to R2 as shards. One lookup
+ * decodes one shard.
+ */
+async function getTypeLocations(
+  env: Env,
+  typeName: string,
+): Promise<Record<string, string[]> | null> {
+  const key = `index/types/${shardOf(typeName)}.json`;
+  let shard = typeShardCache.get(key);
+  if (shard === undefined) {
+    const obj = await env.DUMPS.get(key);
+    shard = obj ? ((await obj.json()) as Record<string, Record<string, string[]>>) : null;
+    typeShardCache.set(key, shard);
+  }
+  return shard?.[typeName] ?? null;
 }
 
 const dumpCache = new Map<string, DumpDocument>();
@@ -493,15 +507,6 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       if (path === "/builds") {
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
-        // The inverted type index (type -> binary -> builds) is the bulk of
-        // this payload — ~25MB at full corpus, growing with every build.
-        // Clients that only need the build list opt out of it.
-        if (url.searchParams.get("types") === "0") {
-          return json(
-            { format: idx.format, updated: idx.updated, builds: idx.builds },
-            200, origin, VOLATILE_CACHE,
-          );
-        }
         return json(idx, 200, origin, VOLATILE_CACHE);
       }
 
@@ -557,7 +562,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       if (m) {
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
-        const locations = idx.types[decodeURIComponent(m[1]!)];
+        const locations = await getTypeLocations(env, decodeURIComponent(m[1]!));
         if (!locations) return problem(404, "Not found", `type ${m[1]} unknown`, origin);
         return json({ name: m[1], locations }, 200, origin, VOLATILE_CACHE);
       }

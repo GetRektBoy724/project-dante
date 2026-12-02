@@ -32,8 +32,7 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 export async function loadIndex(): Promise<StoreIndex> {
-  // types=0: the inverted type index is ~25MB and the site does not use it
-  return getJson<StoreIndex>("/builds?types=0");
+  return getJson<StoreIndex>("/builds");
 }
 
 export async function loadBuild(version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument> {

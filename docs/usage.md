@@ -181,9 +181,11 @@ Errors look like:
 
 ### GET /builds
 
-The corpus index. Also contains the reverse type index
-(`type → binary → builds`), which is large — cache the response rather than
-polling it.
+The corpus index: every published build. Sorted newest-first.
+
+The reverse type index (`type → binary → builds`) is **not** included: at the
+full corpus it is over 30 MB, past the 25 MiB a single KV value can hold, so it
+is served per type by [`GET /types/:name/builds`](#get-typesnamebuilds).
 
 ```bash
 curl https://project-dante-api.dante-worker.workers.dev/builds
@@ -207,23 +209,11 @@ curl https://project-dante-api.dante-worker.workers.dev/builds
       "file": "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
       "rv": 2
     }
-  ],
-  "types": { "_LIST_ENTRY": { "ntoskrnl.exe": ["10.0.28000.3614"] } }
+  ]
 }
 ```
 
 `builds` is sorted newest-first. `Cache-Control: public, max-age=300`.
-
-Add `?types=0` to omit the reverse type index — it is the bulk of the payload
-(~25 MB at full corpus) and most clients only need the build list:
-
-```bash
-curl "https://project-dante-api.dante-worker.workers.dev/builds?types=0"
-```
-
-```json
-{ "format": 1, "updated": "2026-12-02T00:12:11.000Z", "builds": [ … ] }
-```
 
 ---
 

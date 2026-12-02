@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { brotliDecompressSync } from "node:zlib";
 import { createHash } from "node:crypto";
+import { shardOf } from "@dante/shared";
 
 /**
  * Pushes the corpus to the Worker's backing stores — DELTA-ONLY:
@@ -70,13 +71,45 @@ function main(): void {
     ? JSON.parse(readFileSync(MANIFEST, "utf-8"))
     : { pushed: {} };
 
-  // 1. KV: the index (single write; content changes on any new build)
-  const indexJson = readFileSync(join(STORE, "index.json"), "utf-8");
+  // 1. KV: the build index only. KV caps a value at 25MiB, and the reverse
+  //    type index alone passes 30MB at the full corpus, so that map lives in
+  //    R2 shards (below) and this value stays a few hundred KB.
+  const store = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
+    format: number;
+    updated: string;
+    builds: unknown[];
+    types: Record<string, Record<string, string[]>>;
+  };
+  const lean = { format: store.format, updated: store.updated, builds: store.builds };
   const tmpIndex = "/tmp/dante-index.json";
-  writeFileSync(tmpIndex, indexJson);
+  writeFileSync(tmpIndex, JSON.stringify(lean));
   sh(`npx wrangler kv key put index --binding INDEX --path ${tmpIndex} --remote`);
   rmSync(tmpIndex);
-  console.log("push: KV INDEX <- store index (1 write)");
+  console.log(`push: KV INDEX <- ${store.builds.length} builds (1 write)`);
+
+  // 1b. R2: the reverse type index, sharded like the timelines so a lookup
+  //     decodes one shard instead of the whole map
+  {
+    const shards: Record<number, Record<string, Record<string, string[]>>> = {};
+    for (const [name, locations] of Object.entries(store.types)) {
+      const n = shardOf(name);
+      (shards[n] ??= {})[name] = locations;
+    }
+    let pushedTypeShards = 0;
+    for (const [n, body] of Object.entries(shards)) {
+      const key = `index/types/${n}.json`;
+      const json = JSON.stringify(body);
+      const hash = createHash("sha256").update(json).digest("hex");
+      if (manifest.pushed[key] === hash) continue;
+      const tmp = `/tmp/dante-types-${n}.json`;
+      writeFileSync(tmp, json);
+      sh(`npx wrangler r2 object put project-dante-dumps/${key} --file ${tmp} --content-type application/json --remote`);
+      rmSync(tmp);
+      manifest.pushed[key] = hash;
+      pushedTypeShards++;
+    }
+    console.log(`push: R2 TYPE INDEX <- ${pushedTypeShards} shard(s) of ${Object.keys(shards).length}`);
+  }
 
   // 2. R2: delta-only — bundles not yet in the manifest (by buildHash)
   const files: { key: string; path: string; hash: string }[] = [];
@@ -94,7 +127,7 @@ function main(): void {
   walk(join(STORE, "dumps"), "dumps/");
 
   // resolve buildHashes from the index
-  const index = JSON.parse(indexJson) as {
+  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
     builds: Array<{ buildnumber: string; arch: string; binary: string; buildHash: string; file: string }>;
   };
   for (const f of files) {
@@ -134,12 +167,6 @@ function main(): void {
   //    in git for visibility; these shards are what the worker reads)
   const TL = join(WORKER, "..", "data", "timelines");
   if (existsSync(TL)) {
-    const SHARDS = 16;
-    const shardOf = (name: string): number => {
-      let h = 0;
-      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-      return h % SHARDS;
-    };
     const shards: Record<number, Record<string, unknown>> = {};
     const walkTypes = (dir: string, binary: string, arch: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {

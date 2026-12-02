@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { shardOf } from "@dante/shared";
 import worker, { type Env } from "../src/worker.js";
 
 /**
@@ -26,7 +27,6 @@ function fakeEnv(): FakeEnv {
         family: "Windows 11", osname: "26H2", buildHash: "a".repeat(64),
         timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br" },
     ],
-    types: { _LIST_ENTRY: { "ntoskrnl.exe": ["10.0.28000.3614"] } },
   };
   kvStore.set("index", JSON.stringify(index));
 
@@ -52,6 +52,13 @@ function fakeEnv(): FakeEnv {
   r2Store.set(
     "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json",
     new TextEncoder().encode(JSON.stringify(dump)),
+  );
+
+  // reverse type index, sharded like the pusher writes it
+  const typeShard = { _LIST_ENTRY: { "ntoskrnl.exe": ["10.0.28000.3614"] } };
+  r2Store.set(
+    `index/types/${shardOf("_LIST_ENTRY")}.json`,
+    new TextEncoder().encode(JSON.stringify(typeShard)),
   );
 
   // timeline shard for the fake binary: change points only
@@ -194,12 +201,13 @@ describe("worker: routing + contract", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("https://getrektboy724.github.io");
   });
 
-  it("GET /builds?types=0 omits the inverted type index", async () => {
+  it("GET /builds serves the build index without the reverse type index", async () => {
     const res = await worker.fetch(
-      new Request("https://api.example.com/builds?types=0"), env);
+      new Request("https://api.example.com/builds"), env);
     expect(res.status).toBe(200);
     const body = await res.json<Record<string, unknown>>();
     expect(body.builds).toHaveLength(1);
+    // KV caps a value at 25MiB; the reverse index lives in R2 shards
     expect(body).not.toHaveProperty("types");
     expect(body.format).toBe(1);
   });

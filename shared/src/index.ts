@@ -13,3 +13,4 @@ export * from "./diff/TimelinePseudocode.js";
 export * from "./diff/ConstantPseudocode.js";
 export * from "./version.js";
 export * from "./timeline-index.js";
+export * from "./shard.js";

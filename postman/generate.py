@@ -164,27 +164,13 @@ index_folder = {
                     "pm.expect(v).to.eql(sorted);",
                 ),
                 custom(
+                    "the reverse type index is not inlined",
+                    "// it exceeds a KV value at full corpus and is served per type\n"
+                    "pm.expect(pm.response.json()).to.not.have.property('types');",
+                ),
+                custom(
                     "index is edge-cacheable",
                     "pm.expect(pm.response.headers.get('cache-control')).to.include('max-age');",
-                ),
-            ],
-        ),
-        req(
-            "01b. List builds without the type index",
-            "GET",
-            "/builds?types=0",
-            "GET /builds?types=0\n"
-            "The build list alone. The reverse type index is ~25MB at full "
-            "corpus, so clients that do not need it opt out.\n"
-            "Expected: 200 with the same builds, and no types key.",
-            [
-                status(200),
-                json_field("body.format", 1),
-                custom(
-                    "the types map is omitted",
-                    "const body = pm.response.json();\n"
-                    "pm.expect(body).to.not.have.property('types');\n"
-                    "pm.expect(body.builds.length).to.be.above(0);",
                 ),
             ],
         ),
