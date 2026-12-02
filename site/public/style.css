@@ -9,6 +9,13 @@ nav a { color: #9db8ff; text-decoration: none; margin-right: 14px; font-size: .9
 nav a.active { color: #fff; text-decoration: underline; }
 main { padding: 18px 24px 48px; max-width: 110ch; }
 footer { padding: 12px 24px 24px; border-top: 1px solid #262633; color: #7c7c99; font-size: .8rem; }
+footer p { margin: 4px 0; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+footer .links .sep { color: #3d3d52; }
+footer .links a { color: #9db8ff; text-decoration: none; }
+footer .links a:hover { text-decoration: underline; }
+nav a[data-external] { color: #7c8fb8; }
+nav a[data-external]:hover { color: #9db8ff; }
 a { color: #9db8ff; }
 .loading, .muted { color: #7c7c99; }
 table { border-collapse: collapse; margin: 10px 0; }
@@ -23,3 +30,17 @@ input:focus { outline: 1px solid #9db8ff; }
 .kind-struct { background: #1d3a5f; } .kind-union { background: #5f3a1d; } .kind-enum { background: #3a5f2a; }
 .chg-ADDED { color: #7ee787; } .chg-REMOVED { color: #ff7b72; }
 .chg-MOVED { color: #79c0ff; } .chg-TYPE_CHANGED, .chg-BITFIELD_CHANGED, .chg-VALUE_CHANGED { color: #d2a8ff; }
+
+/* docs */
+.docs h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 1px solid #262633; font-size: 1.15rem; }
+.docs h3 { margin-top: 1.8em; font-size: 1rem; color: #c9d4ff; }
+.docs h4 { margin-top: 1.4em; font-size: .95rem; }
+.docs p, .docs li { max-width: 92ch; }
+.docs code { background: #1c1c2c; border: 1px solid #2e2e44; border-radius: 3px; padding: 0 4px; font-size: .86em; }
+.docs pre code { background: none; border: 0; padding: 0; }
+.docs ul { padding-left: 1.4em; }
+.docs li { margin: .2em 0; }
+.docs hr { border: 0; border-top: 1px solid #262633; margin: 2em 0; }
+.docs table { display: block; overflow-x: auto; max-width: 100%; }
+.docs a { text-decoration: none; border-bottom: 1px dotted #4a5a8a; }
+.docs a:hover { border-bottom-color: #9db8ff; }

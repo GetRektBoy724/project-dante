@@ -9,37 +9,26 @@
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
 import { DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName, type ChangeKind } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
+import { renderMarkdown } from "./markdown.js";
+import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
 
 const app = document.getElementById("app")!;
 const nav = document.getElementById("nav")!;
 
 let INDEX: StoreIndex | null = null;
 
+// Repo link for the header nav (the footer's links are static HTML).
+const REPO_URL = "https://github.com/GetRektBoy724/project-dante";
+
 // ---------- routing ----------
 
-type Route = { view: "builds" } | { view: "build"; version: string }
-  | { view: "type"; name: string; version: string } | { view: "diff" }
-  | { view: "symbols"; version: string; query: string };
-
 function parseHash(): Route {
-  const h = location.hash.replace(/^#\/?/, "");
-  const parts = h.split("/").filter(Boolean);
-  if (parts[0] === "diff") return { view: "diff" };
-  if (parts[0] === "symbols") {
-    const version = parts[1] ? decodeURIComponent(parts[1]) : INDEX?.builds[0]?.buildnumber ?? "";
-    const q = new URLSearchParams(location.hash.split("?")[1] ?? "").get("q") ?? "";
-    return { view: "symbols", version, query: q };
-  }
-  if (parts[0] === "build" && parts[1]) return { view: "build", version: decodeURIComponent(parts[1]) };
-  if (parts[0] === "type" && parts[1]) {
-    const version = parts[2] ? decodeURIComponent(parts[2]) : INDEX?.builds[0]?.buildnumber ?? "";
-    return { view: "type", name: decodeURIComponent(parts[1]), version };
-  }
-  return { view: "builds" };
+  return parseRoute(location.hash, INDEX?.builds[0]?.buildnumber ?? "");
 }
 
 function setActiveNav(view: string): void {
   for (const a of nav.querySelectorAll("a")) {
+    if (a.hasAttribute("data-external")) continue;
     const target = a.getAttribute("href")!.replace(/^#\/?/, "").split("/")[0] || "builds";
     a.classList.toggle("active", target === view);
   }
@@ -48,21 +37,32 @@ function setActiveNav(view: string): void {
 async function render(): Promise<void> {
   const route = parseHash();
   if (!INDEX) {
-    INDEX = await loadIndex();
-    const newest = INDEX.builds[0]?.buildnumber ?? "";
+    // the guide is static: it must stay reachable even if the corpus index
+    // cannot be fetched, so a failed load degrades the nav instead of
+    // blocking the page
+    try {
+      INDEX = await loadIndex();
+    } catch {
+      INDEX = null;
+    }
+    const newest = INDEX?.builds[0]?.buildnumber;
     nav.innerHTML = `
       <a href="#/">builds</a>
-      <a href="#/build/${newest}">types</a>
-      <a href="#/symbols/${newest}">symbols</a>
-      <a href="#/diff">diff</a>`;
+      ${newest ? `<a href="#/build/${newest}">types</a>
+      <a href="#/symbols/${newest}">symbols</a>` : ""}
+      <a href="#/diff">diff</a>
+      <a href="#/docs">docs</a>
+      <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>
+      <a href="#/docs?to=api">api docs</a>`;
   }
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
   try {
     if (route.view === "builds") await viewBuilds();
     else if (route.view === "build") await viewBuild(route.version);
     else if (route.view === "type") await viewType(route.name, route.version);
-    else if (route.view === "symbols") await viewSymbols(route.version, route.query);
-    else await viewDiff();
+    else if (route.view === "symbols") await viewSymbols(route.version, route.query.get("q") ?? "");
+    else if (route.view === "docs") await viewDocs(route.query.get("to"));
+    else if (route.view === "diff") await viewDiff(route.query);
   } catch (e) {
     app.innerHTML = `<p class="muted">error: ${(e as Error).message}</p>`;
   }
@@ -157,7 +157,10 @@ async function viewType(name: string, version: string): Promise<void> {
     <table><tr><th>name</th><th>offset</th><th>bits</th><th>type</th></tr>${fields}</table>`;
   document.getElementById("go")!.addEventListener("click", () => {
     const other = (document.getElementById("other") as HTMLSelectElement).value;
-    location.hash = `#/diff?from=${version}&to=${other}&type=${name}`;
+    // canonical diff link: types mode, this type pre-filled. orderPair keeps
+    // the pair oldest -> newest so deltas do not come out sign-flipped.
+    const [a, b] = orderPair(version, other, INDEX!.builds.map((x) => x.buildnumber));
+    location.hash = diffHash({ from: a, to: b, mode: "types", specs: name, rva: false });
   });
 }
 
@@ -203,15 +206,52 @@ async function viewSymbols(version: string, initialQuery: string): Promise<void>
   draw();
 }
 
-async function viewDiff(): Promise<void> {
-  const params = new URLSearchParams(location.hash.split("?")[1] ?? "");
+let DOCS_CACHE: Promise<string> | null = null;
+
+async function viewDocs(to: string | null): Promise<void> {
+  app.innerHTML = `<p class="loading">loading docs…</p>`;
+  if (!DOCS_CACHE) {
+    DOCS_CACHE = fetch("docs/usage.md").then((r) => {
+      if (!r.ok) throw new Error(`docs fetch failed: ${r.status}`);
+      return r.text();
+    });
+    // a failed fetch must not poison the cache for the rest of the session
+    DOCS_CACHE.catch(() => { DOCS_CACHE = null; });
+  }
+  const md = await DOCS_CACHE;
+  app.innerHTML = `<div class="docs">${renderMarkdown(md)}</div>`;
+
+  // "?to=api" (the header/footer links) jumps to a section by a short key:
+  // the heading text is numbered ("3. Using the API"), so match on content
+  if (to) {
+    const wanted: Record<string, string> = {
+      api: "Using the API",
+      site: "Using the website",
+      fields: "Field paths",
+      recipes: "Recipes",
+      limits: "Limits and etiquette",
+    };
+    const needle = wanted[to] ?? to;
+    const heading = Array.from(app.querySelectorAll("h2")).find((h) =>
+      (h.textContent ?? "").includes(needle),
+    );
+    heading?.scrollIntoView({ block: "start" });
+  }
+}
+
+async function viewDiff(params: URLSearchParams): Promise<void> {
   const builds = INDEX!.builds.map((b) => b.buildnumber);
-  const from = params.get("from") ?? builds[1] ?? builds[0]!;
-  const to = params.get("to") ?? builds[0] ?? builds[1]!;
+  const [from, to] = params.has("from") || params.has("to")
+    ? orderPair(params.get("from") ?? builds[1]!, params.get("to") ?? builds[0]!, builds)
+    : [builds[1] ?? builds[0]!, builds[0] ?? builds[1]!];
 
   type Mode = "types" | "symbols" | "fields";
   const MODES: Mode[] = ["types", "symbols", "fields"];
-  const mode: Mode = MODES.includes(params.get("mode") as Mode) ? (params.get("mode") as Mode) : "types";
+  // the type page used to link with ?type=NAME (pre-mode URLs): those land in
+  // types mode with that type pre-filled
+  const legacyType = params.get("type");
+  const requested = params.get("mode") as Mode | null;
+  const mode: Mode = requested && MODES.includes(requested) ? requested : "types";
 
   const DEFAULTS: Record<Mode, string> = {
     types: "_KPRCB",
@@ -224,7 +264,7 @@ async function viewDiff(): Promise<void> {
     fields: "Type.Field or Type.Field.SubField — offsets are absolute from the root type",
   };
 
-  let specs = params.get("specs") ?? DEFAULTS[mode];
+  let specs = params.get("specs") ?? legacyType ?? DEFAULTS[mode];
   let rva = params.get("rva") === "1";
 
   const sel = (id: string, value: string, list: string[]): string =>
@@ -314,11 +354,7 @@ async function viewDiff(): Promise<void> {
       out.innerHTML = `<p class="muted">enter at least one name</p>`;
       return;
     }
-    history.replaceState(
-      null, "",
-      `#/diff?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t2)}&mode=${which}` +
-        `&specs=${encodeURIComponent(specs)}${rva ? "&rva=1" : ""}`,
-    );
+    history.replaceState(null, "", diffHash({ from: f, to: t2, mode: which, specs, rva }));
 
     const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
 
