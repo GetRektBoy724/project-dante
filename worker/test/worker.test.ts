@@ -481,6 +481,20 @@ describe("worker: routing + contract", () => {
     expect(body.pseudocode).toContain("Inner.Value");
   });
 
+  it("a nested-only whitelist does not fall back to every field", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY&fields=Inner.Value" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    const body = await res.json<{ fieldHistories: Array<{ path: string }>; states: Array<{ fields: Record<string, number> }> }>();
+    // exactly the requested spec — not the type's own members as well
+    expect(body.fieldHistories.map((h) => h.path)).toEqual(["Inner.Value"]);
+    expect(Object.keys(body.states[0]!.fields)).toEqual(["Inner.Value"]);
+  });
+
   it("GET /timeline accepts a spec that names its own root", async () => {
     const res = await worker.fetch(
       new Request(

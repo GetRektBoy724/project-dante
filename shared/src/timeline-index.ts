@@ -101,7 +101,10 @@ export function selectFields(
   states: TimelineState[],
   fields: string[] | null,
 ): string[] {
-  if (fields && fields.length > 0) return [...new Set(fields)];
+  // null means "no whitelist given" (every field); an empty array means the
+  // caller whitelisted only nested paths, so the type's own members are NOT
+  // wanted
+  if (fields != null) return [...new Set(fields)];
   const all = new Set<string>();
   for (const s of states) for (const n of Object.keys(s.fields)) all.add(n);
   return [...all].sort();

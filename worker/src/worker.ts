@@ -523,7 +523,11 @@ export default {
         // this type's own members
         const nestedSpecs = (requestedFields ?? []).filter((f) => f.includes("."));
         const plainSpecs = (requestedFields ?? []).filter((f) => !f.includes("."));
-        const fields = selectFields(states, plainSpecs.length > 0 ? plainSpecs : null);
+        // A whitelist that names ONLY nested paths still means "these fields
+        // only" — passing null here would fall back to every member, which is
+        // how a single nested spec returned 268 fields.
+        const hasWhitelist = (requestedFields ?? []).length > 0;
+        const fields = selectFields(states, hasWhitelist ? plainSpecs : null);
 
         // resolve nested paths through their own type indexes
         const nestedHistories: Array<{ path: string; points: Array<{ build: string; offset: number | null }> }> = [];
@@ -550,11 +554,20 @@ export default {
             builds: published.filter(
               (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
             ),
-            states: states.map((st) => ({
+            states: states.map((st, i) => ({
               from: st.from,
               sizeof: st.sizeof,
+              // the whitelist applies to the state view too: nested values are
+              // folded in, and nothing outside the whitelist leaks out
               fields: Object.fromEntries(
-                fields.filter((f) => st.fields[f] != null).map((f) => [f, st.fields[f]]),
+                [
+                  ...fields
+                    .filter((f) => st.fields[f] != null)
+                    .map((f) => [f, st.fields[f]] as const),
+                  ...nestedHistories
+                    .filter((h) => h.points[i]?.offset != null)
+                    .map((h) => [h.path, h.points[i]!.offset as number] as const),
+                ],
               ),
             })),
             fieldHistories: [
