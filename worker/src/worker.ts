@@ -32,6 +32,10 @@ export interface Env {
 
 const CORS_ALLOW = new Set([
   "https://getrektboy724.github.io",
+  // the deployed Pages project is "project-dante-site"; the bare
+  // "project-dante.pages.dev" entry was stale and never matched, so the real
+  // site origin got no grant (caught by the Postman contract run)
+  "https://project-dante-site.pages.dev",
   "https://project-dante.pages.dev",
   "http://localhost:5173",
   "http://localhost:4173",

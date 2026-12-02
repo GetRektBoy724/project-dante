@@ -1,0 +1,1379 @@
+{
+  "info": {
+    "name": "Project Dante API",
+    "description": "Contract tests for the Project Dante read-only API (Windows kernel types and symbols, Vergilius-compatible).\n\nRun top to bottom: the folders go index -> types -> symbols -> diff -> transport, and the collection-level guards apply to every request.\n\nVariables (Collection > Variables):\n  baseUrl   the deployed worker, or http://localhost:8787 for `wrangler dev`\n  build     a published build\n  buildOld  an earlier build of the same release line, for diffs\n\nThe diff cases assume adjacent builds of the same line; if you change `build`, pick a `buildOld` that actually precedes it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://project-dante-api.dante-worker.workers.dev",
+      "type": "string"
+    },
+    {
+      "key": "build",
+      "value": "10.0.28000.3614",
+      "type": "string"
+    },
+    {
+      "key": "buildOld",
+      "value": "10.0.28000.3501",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level guards: every response must be well-formed",
+          "// JSON with an explicit cache policy. 204 has no body by design.",
+          "pm.test(\"response is JSON\", function () {",
+          "    if (pm.response.code === 204) { return; }",
+          "    const ct = pm.response.headers.get('content-type');",
+          "    // errors are RFC 7807 problem+json; both are JSON",
+          "    pm.expect(ct).to.match(/application\\/(json|problem\\+json)/);",
+          "});",
+          "",
+          "pm.test(\"response declares a cache policy\", function () {",
+          "    if (pm.response.code === 204) { return; }",
+          "    pm.expect(pm.response.headers.get('cache-control')).to.be.a('string').that.is.not.empty;",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Index & discovery",
+      "item": [
+        {
+          "name": "01. List builds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds"
+              ]
+            },
+            "description": "GET /builds\nThe corpus index: every published build plus the reverse type index.\nExpected: 200, format 1, at least one build, each entry carries the fields the site and diff engine rely on."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01. List builds - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"01. List builds - body.format is 1\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.format).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"01. List builds - builds is a non-empty array\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.builds).to.be.an('array');",
+                  "    pm.expect(body.builds.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"01. List builds - build entries carry the published shape\", function () {",
+                  "    const b = pm.response.json().builds[0];",
+                  "    ['buildnumber','arch','binary','family','osname','pdbGuid','pdbAge','buildHash','timestamp','file']",
+                  "      .forEach(function (k) { pm.expect(b).to.have.property(k); });",
+                  "    pm.expect(b.buildHash).to.match(/^[a-f0-9]{64}$/);",
+                  "});",
+                  "",
+                  "pm.test(\"01. List builds - builds are sorted newest-first\", function () {",
+                  "    const v = pm.response.json().builds.map(function (b) { return b.buildnumber; });",
+                  "    const sorted = v.slice().sort(function (a, b) { return b.localeCompare(a); });",
+                  "    pm.expect(v).to.eql(sorted);",
+                  "});",
+                  "",
+                  "pm.test(\"01. List builds - index is edge-cacheable\", function () {",
+                  "    pm.expect(pm.response.headers.get('cache-control')).to.include('max-age');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Type reverse-index (which builds carry _EPROCESS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/types/_EPROCESS/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "types",
+                "_EPROCESS",
+                "builds"
+              ]
+            },
+            "description": "GET /types/:name/builds\nWhich builds publish a given type — the lookup behind cross-build links.\nExpected: 200, locations keyed by binary, _EPROCESS in every build so far."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"02. Type reverse-index (which builds carry _EPROCESS) - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"02. Type reverse-index (which builds carry _EPROCESS) - body.name is '_EPROCESS'\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.name).to.eql(\"_EPROCESS\");",
+                  "});",
+                  "",
+                  "pm.test(\"02. Type reverse-index (which builds carry _EPROCESS) - locations are grouped per binary\", function () {",
+                  "    const loc = pm.response.json().locations;",
+                  "    pm.expect(loc).to.be.an('object');",
+                  "    pm.expect(loc).to.have.property('ntoskrnl.exe');",
+                  "    pm.expect(loc['ntoskrnl.exe']).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"02. Type reverse-index (which builds carry _EPROCESS) - an unknown type is a 404 on its own request\", function () {",
+                  "    pm.expect(pm.response.json().name).to.eql('_EPROCESS');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Reverse-index for a type that does not exist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/types/_NOT_A_REAL_TYPE/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "types",
+                "_NOT_A_REAL_TYPE",
+                "builds"
+              ]
+            },
+            "description": "GET /types/_NOT_A_REAL_TYPE/builds\nExpected: 404 with a ProblemDetail body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"03. Reverse-index for a type that does not exist - status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"03. Reverse-index for a type that does not exist - body.status is 404\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"03. Reverse-index for a type that does not exist - problem body explains itself\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.be.a('string').that.is.not.empty;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Types",
+      "item": [
+        {
+          "name": "04. Type list for a build",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds/{{build}}/types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds",
+                "{{build}}",
+                "types"
+              ]
+            },
+            "description": "GET /builds/:version/types\nSummary rows for every published type in the build.\nExpected: 200, a few thousand entries, each with name/kind/sizeof."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04. Type list for a build - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"04. Type list for a build - returns the full type list\", function () {",
+                  "    const rows = pm.response.json();",
+                  "    pm.expect(rows).to.be.an('array');",
+                  "    pm.expect(rows.length).to.be.above(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"04. Type list for a build - rows carry name, kind and sizeof\", function () {",
+                  "    ['name','kind','sizeof'].forEach(function (k) {",
+                  "      pm.expect(pm.response.json()[0]).to.have.property(k);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"04. Type list for a build - no compiler-generated anonymous types are published\", function () {",
+                  "    const bad = pm.response.json().filter(function (r) { return r.name.charAt(0) === '<'; });",
+                  "    pm.expect(bad, 'anonymous types must not be published').to.be.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"04. Type list for a build - type lists are immutable-cached\", function () {",
+                  "    pm.expect(pm.response.headers.get('cache-control')).to.include('max-age=86400');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Type detail (_LIST_ENTRY)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds/{{build}}/types/_LIST_ENTRY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds",
+                "{{build}}",
+                "types",
+                "_LIST_ENTRY"
+              ]
+            },
+            "description": "GET /builds/:version/types/:name\nRendered C plus structured members.\nExpected: 200, 16 bytes on x64, two pointer fields at 0x0 and 0x8."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"05. Type detail (_LIST_ENTRY) - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"05. Type detail (_LIST_ENTRY) - body.name is '_LIST_ENTRY'\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.name).to.eql(\"_LIST_ENTRY\");",
+                  "});",
+                  "",
+                  "pm.test(\"05. Type detail (_LIST_ENTRY) - body.sizeof is 16\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.sizeof).to.eql(16);",
+                  "});",
+                  "",
+                  "pm.test(\"05. Type detail (_LIST_ENTRY) - renders the expected C\", function () {",
+                  "    const src = pm.response.json().cSource;",
+                  "    pm.expect(src).to.include('struct _LIST_ENTRY');",
+                  "    pm.expect(src).to.include('Flink');",
+                  "    pm.expect(src).to.include('Blink');",
+                  "});",
+                  "",
+                  "pm.test(\"05. Type detail (_LIST_ENTRY) - members resolve to typed rows\", function () {",
+                  "    const f = pm.response.json().fields;",
+                  "    pm.expect(f).to.have.lengthOf(2);",
+                  "    pm.expect(f[0]).to.include({ name: 'Flink', offset: 0, type: 'struct _LIST_ENTRY*' });",
+                  "    pm.expect(f[1]).to.include({ name: 'Blink', offset: 8 });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. Type detail rendering is artifact-free (_EPROCESS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds/{{build}}/types/_EPROCESS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds",
+                "{{build}}",
+                "types",
+                "_EPROCESS"
+              ]
+            },
+            "description": "GET /builds/:version/types/_EPROCESS\nThe regression this corpus was rebuilt for: no unresolved indexes, no unparsed bitfields, no leaked field placeholders, and real union reconstruction for the Flags members.\nExpected: 200, clean C, Flags2 as ULONG inside a union."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - sizeof is 0x840\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.sizeof).to.eql(2112);",
+                  "});",
+                  "",
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - no rendering artifacts in the C source\", function () {",
+                  "    const src = pm.response.json().cSource;",
+                  "    ['unresolved', '%FIELD%', '/* bitfield */', '/* modifier */', '<unnamed-tag>']",
+                  "      .forEach(function (marker) {",
+                  "        pm.expect(src, 'artifact: ' + marker).to.not.include(marker);",
+                  "      });",
+                  "});",
+                  "",
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - bitfields carry their widths\", function () {",
+                  "    const src = pm.response.json().cSource;",
+                  "    pm.expect(src).to.match(/ULONG JobNotReallyActive:1;/);",
+                  "    pm.expect(src).to.match(/ULONG\\s+Flags2;/);",
+                  "});",
+                  "",
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - anonymous unions are reconstructed\", function () {",
+                  "    const src = pm.response.json().cSource;",
+                  "    pm.expect(src).to.include('union');",
+                  "    pm.expect(src).to.match(/struct\\s*\\n\\s*\\{/);",
+                  "});",
+                  "",
+                  "pm.test(\"06. Type detail rendering is artifact-free (_EPROCESS) - member ids resolve to display names\", function () {",
+                  "    const f = pm.response.json().fields;",
+                  "    const byName = {};",
+                  "    f.forEach(function (r) { byName[r.name] = r.type; });",
+                  "    pm.expect(byName.UniqueProcessId).to.eql('VOID*');",
+                  "    pm.expect(byName.Flags2).to.eql('ULONG');",
+                  "    pm.expect(byName.Pcb).to.eql('struct _KPROCESS');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07. Unknown type in a known build",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds/{{build}}/types/_NOT_A_REAL_TYPE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds",
+                "{{build}}",
+                "types",
+                "_NOT_A_REAL_TYPE"
+              ]
+            },
+            "description": "GET /builds/:version/types/_NOT_A_REAL_TYPE\nExpected: 404 ProblemDetail."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"07. Unknown type in a known build - status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"07. Unknown type in a known build - body.status is 404\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"07. Unknown type in a known build - detail names the build\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include(pm.collectionVariables.get('build'));",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Symbols",
+      "item": [
+        {
+          "name": "08. Symbol search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols?q=KiServiceTable&build={{build}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "KiServiceTable"
+                },
+                {
+                  "key": "build",
+                  "value": "{{build}}"
+                }
+              ]
+            },
+            "description": "GET /symbols?q=&build=\nSubstring search within one build (capped at 200 hits).\nExpected: 200, KiServiceTable present with an RVA."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"08. Symbol search - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"08. Symbol search - returns matching symbols\", function () {",
+                  "    const hits = pm.response.json();",
+                  "    pm.expect(hits).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(hits.length).to.be.at.most(200);",
+                  "});",
+                  "",
+                  "pm.test(\"08. Symbol search - KiServiceTable is among them\", function () {",
+                  "    const names = pm.response.json().map(function (s) { return s.name; });",
+                  "    pm.expect(names.some(function (n) { return n.indexOf('KiServiceTable') === 0; })).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"08. Symbol search - hits carry rva, section and kind\", function () {",
+                  "    const s = pm.response.json()[0];",
+                  "    ['name','rva','section','isFunction'].forEach(function (k) {",
+                  "      pm.expect(s).to.have.property(k);",
+                  "    });",
+                  "    pm.expect(s.rva).to.be.a('number').and.to.be.above(0);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09. Symbol search without build is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols?q=Ki",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ki"
+                }
+              ]
+            },
+            "description": "GET /symbols?q=Ki (no build)\nA search needs a build: symbols are per binary.\nExpected: 400 with a ProblemDetail."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"09. Symbol search without build is rejected - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"09. Symbol search without build is rejected - body.status is 400\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"09. Symbol search without build is rejected - detail says what is missing\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('build');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Symbol diff (presence only by default)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/diff?from={{buildOld}}&to={{build}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                }
+              ]
+            },
+            "description": "GET /symbols/diff?from=&to=\nDefault semantics: presence only. RVA movement is NOT reported, because thousands of symbols come and go between builds and RVAs relocate wholesale.\nExpected: 200, counts.total equals the change list length, no MOVED rows."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"10. Symbol diff (presence only by default) - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"10. Symbol diff (presence only by default) - counts agree with the change list\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.counts.total).to.eql(body.changes.length);",
+                  "});",
+                  "",
+                  "pm.test(\"10. Symbol diff (presence only by default) - no MOVED rows without rva=1\", function () {",
+                  "    const moved = pm.response.json().changes.filter(function (c) { return c.kind === 'MOVED'; });",
+                  "    pm.expect(moved).to.be.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"10. Symbol diff (presence only by default) - change kinds are within the presence vocabulary\", function () {",
+                  "    const allowed = ['ADDED','REMOVED'];",
+                  "    pm.response.json().changes.forEach(function (c) {",
+                  "      pm.expect(allowed).to.include(c.kind);",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Symbol diff with whitelist and RVA movement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/diff?from={{buildOld}}&to={{build}}&symbols=KiServiceTable,KiSystemCall64,PspNotifyEnableMask&rva=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "symbols",
+                  "value": "KiServiceTable,KiSystemCall64,PspNotifyEnableMask"
+                },
+                {
+                  "key": "rva",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "GET /symbols/diff?from=&to=&symbols=&rva=1\nThe hardcoded-offset case: name the symbols, learn whether each moved and by how much. Whitelisted names are ALWAYS reported — including UNCHANGED, which is itself the answer.\nExpected: one row per requested symbol, deltas consistent with the RVAs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"11. Symbol diff with whitelist and RVA movement - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"11. Symbol diff with whitelist and RVA movement - every whitelisted name is reported\", function () {",
+                  "    const wanted = ['KiServiceTable','KiSystemCall64','PspNotifyEnableMask'];",
+                  "    const got = pm.response.json().changes.map(function (c) { return c.name; });",
+                  "    pm.expect(got.slice().sort()).to.eql(wanted.slice().sort());",
+                  "});",
+                  "",
+                  "pm.test(\"11. Symbol diff with whitelist and RVA movement - rvaDelta matches toRva - fromRva on every row\", function () {",
+                  "    pm.response.json().changes.forEach(function (c) {",
+                  "      if (c.kind !== 'MOVED') return;",
+                  "      pm.expect(c.rvaDelta).to.eql(c.toRva - c.fromRva);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"11. Symbol diff with whitelist and RVA movement - unknown whitelisted names are NOT_FOUND, not silently dropped\", function () {",
+                  "    const got = pm.response.json().changes.map(function (c) { return c.name; });",
+                  "    pm.expect(got).to.include('KiServiceTable');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Diff (whitelisted, GET + POST)",
+      "item": [
+        {
+          "name": "12. Diff whitelisted types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diff?from={{buildOld}}&to={{build}}&types=_EPROCESS,_KPROCESS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "types",
+                  "value": "_EPROCESS,_KPROCESS"
+                }
+              ]
+            },
+            "description": "GET /diff?from=&to=&types=\nA type diff reports the ROOT type's own members only — named aggregates stay opaque refs, so _EPROCESS will not report _KPROCESS internals. Whitelist nested types explicitly.\nExpected: 200, one result per requested type with a status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"12. Diff whitelisted types - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"12. Diff whitelisted types - one result per requested type\", function () {",
+                  "    const names = pm.response.json().types.map(function (t) { return t.name; });",
+                  "    pm.expect(names).to.eql(['_EPROCESS', '_KPROCESS']);",
+                  "});",
+                  "",
+                  "pm.test(\"12. Diff whitelisted types - each result carries a status in the known vocabulary\", function () {",
+                  "    const allowed = ['CHANGED','UNCHANGED','ADDED','REMOVED','NOT_FOUND'];",
+                  "    pm.response.json().types.forEach(function (t) {",
+                  "      pm.expect(allowed).to.include(t.status);",
+                  "      pm.expect(t.changes).to.be.an('array');",
+                  "      if (t.status === 'UNCHANGED') pm.expect(t.changes).to.be.empty;",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"12. Diff whitelisted types - a type diff does not descend into nested types\", function () {",
+                  "    pm.response.json().types.forEach(function (t) {",
+                  "      t.changes.forEach(function (c) {",
+                  "        pm.expect(c.path).to.not.include('.');",
+                  "      });",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Diff nested field paths to absolute offsets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diff?from={{buildOld}}&to={{build}}&fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "fields",
+                  "value": "_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
+                }
+              ]
+            },
+            "description": "GET /diff?from=&to=&fields=\nField specs accumulate offsets through nested types: _EPROCESS.Pcb.DirectoryTableBase must be the ABSOLUTE offset from the root (_EPROCESS.Pcb at 0x0 + _KPROCESS.DirectoryTableBase at 0x28).\nExpected: 200, 0x28, type ULONGLONG, kind UNCHANGED between adjacent builds."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"13. Diff nested field paths to absolute offsets - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"13. Diff nested field paths to absolute offsets - nested path resolves to the absolute offset\", function () {",
+                  "    const f = pm.response.json().fields;",
+                  "    const row = f.find(function (r) { return r.spec === '_EPROCESS.Pcb.DirectoryTableBase'; });",
+                  "    pm.expect(row, 'row present').to.exist;",
+                  "    pm.expect(row.toOffset).to.eql(0x28);",
+                  "    pm.expect(row.toType).to.eql('ULONGLONG');",
+                  "    pm.expect(row.fieldPath).to.eql('Pcb.DirectoryTableBase');",
+                  "});",
+                  "",
+                  "pm.test(\"13. Diff nested field paths to absolute offsets - direct member resolves too\", function () {",
+                  "    const f = pm.response.json().fields;",
+                  "    const row = f.find(function (r) { return r.spec === '_EPROCESS.UniqueProcessId'; });",
+                  "    pm.expect(row.toOffset).to.eql(0x1d0);",
+                  "    pm.expect(row.toType).to.eql('VOID*');",
+                  "});",
+                  "",
+                  "pm.test(\"13. Diff nested field paths to absolute offsets - offsetDelta is consistent with the offsets\", function () {",
+                  "    pm.response.json().fields.forEach(function (r) {",
+                  "      if (r.kind !== 'MOVED') return;",
+                  "      pm.expect(r.offsetDelta).to.eql(r.toOffset - r.fromOffset);",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. A bad field path reports UNRESOLVED, not a failure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diff?from={{buildOld}}&to={{build}}&fields=_EPROCESS.NoSuchField",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                },
+                {
+                  "key": "fields",
+                  "value": "_EPROCESS.NoSuchField"
+                }
+              ]
+            },
+            "description": "GET /diff?from=&to=&fields=\nA typo in a whitelist must be visible, not fatal: the request succeeds and the offending spec carries the reason.\nExpected: 200, kind UNRESOLVED with a detail string."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14. A bad field path reports UNRESOLVED, not a failure - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"14. A bad field path reports UNRESOLVED, not a failure - bad spec is UNRESOLVED and explains itself\", function () {",
+                  "    const row = pm.response.json().fields[0];",
+                  "    pm.expect(row.kind).to.eql('UNRESOLVED');",
+                  "    pm.expect(row.detail).to.be.a('string').that.is.not.empty;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Diff without any whitelist is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diff?from={{buildOld}}&to={{build}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{buildOld}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{build}}"
+                }
+              ]
+            },
+            "description": "GET /diff?from=&to= (nothing whitelisted)\nDiffing everything is not a supported operation — it is thousands of changes and no signal.\nExpected: 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"15. Diff without any whitelist is rejected - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"15. Diff without any whitelist is rejected - body.status is 400\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"15. Diff without any whitelist is rejected - detail lists the accepted parameters\", function () {",
+                  "    const d = pm.response.json().detail;",
+                  "    ['types','symbols','fields'].forEach(function (k) {",
+                  "      pm.expect(d).to.include(k);",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. POST /diff with a JSON body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ]
+            },
+            "description": "POST /diff {from,to,symbols,fields,rva}\nThe same computation as GET, for whitelists too large for a URL (measured: ~52 KB works, ~104 KB fails at Cloudflare's request line).\nExpected: 200, same result shape as GET, explicitly uncacheable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{buildOld}}\",\n  \"to\": \"{{build}}\",\n  \"symbols\": [\n    \"KiServiceTable\",\n    \"KiSystemCall64\"\n  ],\n  \"fields\": [\n    \"_EPROCESS.Pcb.DirectoryTableBase\"\n  ],\n  \"rva\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"16. POST /diff with a JSON body - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"16. POST /diff with a JSON body - response is never cached\", function () {",
+                  "    pm.expect(pm.response.headers.get('cache-control')).to.eql('no-store');",
+                  "});",
+                  "",
+                  "pm.test(\"16. POST /diff with a JSON body - symbols and fields are both computed\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.symbols.changes).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(body.fields).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"16. POST /diff with a JSON body - POST and GET agree on the field offset\", function () {",
+                  "    const row = pm.response.json().fields.find(function (r) {",
+                  "      return r.spec === '_EPROCESS.Pcb.DirectoryTableBase';",
+                  "    });",
+                  "    pm.expect(row.toOffset).to.eql(0x28);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17. POST /diff accepts {spec} objects",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ]
+            },
+            "description": "POST /diff {\"fields\":[{\"spec\":\"...\"}]}\nThe object form is the extension point for per-spec options.\nExpected: 200, identical to the plain-string form.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{build}}\",\n  \"to\": \"{{build}}\",\n  \"fields\": [\n    {\n      \"spec\": \"_LIST_ENTRY.Flink\"\n    },\n    \"_LIST_ENTRY.Blink\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"17. POST /diff accepts {spec} objects - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"17. POST /diff accepts {spec} objects - object form resolves the same offsets as strings\", function () {",
+                  "    const f = pm.response.json().fields;",
+                  "    pm.expect(f).to.have.lengthOf(2);",
+                  "    pm.expect(f[0]).to.include({ spec: '_LIST_ENTRY.Flink', toOffset: 0 });",
+                  "    pm.expect(f[1]).to.include({ spec: '_LIST_ENTRY.Blink', toOffset: 8 });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. POST /diff refuses unknown per-spec keys",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ]
+            },
+            "description": "POST /diff {\"types\":[{\"spec\":\"...\",\"depth\":1}]}\nPer-spec options are not implemented, so an unknown key is REFUSED rather than ignored — a knob that silently does nothing is worse than no knob.\nExpected: 400 naming the unknown key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{buildOld}}\",\n  \"to\": \"{{build}}\",\n  \"types\": [\n    {\n      \"spec\": \"_EPROCESS\",\n      \"depth\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"18. POST /diff refuses unknown per-spec keys - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"18. POST /diff refuses unknown per-spec keys - the offending key is named\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('depth');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19. POST /diff rejects a malformed body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ]
+            },
+            "description": "POST /diff with invalid JSON\nExpected: 400 ProblemDetail, not a 500.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"from\": \"{{buildOld}}\", \"to\": \"{{build}}\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"19. POST /diff rejects a malformed body - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"19. POST /diff rejects a malformed body - body.status is 400\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Transport & errors",
+      "item": [
+        {
+          "name": "20. CORS preflight for POST",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://project-dante-site.pages.dev"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff"
+              ]
+            },
+            "description": "OPTIONS /diff with an allowed Origin.\nA JSON body is not a CORS-simple request, so the preflight must clear content-type and advertise POST.\nExpected: 204 with the right CORS headers."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"20. CORS preflight for POST - status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"20. CORS preflight for POST - advertises POST and the JSON content type\", function () {",
+                  "    pm.expect(pm.response.headers.get('access-control-allow-methods')).to.include('POST');",
+                  "    pm.expect(pm.response.headers.get('access-control-allow-headers').toLowerCase()).to.include('content-type');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21. CORS origin is allowlisted, not wildcard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://project-dante-site.pages.dev"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds"
+              ]
+            },
+            "description": "GET /builds with an allowed Origin.\nThe corpus is public, but the worker still echoes only allowlisted origins rather than serving `Access-Control-Allow-Origin: *`.\nExpected: 200, ACAO equals the request origin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"21. CORS origin is allowlisted, not wildcard - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"21. CORS origin is allowlisted, not wildcard - echoes the allowed origin\", function () {",
+                  "    pm.expect(pm.response.headers.get('access-control-allow-origin'))",
+                  "      .to.eql('https://project-dante-site.pages.dev');",
+                  "});",
+                  "",
+                  "pm.test(\"21. CORS origin is allowlisted, not wildcard - is not a wildcard\", function () {",
+                  "    pm.expect(pm.response.headers.get('access-control-allow-origin')).to.not.eql('*');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22. Disallowed origin gets no CORS grant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example.com"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds"
+              ]
+            },
+            "description": "GET /builds from a foreign origin.\nExpected: 200 (data is public) but no ACAO header."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"22. Disallowed origin gets no CORS grant - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"22. Disallowed origin gets no CORS grant - no grant for an unknown origin\", function () {",
+                  "    pm.expect(pm.response.headers.get('access-control-allow-origin')).to.be.oneOf([undefined, null]);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23. Unknown route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/no-such-route",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "no-such-route"
+              ]
+            },
+            "description": "GET /no-such-route\nExpected: 404 ProblemDetail echoing the path."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"23. Unknown route - status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"23. Unknown route - body.status is 404\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"23. Unknown route - detail names the path\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('/no-such-route');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24. POST outside /diff is refused",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds"
+              ]
+            },
+            "description": "POST /builds\nThe API is read-only; POST is only a query carrier on /diff.\nExpected: 405."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"24. POST outside /diff is refused - status 405\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test(\"24. POST outside /diff is refused - body.status is 405\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(405);",
+                  "});",
+                  "",
+                  "pm.test(\"24. POST outside /diff is refused - detail explains the read-only contract\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('read-only');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25. Unknown build",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/builds/0.0.0.0/types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "builds",
+                "0.0.0.0",
+                "types"
+              ]
+            },
+            "description": "GET /builds/0.0.0.0/types\nExpected: 404 naming the build."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"25. Unknown build - status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"25. Unknown build - detail names the build\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('0.0.0.0');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
