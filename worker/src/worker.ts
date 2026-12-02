@@ -50,6 +50,11 @@ function corsHeaders(origin: string | null): Record<string, string> {
     // a JSON POST body is not a CORS-simple request, so the preflight must
     // clear the content type
     "Access-Control-Allow-Headers": "content-type",
+    // The allow-origin header depends on the REQUEST's Origin, so responses
+    // are not interchangeable across origins. Without this, an edge-cached
+    // response produced for one origin is served to another and the
+    // legitimate origin silently loses its grant.
+    Vary: "Origin",
   };
   if (origin && CORS_ALLOW.has(origin)) {
     h["Access-Control-Allow-Origin"] = origin;
@@ -307,7 +312,7 @@ export default {
     const path = url.pathname;
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+      return new Response(null, { status: 204, headers: { ...corsHeaders(origin), Vary: "Origin" } });
     }
     if (request.method === "POST" && path === "/diff") {
       return handleDiffPost(request, env, origin);

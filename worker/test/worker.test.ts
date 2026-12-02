@@ -102,6 +102,22 @@ describe("worker: routing + contract", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("https://getrektboy724.github.io");
   });
 
+  it("CORS: responses vary on Origin (edge cache must not cross-serve)", async () => {
+    // the ACAO header depends on the request origin, so a shared cache entry
+    // would hand one origin's grant to another (or drop a legitimate one)
+    const withOrigin = await worker.fetch(
+      new Request("https://api.example.com/builds", {
+        headers: { origin: "https://getrektboy724.github.io" },
+      }),
+      env,
+    );
+    expect(withOrigin.headers.get("vary")?.toLowerCase()).toContain("origin");
+
+    const withoutOrigin = await worker.fetch(
+      new Request("https://api.example.com/builds"), env);
+    expect(withoutOrigin.headers.get("vary")?.toLowerCase()).toContain("origin");
+  });
+
   it("CORS: disallowed origin gets no ACAO header", async () => {
     const res = await worker.fetch(
       new Request("https://api.example.com/builds", {
