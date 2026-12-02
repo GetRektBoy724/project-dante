@@ -601,6 +601,12 @@ diff_folder = {
                     "pseudocode describes the states",
                     "pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                 ),
+                custom(
+                    "no fields= means every field",
+                    "// the site omits fields= for 'all fields'; the response then\n"
+                    "// carries far more than one history\n"
+                    "pm.expect(pm.response.json().fieldHistories.length).to.be.above(1);",
+                ),
             ],
             query=[
                 ("type", "_EPROCESS"),

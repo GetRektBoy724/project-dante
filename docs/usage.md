@@ -87,6 +87,30 @@ Two things worth knowing:
 The whole diff state (builds, mode, whitelist) is in the URL, so a comparison
 is a link you can share or bookmark.
 
+### Timeline
+
+`#/timeline` follows one type across a range of builds and shows how its
+layout evolved.
+
+```
+type    [ _EPROCESS ]
+from    [ 10.0.26100.863 ]     to [ 10.0.28000.3614 ]
+fields  [ leave empty for every field — e.g. VadRoot, ActiveProcessLinks ]
+```
+
+- **fields** narrows the history to the members you care about. Leave it empty
+  for every field. The value lives in the URL, so a filtered history is a
+  shareable link.
+- **The range is not capped.** Builds whose layout did not change are not
+  listed separately — they inherit the previous state. Over the whole corpus,
+  `_EPROCESS` has six distinct layouts across 78 builds, so a "78-build
+  history" is really six rows.
+- **pseudocode** is generated for the requested fields: a branch per layout
+  state, or a single `#define` when the offset never moved.
+
+You can also reach it from any type page — the **timeline** button next to
+*diff against* opens that type's history across the whole published range.
+
 ---
 
 ## 3. Using the API
@@ -490,8 +514,9 @@ cap.
 A `from` before the first change point still resolves: the state in effect at
 the start of the range is included as the first entry.
 
-`fields` narrows the response to the members you care about. Omit it for
-every member (still small — a state is one offset per field).
+`fields` narrows the response to the members you care about — the same
+whitelist the site's timeline input sends. Omit it for every member (still
+small: a state is one offset per field).
 
 Offsets are byte offsets from the start of the type. A field absent from a
 state reports `null` in `fieldHistories`, not `0`.

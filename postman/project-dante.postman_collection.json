@@ -997,6 +997,12 @@
                   "pm.test(\"14b. Timeline: change points across a long range - pseudocode describes the states\", function () {",
                   "    pm.expect(pm.response.json().pseudocode).to.include('layout state');",
                   "});",
+                  "",
+                  "pm.test(\"14b. Timeline: change points across a long range - no fields= means every field\", function () {",
+                  "    // the site omits fields= for 'all fields'; the response then",
+                  "    // carries far more than one history",
+                  "    pm.expect(pm.response.json().fieldHistories.length).to.be.above(1);",
+                  "});",
                   ""
                 ]
               }

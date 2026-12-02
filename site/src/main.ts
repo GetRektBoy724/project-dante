@@ -282,8 +282,13 @@ interface TimelineResult {
  * The local fallback decodes whole builds in the browser (~10 MB each), so it
  * is limited to a few builds and only runs when the API is unreachable.
  */
-async function loadTimeline(typeName: string, range: string[]): Promise<TimelineResult> {
+async function loadTimeline(
+  typeName: string,
+  range: string[],
+  fields: string[] = [],
+): Promise<TimelineResult> {
   const q = new URLSearchParams({ type: typeName, builds: range.join(",") });
+  if (fields.length > 0) q.set("fields", fields.join(","));
   try {
     const res = await fetch(`${API_URL}/timeline?${q.toString()}`);
     if (res.ok) {
@@ -341,6 +346,8 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
   const defaultTo = builds[0]!;
   const from = params.get("from") ?? defaultFrom;
   const to = params.get("to") ?? defaultTo;
+  // comma-separated member names; empty means every field
+  let fieldsSpec = params.get("fields") ?? "";
 
   const rangeOf = (a: string, b: string): string[] => {
     const ia = oldestFirst.indexOf(a);
@@ -359,12 +366,20 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       <label>from ${sel("tfrom", from, oldestFirst)}</label>
       <label>to ${sel("tto", to, oldestFirst)}</label>
     </div>
+    <div class="controls">
+      <label style="flex:1 1 100%">fields
+        <input id="tfields" type="text" style="width:100%" spellcheck="false"
+               placeholder="leave empty for every field — e.g. VadRoot, ActiveProcessLinks"
+               value="${escapeHtml(fieldsSpec)}">
+      </label>
+    </div>
     <p class="muted">per-field offset history across the range, with generated accessor pseudocode</p>
     <div id="tresult"><p class="loading">loading…</p></div>`;
 
   const run = async (): Promise<void> => {
     const out = document.getElementById("tresult")!;
     const wantType = (document.getElementById("ttype") as HTMLInputElement).value.trim();
+    const wanted = fieldsSpec.split(",").map((f) => f.trim()).filter((f) => f.length > 0);
     const a = (document.getElementById("tfrom") as HTMLSelectElement).value;
     const b = (document.getElementById("tto") as HTMLSelectElement).value;
     if (!wantType) {
@@ -376,15 +391,18 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       out.innerHTML = `<p class="muted">pick two published builds</p>`;
       return;
     }
-    history.replaceState(
-      null, "",
-      `#/timeline?type=${encodeURIComponent(wantType)}&from=${encodeURIComponent(a)}&to=${encodeURIComponent(b)}`,
-    );
+    const hash = new URLSearchParams({
+      type: wantType,
+      from: a,
+      to: b,
+    });
+    if (wanted.length > 0) hash.set("fields", wanted.join(","));
+    history.replaceState(null, "", `#/timeline?${hash.toString()}`);
 
     out.innerHTML = `<p class="loading">loading ${range.length} build(s)…</p>`;
     let tl: TimelineResult;
     try {
-      tl = await loadTimeline(wantType, range);
+      tl = await loadTimeline(wantType, range, wanted);
     } catch (e) {
       out.innerHTML = `<p class="muted">${escapeHtml((e as Error).message)}</p>`;
       return;
@@ -448,6 +466,10 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     document.getElementById(id)!.addEventListener("change", () => void run());
   }
   document.getElementById("ttype")!.addEventListener("change", () => void run());
+  document.getElementById("tfields")!.addEventListener("input", () => {
+    fieldsSpec = (document.getElementById("tfields") as HTMLInputElement).value;
+    void run();
+  });
   void run();
 }
 
