@@ -182,8 +182,8 @@ describe("symbol pseudocode", () => {
     expect(out).toContain("// moved ");
     expect(out).toContain("uintptr_t KiServiceTable_rva(uint32_t buildNumber, uint32_t ubr) {");
     // the UBR distinguishes two builds of the same line
-    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) return 0x");
-    expect(out).toContain("if (WINVER_AT_LEAST(26100, 9974)) return 0x");
+    expect(out).toContain("if (WINVER_IS(28000, 3614)) return 0x");
+    expect(out).toContain("if (WINVER_IS(26100, 9974)) return 0x");
     expect(out).toContain("return 0;");
   });
 
@@ -245,8 +245,8 @@ describe("field path pseudocode", () => {
     ];
     const out = generateFieldPathPseudocode(OLD, NEW, changes);
     expect(out).toContain("// moved +8 (0x10 -> 0x18)");
-    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) return 0x18;");
-    expect(out).toContain("if (WINVER_AT_LEAST(26100, 9974)) return 0x10;");
+    expect(out).toContain("if (WINVER_IS(28000, 3614)) return 0x18;");
+    expect(out).toContain("if (WINVER_IS(26100, 9974)) return 0x10;");
   });
 
   it("carries the reason for an unresolved path", () => {
@@ -270,5 +270,44 @@ describe("field path pseudocode", () => {
     // both are stable across this pair, so each collapses to a constant
     expect(out).toContain("#define EPROCESS_UNIQUEPROCESSID_OFFSET 0x1d0");
     expect(out).toContain("#define EPROCESS_PCB_DIRECTORYTABLEBASE_OFFSET 0x28");
+  });
+});
+
+describe("diff pseudocode: one preamble, equality guards", () => {
+  const from = "10.0.28000.3501";
+  const to = "10.0.28000.3614";
+  const syms = [
+    { name: "KiServiceTable", kind: "MOVED", fromRva: 0xc7cb0, toRva: 0xe2640, rvaDelta: 108944 },
+    { name: "KiSystemCall64", kind: "MOVED", fromRva: 0x412400, toRva: 0x7542c0, rvaDelta: 3415744 },
+    { name: "PspNotifyEnableMask", kind: "MOVED", fromRva: 0xd2e6a0, toRva: 0xfd8aa8, rvaDelta: 2794504 },
+  ] as Parameters<typeof generateSymbolPseudocode>[2];
+
+  it("defines the helper once, not once per symbol", () => {
+    const out = generateSymbolPseudocode(from, to, syms);
+    expect(out.match(/#define WINVER_IS/g)).toHaveLength(1);
+    expect(out.match(/WINVER_IS\(28000, 3614\)/g)).toHaveLength(syms.length);
+  });
+
+  it("defines the helper once, not once per field path", () => {
+    const fields = [
+      { spec: "_EPROCESS.UniqueProcessId", kind: "MOVED", fromOffset: 0x2e8, toOffset: 0x1d0, offsetDelta: -280 },
+      { spec: "_EPROCESS.VadRoot", kind: "MOVED", fromOffset: 0x608, toOffset: 0x558, offsetDelta: -176 },
+    ] as Parameters<typeof generateFieldPathPseudocode>[2];
+    const out = generateFieldPathPseudocode(from, to, fields);
+    expect(out.match(/#define WINVER_IS/g)).toHaveLength(1);
+  });
+
+  it("never uses the range guard: a diff knows two builds, not a range", () => {
+    expect(generateSymbolPseudocode(from, to, syms)).not.toContain("WINVER_AT_LEAST");
+  });
+
+  it("omits the helper entirely when every value collapses to a #define", () => {
+    const same = [
+      { name: "A", kind: "UNCHANGED", fromRva: 0x10, toRva: 0x10, rvaDelta: 0 },
+      { name: "B", kind: "UNCHANGED", fromRva: 0x20, toRva: 0x20, rvaDelta: 0 },
+    ] as Parameters<typeof generateSymbolPseudocode>[2];
+    const out = generateSymbolPseudocode(from, to, same);
+    expect(out).not.toContain("#define WINVER_IS");
+    expect(out).toContain("#define A_RVA 0x10");
   });
 });

@@ -1,6 +1,6 @@
 import type { SymbolChange } from "./SymbolDiffer.js";
 import type { FieldPathChange } from "../fieldpaths.js";
-import { parseVersion, winverAtLeast, WINVER_MACRO } from "./TimelinePseudocode.js";
+import { parseVersion, winverIs, winverMacro } from "./TimelinePseudocode.js";
 
 /**
  * Build-aware constant pseudocode for the whitelisted diffs.
@@ -40,6 +40,22 @@ function header(lines: string[], title: string, builds: ConstantBuild[]): void {
   }
 }
 
+/** True when `dispatch` will emit a lookup function rather than a #define. */
+function needsDispatch(builds: ConstantBuild[]): boolean {
+  const known = builds.filter((b) => b.value != null);
+  return known.length > 0 && !known.every((b) => b.value === known[0]!.value);
+}
+
+/**
+ * Builds the value-per-build lookup. The preamble is NOT emitted here: one
+ * document may contain many of these, and repeating the helper before each
+ * one is noise. Callers emit it once with `emitPreamble`.
+ */
+function emitPreamble(lines: string[], any: boolean): void {
+  if (!any) return;
+  lines.push("", winverMacro("is"));
+}
+
 function dispatch(
   lines: string[],
   fnName: string,
@@ -69,15 +85,13 @@ function dispatch(
       a.version.build - b.version.build || a.version.ubr - b.version.ubr,
     );
 
-  lines.push(WINVER_MACRO);
-  lines.push("");
   lines.push(`${returnType} ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
   if (versions.length === 0) {
     lines.push(`    return ${missing};`);
   } else {
     // newest first so the common case leads
     for (const b of [...versions].reverse()) {
-      lines.push(`    if (${winverAtLeast(b.version)}) return 0x${hex(b.value)};`);
+      lines.push(`    if (${winverIs(b.version)}) return 0x${hex(b.value)};`);
     }
     lines.push(`    return ${missing}; // build not in this range`);
   }
@@ -117,6 +131,7 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
     } else if (c.kind === "NOT_FOUND") {
       lines.push("// not found in either build (check the spelling)");
     }
+    emitPreamble(lines, needsDispatch(builds));
     dispatch(lines, fnName, builds, "uintptr_t", "0");
     return lines.join("\n") + "\n";
   }
@@ -131,6 +146,15 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
 
   lines.push("");
   lines.push("// Per-symbol RVAs; each returns 0 when absent.");
+  emitPreamble(
+    lines,
+    changes.some((c) => {
+      const b: ConstantBuild[] = [];
+      if (c.fromRva != null) b.push({ label: from, value: c.fromRva });
+      if (c.toRva != null) b.push({ label: to, value: c.toRva });
+      return needsDispatch(b);
+    }),
+  );
   for (const c of changes) {
     const builds: ConstantBuild[] = [];
     if (c.fromRva != null) builds.push({ label: from, value: c.fromRva });
@@ -188,6 +212,7 @@ export function generateFieldPathPseudocode(
       lines.push(`// ${c.detail ?? "did not resolve in either build"}`);
     }
     if (c.toType != null) lines.push(`// type: ${c.toType}`);
+    emitPreamble(lines, needsDispatch(builds));
     dispatch(lines, `${ident(c.spec)}_offset`, builds, "size_t", "SIZE_MAX");
     return lines.join("\n") + "\n";
   }
@@ -202,6 +227,15 @@ export function generateFieldPathPseudocode(
 
   lines.push("");
   lines.push("// Offsets are absolute from the start of the root type.");
+  emitPreamble(
+    lines,
+    changes.some((c) => {
+      const b: ConstantBuild[] = [];
+      if (c.fromOffset != null) b.push({ label: from, value: c.fromOffset });
+      if (c.toOffset != null) b.push({ label: to, value: c.toOffset });
+      return needsDispatch(b);
+    }),
+  );
   for (const c of changes) {
     const builds: ConstantBuild[] = [];
     if (c.fromOffset != null) builds.push({ label: from, value: c.fromOffset });
