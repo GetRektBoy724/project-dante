@@ -9,7 +9,9 @@
  * developer hardcoding a data-symbol offset (KiServiceTable,
  * PspNotifyEnableMask). With a whitelist (`only`) every requested symbol gets
  * a row — MOVED / UNCHANGED / ADDED / REMOVED / NOT_FOUND — because
- * "unchanged" is itself the answer they need.
+ * "unchanged" is itself the answer they need. Without `includeRva` a symbol
+ * present in both is UNCHANGED and carries no RVA: the whitelist decides what
+ * is reported, the flag decides whether movement is part of it.
  */
 
 export interface SymbolPresence {
@@ -72,14 +74,18 @@ export function diffSymbols(
         out.push({ name, kind: "ADDED", rva: b.rva, toRva: b.rva });
       } else if (a && !b) {
         out.push({ name, kind: "REMOVED", rva: a.rva, fromRva: a.rva });
-      } else if (a!.rva !== b!.rva) {
+      } else if (includeRva && a!.rva !== b!.rva) {
         out.push({
           name, kind: "MOVED",
           rva: b!.rva, fromRva: a!.rva, toRva: b!.rva,
           rvaDelta: b!.rva - a!.rva,
         });
-      } else {
+      } else if (includeRva) {
         out.push({ name, kind: "UNCHANGED", rva: b!.rva, fromRva: a!.rva, toRva: b!.rva, rvaDelta: 0 });
+      } else {
+        // presence-only: the symbol exists in both builds. Reporting an RVA
+        // here is what the flag exists to suppress.
+        out.push({ name, kind: "UNCHANGED", rva: b!.rva });
       }
     }
     return out;

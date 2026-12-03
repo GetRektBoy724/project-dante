@@ -169,3 +169,53 @@ describe("SymbolDiffer (presence semantics only)", () => {
     expect(b.removedIn).toBeNull();
   });
 });
+
+describe("diffSymbols: a whitelist must honour includeRva", () => {
+  const from = [
+    { name: "KiServiceTable", rva: 0x1000, section: ".data" },
+    { name: "PspNotifyEnableMask", rva: 0x2000, section: ".data" },
+    { name: "Gone", rva: 0x3000, section: ".data" },
+  ];
+  const to = [
+    { name: "KiServiceTable", rva: 0x1800, section: ".data" },
+    { name: "PspNotifyEnableMask", rva: 0x2000, section: ".data" },
+    { name: "Fresh", rva: 0x4000, section: ".data" },
+  ];
+  const only = ["KiServiceTable", "PspNotifyEnableMask", "Gone", "Fresh", "Typo"];
+  const kinds = (opts: { includeRva?: boolean }) =>
+    diffSymbols(from, to, { only, ...opts }).map((c) => [c.name, c.kind] as const);
+
+  it("presence only: no MOVED rows, and no RVAs invented for them", () => {
+    const out = diffSymbols(from, to, { only });
+    const moved = out.filter((c) => c.kind === "MOVED");
+    expect(moved).toHaveLength(0);
+    const table = new Map(kinds({}).map(([n, k]) => [n, k]));
+    expect(table.get("KiServiceTable")).toBe("UNCHANGED");
+    expect(table.get("PspNotifyEnableMask")).toBe("UNCHANGED");
+    expect(table.get("Gone")).toBe("REMOVED");
+    expect(table.get("Fresh")).toBe("ADDED");
+    expect(table.get("Typo")).toBe("NOT_FOUND");
+  });
+
+  it("presence only: a symbol present in both carries no before/after offsets", () => {
+    const row = diffSymbols(from, to, { only: ["KiServiceTable"] })[0]!;
+    expect(row.fromRva).toBeUndefined();
+    expect(row.toRva).toBeUndefined();
+    expect(row.rvaDelta).toBeUndefined();
+  });
+
+  it("includeRva: movement is reported with its delta", () => {
+    const table = new Map(kinds({ includeRva: true }).map(([n, k]) => [n, k]));
+    expect(table.get("KiServiceTable")).toBe("MOVED");
+    expect(table.get("PspNotifyEnableMask")).toBe("UNCHANGED");
+    const moved = diffSymbols(from, to, { only: ["KiServiceTable"], includeRva: true })[0]!;
+    expect(moved.fromRva).toBe(0x1000);
+    expect(moved.toRva).toBe(0x1800);
+    expect(moved.rvaDelta).toBe(0x800);
+  });
+
+  it("every whitelisted name still gets a row", () => {
+    expect(diffSymbols(from, to, { only })).toHaveLength(only.length);
+    expect(diffSymbols(from, to, { only, includeRva: true })).toHaveLength(only.length);
+  });
+});

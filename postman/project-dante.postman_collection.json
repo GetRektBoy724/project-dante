@@ -894,6 +894,46 @@
           ]
         },
         {
+          "name": "12b. Diff symbols: presence by default, MOVED only with rva",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diff?from={{buildOld}}&to={{build}}&symbols=KiServiceTable,PspNotifyEnableMask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diff?from={{buildOld}}&to={{build}}&symbols=KiServiceTable,PspNotifyEnableMask"
+              ]
+            },
+            "description": "GET /diff with a symbol whitelist and no rva.\nAcross builds every RVA shifts, so movement is opt-in; without rva\nthe rows answer the other question — did the symbol survive.\nExpected: 200, one row per requested name, and no MOVED rows."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"12b. Diff symbols: presence by default, MOVED only with rva - status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"12b. Diff symbols: presence by default, MOVED only with rva - no MOVED rows without rva\", function () {",
+                  "    const c = pm.response.json().symbols.changes;",
+                  "    pm.expect(c.length).to.be.above(0);",
+                  "    pm.expect(c.filter(function (x) { return x.kind === 'MOVED'; })).to.have.lengthOf(0);",
+                  "    c.forEach(function (x) {",
+                  "      pm.expect(x.fromRva, x.name + ' must not carry a before-offset').to.be.undefined;",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "13. Diff nested field paths to absolute offsets",
           "request": {
             "method": "GET",

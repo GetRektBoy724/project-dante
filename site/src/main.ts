@@ -537,7 +537,8 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
   };
   const HINTS: Record<Mode, string> = {
     types: "type names, comma or newline separated",
-    symbols: "symbol names, comma or newline separated",
+    symbols: "symbol names, comma or newline separated — presence by default; "
+      + "tick include RVA movement to see where each one landed",
     fields: "Type.Field or Type.Field.SubField — offsets are absolute from the root type",
   };
 

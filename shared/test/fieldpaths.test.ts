@@ -50,8 +50,11 @@ describe("SymbolDiffer: RVA movement and whitelists", () => {
   });
 
   it("whitelist reports every requested symbol, including unchanged and absent", () => {
+    // MOVED is opt-in: a whitelist alone reports presence, the flag adds
+    // movement (docs/usage.md, /diff)
     const changes = diffSymbols(from, to, {
       only: ["KiServiceTable", "KiSystemCall64", "PspNotifyEnableMask", "Nope"],
+      includeRva: true,
     });
     expect(changes).toEqual([
       { name: "KiServiceTable", kind: "MOVED", rva: 0x1040, fromRva: 0x1000, toRva: 0x1040, rvaDelta: 0x40 },

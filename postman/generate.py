@@ -550,6 +550,27 @@ diff_folder = {
             query=[("from", "{{buildOld}}"), ("to", "{{build}}"), ("types", "_EPROCESS,_KPROCESS")],
         ),
         req(
+            "12b. Diff symbols: presence by default, MOVED only with rva",
+            "GET",
+            "/diff?from={{buildOld}}&to={{build}}&symbols=KiServiceTable,PspNotifyEnableMask",
+            "GET /diff with a symbol whitelist and no rva.\n"
+            "Across builds every RVA shifts, so movement is opt-in; without rva\n"
+            "the rows answer the other question — did the symbol survive.\n"
+            "Expected: 200, one row per requested name, and no MOVED rows.",
+            [
+                status(200),
+                custom(
+                    "no MOVED rows without rva",
+                    "const c = pm.response.json().symbols.changes;\n"
+                    "pm.expect(c.length).to.be.above(0);\n"
+                    "pm.expect(c.filter(function (x) { return x.kind === 'MOVED'; })).to.have.lengthOf(0);\n"
+                    "c.forEach(function (x) {\n"
+                    "  pm.expect(x.fromRva, x.name + ' must not carry a before-offset').to.be.undefined;\n"
+                    "});",
+                ),
+            ],
+        ),
+        req(
             "13. Diff nested field paths to absolute offsets",
             "GET",
             "/diff",
