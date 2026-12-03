@@ -1,4 +1,5 @@
 import type { FieldRef, TypeNode, VergilizedDb } from "../vergilize/vergilize.js";
+import { resolveType } from "../vergilize/vergilize.js";
 import type { PdbEnvelope } from "@dante/shared";
 
 /**
@@ -18,6 +19,11 @@ export interface FlatField {
   ordinal: number;
   bitfieldWidth?: number;
   storageOffset?: number;
+  nested?: {
+    kind: "struct" | "union";
+    sizeof: number;
+    data: FlatField[];
+  };
 }
 
 export interface FlatType {
@@ -99,7 +105,22 @@ function flattenField(
     out.bitfieldWidth = f.bitfieldWidth;
     out.storageOffset = f.storageOffset ?? f.offset;
   }
+  // An anonymous struct/union declared inline is dropped as a published type
+  // (it has no name), so its members are carried here instead. Without them
+  // a path through the member has nowhere to go.
+  const target = resolveType(db, envelope, f.typeIndex);
+  if (target && (target.kind === "struct" || target.kind === "union") && isAnonymous(target.name)) {
+    out.nested = {
+      kind: target.kind,
+      sizeof: target.sizeof,
+      data: target.fields.map((nf, ni) => flattenField(db, envelope, nf, ni)),
+    };
+  }
   return out;
+}
+
+function isAnonymous(name: string | null): boolean {
+  return name == null || name.startsWith("<");
 }
 
 /**

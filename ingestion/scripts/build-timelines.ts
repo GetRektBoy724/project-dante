@@ -40,7 +40,12 @@ function loadDump(version: string): {
   types: Array<{
     name: string;
     sizeof: number;
-    data: Array<{ name: string; offset: number; id: number }>;
+    data: Array<{
+      name: string;
+      offset: number;
+      id: number;
+      nested?: { kind: string; sizeof: number; data: any[] };
+    }>;
   }>;
   typeTable: Record<string, { k: string; n?: string }>;
 } {
@@ -95,6 +100,46 @@ function main(): void {
   };
 
   const dirty = new Set<string>();
+
+  // An anonymous struct/union has no published type, so it has no index of
+  // its own to walk into. Give each one a synthetic, path-qualified name and
+  // index it like any other type; the parent's `types` map then points at it
+  // and resolveNestedPath descends without knowing it was anonymous.
+  // "__anon__" cannot collide with a real type: identifiers with two leading
+  // underscores are reserved to the implementation.
+  const ANON = "__anon__";
+
+  const indexAnon = (
+    version: string,
+    parentName: string,
+    field: { name: string; nested?: { kind: string; sizeof: number; data: any[] } },
+    dump: ReturnType<typeof loadDump>,
+    typesOut: Record<string, string>,
+  ): void => {
+    if (!field.nested) return;
+    const key = safeName(`${ANON}${parentName}_${field.name}`);
+    if (key === "") return;
+    typesOut[field.name] = key;
+
+    const fields: Record<string, number> = {};
+    const types: Record<string, string> = {};
+    for (const row of field.nested.data) {
+      fields[row.name] = row.offset;
+      const tt = dump.typeTable?.[String(row.id)];
+      if (tt && (tt.k === "struct" || tt.k === "union" || tt.k === "enum") && tt.n) {
+        types[row.name] = tt.n;
+      }
+      indexAnon(version, key, row, dump, types);
+    }
+    const next: Parameters<typeof appendState>[1] = {
+      from: version,
+      sizeof: field.nested.sizeof,
+      fields,
+    };
+    if (Object.keys(types).length > 0) next.types = types;
+    if (appendState(load(key), next)) dirty.add(key);
+  };
+
   for (const version of todo) {
     const dump = loadDump(version);
     for (const t of dump.types) {
@@ -110,6 +155,7 @@ function main(): void {
         if (tt && (tt.k === "struct" || tt.k === "union" || tt.k === "enum") && tt.n) {
           types[row.name] = tt.n;
         }
+        indexAnon(version, name, row, dump, types);
       }
       const next: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
       if (Object.keys(types).length > 0) next.types = types;

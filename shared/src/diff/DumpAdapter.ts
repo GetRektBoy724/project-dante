@@ -12,19 +12,32 @@ import { diff, ChangeKind, type Change, type TypeLike } from "./TypeDiffer.js";
  * semantic change.
  */
 
+export interface DumpMember {
+  name: string;
+  id: number;
+  offset: number;
+  ordinal: number;
+  bitfieldWidth?: number;
+  storageOffset?: number;
+  /**
+   * Members of an anonymous struct/union declared inline at this member.
+   * Compiler-generated anonymous aggregates are not published types, so
+   * without this their members could not be addressed at all
+   * ("_ACCESS_STATE.Privileges.InitialPrivilegeSet" would dead-end).
+   */
+  nested?: {
+    kind: "struct" | "union";
+    sizeof: number;
+    data: DumpMember[];
+  };
+}
+
 export interface DumpType {
   name: string;
   id: number;
   kind: "struct" | "union" | "enum" | "base" | "pointer" | "array";
   sizeof: number;
-  data: Array<{
-    name: string;
-    id: number;
-    offset: number;
-    ordinal: number;
-    bitfieldWidth?: number;
-    storageOffset?: number;
-  }>;
+  data: DumpMember[];
 }
 
 export interface DumpTypeTableRow {

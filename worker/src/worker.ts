@@ -634,9 +634,15 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
             // a spec may name its own root ("_EPROCESS.Pcb.X") or omit it
             const path = rootName === typeName ? segments.slice(1) : segments;
             const totals = resolveNestedPath(indexes, typeName, path);
+            // totals are per ROOT state; `states` is the range-filtered
+            // subset, so pair by build rather than by position
+            const at = new Map(index.states.map((st, i) => [st.from, i]));
             nestedHistories.push({
               path: spec,
-              points: states.map((st, i) => ({ build: st.from, offset: totals?.[i] ?? null })),
+              points: states.map((st) => {
+                const i = at.get(st.from);
+                return { build: st.from, offset: i == null ? null : totals?.[i] ?? null };
+              }),
             });
           }
         }

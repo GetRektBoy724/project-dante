@@ -317,3 +317,50 @@ describe("the real index equals the full-dump walk", () => {
     }
   });
 });
+
+describe("nested paths through anonymous aggregates", () => {
+  // an anonymous union has no published type, so the builder indexes it under
+  // a synthetic path-qualified name and points the parent's types map at it
+  const anon: TimelineIndex = {
+    type: "__anon___ACCESS_STATE_Privileges",
+    binary: "ntoskrnl.exe",
+    arch: "x64",
+    states: [{ from: "10.0.10240.16384", sizeof: 44, fields: { InitialPrivilegeSet: 0, PrivilegeSet: 0 }, types: { InitialPrivilegeSet: "_INITIAL_PRIVILEGE_SET" } }],
+  };
+  const priv: TimelineIndex = {
+    type: "_INITIAL_PRIVILEGE_SET",
+    binary: "ntoskrnl.exe",
+    arch: "x64",
+    states: [{ from: "10.0.10240.16384", sizeof: 12, fields: { PrivilegeCount: 0, Control: 4, Privilege: 8 } }],
+  };
+  const root: TimelineIndex = {
+    type: "_ACCESS_STATE",
+    binary: "ntoskrnl.exe",
+    arch: "x64",
+    states: [
+      { from: "10.0.10240.16384", sizeof: 160, fields: { Privileges: 80 }, types: { Privileges: "__anon___ACCESS_STATE_Privileges" } },
+      { from: "10.0.22000.194", sizeof: 160, fields: { Privileges: 88 }, types: { Privileges: "__anon___ACCESS_STATE_Privileges" } },
+    ],
+  };
+  const indexes = new Map<string, TimelineIndex>([
+    ["_ACCESS_STATE", root],
+    ["__anon___ACCESS_STATE_Privileges", anon],
+    ["_INITIAL_PRIVILEGE_SET", priv],
+  ]);
+
+  it("walks three segments to an absolute offset", () => {
+    expect(resolveNestedPath(indexes, "_ACCESS_STATE", ["Privileges", "InitialPrivilegeSet", "PrivilegeCount"]))
+      .toEqual([80, 88]);
+  });
+
+  it("accumulates the anonymous member's own offset, not just the root's", () => {
+    const moved: TimelineIndex = {
+      ...anon,
+      states: [{ ...anon.states[0]!, fields: { InitialPrivilegeSet: 4, PrivilegeSet: 4 }, types: anon.states[0]!.types }],
+    };
+    const withMoved = new Map(indexes);
+    withMoved.set("__anon___ACCESS_STATE_Privileges", moved);
+    expect(resolveNestedPath(withMoved, "_ACCESS_STATE", ["Privileges", "InitialPrivilegeSet", "PrivilegeCount"]))
+      .toEqual([84, 92]);
+  });
+});

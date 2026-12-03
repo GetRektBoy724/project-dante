@@ -14,8 +14,11 @@ export const FORMAT_VERSION = 1;
  * change would leave stale rendered text published under an unchanged
  * buildHash and the store would skip republishing. Bump on every renderer
  * semantics change (primitives, bitfield grouping, …).
+ *
+ * 3: members of anonymous aggregates are carried as `nested`, so paths
+ *    through them resolve instead of dead-ending.
  */
-export const RENDERER_VERSION = 2;
+export const RENDERER_VERSION = 3;
 
 export const Kind = z.enum([
   "struct",
