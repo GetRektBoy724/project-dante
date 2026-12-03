@@ -9,6 +9,8 @@ import { flattenAll } from "../src/flatten/flatten.js";
  * path like "_ACCESS_STATE.Privileges.InitialPrivilegeSet" dead-ends with no
  * way to tell "absent" from "unreachable".
  */
+let ANON_TAG = "<unnamed-tag>";
+
 function envelope(): PdbEnvelope {
   const records: PdbRecord[] = [
     { typeIndex: 100, kind: "struct", name: "PARENT", forwardDecl: false, sizeof: 8, fields: 101, data: [] },
@@ -16,7 +18,7 @@ function envelope(): PdbEnvelope {
       { name: "Flags", typeIndex: 0x22, offset: 0, ordinal: 0 },
       { name: "Inner", typeIndex: 102, offset: 4, ordinal: 1 },
     ] },
-    { typeIndex: 102, kind: "union", name: "<unnamed-tag>", forwardDecl: false, sizeof: 4, fields: 103, data: [] },
+    { typeIndex: 102, kind: "union", name: ANON_TAG, forwardDecl: false, sizeof: 4, fields: 103, data: [] },
     { typeIndex: 103, kind: "fieldlist", name: null, data: [
       { name: "AsLong", typeIndex: 0x22, offset: 0, ordinal: 0 },
       { name: "Nested", typeIndex: 104, offset: 0, ordinal: 1 },
@@ -55,5 +57,20 @@ describe("flatten: anonymous aggregates", () => {
   it("leaves a named member without a nested body", () => {
     const flags = parent.data.find((f) => f.name === "Flags")!;
     expect(flags.nested).toBeUndefined();
+  });
+});
+
+describe("flatten: the anonymous tag spelling split", () => {
+  // PDB erasure renamed it: 18362-era dumps say <anonymous-tag>, 26100+ say
+  // <unnamed-tag>. Both are compiler-generated and must be treated alike, or
+  // one type becomes two depending on which era produced the dump.
+  it("captures nested members for both spellings", () => {
+    for (const tag of ["<unnamed-tag>", "<anonymous-tag>"]) {
+      ANON_TAG = tag;
+      const types = flattenAll(vergilize(envelope()), envelope());
+      const inner = types.find((t) => t.name === "PARENT")!.data.find((f) => f.name === "Inner")!;
+      expect(inner.nested?.data.map((f) => f.name), tag).toEqual(["AsLong", "Nested"]);
+    }
+    ANON_TAG = "<unnamed-tag>";
   });
 });

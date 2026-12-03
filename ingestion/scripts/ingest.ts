@@ -1,10 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SymsrvClient, peUrl, pdbUrl, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
+import { vergilize } from "../src/vergilize/vergilize.js";
+import { flattenAll } from "../src/flatten/flatten.js";
 import { RENDER_ARTIFACTS } from "@dante/shared";
 import { buildDumpDocument } from "../src/storage/dump.js";
 import { BundleStore } from "../src/storage/store.js";
@@ -85,7 +87,13 @@ async function main(): Promise<void> {
 
   // 2. Process builds until `limit` NEW dumps published
   const store = new BundleStore(STORE);
-  const client = new SymsrvClient();
+  // The defaults (10 min / 1GB per process) are the standing guard. A bulk
+  // re-derivation raises them explicitly rather than editing the guard.
+  const client = new SymsrvClient({
+    maxBytes: Number(process.env.DANTE_BUDGET_BYTES ?? 1_000_000_000),
+    maxMs: Number(process.env.DANTE_BUDGET_MS ?? 10 * 60_000),
+    maxAttempts: 3,
+  });
 
   // --rerender: re-derive existing builds only (no new downloads); used to
   // republish cSource after a renderer change
@@ -95,6 +103,27 @@ async function main(): Promise<void> {
   }
   const results: IngestResult[] = [];
   let published = 0;
+  // Per-phase timing: the pipeline's cost is dominated by exactly one stage
+  // (downloads, on a re-derivation), but guessing which is how a run ends up
+  // ten times slower than expected. Cheap to record, and it makes the
+  // bottleneck a measurement instead of an argument.
+  // Timings outlive the run: a driver that captures stdout discards it, and
+  // the question "what is slow" deserves a file, not a memory.
+  const timingFile = process.env.DANTE_TIMING_FILE;
+  const emitTiming = (line: string): void => {
+    if (!timingFile) return;
+    try {
+      appendFileSync(timingFile, line + "\n");
+    } catch {
+      // diagnostics must never fail an ingest
+    }
+  };
+
+  const timings: Record<string, number> = {};
+  const buildTimings: Array<{ version: string; total: number; phases: Record<string, number> }> = [];
+  const storedMeta = new Map<string, NonNullable<ReturnType<BundleStore["list"]>>["builds"][number]>(
+    (store.list()?.builds ?? []).map((b) => [b.buildnumber, b] as const),
+  );
 
   for (const build of ordered) {
     if (published >= limit) break;
@@ -109,20 +138,55 @@ async function main(): Promise<void> {
     }
 
     try {
+      const at0 = performance.now();
+      const phases: Record<string, number> = {};
+      let last = at0;
+      // per-phase DELTA, not timestamp: a cumulative record makes every later
+      // phase look like it costs what the download already cost
+      const lap = (name: string): void => {
+        const now = performance.now();
+        phases[name] = now - last;
+        last = now;
+      };
       // download (cached by content)
       const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
       if (!existsSync(pdbPath)) {
-        console.log(`[ingest] ${version}: downloading PE+PDB from msdl...`);
-        const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
-        if (pe.byteLength === 0) {
-          throw new ArtifactUnavailableError(
-            peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize), 200,
-          );
+        // A re-derivation of a build already in the store does not need the
+        // PE at all: the store recorded its PDB GUID and age, and the PE is
+        // only fetched to discover exactly that. Skipping it halves the
+        // download for every build in a corpus-wide re-derivation.
+        const known = args.includes("--rerender") ? storedMeta.get(version) : undefined;
+        let pdb: Uint8Array | null = null;
+        if (known?.pdbGuid) {
+          // The symbol path is {pdbName}/{RSDS GUID}{RSDS age}/{pdbName}. The
+          // store's pdbAge comes from the PDB header, which is NOT the RSDS
+          // age msdl indexes by (6 vs 1 on real builds), and the kernel PDB is
+          // ntkrnlmp.pdb, not ntoskrnl.pdb. Try the shape Microsoft actually
+          // publishes; a wrong guess is a cheap 404, not a wrong file.
+          console.log(`[ingest] ${version}: downloading PDB from msdl (guid known)...`);
+          for (const [name, age] of [["ntkrnlmp.pdb", 1], ["ntoskrnl.pdb", 1]] as const) {
+            try {
+              pdb = await client.get(pdbUrl(name, known.pdbGuid, age));
+              break;
+            } catch (e) {
+              if (!(e instanceof ArtifactUnavailableError)) throw e;
+            }
+          }
         }
-        const entry = parsePdbDebugEntry(pe);
-        const pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));
+        if (pdb == null) {
+          console.log(`[ingest] ${version}: downloading PE+PDB from msdl...`);
+          const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
+          if (pe.byteLength === 0) {
+            throw new ArtifactUnavailableError(
+              peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize), 200,
+            );
+          }
+          const entry = parsePdbDebugEntry(pe);
+          pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));
+        }
         writeFileSync(pdbPath, pdb);
       }
+      lap("download");
 
       // parse
       const res = spawnSync(cli, [pdbPath], { maxBuffer: 256 * 1024 * 1024 });
@@ -131,6 +195,12 @@ async function main(): Promise<void> {
         continue;
       }
       const envelope: PdbEnvelope = JSON.parse(res.stdout.toString());
+      lap("parse");
+
+      // vergilize + flatten is the pipeline's expensive pure function, and
+      // both the invariant gate and the document build need its output.
+      const flat = flattenAll(vergilize(envelope), envelope);
+      lap("flatten");
 
       // standing alarm 1: unknown-leaf counter — any unexplained unknown fails
       const unknowns = envelope.records.filter((r) => r.kind === "unknown");
@@ -153,7 +223,7 @@ async function main(): Promise<void> {
       }
 
       // standing alarm 3: invariants
-      const report = checkInvariants(envelope);
+      const report = checkInvariants(envelope, new Set(), flat);
       if (!reportIsClean(report)) {
         results.push({
           version, action: "failed",
@@ -161,6 +231,8 @@ async function main(): Promise<void> {
         });
         continue;
       }
+
+      lap("validate");
 
       // standing alarm 4: rendered C must be clean — an unresolved type,
       // an unsubstituted field placeholder, or an unparsed bitfield means
@@ -170,7 +242,7 @@ async function main(): Promise<void> {
         family: "", osname: "",
         buildnumber: version, arch: "x64",
         timestamp: build.peTimestamp,
-      });
+      }, 0, flat);
       const dirty = doc.types
         .map((t) => {
           const hit = RENDER_ARTIFACTS.find((a) => t.cSource.includes(a));
@@ -185,8 +257,11 @@ async function main(): Promise<void> {
         continue;
       }
 
+      lap("render");
+
       // dump + publish (append-only)
       const { action } = store.publish(doc);
+      lap("publish");
       results.push({
         version, action,
         detail: action === "skipped"
@@ -194,7 +269,15 @@ async function main(): Promise<void> {
           : `${doc.types.length} types, ${doc.symbols.length} symbols, hash ${doc.buildHash.slice(0, 12)}`,
       });
       if (action !== "skipped") published++;
+      const total = performance.now() - at0;
+      for (const [name, ms] of Object.entries(phases)) timings[name] = (timings[name] ?? 0) + ms;
+      buildTimings.push({ version, total, phases });
+      const breakdown = Object.entries(phases)
+        .map(([n, ms]) => `${n} ${ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms)}ms`}`)
+        .join(", ");
       console.log(`[ingest] ${version}: ${action} — ${results[results.length - 1]!.detail}`);
+      console.log(`[timing] ${version}: ${(total / 1000).toFixed(1)}s (${breakdown})`);
+      emitTiming([version, String(Math.round(total)), ...Object.entries(phases).map(([n, ms]) => `${n}=${Math.round(ms)}`)].join(","));
     } catch (e) {
       // The build exists in the index but msdl no longer serves it: record
       // it and carry on. Failing the run here would skip the mirror and the
@@ -207,6 +290,33 @@ async function main(): Promise<void> {
       results.push({ version, action: "failed", detail: (e as Error).message.slice(0, 200) });
       console.error(`[ingest] ${version}: FAILED — ${(e as Error).message.slice(0, 200)}`);
     }
+  }
+
+  if (buildTimings.length > 0) {
+    const sum = (k: string): number => buildTimings.reduce((a, b) => a + (b.phases[k] ?? 0), 0);
+    const total = buildTimings.reduce((a, b) => a + b.total, 0);
+    const share = (k: string): string => `${((sum(k) / total) * 100).toFixed(0)}%`;
+    const avg = total / buildTimings.length;
+    console.log(
+      `\n[timing] ${buildTimings.length} build(s): avg ${(avg / 1000).toFixed(1)}s/build, ` +
+      `${(total / 60000).toFixed(1)}min total`,
+    );
+    for (const k of ["download", "parse", "flatten", "validate", "render", "publish"]) {
+      if (!(k in timings)) continue;
+      console.log(
+        `[timing]   ${k.padEnd(9)} ${(timings[k]! / 1000).toFixed(1)}s ` +
+        `(${(timings[k]! / buildTimings.length / 1000).toFixed(1)}s/build, ${share(k)})`,
+      );
+    }
+    const slowest = [...buildTimings].sort((a, b) => b.total - a.total)[0]!;
+    console.log(`[timing]   slowest    ${slowest.version} ${(slowest.total / 1000).toFixed(1)}s`);
+    emitTiming(
+      `# ${buildTimings.length} builds, avg ${(avg / 1000).toFixed(1)}s | ` +
+      ["download", "parse", "flatten", "validate", "render", "publish"]
+        .filter((k) => k in timings)
+        .map((k) => `${k} ${(timings[k]! / 1000).toFixed(0)}s ${share(k)}`)
+        .join(" | "),
+    );
   }
 
   const stats = store.stats();

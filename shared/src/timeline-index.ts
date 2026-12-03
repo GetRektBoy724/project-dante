@@ -191,9 +191,11 @@ export interface IndexedTransition {
  * Pairwise changes between consecutive layout states — the same table the
  * diff view shows, derived from the index instead of walking builds.
  *
- * The index stores member offsets, not member types, so it can report
- * ADDED / REMOVED / MOVED but not TYPE_CHANGED. That limit is stated in the
- * response rather than silently omitted.
+ * Offsets give ADDED / REMOVED / MOVED; the states' types map gives
+ * TYPE_CHANGED for members that are named aggregates. A member whose type is
+ * a base (ULONG, a pointer) is not in the map, so a base-to-base retype is
+ * not reported — a documented limit, stated in the response rather than
+ * silently omitted.
  */
 export function transitionsFromStates(states: TimelineState[]): IndexedTransition[] {
   const out: IndexedTransition[] = [];
@@ -210,7 +212,9 @@ export function transitionsFromStates(states: TimelineState[]): IndexedTransitio
           kind: ChangeKind.REMOVED,
           fromOffset: offset,
         });
-      } else if (next !== offset) {
+        continue;
+      }
+      if (next !== offset) {
         changes.push({
           path: name,
           kind: ChangeKind.MOVED,
@@ -218,6 +222,27 @@ export function transitionsFromStates(states: TimelineState[]): IndexedTransitio
           toOffset: next,
           offsetDelta: next - offset,
         });
+      }
+      // A member can keep its offset and change what it IS — _KMUTANT
+      // becoming _EX_PUSH_LOCK at the same address is a locking change a
+      // driver must know about, and an offset-only comparison cannot see it.
+      // The types map is built from aggregates, so a base-type slot is
+      // absent on both sides and compares equal; that noise is excluded by
+      // construction, not by a filter here.
+      const fromType = from.types?.[name];
+      const toType = to.types?.[name];
+      if (fromType != null || toType != null) {
+        if (fromType !== toType) {
+          changes.push({
+            path: name,
+            kind: ChangeKind.TYPE_CHANGED,
+            fromOffset: offset,
+            toOffset: next,
+            fromType,
+            toType,
+            detail: `${fromType ?? "(untyped)"} -> ${toType ?? "(untyped)"}`,
+          });
+        }
       }
     }
     for (const [name, offset] of Object.entries(to.fields)) {

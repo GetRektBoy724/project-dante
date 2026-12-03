@@ -86,11 +86,11 @@ export function buildDumpDocument(
   envelope: PdbEnvelope,
   build: BuildMeta,
   revision = 0,
+  flatInput?: FlatType[],
 ): DumpDocument {
-  const db = vergilize(envelope);
   const records = new Map(envelope.records.map((r) => [r.typeIndex, r] as const));
 
-  const types = flattenAll(db, envelope)
+  const types = (flatInput ?? flattenAll(vergilize(envelope), envelope))
     .map((t) => ({
       ...t,
       cSource: renderType(records, t.id),

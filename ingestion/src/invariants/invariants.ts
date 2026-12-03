@@ -1,5 +1,5 @@
 import type { PdbEnvelope, Record } from "@dante/shared";
-import { vergilize, type VergilizedDb } from "../vergilize/vergilize.js";
+import { vergilize } from "../vergilize/vergilize.js";
 import { flattenAll, type FlatType } from "../flatten/flatten.js";
 
 /**
@@ -31,6 +31,10 @@ export interface InvariantReport {
 export function checkInvariants(
   envelope: PdbEnvelope,
   explainedLeafIds: Set<number> = new Set(),
+  // vergilize + flatten is the expensive part of an ingest and the caller
+  // needs the same result to build the document; recomputing it here doubled
+  // every build's cost.
+  flatInput?: FlatType[],
 ): InvariantReport {
   const records = new Map<number, Record>(envelope.records.map((r) => [r.typeIndex, r]));
   const sizeOf = new Map<number, number>();
@@ -89,8 +93,7 @@ export function checkInvariants(
   }
 
   // Invariants 1, 2, 5 via the flattened dump shape
-  const db: VergilizedDb = vergilize(envelope);
-  const flat: FlatType[] = flattenAll(db, envelope);
+  const flat: FlatType[] = flatInput ?? flattenAll(vergilize(envelope), envelope);
   for (const t of flat) {
     const record = records.get(t.id);
     if (!record) continue;

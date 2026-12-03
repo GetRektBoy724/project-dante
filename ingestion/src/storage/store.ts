@@ -47,10 +47,23 @@ export class BundleStore {
     mkdirSync(join(root, "dumps"), { recursive: true });
   }
 
+  /**
+   * The parsed index, held for the life of this instance. It is parsed three
+   * times per published build (two dedupe lookups and the write) and grows
+   * past 30MB, so re-reading it each time was pure overhead. One writer per
+   * process is the store's own rule, enforced by the ingest driver.
+   */
+  private cachedIndex: StoreIndex | null | undefined;
+
   private index(): StoreIndex | null {
+    if (this.cachedIndex !== undefined) return this.cachedIndex;
     const p = join(this.root, "index.json");
-    if (!existsSync(p)) return null;
-    return JSON.parse(readFileSync(p, "utf-8")) as StoreIndex;
+    if (!existsSync(p)) {
+      this.cachedIndex = null;
+      return null;
+    }
+    this.cachedIndex = JSON.parse(readFileSync(p, "utf-8")) as StoreIndex;
+    return this.cachedIndex;
   }
 
   private writeIndex(idx: StoreIndex): void {
@@ -68,6 +81,7 @@ export class BundleStore {
     }
     idx.types = types;
     writeFileSync(join(this.root, "index.json"), JSON.stringify(idx) + "\n");
+    this.cachedIndex = idx;
   }
 
   buildPath(binary: string, arch: string, buildnumber: string): string {

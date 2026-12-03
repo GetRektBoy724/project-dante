@@ -1,6 +1,6 @@
 import type { FieldRef, TypeNode, VergilizedDb } from "../vergilize/vergilize.js";
 import { resolveType } from "../vergilize/vergilize.js";
-import type { PdbEnvelope } from "@dante/shared";
+import type { PdbEnvelope, Record as PdbRecord } from "@dante/shared";
 
 /**
  * Flatten: native tree → Vergilius dump shape (the YAML-compatible row
@@ -45,10 +45,15 @@ export function flattenType(db: VergilizedDb, envelope: PdbEnvelope, name: strin
   if (ti === undefined) return null;
   const node = db.nodes.get(ti);
   if (!node) return null;
-  return flattenNode(db, envelope, node);
+  return flattenNode(db, envelope, node, new Map(envelope.records.map((r) => [r.typeIndex, r] as const)));
 }
 
-function flattenNode(db: VergilizedDb, envelope: PdbEnvelope, node: TypeNode): FlatType {
+function flattenNode(
+  db: VergilizedDb,
+  envelope: PdbEnvelope,
+  node: TypeNode,
+  records: Map<number, PdbRecord>,
+): FlatType {
   const kind = AGGREGATE_KINDS.has(node.kind)
     ? (node.kind as "struct" | "union" | "enum")
     : (node.kind as "base" | "pointer" | "array");
@@ -71,7 +76,7 @@ function flattenNode(db: VergilizedDb, envelope: PdbEnvelope, node: TypeNode): F
             offset: Number(c.value),
             ordinal: i,
           }))
-        : node.fields.map((f, i) => flattenField(db, envelope, f, i)),
+        : node.fields.map((f, i) => flattenField(db, envelope, f, i, records)),
   };
   if (node.constants != null) {
     flat.constants = node.constants.map((c) => ({ name: c.name, value: c.value }));
@@ -94,6 +99,7 @@ function flattenField(
   envelope: PdbEnvelope,
   f: FieldRef,
   ordinal: number,
+  records: Map<number, PdbRecord>,
 ): FlatField {
   const out: FlatField = {
     name: f.name ?? `__unnamed@+${ordinal}`,
@@ -108,12 +114,12 @@ function flattenField(
   // An anonymous struct/union declared inline is dropped as a published type
   // (it has no name), so its members are carried here instead. Without them
   // a path through the member has nowhere to go.
-  const target = resolveType(db, envelope, f.typeIndex);
+  const target = resolveType(db, envelope, f.typeIndex, records);
   if (target && (target.kind === "struct" || target.kind === "union") && isAnonymous(target.name)) {
     out.nested = {
       kind: target.kind,
       sizeof: target.sizeof,
-      data: target.fields.map((nf, ni) => flattenField(db, envelope, nf, ni)),
+      data: target.fields.map((nf, ni) => flattenField(db, envelope, nf, ni, records)),
     };
   }
   return out;
@@ -133,6 +139,7 @@ function isAnonymous(name: string | null): boolean {
  */
 export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] {
   const out: FlatType[] = [];
+  const records = new Map(envelope.records.map((r) => [r.typeIndex, r] as const));
   for (const r of envelope.records) {
     if (!AGGREGATE_KINDS.has(r.kind) || r.forwardDecl) continue;
     const node = db.nodes.get(r.typeIndex);
@@ -140,7 +147,7 @@ export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] 
     // compiler-generated anonymous types are not published types
     if (node.name.startsWith("<")) continue;
     if (db.byName.get(node.name) !== r.typeIndex) continue; // canonical only
-    out.push(flattenNode(db, envelope, node));
+    out.push(flattenNode(db, envelope, node, records));
   }
   return out;
 }

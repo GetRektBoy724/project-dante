@@ -255,9 +255,14 @@ export function resolveType(
   db: VergilizedDb,
   envelope: PdbEnvelope,
   typeIndex: number,
+  // A caller resolving many types in a row (flatten walks every field) must
+  // pass the map: rebuilding it per call is O(records) each time and turns
+  // flatten into the pipeline's largest cost.
+  recordsInput?: Map<number, Record>,
 ): TypeNode | null {
   // primitives (index < 0x1000) have no record; callers map them by kind table
-  const records = new Map(envelope.records.map((r) => [r.typeIndex, r] as const));
+  const records =
+    recordsInput ?? new Map(envelope.records.map((r) => [r.typeIndex, r] as const));
   let ti = typeIndex;
   for (let depth = 0; depth < 8; depth++) {
     const node = db.nodes.get(ti);

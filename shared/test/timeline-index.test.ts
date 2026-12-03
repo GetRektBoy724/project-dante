@@ -16,6 +16,7 @@ import {
   type TimelineIndex,
 } from "../src/timeline-index.js";
 import { DumpAdapter } from "../src/diff/DumpAdapter.js";
+import { ChangeKind } from "../src/diff/TypeDiffer.js";
 import { timeline } from "../src/diff/TimelineDiffer.js";
 
 const STORE = join(import.meta.dirname, "..", "..", "data", "store");
@@ -157,7 +158,7 @@ describe("transitions from states (the diff table)", () => {
     for (const t of transitions) {
       expect(t.changes.length).toBeGreaterThan(0);
       for (const c of t.changes) {
-        expect(["ADDED", "REMOVED", "MOVED"]).toContain(c.kind);
+        expect(["ADDED", "REMOVED", "MOVED", "TYPE_CHANGED"]).toContain(c.kind);
       }
     }
   });
@@ -362,5 +363,59 @@ describe("nested paths through anonymous aggregates", () => {
     withMoved.set("__anon___ACCESS_STATE_Privileges", moved);
     expect(resolveNestedPath(withMoved, "_ACCESS_STATE", ["Privileges", "InitialPrivilegeSet", "PrivilegeCount"]))
       .toEqual([84, 92]);
+  });
+});
+
+describe("transitionsFromStates: TYPE_CHANGED", () => {
+  const st = (
+    from: string,
+    fields: Record<string, number>,
+    types?: Record<string, string>,
+  ) => ({ from, sizeof: 8, fields, ...(types ? { types } : {}) });
+
+  it("reports a named-aggregate type change at an unchanged offset", () => {
+    // _MI_SYSTEM_IMAGE_STATE.LoadLock: _KMUTANT -> _EX_PUSH_LOCK at 0x10
+    const t = transitionsFromStates([
+      st("10.0.17763.9479", { LoadLock: 16 }, { LoadLock: "_KMUTANT" }),
+      st("10.0.18362.30", { LoadLock: 16 }, { LoadLock: "_EX_PUSH_LOCK" }),
+    ]);
+    expect(t).toHaveLength(1);
+    const c = t[0]!.changes.find((x) => x.path === "LoadLock")!;
+    expect(c.kind).toBe(ChangeKind.TYPE_CHANGED);
+    expect(c.fromType).toBe("_KMUTANT");
+    expect(c.toType).toBe("_EX_PUSH_LOCK");
+    expect(c.fromOffset).toBe(16);
+    expect(c.toOffset).toBe(16);
+  });
+
+  it("reports a change from an aggregate to a base slot", () => {
+    const t = transitionsFromStates([
+      st("10.0.10240.16384", { X: 8 }, { X: "_LIST_ENTRY" }),
+      st("10.0.10586.0", { X: 8 }),
+    ]);
+    const c = t[0]!.changes.find((x) => x.path === "X")!;
+    expect(c.kind).toBe(ChangeKind.TYPE_CHANGED);
+    expect(c.fromType).toBe("_LIST_ENTRY");
+    expect(c.toType).toBeUndefined();
+  });
+
+  it("stays quiet when both sides are base-typed (no types entry)", () => {
+    // bitfield siblings share an offset and are absent from the types map:
+    // an offset-only read must not invent a change for them
+    const t = transitionsFromStates([
+      st("10.0.14393.6795", { BpbState: 2 }),
+      st("10.0.14393.6897", { BpbState: 2 }),
+    ]);
+    expect(t).toHaveLength(0);
+  });
+
+  it("still reports a move and a type change on the same member", () => {
+    const t = transitionsFromStates([
+      st("10.0.10240.16384", { X: 8 }, { X: "_KMUTANT" }),
+      st("10.0.10586.0", { X: 16 }, { X: "_EX_PUSH_LOCK" }),
+    ]);
+    const kinds = t[0]!.changes.map((c) => c.kind);
+    expect(kinds).toContain(ChangeKind.MOVED);
+    expect(kinds).toContain(ChangeKind.TYPE_CHANGED);
   });
 });

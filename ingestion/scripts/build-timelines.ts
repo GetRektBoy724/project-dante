@@ -109,6 +109,16 @@ function main(): void {
   // underscores are reserved to the implementation.
   const ANON = "__anon__";
 
+  // A name in angle brackets is compiler-generated. Anonymous structs and
+  // unions are indexed under a synthetic key by indexAnon(); anonymous enums
+  // are leaves with nothing to descend into, so recording their tag name
+  // would leave a reference to an index that does not exist.
+  const namedAggregate = (tt: { k: string; n?: string } | undefined): boolean =>
+    tt != null &&
+    (tt.k === "struct" || tt.k === "union" || tt.k === "enum") &&
+    typeof tt.n === "string" &&
+    !tt.n.startsWith("<");
+
   const indexAnon = (
     version: string,
     parentName: string,
@@ -126,9 +136,7 @@ function main(): void {
     for (const row of field.nested.data) {
       fields[row.name] = row.offset;
       const tt = dump.typeTable?.[String(row.id)];
-      if (tt && (tt.k === "struct" || tt.k === "union" || tt.k === "enum") && tt.n) {
-        types[row.name] = tt.n;
-      }
+      if (namedAggregate(tt)) types[row.name] = tt!.n!;
       indexAnon(version, key, row, dump, types);
     }
     const next: Parameters<typeof appendState>[1] = {
@@ -152,9 +160,7 @@ function main(): void {
       for (const row of t.data) {
         fields[row.name] = row.offset;
         const tt = dump.typeTable?.[String(row.id)];
-        if (tt && (tt.k === "struct" || tt.k === "union" || tt.k === "enum") && tt.n) {
-          types[row.name] = tt.n;
-        }
+        if (namedAggregate(tt)) types[row.name] = tt!.n!;
         indexAnon(version, name, row, dump, types);
       }
       const next: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
