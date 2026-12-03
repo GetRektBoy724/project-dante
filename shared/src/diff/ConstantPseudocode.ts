@@ -40,6 +40,17 @@ function header(lines: string[], title: string, builds: ConstantBuild[]): void {
   }
 }
 
+/**
+ * A symbol can be present in both builds without its RVA having been
+ * compared: movement is opt-in (`rva=1`). That is not "absent", and emitting
+ * a lookup that returns 0 for it would tell a caller the symbol does not
+ * exist. Report what is actually known — the value in the newer build.
+ */
+function presenceOnlySymbol(lines: string[], name: string, build: string, rva: number | undefined): void {
+  lines.push(`// ${name} is present in both builds; RVA movement not compared (add rva=1)`);
+  if (rva != null) lines.push(`//   ${build}: 0x${hex(rva)}`);
+}
+
 /** True when `dispatch` will emit a lookup function rather than a #define. */
 function needsDispatch(builds: ConstantBuild[]): boolean {
   const known = builds.filter((b) => b.value != null);
@@ -127,9 +138,15 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
           `(0x${hex(c.fromRva ?? 0)} -> 0x${hex(c.toRva ?? 0)})`,
       );
     } else if (c.kind === "UNCHANGED") {
-      lines.push(`// unchanged: 0x${hex(c.toRva ?? 0)} in both builds`);
+      if (c.toRva != null) lines.push(`// unchanged: 0x${hex(c.toRva)} in both builds`);
+      else presenceOnlySymbol(lines, c.name, to, c.rva);
     } else if (c.kind === "NOT_FOUND") {
       lines.push("// not found in either build (check the spelling)");
+    }
+    // only UNCHANGED-without-RVAs is knowledge-free; a NOT_FOUND symbol still
+    // gets its "returns 0" stub, which is the answer it is asking for
+    if (c.kind === "UNCHANGED" && builds.length === 0) {
+      return lines.join("\n") + "\n";
     }
     emitPreamble(lines, needsDispatch(builds));
     dispatch(lines, fnName, builds, "uintptr_t", "0");
@@ -168,6 +185,10 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
     lines.push("");
     lines.push(`// ${c.name}${delta}`);
     if (builds.length === 0) {
+      if (c.kind === "UNCHANGED") {
+        presenceOnlySymbol(lines, c.name, to, c.rva);
+        continue;
+      }
       lines.push(`uintptr_t ${ident(c.name)}_rva(uint32_t build) {`);
       lines.push("    return 0; // not present in either build");
       lines.push("}");

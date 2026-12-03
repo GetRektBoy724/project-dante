@@ -311,3 +311,27 @@ describe("diff pseudocode: one preamble, equality guards", () => {
     expect(out).toContain("#define A_RVA 0x10");
   });
 });
+
+describe("diff pseudocode: presence-only symbols are not absent", () => {
+  const from = "10.0.28000.3501";
+  const to = "10.0.28000.3614";
+
+  it("says movement was not compared instead of claiming the symbol is missing", () => {
+    const changes = [
+      { name: "KiServiceTable", kind: "UNCHANGED", rva: 0xe2640 },
+    ] as Parameters<typeof generateSymbolPseudocode>[2];
+    const out = generateSymbolPseudocode(from, to, changes);
+    expect(out).not.toContain("not present in either build");
+    expect(out).not.toContain("not found in either build");
+    expect(out).toContain("RVA movement not compared (add rva=1)");
+    expect(out).toContain("0xe2640");
+  });
+
+  it("still reports a genuinely absent symbol as absent", () => {
+    const changes = [
+      { name: "Typo", kind: "NOT_FOUND" },
+    ] as Parameters<typeof generateSymbolPseudocode>[2];
+    const out = generateSymbolPseudocode(from, to, changes);
+    expect(out).toContain("not found in either build");
+  });
+});
