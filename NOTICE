@@ -1,0 +1,37 @@
+# NOTICE
+
+Project Dante is licensed under the MIT License (see `LICENSE`). That license
+covers the code in `shared/`, `ingestion/`, `worker/`, `site/`, `docs/`,
+`postman/`, and `scripts/`.
+
+## What is not covered
+
+### `java/` — vendored Vergilius reference tree
+
+`java/` is a **git submodule**, not a copy: it points at
+<https://github.com/VergiliusProject/vergilius-project> pinned to commit
+`813f33da234a59aa47c42a89965abcb1cb4d429a`.
+
+The Vergilius Project publishes **no license** for that tree. It is present
+here as a development reference and as a semantics-of-record gate (its own
+tests must keep passing), and it is not relicensed by this repository's MIT
+license. Anyone reusing this repository should treat `java/` as
+all-rights-reserved third-party code and contact its authors for terms.
+
+Clone with submodules (`git clone --recurse-submodules`) to populate it.
+
+### `shared/test/fixtures/vergilius-goldens.json`
+
+A comparison set captured from <https://vergiliusproject.com> and stored to
+prove the TypeScript renderer reproduces the reference output byte-for-byte.
+It contains rendered type declarations, which describe Windows kernel
+structure layouts — facts derived from Microsoft PDBs that this project also
+processes independently. It is included as test data, not as a grant of any
+right to the upstream site's content.
+
+### Generated output
+
+The type declarations, symbol tables, diffs, timelines, and pseudocode served
+by the API and site are derived from Microsoft's public symbol server. They
+are facts about Windows builds, not copies of the reference implementation's
+source.

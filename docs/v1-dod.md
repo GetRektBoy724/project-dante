@@ -64,10 +64,11 @@ brotli stays the storage format.
 
 ## 7. Java reference tree byte-untouched, origin recorded, 113 tests pass — ✅
 
-`java/` vendored at `813f33d` (recorded in java/ORIGIN.md). The single
-permitted addition: FixtureExporterTest (+2 export tests, its own commits).
-CI runs the vendor suite green on every push. Retirement to a slim
-`reference/` folder is planned post-v1 per the ORIGIN.md rules.
+`java/` is a submodule pinned at `813f33d` (see NOTICE). The reference tree
+carries no license of its own, so it is referenced rather than redistributed.
+The one-time FixtureExporterTest lives in `scripts/java-fixture-exporter/`
+(outside the submodule; run manually, output committed). CI runs the vendor
+suite green on every push.
 
 ## 8. Infrastructure $0/month — ✅ (as designed)
 

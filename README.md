@@ -12,13 +12,33 @@ public symbols:
 - **Types**: structures, unions, and enumerations (EPROCESS, KPCR, ...) parsed
   from kernel PDBs, with per-build provenance (PDB GUID + age, file version).
 - **Symbols**: public functions and globals with RVA + section.
-- **Diffs & timelines**: cross-build structure diffs and per-field offset
-  histories with generated build-aware pseudocode.
+- **Diffs & timelines**: cross-build structure diffs, per-field offset
+  histories, and generated build-aware pseudocode.
+
+## The corpus
+
+**1,103 builds of `ntoskrnl.exe` x64**, spanning 13 release lines — Windows 10
+1507 (build 10240) through Windows 11 25H2 (build 28000):
+
+| line | builds | | line | builds |
+|---|---|---|---|---|
+| 10240 (1507) | 119 | | 17763 (1809) | 148 |
+| 10586 (1511) | 22 | | 18362 (1903) | 63 |
+| 14393 (1607) | 174 | | 19041 (2004) | 138 |
+| 15063 (1703) | 78 | | 22000 (21H2) | 57 |
+| 16299 (1709) | 67 | | 22621 (22H2) | 86 |
+| 17134 (1803) | 68 | | 26100 (24H2) | 65 |
+| | | | 28000 (25H2) | 18 |
+
+Each build carries ~2,230 types and ~52,000 public symbols. 43 further builds
+are known but **not** available: the symbol server returns 404 for them, and
+they are recorded as unavailable rather than retried as failures.
 
 ## Using it
 
 - **Website** — <https://project-dante-site.pages.dev> — browse builds, read
-  rendered C for any type, search symbols, and diff builds in the browser.
+  rendered C for any type, search symbols, diff builds, and walk a type's
+  offset history.
 - **API** — <https://project-dante-api.dante-worker.workers.dev> — the same
   corpus as JSON. Read-only, no key.
 
@@ -37,9 +57,28 @@ curl https://project-dante-api.dante-worker.workers.dev/types/_EPROCESS/builds
 curl "https://project-dante-api.dante-worker.workers.dev/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
+
+# the whole history of one nested field, as compilable C
+curl "https://project-dante-api.dante-worker.workers.dev/timeline\
+?type=_EPROCESS&fields=Pcb.DirectoryTableBase\
+&from=10.0.10240.16384&to=10.0.28000.3614"
 ```
 
-A Postman collection exercising the whole API contract lives in
+| endpoint | purpose |
+|---|---|
+| `GET /builds` | corpus index (every published build) |
+| `GET /dump?version=` | one build's full document |
+| `GET /builds/:v/types` | type summaries for a build |
+| `GET /builds/:v/types/:name` | one type: fields resolved, rendered C |
+| `GET /types/:name/builds` | which builds carry a type |
+| `GET /symbols?q=&build=` | symbol search |
+| `GET /symbols/diff?from=&to=` | symbol presence diff |
+| `GET /diff?from=&to=&…` | whitelisted type/field diff |
+| `POST /diff` | same, JSON body for large whitelists |
+| `GET /timeline?type=&fields=&…` | per-field offset history |
+
+A Postman collection exercising the whole contract — 32 requests, 176
+assertions — lives in
 [`postman/project-dante.postman_collection.json`](postman/project-dante.postman_collection.json)
 (regenerate with `python3 postman/generate.py`); CI runs it against every
 deployment.
@@ -47,7 +86,7 @@ deployment.
 ## Architecture
 
 ```
-winbindex / known-builds registry      (build discovery, pluggable adapters)
+winbindex / known-builds registry      (build discovery)
         │
         ▼
 msdl.microsoft.com  ← symsrv adapter (isolated in one module)
@@ -60,33 +99,61 @@ thin Rust CLI (pdb crate): full TPI + publics → record JSON
 TypeScript semantics: vergilize → native tree → flatten (rendering pass)
    → renderer / diff / timeline / zod-validated dumps
         │
+        ├──► data/store/        brotli'd dumps, committed  (source of truth)
+        ├──► data/timelines/    per-type change points, committed
+        │
         ▼
-append-only brotli'd dumps → R2 (Worker) + GitHub Pages (site)
+push-corpus.ts  →  Cloudflare KV  (build index)
+                  Cloudflare R2  (dumps, type index, timeline shards)
+                        │
+                        ▼
+                  Worker API  ←──  static site (Cloudflare Pages)
 ```
 
 - `shared/` — the type model, zod dump-format contract (the seam), the
   renderer, and the diff/timeline engines. TypeScript.
 - `ingestion/` — discovery adapters, the symsrv downloader, the Rust thin CLI,
   vergilize, invariants, storage writer. Rust + TypeScript.
-- `site/` — static demo (GitHub Pages).
-- `worker/` — thin read-only Cloudflare Worker API.
-- `java/` — the vendored Vergilius reference implementation: golden-fixture
-  exporter and semantics-of-record. Untouched; its tests must keep passing.
+- `worker/` — read-only Cloudflare Worker API over KV and R2.
+- `site/` — static SPA on Cloudflare Pages; reads the corpus from the API.
+- `java/` — **git submodule**, the Vergilius reference implementation pinned
+  upstream. Semantics-of-record and its tests are a standing gate. Not ours,
+  not licensed by us — see [NOTICE](NOTICE).
+- `scripts/java-fixture-exporter/` — the one-way fixture exporter (run
+  manually; its output is committed).
+
+**Git is the source of truth, R2 is the serving mirror, KV is the hot index.**
+The mirror is delta-only, tracked in `data/store/r2-mirror.json`, so a run with
+no new builds performs zero R2 write operations. Everything the API serves
+passes through Cloudflare's edge cache; only response bodies are cached, since
+the CORS grant depends on the request's `Origin`.
+
+## Automation
+
+`.github/workflows/ci.yml`:
+
+- **every push** — typecheck ×4, unit and gate tests, Rust tests + clippy, the
+  reference tree's tests, schema drift check.
+- **weekly (Mon 03:00 UTC) and on demand** — discovery → download → decode →
+  validate → publish → rebuild the timeline index → mirror to KV/R2 → deploy
+  the worker → run the API contract against the deployment → deploy the site.
+
+The pipeline is alarm-driven: an unknown leaf, a record count outside its
+band, a failed invariant, or any rendered artifact refuses the build rather
+than publishing it. A build the symbol server does not host is recorded as
+*unavailable* and does not fail the run.
 
 ## Status
 
-**v1 complete** — `docs/v1-dod.md` records the Definition-of-Done audit:
-gates G1–G5 + G-DIFF all green and standing in CI; the ingestion pipeline
-runs on schedule (cron weekly + manual dispatch) with per-build alarms
-(unknown-leaf, record-count band, invariants, append-only store guards);
-the site (type browser + client-side diff, browser-verified) and the
-read-only Worker API (8 contract tests) are code-complete. Deployment
-residuals are operator decisions: the repo-public flip (Pages + unlimited
-Actions minutes) and Cloudflare account wiring (KV/R2 for the Worker).
+Deployed and self-updating at **$0/month** on Cloudflare's free tier.
 
-Remaining v1 exclusions (documented, not forgotten): non-ntoskrnl binaries
-(the schema dimension exists), x86/ARM64, the v2 in-browser PDB parser
-(behind the dump-format seam — v1's crate-record corpus becomes its
-fixtures).
+Deliberate exclusions, documented rather than forgotten: non-`ntoskrnl`
+binaries (the schema's `binary` dimension exists), x86/ARM64 (same for `arch`),
+and the v2 in-browser PDB parser (behind the dump-format seam; today's
+crate-record corpus becomes its fixtures).
 
-Infra budget: $0/month.
+## License
+
+MIT for this project's code — see [LICENSE](LICENSE). The vendored reference
+tree and captured comparison data are **not** covered by it; see
+[NOTICE](NOTICE). Clone with `--recurse-submodules` to populate `java/`.

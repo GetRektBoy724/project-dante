@@ -112,15 +112,20 @@ jobs:
       run:
         working-directory: java
     steps:
+      # java/ is a submodule pinned to the upstream Vergilius commit: the
+      # reference tree is a gate, not our code, and it carries no license
+      # of its own (see NOTICE).
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # The vendored tree is the golden exporter + semantics-of-record;
-      # its 113 tests passing is a standing gate (ORIGIN.md rules).
+      # The reference tree is the semantics-of-record; its tests passing is
+      # a standing gate (see NOTICE).
       - name: Vendor tests
         run: ./gradlew test -q
 
