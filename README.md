@@ -137,6 +137,11 @@ the CORS grant depends on the request's `Origin`.
 - **weekly (Mon 03:00 UTC) and on demand** — discovery → download → decode →
   validate → publish → rebuild the timeline index → mirror to KV/R2 → deploy
   the worker → run the API contract against the deployment → deploy the site.
+- **every 6 hours** — `monitor.yml` probes production: the corpus did not
+  shrink, the index is not stale, a whole build still parses from R2, the
+  timeline and diff routes answer, and the site's HTML and bundle both load.
+  A failure emails the repo owner; it is the only alarm that the weekly
+  pipeline stopped.
 
 The pipeline is alarm-driven: an unknown leaf, a record count outside its
 band, a failed invariant, or any rendered artifact refuses the build rather

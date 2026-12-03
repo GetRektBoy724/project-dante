@@ -1,0 +1,42 @@
+name: monitor
+
+# Production probe. Separate from ci.yml on purpose: a failing probe must not
+# block a deploy, and the probe must run when nothing else does — that is how
+# a stopped weekly ingest becomes visible. A failure here emails the repo
+# owner, which is the only alerting channel this project has.
+
+on:
+  schedule:
+    # every 6 hours; the corpus advances weekly, so this catches a stall
+    # within hours of the Monday ingest failing
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: monitor
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # only scripts/monitor.mjs is needed; a full checkout would pull the
+          # 1.5GB corpus every six hours
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Probe production
+        run: node scripts/monitor.mjs
+        env:
+          # override in repo settings (Variables) without touching this file
+          MONITOR_MIN_BUILDS: ${{ vars.MONITOR_MIN_BUILDS || '1000' }}
+          MONITOR_MAX_STALE_DAYS: ${{ vars.MONITOR_MAX_STALE_DAYS || '10' }}
