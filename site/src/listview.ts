@@ -15,6 +15,8 @@ export interface Column<T> {
   render: (row: T) => string;
   /** Right-align numeric columns. */
   numeric?: boolean;
+  /** Reference rather than navigation: hidden on narrow screens. */
+  lowPriority?: boolean;
 }
 
 export interface ListState {
@@ -133,7 +135,8 @@ export function renderList<T>(cfg: ListConfig<T>): void {
       const attrs = c.sortValue
         ? ` data-sort="${c.key}" style="cursor:pointer" title="sort by ${c.label}"`
         : "";
-      return `<th${attrs}${active ? ' class="sorted"' : ""}>${c.label}${arrow}</th>`;
+      const low = c.lowPriority ? ' data-priority="low"' : "";
+      return `<th${attrs}${low}${active ? ' class="sorted"' : ""}>${c.label}${arrow}</th>`;
     })
     .join("");
 
@@ -141,7 +144,10 @@ export function renderList<T>(cfg: ListConfig<T>): void {
     .map(
       (row) =>
         `<tr>${columns
-          .map((c) => `<td${c.numeric ? ' class="num"' : ""}>${c.render(row)}</td>`)
+          .map(
+            (c) =>
+              `<td${c.numeric ? ' class="num"' : ""}${c.lowPriority ? ' data-priority="low"' : ""}>${c.render(row)}</td>`,
+          )
           .join("")}</tr>`,
     )
     .join("");
@@ -179,10 +185,12 @@ export function renderList<T>(cfg: ListConfig<T>): void {
       <span class="muted">${range}</span>
       ${pager}
     </div>
-    <table>
-      <thead><tr>${header}</tr></thead>
-      <tbody>${body || `<tr><td colspan="${columns.length}">${cfg.emptyHtml}</td></tr>`}</tbody>
-    </table>`;
+    <div class="table-wrap">
+      <table>
+        <thead><tr>${header}</tr></thead>
+        <tbody>${body || `<tr><td colspan="${columns.length}">${cfg.emptyHtml}</td></tr>`}</tbody>
+      </table>
+    </div>`;
 
   // ---- controls ----
 

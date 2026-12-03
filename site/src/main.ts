@@ -67,6 +67,11 @@ async function render(): Promise<void> {
       <a href="#/docs?to=api">api docs</a>`;
   }
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
+  // data views get the viewport; prose keeps its 110ch measure
+  app.classList.toggle(
+    "wide",
+    route.view !== "docs",
+  );
   try {
     if (route.view === "builds") await viewBuilds();
     else if (route.view === "build") await viewBuild(route.version, route.query);
@@ -76,23 +81,57 @@ async function render(): Promise<void> {
     else if (route.view === "diff") await viewDiff(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
   } catch (e) {
-    app.innerHTML = `<p class="muted">error: ${(e as Error).message}</p>`;
+    const raw = e instanceof Error ? e.message : String(e);
+    // a transport failure produces "Failed to fetch" or a TypeError; an API
+    // problem-detail is already written for a person
+    const transport = e instanceof TypeError || /failed to fetch|network/i.test(raw);
+    app.innerHTML = transport
+      ? `<div class="notice error">
+           <h3>the API did not answer</h3>
+           <p>The corpus is served by a separate Worker; this request never reached it.</p>
+           <p><button id="retry">retry</button> <a href="#/docs">docs</a></p>
+         </div>`
+      : `<div class="notice error">
+           <h3>that did not load</h3>
+           <p>${escapeHtml(raw)}</p>
+           <p class="muted">Try the build list, or the docs for the same data over the API.</p>
+           <p><a href="#/">all builds</a> · <a href="#/docs">docs</a> · <a href="#/docs?to=api">API</a></p>
+         </div>`;
+    app.querySelector("#retry")?.addEventListener("click", () => location.reload());
   }
 }
 
 // ---------- views ----------
 
 async function viewBuilds(): Promise<void> {
-  const rows = INDEX!.builds
+  if (!INDEX) {
+    // the index failed to load in render(); saying so beats a null deref
+    app.innerHTML = `
+      <div class="notice error">
+        <h3>the corpus index did not load</h3>
+        <p>The API did not answer, so there are no builds to list.</p>
+        <p><button id="retry">retry</button> <a href="#/docs">docs</a></p>
+      </div>`;
+    app.querySelector("#retry")?.addEventListener("click", () => location.reload());
+    return;
+  }
+  const rows = INDEX.builds
     .map((b) => `<tr>
       <td class="n"><a href="#/build/${b.buildnumber}">${b.buildnumber}</a></td>
-      <td>${b.binary}</td><td>${b.arch}</td><td>${b.family} ${b.osname}</td>
-      <td>${b.buildHash.slice(0, 12)}</td></tr>`)
+      <td data-priority="low">${b.binary}</td><td data-priority="low">${b.arch}</td>
+      <td>${b.family} ${b.osname}</td>
+      <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`)
     .join("");
   app.innerHTML = `
     <h2>builds (${INDEX!.builds.length})</h2>
     <p class="muted">ingested from public PDBs · store updated ${new Date(INDEX!.updated).toUTCString()}</p>
-    <table><tr><th>build</th><th>binary</th><th>arch</th><th>release</th><th>hash</th></tr>${rows}</table>`;
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>build</th><th data-priority="low">binary</th><th data-priority="low">arch</th>
+          <th>release</th><th data-priority="low">hash</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
 }
 
 async function viewBuild(version: string, params: URLSearchParams): Promise<void> {
@@ -145,7 +184,9 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
         );
       },
       placeholder: "filter types…",
-      emptyHtml: `<span class="muted">no types match “${escapeHtml(state.q)}”</span>`,
+      emptyHtml: state.q
+        ? `<span class="muted">no types match “${escapeHtml(state.q)}” — <a href="#/build/${version}">clear the search</a></span>`
+        : `<span class="muted">this build published no types</span>`,
     });
   };
   draw();
@@ -227,6 +268,7 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
     {
       key: "section",
       label: "section",
+      lowPriority: true,
       sortValue: (x) => String(x.section),
       render: (x) => escapeHtml(String(x.section)),
     },
@@ -252,7 +294,9 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
       );
     },
     placeholder: "filter symbols…",
-    emptyHtml: `<span class="muted">no symbols match “${escapeHtml(state.q)}”</span>`,
+    emptyHtml: state.q
+      ? `<span class="muted">no symbols match “${escapeHtml(state.q)}” — <a href="#/symbols/${version}">clear the search</a></span>`
+      : `<span class="muted">this build published no symbols</span>`,
   });
 }
 

@@ -1,13 +1,16 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; background: #14141f; color: #d8d8e8; }
+body { margin: 0; font: 15px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; background: #14141f; color: #d8d8e8;
+       min-height: 100vh; display: flex; flex-direction: column; }
 header { padding: 18px 24px 12px; border-bottom: 2px solid #262633; background: #101019; }
 h1 { margin: 0; font-size: 1.35rem; letter-spacing: .04em; }
 h1 a { color: inherit; text-decoration: none; }
 .tagline { margin: 2px 0 10px; color: #7c7c99; font-size: .85rem; }
-nav a { color: #9db8ff; text-decoration: none; margin-right: 14px; font-size: .9rem; }
+nav a { color: #9db8ff; text-decoration: none; margin-right: 14px; font-size: .9rem; white-space: nowrap; display: inline-block; }
 nav a.active { color: #fff; text-decoration: underline; }
-main { padding: 18px 24px 48px; max-width: 110ch; }
+main { padding: 18px 24px 48px; max-width: 110ch; flex: 1 0 auto; }
+/* prose wants a measure; data tables want the width */
+main.wide { max-width: none; }
 footer { padding: 12px 24px 24px; border-top: 1px solid #262633; color: #7c7c99; font-size: .8rem; }
 footer p { margin: 4px 0; }
 footer .links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -62,3 +65,45 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .pager button:hover:not(:disabled) { background: #262640; }
 .pager button:disabled { color: #444458; cursor: default; }
 .pager input { min-width: 0; }
+
+/* ---------- tables ---------- */
+/* Clip nothing: a five-column table on a phone scrolls sideways instead of
+   losing its right-hand columns, and the header stays put on long lists. */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap > table { margin: 0; }
+thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
+
+/* ---------- keyboard focus ---------- */
+/* The dark theme hides the browser's default ring; make focus visible on
+   links, buttons, headers and the pagination controls alike. */
+:focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- notices ---------- */
+.notice { border: 1px solid #2e2e44; border-left-width: 3px; border-radius: 4px;
+          padding: 12px 14px; margin: 14px 0; background: #171722; }
+.notice h3 { margin: 0 0 6px; font-size: .95rem; }
+.notice p { margin: 4px 0; max-width: 92ch; }
+.notice code { background: #1c1c2c; border: 1px solid #2e2e44; border-radius: 3px; padding: 0 4px; }
+.notice.error { border-left-color: #ff7b72; }
+.notice.error h3 { color: #ff9a9a; }
+.notice.empty { border-left-color: #5a6a9a; }
+
+/* ---------- narrow screens ---------- */
+/* The columns that exist for reference (hash, binary) are the ones to drop;
+   the ones that navigate (build, type, offset) stay. */
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  main { padding: 14px 14px 40px; }
+  th, td { padding: 4px 6px; }
+  [data-priority="low"] { display: none; }
+  input, select { min-width: 0; }
+  .controls { gap: 8px; }
+  .pager { flex-wrap: wrap; }
+  h2 { font-size: 1.1rem; }
+}
+@media (max-width: 480px) {
+  header { padding: 14px 14px 10px; }
+  nav a { margin-right: 10px; }
+  /* let the table edge bleed to the viewport so the scroll is discoverable */
+  .table-wrap { margin: 0 -14px; padding: 0 14px; }
+}
