@@ -1,1 +1,1 @@
-{"type":"_NT_IORING_HANDLEREF","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Handle":0,"HandleIndex":0}}]}
+{"type":"_NT_IORING_HANDLEREF","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":8,"fields":{"Handle":0,"HandleIndex":0}}]}

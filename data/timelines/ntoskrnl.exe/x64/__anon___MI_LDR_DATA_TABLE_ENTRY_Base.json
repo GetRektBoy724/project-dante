@@ -1,0 +1,1 @@
+{"type":"__anon___MI_LDR_DATA_TABLE_ENTRY_Base","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":24,"fields":{"HotPatchList":0,"Spare":16},"types":{"HotPatchList":"_LIST_ENTRY"}}]}

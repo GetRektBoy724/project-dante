@@ -1,1 +1,1 @@
-{"type":"_HAL_UNMASKED_INTERRUPT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":2,"fields":{"SecondaryInterrupt":0,"Reserved":0,"AsUSHORT":0}}]}
+{"type":"_HAL_UNMASKED_INTERRUPT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":2,"fields":{"SecondaryInterrupt":0,"Reserved":0,"AsUSHORT":0}}]}

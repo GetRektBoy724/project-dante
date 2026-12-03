@@ -1,0 +1,1 @@
+{"type":"__anon___SEGMENT_u2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ImageInformation":0,"FirstMappedVa":0}}]}

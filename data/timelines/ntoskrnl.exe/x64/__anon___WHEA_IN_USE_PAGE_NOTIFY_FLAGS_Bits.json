@@ -1,0 +1,1 @@
+{"type":"__anon___WHEA_IN_USE_PAGE_NOTIFY_FLAGS_Bits","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":1,"fields":{"PlatformDirected":0,"PageSwapped":0,"PageDemoted":0,"Reserved":0,"NotifyAllOfflines":0,"PageOfflined":0}}]}

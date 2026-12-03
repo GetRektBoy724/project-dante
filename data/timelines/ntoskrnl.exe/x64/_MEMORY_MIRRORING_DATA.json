@@ -1,1 +1,1 @@
-{"type":"_MEMORY_MIRRORING_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"MemoryRangeCount":0,"IoSpaceRangeCount":4,"MemoryRanges":8,"IoSpaceRanges":16}}]}
+{"type":"_MEMORY_MIRRORING_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":24,"fields":{"MemoryRangeCount":0,"IoSpaceRangeCount":4,"MemoryRanges":8,"IoSpaceRanges":16}}]}

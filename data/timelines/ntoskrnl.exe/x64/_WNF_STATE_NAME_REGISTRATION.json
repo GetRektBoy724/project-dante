@@ -1,1 +1,1 @@
-{"type":"_WNF_STATE_NAME_REGISTRATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"MaxStateSize":0,"TypeId":8,"SecurityDescriptor":16}}]}
+{"type":"_WNF_STATE_NAME_REGISTRATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":24,"fields":{"MaxStateSize":0,"TypeId":8,"SecurityDescriptor":16}}]}

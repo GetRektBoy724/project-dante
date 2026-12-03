@@ -1,0 +1,1 @@
+{"type":"__anon___COMPOSITEFS_LAYER_INFORMATION_u","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":48,"fields":{"BlockIo":0,"Cimfs":0},"types":{"BlockIo":"_BLOCK_IO_LAYER_INFORMATION","Cimfs":"_CIMFS_LAYER_INFORMATION"}}]}

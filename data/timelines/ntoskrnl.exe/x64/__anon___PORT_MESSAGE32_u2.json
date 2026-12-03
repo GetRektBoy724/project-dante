@@ -1,0 +1,1 @@
+{"type":"__anon___PORT_MESSAGE32_u2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"s2":0,"ZeroInit":0},"types":{"s2":"__anon____anon___PORT_MESSAGE32_u2_s2"}}]}

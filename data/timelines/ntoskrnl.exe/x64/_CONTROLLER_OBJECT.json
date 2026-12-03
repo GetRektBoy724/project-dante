@@ -1,1 +1,1 @@
-{"type":"_CONTROLLER_OBJECT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"Type":0,"Size":2,"ControllerExtension":8,"DeviceWaitQueue":16,"Spare1":56,"Spare2":64},"types":{"DeviceWaitQueue":"_KDEVICE_QUEUE","Spare2":"_LARGE_INTEGER"}}]}
+{"type":"_CONTROLLER_OBJECT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":72,"fields":{"Type":0,"Size":2,"ControllerExtension":8,"DeviceWaitQueue":16,"Spare1":56,"Spare2":64},"types":{"DeviceWaitQueue":"_KDEVICE_QUEUE","Spare2":"_LARGE_INTEGER"}}]}

@@ -1,1 +1,1 @@
-{"type":"_RSDP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":36,"fields":{"Signature":0,"Checksum":8,"OEMID":9,"Revision":15,"RsdtAddress":16,"Length":20,"XsdtAddress":24,"XChecksum":32,"Reserved":33},"types":{"XsdtAddress":"_LARGE_INTEGER"}}]}
+{"type":"_RSDP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":36,"fields":{"Signature":0,"Checksum":8,"OEMID":9,"Revision":15,"RsdtAddress":16,"Length":20,"XsdtAddress":24,"XChecksum":32,"Reserved":33},"types":{"XsdtAddress":"_LARGE_INTEGER"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_SVM_CAPABILITIES_EnabledCaps","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":4,"fields":{"Padding":0,"AtsEnable":0,"PriEnable":0,"PasidEnable":0,"ExecutePermissionEnable":0,"PrivilegedModeEnable":0,"Rsvd":0}}]}

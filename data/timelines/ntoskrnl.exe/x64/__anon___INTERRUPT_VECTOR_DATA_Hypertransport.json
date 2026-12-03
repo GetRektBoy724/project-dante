@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_VECTOR_DATA_Hypertransport","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"IntrInfo":0},"types":{"IntrInfo":"_INTERRUPT_HT_INTR_INFO"}}]}

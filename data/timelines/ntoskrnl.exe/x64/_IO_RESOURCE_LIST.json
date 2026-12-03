@@ -1,1 +1,1 @@
-{"type":"_IO_RESOURCE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Version":0,"Revision":2,"Count":4,"Descriptors":8}}]}
+{"type":"_IO_RESOURCE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"Version":0,"Revision":2,"Count":4,"Descriptors":8}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___ACPI_SRAT_ENTRY_GicItsAffinity","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":10,"fields":{"ProximityDomain":0,"Reserved":4,"ITSID":6}}]}

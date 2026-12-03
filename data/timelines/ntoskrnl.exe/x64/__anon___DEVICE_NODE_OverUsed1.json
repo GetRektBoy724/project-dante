@@ -1,0 +1,1 @@
+{"type":"__anon___DEVICE_NODE_OverUsed1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"LegacyDeviceNode":0,"PendingDeviceRelations":0,"Information":0}}]}

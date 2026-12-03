@@ -1,0 +1,1 @@
+{"type":"__anon___MMVAD_SHORT_u5","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"EventListULongPtr":0,"StartingVpnHigher":0}},{"from":"10.0.26100.1","sizeof":8,"fields":{"EventList":0}}]}

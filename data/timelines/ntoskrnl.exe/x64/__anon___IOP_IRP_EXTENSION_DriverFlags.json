@@ -1,0 +1,1 @@
+{"type":"__anon___IOP_IRP_EXTENSION_DriverFlags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"Value":0,"UserFlags":0,"SystemFlags":0,"UserFlagsId":0}}]}

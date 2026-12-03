@@ -1,0 +1,1 @@
+{"type":"__anon___EXT_IOMMU_DOMAIN_Flags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":1,"fields":{"DefaultDomain":0,"FirmwareDomain":0}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___MI_PFN_ULONG5_Active","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":4,"fields":{"AnchorLargePageSize":0,"Spare0":0,"Spare1":1,"Spare2":2}}]}

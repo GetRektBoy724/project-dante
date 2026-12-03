@@ -1,0 +1,1 @@
+{"type":"__anon___PNP_DEVICE_ACTION_REQUEST_ARGUMENT_ReenumerateDeviceOnly","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":1,"fields":{"ClearWaitingForFdo":0}}]}

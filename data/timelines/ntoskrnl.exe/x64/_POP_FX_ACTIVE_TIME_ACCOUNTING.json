@@ -1,1 +1,1 @@
-{"type":"_POP_FX_ACTIVE_TIME_ACCOUNTING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":96,"fields":{"Total":0,"Unattributed":8,"Buckets":16,"PerBucket":56}}]}
+{"type":"_POP_FX_ACTIVE_TIME_ACCOUNTING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":96,"fields":{"Total":0,"Unattributed":8,"Buckets":16,"PerBucket":56}}]}

@@ -1,1 +1,1 @@
-{"type":"_MI_RESTRICTED_MODWRITES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":3,"fields":{"MaximumClusterPages":0,"ReducedClusterWrites":1,"ImposeDelay":2}}]}
+{"type":"_MI_RESTRICTED_MODWRITES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":3,"fields":{"MaximumClusterPages":0,"ReducedClusterWrites":1,"ImposeDelay":2}}]}

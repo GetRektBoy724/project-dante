@@ -1,1 +1,1 @@
-{"type":"_HEAP_LIST_LOOKUP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"ExtendedLookup":0,"ArraySize":8,"ExtraItem":12,"ItemCount":16,"OutOfRangeItems":20,"BaseIndex":24,"ListHead":32,"ListsInUseUlong":40,"ListHints":48}}]}
+{"type":"_HEAP_LIST_LOOKUP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"ExtendedLookup":0,"ArraySize":8,"ExtraItem":12,"ItemCount":16,"OutOfRangeItems":20,"BaseIndex":24,"ListHead":32,"ListsInUseUlong":40,"ListHints":48}}]}

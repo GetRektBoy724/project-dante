@@ -1,0 +1,1 @@
+{"type":"__anon___DUMP_INITIALIZATION_CONTEXT_DiskInfo","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Mbr":0,"Gpt":0},"types":{"Mbr":"__anon____anon___DUMP_INITIALIZATION_CONTEXT_DiskInfo_Mbr","Gpt":"__anon____anon___DUMP_INITIALIZATION_CONTEXT_DiskInfo_Gpt"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon____anon___ACPI_SRAT_ENTRY_GenericInitiatorAffinity_DeviceHandle_ACPI","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"ACPI_HID":0,"ACPI_UID":8,"Reserved":12}}]}

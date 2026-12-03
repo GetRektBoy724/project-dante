@@ -1,1 +1,1 @@
-{"type":"_MI_ALIGNED_SLIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"SList":0},"types":{"SList":"_SLIST_HEADER"}}]}
+{"type":"_MI_ALIGNED_SLIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":64,"fields":{"SList":0},"types":{"SList":"_SLIST_HEADER"}}]}

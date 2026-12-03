@@ -1,1 +1,1 @@
-{"type":"BATTERY_REPORTING_SCALE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Granularity":0,"Capacity":4}}]}
+{"type":"BATTERY_REPORTING_SCALE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Granularity":0,"Capacity":4}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___DEVICE_OBJECT_POWER_EXTENSION_Specific_Disk","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"IdleTime":0,"NonIdleTime":4}}]}

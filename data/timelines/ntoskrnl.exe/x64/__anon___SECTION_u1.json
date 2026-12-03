@@ -1,0 +1,1 @@
+{"type":"__anon___SECTION_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ControlArea":0,"FileObject":0,"RemoteImageFileObject":0,"RemoteDataFileObject":0}}]}

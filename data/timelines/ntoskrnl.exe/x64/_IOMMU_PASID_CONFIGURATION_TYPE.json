@@ -1,1 +1,1 @@
-{"type":"_IOMMU_PASID_CONFIGURATION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PasidConfigTypeDefaultPasidOnly":0,"PasidConfigTypePasidTaggedDma":1,"PasidConfigTypeMax":2}}]}
+{"type":"_IOMMU_PASID_CONFIGURATION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.1702","sizeof":0,"fields":{"PasidConfigTypeDefaultPasidOnly":0,"PasidConfigTypePasidTaggedDma":1,"PasidConfigTypeMax":2}}]}

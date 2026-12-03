@@ -1,1 +1,1 @@
-{"type":"_HEAP_VS_CHUNK_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Sizes":0,"EncodedSegmentPageOffset":8,"UnusedBytes":8,"SkipDuringWalk":8,"Spare":8,"AllocatedChunkBits":8},"types":{"Sizes":"_HEAP_VS_CHUNK_HEADER_SIZE"}}]}
+{"type":"_HEAP_VS_CHUNK_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":16,"fields":{"Sizes":0,"EncodedSegmentPageOffset":8,"UnusedBytes":8,"SkipDuringWalk":8,"Spare":8,"AllocatedChunkBits":8},"types":{"Sizes":"_HEAP_VS_CHUNK_HEADER_SIZE"}}]}

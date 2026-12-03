@@ -1,1 +1,1 @@
-{"type":"_MI_RVA_LIST_FILTER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiRvaListFilterCfgValid":0,"MiRvaListFilterCfgFirst":0,"MiRvaListFilterCfgLast":1,"MiRvaListFilterInvalid":2}}]}
+{"type":"_MI_RVA_LIST_FILTER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"MiRvaListFilterCfgValid":0,"MiRvaListFilterCfgFirst":0,"MiRvaListFilterCfgLast":1,"MiRvaListFilterInvalid":2}}]}

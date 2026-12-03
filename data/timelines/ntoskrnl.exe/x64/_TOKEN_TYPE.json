@@ -1,1 +1,1 @@
-{"type":"_TOKEN_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"TokenPrimary":1,"TokenImpersonation":2}}]}
+{"type":"_TOKEN_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"TokenPrimary":1,"TokenImpersonation":2}}]}

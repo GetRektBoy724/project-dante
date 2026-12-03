@@ -1,0 +1,1 @@
+{"type":"__anon___MMVAD_u4","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"SequentialVa":0,"ExtendedInfo":0},"types":{"SequentialVa":"_MI_VAD_SEQUENTIAL_INFO"}}]}

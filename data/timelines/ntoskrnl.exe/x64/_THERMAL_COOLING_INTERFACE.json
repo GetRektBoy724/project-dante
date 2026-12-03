@@ -1,1 +1,1 @@
-{"type":"_THERMAL_COOLING_INTERFACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":56,"fields":{"Size":0,"Version":2,"Context":8,"InterfaceReference":16,"InterfaceDereference":24,"Flags":32,"ActiveCooling":40,"PassiveCooling":48}}]}
+{"type":"_THERMAL_COOLING_INTERFACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"Size":0,"Version":2,"Context":8,"InterfaceReference":16,"InterfaceDereference":24,"Flags":32,"ActiveCooling":40,"PassiveCooling":48}}]}

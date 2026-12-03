@@ -1,1 +1,1 @@
-{"type":"_SID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Revision":0,"SubAuthorityCount":1,"IdentifierAuthority":2,"SubAuthority":8},"types":{"IdentifierAuthority":"_SID_IDENTIFIER_AUTHORITY"}}]}
+{"type":"_SID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"Revision":0,"SubAuthorityCount":1,"IdentifierAuthority":2,"SubAuthority":8},"types":{"IdentifierAuthority":"_SID_IDENTIFIER_AUTHORITY"}}]}

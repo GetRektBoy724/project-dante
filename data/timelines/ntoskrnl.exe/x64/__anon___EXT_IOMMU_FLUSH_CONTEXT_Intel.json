@@ -1,0 +1,1 @@
+{"type":"__anon___EXT_IOMMU_FLUSH_CONTEXT_Intel","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":16,"fields":{"Status":0,"PhysicalAddress":8}}]}

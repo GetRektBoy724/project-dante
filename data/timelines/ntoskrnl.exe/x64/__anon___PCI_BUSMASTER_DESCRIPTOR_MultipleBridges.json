@@ -1,0 +1,1 @@
+{"type":"__anon___PCI_BUSMASTER_DESCRIPTOR_MultipleBridges","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":2,"fields":{"SecondaryBus":0,"SubordinateBus":1}}]}

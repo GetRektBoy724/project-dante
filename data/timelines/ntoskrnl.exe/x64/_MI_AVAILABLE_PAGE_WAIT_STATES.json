@@ -1,1 +1,1 @@
-{"type":"_MI_AVAILABLE_PAGE_WAIT_STATES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"Event":0,"EventSets":24},"types":{"Event":"_KEVENT"}}]}
+{"type":"_MI_AVAILABLE_PAGE_WAIT_STATES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Event":0,"EventSets":24},"types":{"Event":"_KEVENT"}}]}

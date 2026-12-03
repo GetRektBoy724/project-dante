@@ -1,0 +1,1 @@
+{"type":"__anon___PNP_REBALANCE_FLAGS_u","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":4,"fields":{"RebalanceDueToDynamicPartitioning":0,"ResetDeviceWhileStopped":0,"Reserved":0}}]}

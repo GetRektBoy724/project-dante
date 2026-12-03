@@ -1,1 +1,1 @@
-{"type":"_DBGKD_QUERY_MEMORY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Address":0,"Reserved":8,"AddressSpace":16,"Flags":20}}]}
+{"type":"_DBGKD_QUERY_MEMORY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Address":0,"Reserved":8,"AddressSpace":16,"Flags":20}}]}

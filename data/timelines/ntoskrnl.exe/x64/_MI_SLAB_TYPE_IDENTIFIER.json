@@ -1,1 +1,1 @@
-{"type":"_MI_SLAB_TYPE_IDENTIFIER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":2,"fields":{"SlabType":0,"SlabIdentity":1,"ChargesAcquired":1}}]}
+{"type":"_MI_SLAB_TYPE_IDENTIFIER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":2,"fields":{"SlabType":0,"SlabIdentity":1,"ChargesAcquired":1}}]}

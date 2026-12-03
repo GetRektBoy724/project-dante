@@ -1,0 +1,1 @@
+{"type":"__anon___KLDTENTRY_HighWord","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.17738","sizeof":4,"fields":{"Bytes":0,"Bits":0},"types":{"Bytes":"__anon____anon___KLDTENTRY_HighWord_Bytes","Bits":"__anon____anon___KLDTENTRY_HighWord_Bits"}}]}

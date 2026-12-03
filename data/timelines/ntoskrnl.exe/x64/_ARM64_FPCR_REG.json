@@ -1,1 +1,1 @@
-{"type":"_ARM64_FPCR_REG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":4,"fields":{"Value":0,"res0_1":0,"IOE":0,"DZE":0,"OFE":0,"UFE":0,"IXE":0,"res0_2":0,"IDE":0,"Len":0,"FZ16":0,"Stride":0,"RMode":0,"FZ":0,"DN":0,"AHP":0,"res0_3":0}}]}
+{"type":"_ARM64_FPCR_REG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":4,"fields":{"Value":0,"res0_1":0,"IOE":0,"DZE":0,"OFE":0,"UFE":0,"IXE":0,"res0_2":0,"IDE":0,"Len":0,"FZ16":0,"Stride":0,"RMode":0,"FZ":0,"DN":0,"AHP":0,"res0_3":0}}]}

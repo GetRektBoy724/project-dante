@@ -1,0 +1,1 @@
+{"type":"__anon___MI_SLAB_ALLOCATOR_CONTEXT_Hints","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":32,"fields":{"NonIdentity":0,"Identity":0,"DefragSourceEntry":16,"DefragTargetEntry":24},"types":{"NonIdentity":"__anon____anon___MI_SLAB_ALLOCATOR_CONTEXT_Hints_NonIdentity","Identity":"__anon____anon___MI_SLAB_ALLOCATOR_CONTEXT_Hints_Identity"}}]}

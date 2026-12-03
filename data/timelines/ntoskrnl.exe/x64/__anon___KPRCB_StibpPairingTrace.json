@@ -1,0 +1,1 @@
+{"type":"__anon___KPRCB_StibpPairingTrace","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":56,"fields":{"UpdateCycle":0,"PairLocal":4,"PairLocalLow":4,"PairLocalForceStibp":5,"Reserved":5,"Frozen":5,"ForceUntrusted":5,"SynchIpi":5,"PairRemote":6,"PairRemoteLow":6,"Reserved2":7,"Trace":8,"LocalDomain":32,"RemoteDomain":40,"Thread":48}}]}

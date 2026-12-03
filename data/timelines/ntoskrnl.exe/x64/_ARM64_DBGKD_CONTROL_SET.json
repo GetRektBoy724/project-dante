@@ -1,1 +1,1 @@
-{"type":"_ARM64_DBGKD_CONTROL_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Continue":0,"TraceFlag":4,"CurrentSymbolStart":8,"CurrentSymbolEnd":16}}]}
+{"type":"_ARM64_DBGKD_CONTROL_SET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Continue":0,"TraceFlag":4,"CurrentSymbolStart":8,"CurrentSymbolEnd":16}}]}

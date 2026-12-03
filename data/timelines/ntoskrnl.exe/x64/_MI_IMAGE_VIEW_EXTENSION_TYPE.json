@@ -1,1 +1,1 @@
-{"type":"_MI_IMAGE_VIEW_EXTENSION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiImageViewExtensionScpCfg":0,"MiImageViewExtensionEmulatedScpCfg":1,"MiImageViewExtensionHPAT":2,"MiImageViewExtensionMax":3}}]}
+{"type":"_MI_IMAGE_VIEW_EXTENSION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":0,"fields":{"MiImageViewExtensionScpCfg":0,"MiImageViewExtensionEmulatedScpCfg":1,"MiImageViewExtensionHPAT":2,"MiImageViewExtensionMax":3}}]}

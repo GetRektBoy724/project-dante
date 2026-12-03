@@ -1,0 +1,1 @@
+{"type":"__anon___MMCLONE_BLOCK_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":8,"fields":{"EntireField":0,"Flags":0},"types":{"Flags":"_MI_CLONE_BLOCK_FLAGS"}}]}

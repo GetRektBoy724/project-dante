@@ -1,0 +1,1 @@
+{"type":"__anon___DMA_COMMON_BUFFER_EXTENDED_CONFIGURATION_LogicalAddressLimits","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"MinimumAddress":0,"MaximumAddress":8},"types":{"MinimumAddress":"_LARGE_INTEGER","MaximumAddress":"_LARGE_INTEGER"}}]}

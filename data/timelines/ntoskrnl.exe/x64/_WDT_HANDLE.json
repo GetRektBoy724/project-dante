@@ -1,1 +1,1 @@
-{"type":"_WDT_HANDLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":1,"fields":{"Reserved":0}}]}
+{"type":"_WDT_HANDLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":1,"fields":{"Reserved":0}}]}

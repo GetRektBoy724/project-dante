@@ -1,0 +1,1 @@
+{"type":"__anon___MMINPAGE_SUPPORT_u2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":48,"fields":{"ApcState":0,"HardFaultState":0},"types":{"ApcState":"_KAPC_STATE","HardFaultState":"_MI_HARD_FAULT_STATE"}}]}

@@ -1,1 +1,1 @@
-{"type":"_WORKER_FUNCTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"NoopFunction":0,"ReadAhead":1,"WriteBehind":2,"LazyWriteScan":3,"EventSet":4,"AsyncRead":5,"CompleteAsyncRead":6,"AsyncWriteBehind":7,"CompleteAsyncWriteBehind":8}}]}
+{"type":"_WORKER_FUNCTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"NoopFunction":0,"ReadAhead":1,"WriteBehind":2,"LazyWriteScan":3,"EventSet":4,"AsyncRead":5,"CompleteAsyncRead":6,"AsyncWriteBehind":7,"CompleteAsyncWriteBehind":8}}]}

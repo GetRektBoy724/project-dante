@@ -1,1 +1,1 @@
-{"type":"_IOMMU_DEVICE_CREATION_CONFIGURATION_PASID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"ConfigType":0,"SuppressPasidFaults":4},"types":{"ConfigType":"_IOMMU_PASID_CONFIGURATION_TYPE"}}]}
+{"type":"_IOMMU_DEVICE_CREATION_CONFIGURATION_PASID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.1702","sizeof":8,"fields":{"ConfigType":0,"SuppressPasidFaults":4},"types":{"ConfigType":"_IOMMU_PASID_CONFIGURATION_TYPE"}}]}

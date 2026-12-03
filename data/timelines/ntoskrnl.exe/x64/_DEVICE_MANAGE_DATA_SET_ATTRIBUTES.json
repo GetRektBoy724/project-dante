@@ -1,1 +1,1 @@
-{"type":"_DEVICE_MANAGE_DATA_SET_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":28,"fields":{"Size":0,"Action":4,"Flags":8,"ParameterBlockOffset":12,"ParameterBlockLength":16,"DataSetRangesOffset":20,"DataSetRangesLength":24}}]}
+{"type":"_DEVICE_MANAGE_DATA_SET_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.2248","sizeof":28,"fields":{"Size":0,"Action":4,"Flags":8,"ParameterBlockOffset":12,"ParameterBlockLength":16,"DataSetRangesOffset":20,"DataSetRangesLength":24}}]}

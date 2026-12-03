@@ -1,0 +1,1 @@
+{"type":"__anon___MI_SECURED_VAD_LIST_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"Flags":0,"StartVa":0},"types":{"Flags":"_MMSECURE_FLAGS"}}]}

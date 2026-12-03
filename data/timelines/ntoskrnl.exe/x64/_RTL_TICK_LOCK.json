@@ -1,1 +1,1 @@
-{"type":"_RTL_TICK_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"AsULong64":0,"Busy":0,"Ticks":0}}]}
+{"type":"_RTL_TICK_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"AsULong64":0,"Busy":0,"Ticks":0}}]}

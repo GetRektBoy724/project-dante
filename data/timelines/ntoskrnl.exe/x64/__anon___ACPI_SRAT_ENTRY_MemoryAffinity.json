@@ -1,0 +1,1 @@
+{"type":"__anon___ACPI_SRAT_ENTRY_MemoryAffinity","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":38,"fields":{"ProximityDomain":0,"Reserved":4,"Base":6,"Length":14,"Reserved2":22,"Flags":26,"Reserved3":30},"types":{"Base":"_LARGE_INTEGER","Flags":"__anon____anon___ACPI_SRAT_ENTRY_MemoryAffinity_Flags"}}]}

@@ -1,1 +1,1 @@
-{"type":"_ETW_LBR_SUPPORT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":20,"fields":{"LbrHandle":0,"LbrOptions":4,"HookIdCount":8,"HookId":12}}]}
+{"type":"_ETW_LBR_SUPPORT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":20,"fields":{"LbrHandle":0,"LbrOptions":4,"HookIdCount":8,"HookId":12}}]}

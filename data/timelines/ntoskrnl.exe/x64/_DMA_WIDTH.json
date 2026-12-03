@@ -1,1 +1,1 @@
-{"type":"_DMA_WIDTH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"Width8Bits":0,"Width16Bits":1,"Width32Bits":2,"Width64Bits":3,"WidthNoWrap":4,"MaximumDmaWidth":5}}]}
+{"type":"_DMA_WIDTH","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"Width8Bits":0,"Width16Bits":1,"Width32Bits":2,"Width64Bits":3,"WidthNoWrap":4,"MaximumDmaWidth":5}}]}

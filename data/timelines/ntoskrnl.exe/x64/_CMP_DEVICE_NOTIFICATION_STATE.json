@@ -1,1 +1,1 @@
-{"type":"_CMP_DEVICE_NOTIFICATION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"CmpDeviceUsageNotificationsNotSent":0,"CmpDeviceUsageNotificationsSent":1,"CmpDeviceUsageNotificationsPending":2}}]}
+{"type":"_CMP_DEVICE_NOTIFICATION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":0,"fields":{"CmpDeviceUsageNotificationsNotSent":0,"CmpDeviceUsageNotificationsSent":1,"CmpDeviceUsageNotificationsPending":2}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___WORK_QUEUE_ENTRY_Parameters_Read","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"FileObject":0}},{"from":"10.0.14393.0","sizeof":16,"fields":{"FileObject":0,"DiskIoAttribution":8}}]}

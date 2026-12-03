@@ -1,1 +1,1 @@
-{"type":"_HEAP_UCR_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"ListEntry":0,"SegmentEntry":16,"Address":32,"Size":40},"types":{"ListEntry":"_LIST_ENTRY","SegmentEntry":"_LIST_ENTRY"}}]}
+{"type":"_HEAP_UCR_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"ListEntry":0,"SegmentEntry":16,"Address":32,"Size":40},"types":{"ListEntry":"_LIST_ENTRY","SegmentEntry":"_LIST_ENTRY"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___MMWSLE_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"VirtualAddress":0,"Long":0,"e1":0,"e2":0},"types":{"e1":"_MMWSLENTRY","e2":"_MMWSLE_FREE_ENTRY"}}]}

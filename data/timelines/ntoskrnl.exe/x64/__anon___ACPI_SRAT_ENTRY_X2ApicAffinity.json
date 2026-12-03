@@ -1,0 +1,1 @@
+{"type":"__anon___ACPI_SRAT_ENTRY_X2ApicAffinity","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":22,"fields":{"Reserved":0,"ProximityDomain":2,"ApicId":6,"Flags":10,"ClockDomain":14,"Reserved2":18},"types":{"Flags":"__anon____anon___ACPI_SRAT_ENTRY_X2ApicAffinity_Flags"}}]}

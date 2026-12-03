@@ -1,0 +1,1 @@
+{"type":"__anon___MI_PAGEFILE_TRACES_LocalMdl","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":56,"fields":{"Mdl":0,"Page":48},"types":{"Mdl":"_MDL"}}]}

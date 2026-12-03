@@ -1,0 +1,1 @@
+{"type":"__anon___LOADER_RESET_REASON_Basic","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":8,"fields":{"Component":0,"AsULONG64":0,"AsBytes":0},"types":{"Component":"__anon____anon___LOADER_RESET_REASON_Basic_Component"}}]}

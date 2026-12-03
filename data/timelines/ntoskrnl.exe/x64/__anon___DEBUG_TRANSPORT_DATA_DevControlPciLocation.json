@@ -1,0 +1,1 @@
+{"type":"__anon___DEBUG_TRANSPORT_DATA_DevControlPciLocation","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1761","sizeof":4,"fields":{"RawPciLocation":0,"Fields":0},"types":{"Fields":"__anon____anon___DEBUG_TRANSPORT_DATA_DevControlPciLocation_Fields"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___MI_HUGE_PFN_COLORHEAD_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"e1":0,"OnList":0},"types":{"e1":"__anon____anon___MI_HUGE_PFN_COLORHEAD_u1_e1","OnList":"__anon____anon___MI_HUGE_PFN_COLORHEAD_u1_OnList"}}]}

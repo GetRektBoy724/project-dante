@@ -1,1 +1,1 @@
-{"type":"wil_FeatureChangeTime","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"wil_FeatureChangeTime_OnRead":0,"wil_FeatureChangeTime_OnReload":1,"wil_FeatureChangeTime_OnSession":2,"wil_FeatureChangeTime_OnReboot":3}}]}
+{"type":"wil_FeatureChangeTime","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":0,"fields":{"wil_FeatureChangeTime_OnRead":0,"wil_FeatureChangeTime_OnReload":1,"wil_FeatureChangeTime_OnSession":2,"wil_FeatureChangeTime_OnReboot":3}}]}

@@ -1,1 +1,1 @@
-{"type":"_TRIAGE_EX_WORK_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":688,"fields":{"WorkPriQueue":0},"types":{"WorkPriQueue":"_KPRIQUEUE"}}]}
+{"type":"_TRIAGE_EX_WORK_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":688,"fields":{"WorkPriQueue":0},"types":{"WorkPriQueue":"_KPRIQUEUE"}}]}

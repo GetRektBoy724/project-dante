@@ -1,1 +1,1 @@
-{"type":"_HALP_ALLOC_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"BufferList":0,"Lock":16},"types":{"BufferList":"_LIST_ENTRY"}}]}
+{"type":"_HALP_ALLOC_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":24,"fields":{"BufferList":0,"Lock":16},"types":{"BufferList":"_LIST_ENTRY"}}]}

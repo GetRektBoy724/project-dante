@@ -1,1 +1,1 @@
-{"type":"_ETW_FILTER_PID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":36,"fields":{"Count":0,"Pids":4}}]}
+{"type":"_ETW_FILTER_PID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":36,"fields":{"Count":0,"Pids":4}}]}

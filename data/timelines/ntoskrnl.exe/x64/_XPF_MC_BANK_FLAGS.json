@@ -1,1 +1,1 @@
-{"type":"_XPF_MC_BANK_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":1,"fields":{"ClearOnInitializationRW":0,"ControlDataRW":0,"Reserved":0,"AsUCHAR":0}}]}
+{"type":"_XPF_MC_BANK_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":1,"fields":{"ClearOnInitializationRW":0,"ControlDataRW":0,"Reserved":0,"AsUCHAR":0}}]}

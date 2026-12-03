@@ -1,0 +1,1 @@
+{"type":"__anon___MI_DBG_PATCH_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"ControlArea":0}}]}

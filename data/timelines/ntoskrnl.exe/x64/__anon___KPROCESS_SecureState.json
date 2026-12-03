@@ -1,0 +1,1 @@
+{"type":"__anon___KPROCESS_SecureState","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":8,"fields":{"SecureHandle":0,"Flags":0},"types":{"Flags":"__anon____anon___KPROCESS_SecureState_Flags"}}]}

@@ -1,1 +1,1 @@
-{"type":"_MCUPDATE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":48,"fields":{"List":0,"Status":16,"Id":24,"VendorScratch":32},"types":{"List":"_LIST_ENTRY"}}]}
+{"type":"_MCUPDATE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":48,"fields":{"List":0,"Status":16,"Id":24,"VendorScratch":32},"types":{"List":"_LIST_ENTRY"}}]}

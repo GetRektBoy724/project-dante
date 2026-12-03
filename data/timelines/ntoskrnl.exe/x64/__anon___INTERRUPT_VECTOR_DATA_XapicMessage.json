@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_VECTOR_DATA_XapicMessage","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Address":0,"DataPayload":8},"types":{"Address":"_LARGE_INTEGER"}}]}

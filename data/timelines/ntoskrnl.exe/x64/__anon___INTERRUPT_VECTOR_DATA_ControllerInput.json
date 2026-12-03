@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_VECTOR_DATA_ControllerInput","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Gsiv":0,"WakeInterrupt":4,"ReservedFlags":4}}]}

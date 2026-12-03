@@ -1,0 +1,1 @@
+{"type":"__anon___VI_DEADLOCK_NODE_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"Active":0,"OnlyTryAcquireUsed":0,"ReleasedOutOfOrder":0,"SequenceNumber":0,"Whole":0}}]}

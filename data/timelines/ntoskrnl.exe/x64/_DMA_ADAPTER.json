@@ -1,1 +1,1 @@
-{"type":"_DMA_ADAPTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"Version":0,"Size":2,"DmaOperations":8}}]}
+{"type":"_DMA_ADAPTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":16,"fields":{"Version":0,"Size":2,"DmaOperations":8}}]}

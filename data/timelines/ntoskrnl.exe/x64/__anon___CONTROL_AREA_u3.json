@@ -1,0 +1,1 @@
+{"type":"__anon___CONTROL_AREA_u3","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":8,"fields":{"IoAttributionContext":0,"Spare":0,"SpareImage":0}},{"from":"10.0.15063.0","sizeof":8,"fields":{"IoAttributionContext":0,"Spare":0,"ImageCrossPartitionCharge":0,"CommittedPageCount":0}}]}

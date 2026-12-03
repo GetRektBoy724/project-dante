@@ -1,1 +1,1 @@
-{"type":"_KTHREAD_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"Initialized":0,"Ready":1,"Running":2,"Standby":3,"Terminated":4,"Waiting":5,"Transition":6,"DeferredReady":7,"GateWaitObsolete":8,"WaitingForProcessInSwap":9}}]}
+{"type":"_KTHREAD_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"Initialized":0,"Ready":1,"Running":2,"Standby":3,"Terminated":4,"Waiting":5,"Transition":6,"DeferredReady":7,"GateWaitObsolete":8,"WaitingForProcessInSwap":9}}]}

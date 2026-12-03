@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_DMA_LOGICAL_ALLOCATOR_CONFIG_BuddyAllocatorConfig","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":4,"fields":{"AddressWidth":0}}]}

@@ -1,1 +1,1 @@
-{"type":"_MI_SYSTEM_NODE_AFFINITY_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"GroupAffinity":0,"NumberOfDomains":8,"GlobalDomainIndex":12,"GroupAffinityCount":16,"ProcessorCount":18,"UsableProcessorCount":24}}]}
+{"type":"_MI_SYSTEM_NODE_AFFINITY_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":32,"fields":{"GroupAffinity":0,"NumberOfDomains":8,"GlobalDomainIndex":12,"GroupAffinityCount":16,"ProcessorCount":18,"UsableProcessorCount":24}}]}

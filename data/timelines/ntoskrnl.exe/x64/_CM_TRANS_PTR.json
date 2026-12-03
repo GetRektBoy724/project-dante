@@ -1,1 +1,1 @@
-{"type":"_CM_TRANS_PTR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"LightWeight":0,"TransPtr":0}}]}
+{"type":"_CM_TRANS_PTR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":8,"fields":{"LightWeight":0,"TransPtr":0}}]}

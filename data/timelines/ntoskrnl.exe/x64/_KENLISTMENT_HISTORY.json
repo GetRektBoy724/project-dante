@@ -1,1 +1,1 @@
-{"type":"_KENLISTMENT_HISTORY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Notification":0,"NewState":4},"types":{"NewState":"_KENLISTMENT_STATE"}}]}
+{"type":"_KENLISTMENT_HISTORY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Notification":0,"NewState":4},"types":{"NewState":"_KENLISTMENT_STATE"}}]}

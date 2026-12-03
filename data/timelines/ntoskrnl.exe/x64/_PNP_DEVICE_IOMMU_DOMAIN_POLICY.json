@@ -1,1 +1,1 @@
-{"type":"_PNP_DEVICE_IOMMU_DOMAIN_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"IommuDomainPolicyAllowAll":0,"IommuDomainPolicyBlockPassthrough":1,"IommuDomainPolicyMax":2}}]}
+{"type":"_PNP_DEVICE_IOMMU_DOMAIN_POLICY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"IommuDomainPolicyAllowAll":0,"IommuDomainPolicyBlockPassthrough":1,"IommuDomainPolicyMax":2}}]}

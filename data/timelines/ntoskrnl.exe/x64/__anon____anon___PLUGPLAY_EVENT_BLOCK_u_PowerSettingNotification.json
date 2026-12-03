@@ -1,0 +1,1 @@
+{"type":"__anon____anon___PLUGPLAY_EVENT_BLOCK_u_PowerSettingNotification","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"PowerSettingGuid":0,"Flags":16,"SessionId":20,"DataLength":24,"Data":28},"types":{"PowerSettingGuid":"_GUID"}}]}

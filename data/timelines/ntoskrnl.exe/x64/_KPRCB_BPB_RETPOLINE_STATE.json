@@ -1,1 +1,1 @@
-{"type":"_KPRCB_BPB_RETPOLINE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":1,"fields":{"RunningNonRetpolineCode":0,"IndirectCallsSafe":0,"RetpolineEnabled":0,"RetpolineStateReserved":0,"AllFlags":0}}]}
+{"type":"_KPRCB_BPB_RETPOLINE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":1,"fields":{"RunningNonRetpolineCode":0,"IndirectCallsSafe":0,"RetpolineEnabled":0,"RetpolineStateReserved":0,"AllFlags":0}}]}

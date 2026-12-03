@@ -1,1 +1,1 @@
-{"type":"_MI_PROCESSOR_ACTIVITY_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiProcessorActivityBackground":0,"MiProcessorActivityOnDemand":1,"MiProcessorActivityMaximum":2}}]}
+{"type":"_MI_PROCESSOR_ACTIVITY_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":0,"fields":{"MiProcessorActivityBackground":0,"MiProcessorActivityOnDemand":1,"MiProcessorActivityMaximum":2}}]}

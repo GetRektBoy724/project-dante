@@ -1,1 +1,1 @@
-{"type":"_MI_PAGEFILE_METADATA_LAYOUT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"EntryInBytes":0,"OwningPteOffset":4}}]}
+{"type":"_MI_PAGEFILE_METADATA_LAYOUT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"EntryInBytes":0,"OwningPteOffset":4}}]}

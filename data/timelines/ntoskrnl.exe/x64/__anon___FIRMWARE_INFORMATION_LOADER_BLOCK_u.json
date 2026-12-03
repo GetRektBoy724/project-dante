@@ -1,0 +1,1 @@
+{"type":"__anon___FIRMWARE_INFORMATION_LOADER_BLOCK_u","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":56,"fields":{"EfiInformation":0,"PcatInformation":0},"types":{"EfiInformation":"_EFI_FIRMWARE_INFORMATION","PcatInformation":"_PCAT_FIRMWARE_INFORMATION"}}]}

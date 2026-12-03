@@ -1,1 +1,1 @@
-{"type":"_SEP_SID_VALUES_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"BlockLength":0,"ReferenceCount":8,"SidCount":16,"SidValuesStart":24}}]}
+{"type":"_SEP_SID_VALUES_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"BlockLength":0,"ReferenceCount":8,"SidCount":16,"SidValuesStart":24}}]}

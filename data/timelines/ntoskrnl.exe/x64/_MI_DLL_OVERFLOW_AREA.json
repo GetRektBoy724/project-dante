@@ -1,1 +1,1 @@
-{"type":"_MI_DLL_OVERFLOW_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"RangeStart":0,"NextVa":8,"RangeStartAbove2gb":16,"NextVaAbove2gb":24}}]}
+{"type":"_MI_DLL_OVERFLOW_AREA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":32,"fields":{"RangeStart":0,"NextVa":8,"RangeStartAbove2gb":16,"NextVaAbove2gb":24}}]}

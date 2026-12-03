@@ -1,0 +1,1 @@
+{"type":"__anon____anon___KALPC_SECURITY_DATA_u1_s1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"Revoked":0,"Impersonated":0}}]}

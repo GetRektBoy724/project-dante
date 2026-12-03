@@ -1,1 +1,1 @@
-{"type":"EmptyCVariant_FeatureStaging_Feature_MSRC139537","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9974","sizeof":0,"fields":{"CVariant_FeatureStaging_Feature_MSRC139537_Empty":0}}]}
+{"type":"EmptyCVariant_FeatureStaging_Feature_MSRC139537","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7711","sizeof":0,"fields":{"CVariant_FeatureStaging_Feature_MSRC139537_Empty":0}}]}

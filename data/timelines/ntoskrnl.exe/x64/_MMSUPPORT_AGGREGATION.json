@@ -1,1 +1,1 @@
-{"type":"_MMSUPPORT_AGGREGATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"PageFaultCount":0,"WorkingSetSize":8,"WorkingSetLeafSize":16,"PeakWorkingSetSize":24}}]}
+{"type":"_MMSUPPORT_AGGREGATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":32,"fields":{"PageFaultCount":0,"WorkingSetSize":8,"WorkingSetLeafSize":16,"PeakWorkingSetSize":24}}]}

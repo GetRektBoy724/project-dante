@@ -1,1 +1,1 @@
-{"type":"_EXT_DELETE_PARAMETERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Version":0,"Reserved":4,"DeleteCallback":8,"DeleteContext":16}}]}
+{"type":"_EXT_DELETE_PARAMETERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Version":0,"Reserved":4,"DeleteCallback":8,"DeleteContext":16}}]}

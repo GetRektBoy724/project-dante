@@ -1,1 +1,1 @@
-{"type":"_HAL_HV_DMA_HYBRID_PASSTHROUGH_RESERVED_REGIONS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"UnitSizePages":0,"ReservedUnitMap":8,"ReservedUnitMapBuffer":24},"types":{"ReservedUnitMap":"_RTL_BITMAP"}}]}
+{"type":"_HAL_HV_DMA_HYBRID_PASSTHROUGH_RESERVED_REGIONS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":88,"fields":{"UnitSizePages":0,"ReservedUnitMap":8,"ReservedUnitMapBuffer":24},"types":{"ReservedUnitMap":"_RTL_BITMAP"}}]}

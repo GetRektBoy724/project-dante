@@ -1,1 +1,1 @@
-{"type":"_RTL_HP_HEAP_VA_CALLBACKS_ENCODED","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"CallbackContext":0,"AllocateVirtualMemoryEncoded":8,"FreeVirtualMemoryEncoded":16,"QueryVirtualMemoryEncoded":24}}]}
+{"type":"_RTL_HP_HEAP_VA_CALLBACKS_ENCODED","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":32,"fields":{"CallbackContext":0,"AllocateVirtualMemoryEncoded":8,"FreeVirtualMemoryEncoded":16,"QueryVirtualMemoryEncoded":24}}]}

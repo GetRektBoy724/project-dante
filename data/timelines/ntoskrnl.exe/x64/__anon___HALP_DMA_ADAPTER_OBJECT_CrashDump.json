@@ -1,0 +1,1 @@
+{"type":"__anon___HALP_DMA_ADAPTER_OBJECT_CrashDump","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":32,"fields":{"ContiguousHint":0,"ScatterHint":16},"types":{"ContiguousHint":"_HALP_DMA_TRANSLATION_BUFFER_POSITION","ScatterHint":"_HALP_DMA_TRANSLATION_BUFFER_POSITION"}}]}

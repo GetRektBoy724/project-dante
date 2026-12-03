@@ -1,1 +1,1 @@
-{"type":"_MEMORY_PHYSICAL_CONTIGUITY_UNIT_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MemoryNotContiguous":0,"MemoryAlignedAndContiguous":1,"MemoryNotResident":2,"MemoryNotEligibleToMakeContiguous":3,"MemoryContiguityStateMax":4}}]}
+{"type":"_MEMORY_PHYSICAL_CONTIGUITY_UNIT_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":0,"fields":{"MemoryNotContiguous":0,"MemoryAlignedAndContiguous":1,"MemoryNotResident":2,"MemoryNotEligibleToMakeContiguous":3,"MemoryContiguityStateMax":4}}]}

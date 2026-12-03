@@ -1,1 +1,1 @@
-{"type":"_HIDDEN_PROCESSOR_POWER_INTERFACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"Version":0,"ReadPerfMsr":8,"WritePerfMsr":16,"ReadPerfIoPort":24,"WritePerfIoPort":32}}]}
+{"type":"_HIDDEN_PROCESSOR_POWER_INTERFACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.765","sizeof":40,"fields":{"Version":0,"ReadPerfMsr":8,"WritePerfMsr":16,"ReadPerfIoPort":24,"WritePerfIoPort":32}}]}

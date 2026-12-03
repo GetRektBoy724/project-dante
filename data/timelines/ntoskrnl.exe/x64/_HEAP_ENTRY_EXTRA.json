@@ -1,1 +1,1 @@
-{"type":"_HEAP_ENTRY_EXTRA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"AllocatorBackTraceIndex":0,"TagIndex":2,"Settable":8,"ZeroInit":0,"ZeroInit1":8}}]}
+{"type":"_HEAP_ENTRY_EXTRA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"AllocatorBackTraceIndex":0,"TagIndex":2,"Settable":8,"ZeroInit":0,"ZeroInit1":8}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_QueryDeviceText","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"DeviceTextType":0,"LocaleId":8},"types":{"DeviceTextType":"DEVICE_TEXT_TYPE"}}]}

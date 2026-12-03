@@ -1,0 +1,1 @@
+{"type":"__anon___MI_IMAGE_SECURITY_REFERENCE_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"ImageFileExtents":0,"ImageFileExtentsUlongPtr":0,"FilesystemWantsRva":0,"Spare":0}}]}

@@ -1,1 +1,1 @@
-{"type":"_MM_STORE_SUB_KEY_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Flags":0,"VirtualAddress":0},"types":{"Flags":"<unnamed-tag>"}}]}
+{"type":"_MM_STORE_SUB_KEY_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"Flags":0,"VirtualAddress":0},"types":{"Flags":"__anon___MM_STORE_SUB_KEY_DESCRIPTOR_Flags"}}]}

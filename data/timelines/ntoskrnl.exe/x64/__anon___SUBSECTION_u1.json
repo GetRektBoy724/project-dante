@@ -1,0 +1,1 @@
+{"type":"__anon___SUBSECTION_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"NumberOfChildViews":0}},{"from":"10.0.15063.0","sizeof":4,"fields":{"e1":0,"EntireField":0},"types":{"e1":"_MI_SUBSECTION_ENTRY1"}}]}

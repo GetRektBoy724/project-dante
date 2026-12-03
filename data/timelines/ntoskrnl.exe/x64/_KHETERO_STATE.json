@@ -1,1 +1,1 @@
-{"type":"_KHETERO_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":1,"fields":{"Qos":0,"WorkloadClass":0,"RunningType":0,"AllFields":0}}]}
+{"type":"_KHETERO_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":1,"fields":{"Qos":0,"WorkloadClass":0,"RunningType":0,"AllFields":0}}]}

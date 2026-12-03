@@ -1,1 +1,1 @@
-{"type":"_TRACE_ENABLE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"IsEnabled":0,"Level":4,"Reserved1":5,"LoggerId":6,"EnableProperty":8,"Reserved2":12,"MatchAnyKeyword":16,"MatchAllKeyword":24}}]}
+{"type":"_TRACE_ENABLE_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"IsEnabled":0,"Level":4,"Reserved1":5,"LoggerId":6,"EnableProperty":8,"Reserved2":12,"MatchAnyKeyword":16,"MatchAllKeyword":24}}]}

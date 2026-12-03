@@ -1,0 +1,1 @@
+{"type":"__anon____anon___KLDTENTRY_HighWord_Bits","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.17738","sizeof":4,"fields":{"BaseMid":0,"Type":0,"Dpl":0,"Pres":0,"LimitHi":0,"Sys":0,"Reserved_0":0,"Default_Big":0,"Granularity":0,"BaseHi":0}}]}

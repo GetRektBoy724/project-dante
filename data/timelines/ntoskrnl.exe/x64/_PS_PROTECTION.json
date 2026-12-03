@@ -1,1 +1,1 @@
-{"type":"_PS_PROTECTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":1,"fields":{"Level":0,"Type":0,"Audit":0,"Signer":0}}]}
+{"type":"_PS_PROTECTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":1,"fields":{"Level":0,"Type":0,"Audit":0,"Signer":0}}]}

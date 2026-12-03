@@ -1,1 +1,1 @@
-{"type":"DEBUG_DEVICE_ADDRESS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Type":0,"Valid":1,"Reserved":2,"BitWidth":2,"AccessSize":3,"TranslatedAddress":8,"Length":16}}]}
+{"type":"DEBUG_DEVICE_ADDRESS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":24,"fields":{"Type":0,"Valid":1,"Reserved":2,"BitWidth":2,"AccessSize":3,"TranslatedAddress":8,"Length":16}}]}

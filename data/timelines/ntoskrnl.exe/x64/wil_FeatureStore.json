@@ -1,1 +1,1 @@
-{"type":"wil_FeatureStore","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"wil_FeatureStore_Machine":0,"wil_FeatureStore_User":1,"wil_FeatureStore_All":2}}]}
+{"type":"wil_FeatureStore","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":0,"fields":{"wil_FeatureStore_Machine":0,"wil_FeatureStore_User":1,"wil_FeatureStore_All":2}}]}

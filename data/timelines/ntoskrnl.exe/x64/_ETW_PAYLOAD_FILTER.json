@@ -1,1 +1,1 @@
-{"type":"_ETW_PAYLOAD_FILTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":88,"fields":{"RefCount":0,"PayloadFilter":8},"types":{"PayloadFilter":"_AGGREGATED_PAYLOAD_FILTER"}}]}
+{"type":"_ETW_PAYLOAD_FILTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":88,"fields":{"RefCount":0,"PayloadFilter":8},"types":{"PayloadFilter":"_AGGREGATED_PAYLOAD_FILTER"}}]}

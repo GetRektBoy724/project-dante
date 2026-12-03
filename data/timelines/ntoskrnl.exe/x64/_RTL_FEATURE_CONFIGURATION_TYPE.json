@@ -1,1 +1,1 @@
-{"type":"_RTL_FEATURE_CONFIGURATION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"RtlFeatureConfigurationBoot":0,"RtlFeatureConfigurationRuntime":1,"RtlFeatureConfigurationCount":2}}]}
+{"type":"_RTL_FEATURE_CONFIGURATION_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":0,"fields":{"RtlFeatureConfigurationBoot":0,"RtlFeatureConfigurationRuntime":1,"RtlFeatureConfigurationCount":2}}]}

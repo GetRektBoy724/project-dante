@@ -1,0 +1,1 @@
+{"type":"__anon___EXT_IOMMU_DOMAIN_SETTINGS_S2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"PageTableRootLevel":0,"InputSize":1,"PageTableRoot":8}}]}

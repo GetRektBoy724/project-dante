@@ -1,0 +1,1 @@
+{"type":"__anon___INVPCID_DESCRIPTOR_IndividualAddress","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.17738","sizeof":16,"fields":{"Pcid":0,"Reserved":0,"EntirePcid":0,"Virtual":8}}]}

@@ -1,1 +1,1 @@
-{"type":"_SCATTER_GATHER_ELEMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Address":0,"Length":8,"Reserved":16},"types":{"Address":"_LARGE_INTEGER"}}]}
+{"type":"_SCATTER_GATHER_ELEMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":24,"fields":{"Address":0,"Length":8,"Reserved":16},"types":{"Address":"_LARGE_INTEGER"}}]}

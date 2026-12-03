@@ -1,1 +1,1 @@
-{"type":"_PEP_WORK_COMPLETE_IDLE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"DeviceHandle":0,"Component":8}}]}
+{"type":"_PEP_WORK_COMPLETE_IDLE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"DeviceHandle":0,"Component":8}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___PCI_SLOT_NUMBER_u_bits","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":4,"fields":{"DeviceNumber":0,"FunctionNumber":0,"Reserved":0}}]}

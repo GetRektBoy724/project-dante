@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_MAP_PHYSICAL_ADDRESS_ContiguousRange","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"Base":0,"Size":8},"types":{"Base":"_LARGE_INTEGER"}}]}

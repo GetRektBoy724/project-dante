@@ -1,1 +1,1 @@
-{"type":"_PS_PROTECTED_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PsProtectedTypeNone":0,"PsProtectedTypeProtectedLight":1,"PsProtectedTypeProtected":2,"PsProtectedTypeMax":3}}]}
+{"type":"_PS_PROTECTED_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PsProtectedTypeNone":0,"PsProtectedTypeProtectedLight":1,"PsProtectedTypeProtected":2,"PsProtectedTypeMax":3}}]}

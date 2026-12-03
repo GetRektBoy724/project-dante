@@ -1,1 +1,1 @@
-{"type":"_CM_PARTIAL_RESOURCE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":28,"fields":{"Version":0,"Revision":2,"Count":4,"PartialDescriptors":8}}]}
+{"type":"_CM_PARTIAL_RESOURCE_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":28,"fields":{"Version":0,"Revision":2,"Count":4,"PartialDescriptors":8}}]}

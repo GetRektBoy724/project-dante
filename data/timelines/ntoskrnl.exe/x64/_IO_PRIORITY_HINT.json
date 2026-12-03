@@ -1,1 +1,1 @@
-{"type":"_IO_PRIORITY_HINT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"IoPriorityVeryLow":0,"IoPriorityLow":1,"IoPriorityNormal":2,"IoPriorityHigh":3,"IoPriorityCritical":4,"MaxIoPriorityTypes":5}}]}
+{"type":"_IO_PRIORITY_HINT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"IoPriorityVeryLow":0,"IoPriorityLow":1,"IoPriorityNormal":2,"IoPriorityHigh":3,"IoPriorityCritical":4,"MaxIoPriorityTypes":5}}]}

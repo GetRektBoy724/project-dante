@@ -1,1 +1,1 @@
-{"type":"_KPROCESS_SECURE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"EntireField":0,"Flags":0,"EntireFlags":0},"types":{"Flags":"<unnamed-tag>"}}]}
+{"type":"_KPROCESS_SECURE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"EntireField":0,"Flags":0,"EntireFlags":0},"types":{"Flags":"__anon___KPROCESS_SECURE_STATE_Flags"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___HALP_DMA_TRANSLATION_ENTRY_u_Flags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":8,"fields":{"BoundToMaster":0,"BoundToScatterPool":0,"OwnedByMaster":0,"OwnedByScatterPool":0,"TemporaryMapping":0,"ZeroBuffer":0,"Address":0}}]}

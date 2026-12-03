@@ -1,0 +1,1 @@
+{"type":"__anon____anon___CM_PARTIAL_RESOURCE_DESCRIPTOR_u_Memory","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"Start":0,"Length":8},"types":{"Start":"_LARGE_INTEGER"}}]}

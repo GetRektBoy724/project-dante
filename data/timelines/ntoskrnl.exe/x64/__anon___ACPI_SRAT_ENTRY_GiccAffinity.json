@@ -1,0 +1,1 @@
+{"type":"__anon___ACPI_SRAT_ENTRY_GiccAffinity","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"ProximityDomain":0,"ProcessorUid":4,"Flags":8,"ClockDomain":12},"types":{"Flags":"__anon____anon___ACPI_SRAT_ENTRY_GiccAffinity_Flags"}}]}

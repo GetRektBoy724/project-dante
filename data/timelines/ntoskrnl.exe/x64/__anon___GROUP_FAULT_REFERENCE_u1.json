@@ -1,0 +1,1 @@
+{"type":"__anon___GROUP_FAULT_REFERENCE_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.1702","sizeof":8,"fields":{"Count":0,"Pending":4,"Asid":4,"LastInGroupSeen":4,"Error":4,"Unused":4,"Long":0}}]}

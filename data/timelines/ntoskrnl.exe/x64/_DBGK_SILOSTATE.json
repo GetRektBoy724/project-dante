@@ -1,1 +1,1 @@
-{"type":"_DBGK_SILOSTATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ErrorPortLock":0,"ErrorPort":8,"ErrorProcess":16,"ErrorPortRegisteredEvent":24},"types":{"ErrorPortLock":"_EX_PUSH_LOCK"}}]}
+{"type":"_DBGK_SILOSTATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":32,"fields":{"ErrorPortLock":0,"ErrorPort":8,"ErrorProcess":16,"ErrorPortRegisteredEvent":24},"types":{"ErrorPortLock":"_EX_PUSH_LOCK"}}]}

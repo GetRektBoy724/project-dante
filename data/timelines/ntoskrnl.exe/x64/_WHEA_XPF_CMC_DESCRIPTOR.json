@@ -1,1 +1,1 @@
-{"type":"_WHEA_XPF_CMC_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":932,"fields":{"Type":0,"Enabled":2,"NumberOfBanks":3,"Reserved":4,"Notify":8,"Banks":36},"types":{"Notify":"_WHEA_NOTIFICATION_DESCRIPTOR"}}]}
+{"type":"_WHEA_XPF_CMC_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":932,"fields":{"Type":0,"Enabled":2,"NumberOfBanks":3,"Reserved":4,"Notify":8,"Banks":36},"types":{"Notify":"_WHEA_NOTIFICATION_DESCRIPTOR"}}]}

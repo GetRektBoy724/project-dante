@@ -1,1 +1,1 @@
-{"type":"_PROC_PERF_CHECK_CYCLE_SNAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"CyclesActive":0,"CyclesAffinitized":8,"TaggedThreadCycles":16,"WorkloadClasses":48,"ThreadTypeCycles":56}}]}
+{"type":"_PROC_PERF_CHECK_CYCLE_SNAP","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":64,"fields":{"CyclesActive":0,"CyclesAffinitized":8,"TaggedThreadCycles":16,"WorkloadClasses":48,"ThreadTypeCycles":56}}]}

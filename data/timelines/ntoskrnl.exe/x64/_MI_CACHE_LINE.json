@@ -1,1 +1,1 @@
-{"type":"_MI_CACHE_LINE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":64,"fields":{"u1":0,"u2":0},"types":{"u1":"<unnamed-tag>","u2":"<unnamed-tag>"}}]}
+{"type":"_MI_CACHE_LINE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":64,"fields":{"u1":0,"u2":0},"types":{"u1":"__anon___MI_CACHE_LINE_u1","u2":"__anon___MI_CACHE_LINE_u2"}}]}

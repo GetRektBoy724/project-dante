@@ -1,0 +1,1 @@
+{"type":"__anon___MI_PFN_FLAGS5_Active","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":4,"fields":{"PageTableBlinkLow":0,"PageTableBuddyHigh":0,"PageTableLinked":0,"AnchorLargePageSize":0,"Spare1":0}}]}

@@ -1,1 +1,1 @@
-{"type":"_WHEA_AMD_EXTENDED_REGISTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":192,"fields":{"IPID":0,"SYND":8,"CONFIG":16,"DESTAT":24,"DEADDR":32,"MISC1":40,"MISC2":48,"MISC3":56,"MISC4":64,"RasCap":72,"Reserved":80}}]}
+{"type":"_WHEA_AMD_EXTENDED_REGISTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":192,"fields":{"IPID":0,"SYND":8,"CONFIG":16,"DESTAT":24,"DEADDR":32,"MISC1":40,"MISC2":48,"MISC3":56,"MISC4":64,"RasCap":72,"Reserved":80}}]}

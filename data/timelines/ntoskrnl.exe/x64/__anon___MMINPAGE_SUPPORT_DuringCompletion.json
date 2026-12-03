@@ -1,0 +1,1 @@
+{"type":"__anon___MMINPAGE_SUPPORT_DuringCompletion","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":16,"fields":{"HardFaultState":0},"types":{"HardFaultState":"_MI_HARD_FAULT_STATE"}}]}

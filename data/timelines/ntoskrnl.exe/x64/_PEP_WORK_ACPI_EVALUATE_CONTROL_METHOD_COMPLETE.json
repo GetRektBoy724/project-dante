@@ -1,1 +1,1 @@
-{"type":"_PEP_WORK_ACPI_EVALUATE_CONTROL_METHOD_COMPLETE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"DeviceHandle":0,"CompletionFlags":8,"MethodStatus":12,"CompletionContext":16,"OutputArgumentSize":24,"OutputArguments":32}}]}
+{"type":"_PEP_WORK_ACPI_EVALUATE_CONTROL_METHOD_COMPLETE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":40,"fields":{"DeviceHandle":0,"CompletionFlags":8,"MethodStatus":12,"CompletionContext":16,"OutputArgumentSize":24,"OutputArguments":32}}]}

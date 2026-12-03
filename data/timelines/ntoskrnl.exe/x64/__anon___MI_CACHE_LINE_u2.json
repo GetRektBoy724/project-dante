@@ -1,0 +1,1 @@
+{"type":"__anon___MI_CACHE_LINE_u2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":24,"fields":{"Links":0,"Signaled":16},"types":{"Links":"_LIST_ENTRY"}}]}

@@ -1,1 +1,1 @@
-{"type":"_TRANSFER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"ReadTransfer":0,"WriteTransfer":1,"OtherTransfer":2}}]}
+{"type":"_TRANSFER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"ReadTransfer":0,"WriteTransfer":1,"OtherTransfer":2}}]}

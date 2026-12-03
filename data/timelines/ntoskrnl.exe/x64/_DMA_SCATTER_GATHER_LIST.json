@@ -1,1 +1,1 @@
-{"type":"_DMA_SCATTER_GATHER_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"NumberOfElements":0,"Reserved":8,"Elements":16}}]}
+{"type":"_DMA_SCATTER_GATHER_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":16,"fields":{"NumberOfElements":0,"Reserved":8,"Elements":16}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_FAULT_SOURCE_ID_PciRid","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"Segment":0,"Bdf":4}}]}

@@ -1,1 +1,1 @@
-{"type":"_WHEA_RECOVERY_CONTEXT_ACTION_TAKEN_ADDITIONAL_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"Bits":0,"AsULONG64":0},"types":{"Bits":"<unnamed-tag>"}}]}
+{"type":"_WHEA_RECOVERY_CONTEXT_ACTION_TAKEN_ADDITIONAL_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"Bits":0,"AsULONG64":0},"types":{"Bits":"__anon___WHEA_RECOVERY_CONTEXT_ACTION_TAKEN_ADDITIONAL_INFO_Bits"}}]}

@@ -1,1 +1,1 @@
-{"type":"KD_CALLBACK_ACTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"KdConfigureDeviceAndContinue":0,"KdSkipDeviceAndContinue":1,"KdConfigureDeviceAndStop":2,"KdSkipDeviceAndStop":3}}]}
+{"type":"KD_CALLBACK_ACTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":0,"fields":{"KdConfigureDeviceAndContinue":0,"KdSkipDeviceAndContinue":1,"KdConfigureDeviceAndStop":2,"KdSkipDeviceAndStop":3}}]}

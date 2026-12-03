@@ -1,0 +1,1 @@
+{"type":"__anon____anon__PO_MEMORY_IMAGE_DevControlPciLocation_Fields","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1761","sizeof":4,"fields":{"Segment":0,"Bus":0,"Device":0,"Function":0}}]}

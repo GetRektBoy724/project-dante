@@ -1,1 +1,1 @@
-{"type":"_PCW_MASK_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":40,"fields":{"CounterMask":0,"InstanceMask":8,"InstanceId":16,"CollectMultiple":20,"Buffer":24,"CancelEvent":32}}]}
+{"type":"_PCW_MASK_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"CounterMask":0,"InstanceMask":8,"InstanceId":16,"CollectMultiple":20,"Buffer":24,"CancelEvent":32}}]}

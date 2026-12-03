@@ -1,0 +1,1 @@
+{"type":"__anon___HEAP_LOCK_Lock","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":104,"fields":{"CriticalSection":0,"Resource":0},"types":{"CriticalSection":"_RTL_CRITICAL_SECTION","Resource":"_ERESOURCE"}}]}

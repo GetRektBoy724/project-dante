@@ -1,1 +1,1 @@
-{"type":"_SECURITY_QUALITY_OF_SERVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"Length":0,"ImpersonationLevel":4,"ContextTrackingMode":8,"EffectiveOnly":9},"types":{"ImpersonationLevel":"_SECURITY_IMPERSONATION_LEVEL"}}]}
+{"type":"_SECURITY_QUALITY_OF_SERVICE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"Length":0,"ImpersonationLevel":4,"ContextTrackingMode":8,"EffectiveOnly":9},"types":{"ImpersonationLevel":"_SECURITY_IMPERSONATION_LEVEL"}}]}

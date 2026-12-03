@@ -1,1 +1,1 @@
-{"type":"_MI_SHARED_USER_PAGE_TYPES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MiSharedUserPageKernel":0,"MiSharedUserPageHypervisor":1,"MiSharedUserPageMaximum":2}}]}
+{"type":"_MI_SHARED_USER_PAGE_TYPES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.3241","sizeof":0,"fields":{"MiSharedUserPageKernel":0,"MiSharedUserPageHypervisor":1,"MiSharedUserPageMaximum":2}}]}

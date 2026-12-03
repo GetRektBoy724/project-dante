@@ -1,0 +1,1 @@
+{"type":"__anon___SEGMENT_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ImageCommitment":0,"CreatingProcess":0}},{"from":"10.0.15063.0","sizeof":8,"fields":{"ImageCommitment":0,"CreatingProcessId":0}}]}

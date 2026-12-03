@@ -1,1 +1,1 @@
-{"type":"_AMD_MCA_IPID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"InstanceId":0,"HardwareId":0,"Reserved":0,"McaType":0,"AsUINT64":0}}]}
+{"type":"_AMD_MCA_IPID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"InstanceId":0,"HardwareId":0,"Reserved":0,"McaType":0,"AsUINT64":0}}]}

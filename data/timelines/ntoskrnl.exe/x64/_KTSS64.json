@@ -1,1 +1,1 @@
-{"type":"_KTSS64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":104,"fields":{"Reserved0":0,"Rsp0":4,"Rsp1":12,"Rsp2":20,"Ist":28,"Reserved1":92,"Reserved2":100,"IoMapBase":102}}]}
+{"type":"_KTSS64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":104,"fields":{"Reserved0":0,"Rsp0":4,"Rsp1":12,"Rsp2":20,"Ist":28,"Reserved1":92,"Reserved2":100,"IoMapBase":102}}]}

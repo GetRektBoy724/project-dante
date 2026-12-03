@@ -1,1 +1,1 @@
-{"type":"_MM_PAGE_ACCESS_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"MmPteAccessType":0,"MmCcReadAheadType":1,"MmPfnRepurposeType":2,"MmMaximumPageAccessType":3}}]}
+{"type":"_MM_PAGE_ACCESS_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"MmPteAccessType":0,"MmCcReadAheadType":1,"MmPfnRepurposeType":2,"MmMaximumPageAccessType":3}}]}

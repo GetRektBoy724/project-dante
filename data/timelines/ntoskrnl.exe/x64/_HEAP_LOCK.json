@@ -1,1 +1,1 @@
-{"type":"_HEAP_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":104,"fields":{"Lock":0},"types":{"Lock":"<anonymous-tag>"}},{"from":"10.0.19041.264","sizeof":104,"fields":{"Lock":0},"types":{"Lock":"<anonymous-tag>"}},{"from":"10.0.26100.863","sizeof":104,"fields":{"Lock":0},"types":{"Lock":"<unnamed-tag>"}}]}
+{"type":"_HEAP_LOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":104,"fields":{"Lock":0},"types":{"Lock":"__anon___HEAP_LOCK_Lock"}}]}

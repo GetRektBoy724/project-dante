@@ -1,0 +1,1 @@
+{"type":"__anon___WHEA_RECOVERY_CONTEXT_PmemError","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"PmemErrInfo":0}}]}

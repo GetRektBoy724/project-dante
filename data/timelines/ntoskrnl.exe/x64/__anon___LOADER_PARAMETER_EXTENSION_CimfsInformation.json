@@ -1,0 +1,1 @@
+{"type":"__anon___LOADER_PARAMETER_EXTENSION_CimfsInformation","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":32,"fields":{"TargetVolume":0,"CimFiles":16,"CimFilesCount":24},"types":{"TargetVolume":"_GUID"}}]}

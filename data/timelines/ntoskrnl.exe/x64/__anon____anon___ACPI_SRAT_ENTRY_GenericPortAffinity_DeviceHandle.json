@@ -1,0 +1,1 @@
+{"type":"__anon____anon___ACPI_SRAT_ENTRY_GenericPortAffinity_DeviceHandle","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"ACPI":0,"PCI":0},"types":{"ACPI":"__anon____anon____anon___ACPI_SRAT_ENTRY_GenericPortAffinity_DeviceHandle_ACPI","PCI":"__anon____anon____anon___ACPI_SRAT_ENTRY_GenericPortAffinity_DeviceHandle_PCI"}}]}

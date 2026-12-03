@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_MAP_PHYSICAL_ADDRESS_Mdl","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"Mdl":0}}]}

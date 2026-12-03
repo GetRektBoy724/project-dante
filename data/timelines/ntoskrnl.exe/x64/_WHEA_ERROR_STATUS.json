@@ -1,1 +1,1 @@
-{"type":"_WHEA_ERROR_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"ErrorStatus":0,"Reserved1":0,"ErrorType":0,"Address":0,"Control":0,"Data":0,"Responder":0,"Requester":0,"FirstError":0,"Overflow":0,"Reserved2":0}}]}
+{"type":"_WHEA_ERROR_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ErrorStatus":0,"Reserved1":0,"ErrorType":0,"Address":0,"Control":0,"Data":0,"Responder":0,"Requester":0,"FirstError":0,"Overflow":0,"Reserved2":0}}]}

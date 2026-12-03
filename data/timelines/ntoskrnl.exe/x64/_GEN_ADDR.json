@@ -1,1 +1,1 @@
-{"type":"_GEN_ADDR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"AddressSpaceID":0,"BitWidth":1,"BitOffset":2,"AccessSize":3,"Address":4},"types":{"Address":"_LARGE_INTEGER"}}]}
+{"type":"_GEN_ADDR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":12,"fields":{"AddressSpaceID":0,"BitWidth":1,"BitOffset":2,"AccessSize":3,"Address":4},"types":{"Address":"_LARGE_INTEGER"}}]}

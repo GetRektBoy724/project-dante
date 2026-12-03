@@ -1,0 +1,1 @@
+{"type":"__anon___WHEA_RECOVERY_CONTEXT_MemoryError","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"Address":0,"Consumed":8,"ErrorCode":10,"ErrorIpValid":12,"RestartIpValid":13}},{"from":"10.0.18362.30","sizeof":16,"fields":{"Address":0,"Consumed":8,"ErrorCode":10,"ErrorIpValid":12,"RestartIpValid":13,"ClearPoison":14}}]}

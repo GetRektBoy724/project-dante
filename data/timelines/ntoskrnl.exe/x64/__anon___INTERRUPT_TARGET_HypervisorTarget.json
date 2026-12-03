@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_TARGET_HypervisorTarget","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":16,"fields":{"Low32":0,"High32":4,"InterruptData":8}}]}

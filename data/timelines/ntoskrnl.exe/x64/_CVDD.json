@@ -1,1 +1,1 @@
-{"type":"_CVDD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":28,"fields":{"Signature":0,"NB10":0,"RsDs":0},"types":{"NB10":"_NB10","RsDs":"_RSDS"}}]}
+{"type":"_CVDD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":28,"fields":{"Signature":0,"NB10":0,"RsDs":0},"types":{"NB10":"_NB10","RsDs":"_RSDS"}}]}

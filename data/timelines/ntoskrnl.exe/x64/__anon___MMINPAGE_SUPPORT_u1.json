@@ -1,0 +1,1 @@
+{"type":"__anon___MMINPAGE_SUPPORT_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"e1":0,"LongFlags":0},"types":{"e1":"_MMINPAGE_FLAGS"}}]}

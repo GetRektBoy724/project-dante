@@ -1,1 +1,1 @@
-{"type":"_ALPC_COMPLETION_LIST_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"u1":0},"types":{"u1":"<anonymous-tag>"}},{"from":"10.0.19041.264","sizeof":8,"fields":{"u1":0},"types":{"u1":"<anonymous-tag>"}},{"from":"10.0.26100.863","sizeof":8,"fields":{"u1":0},"types":{"u1":"<unnamed-tag>"}}]}
+{"type":"_ALPC_COMPLETION_LIST_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"u1":0},"types":{"u1":"__anon___ALPC_COMPLETION_LIST_STATE_u1"}}]}

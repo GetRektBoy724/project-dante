@@ -1,1 +1,1 @@
-{"type":"_MI_COMBINE_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":72,"fields":{"u1":0,"HashValue":24,"Clone":32,"CombineDomain":64},"types":{"u1":"<unnamed-tag>","Clone":"_MMCLONE_BLOCK"}}]}
+{"type":"_MI_COMBINE_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":72,"fields":{"u1":0,"HashValue":24,"Clone":32,"CombineDomain":64},"types":{"u1":"__anon___MI_COMBINE_BLOCK_u1","Clone":"_MMCLONE_BLOCK"}}]}

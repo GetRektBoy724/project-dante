@@ -1,1 +1,1 @@
-{"type":"_PROCESS_NETWORK_COUNTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"BytesIn":0,"BytesOut":8}}]}
+{"type":"_PROCESS_NETWORK_COUNTERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"BytesIn":0,"BytesOut":8}}]}

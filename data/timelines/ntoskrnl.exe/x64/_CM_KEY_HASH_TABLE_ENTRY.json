@@ -1,1 +1,1 @@
-{"type":"_CM_KEY_HASH_TABLE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Lock":0,"Owner":8,"Entry":16},"types":{"Lock":"_EX_PUSH_LOCK"}}]}
+{"type":"_CM_KEY_HASH_TABLE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Lock":0,"Owner":8,"Entry":16},"types":{"Lock":"_EX_PUSH_LOCK"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___MI_DECAY_TIMER_LINK_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"Long":0,"e1":0},"types":{"e1":"_MI_DECAY_TIMER_LINKAGE"}}]}

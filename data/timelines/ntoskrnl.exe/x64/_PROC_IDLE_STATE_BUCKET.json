@@ -1,1 +1,1 @@
-{"type":"_PROC_IDLE_STATE_BUCKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"TotalTime":0,"MinTime":8,"MaxTime":16,"Count":24}}]}
+{"type":"_PROC_IDLE_STATE_BUCKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"TotalTime":0,"MinTime":8,"MaxTime":16,"Count":24}}]}

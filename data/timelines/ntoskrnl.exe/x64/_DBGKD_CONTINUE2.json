@@ -1,1 +1,1 @@
-{"type":"_DBGKD_CONTINUE2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":32,"fields":{"ContinueStatus":0,"ControlSet":4,"AnyControlSet":4},"types":{"ControlSet":"_AMD64_DBGKD_CONTROL_SET","AnyControlSet":"_DBGKD_ANY_CONTROL_SET"}}]}
+{"type":"_DBGKD_CONTINUE2","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"ContinueStatus":0,"ControlSet":4,"AnyControlSet":4},"types":{"ControlSet":"_AMD64_DBGKD_CONTROL_SET","AnyControlSet":"_DBGKD_ANY_CONTROL_SET"}}]}

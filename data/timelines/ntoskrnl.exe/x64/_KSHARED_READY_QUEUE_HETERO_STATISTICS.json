@@ -1,1 +1,1 @@
-{"type":"_KSHARED_READY_QUEUE_HETERO_STATISTICS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":896,"fields":{"ExpectedRuntimeByClass":0}}]}
+{"type":"_KSHARED_READY_QUEUE_HETERO_STATISTICS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":896,"fields":{"ExpectedRuntimeByClass":0}}]}

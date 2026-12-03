@@ -1,1 +1,1 @@
-{"type":"_HAL_CLOCK_TIMER_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"HalClockTimerModePeriodic":0,"HalClockTimerModeOneShot":1,"HalClockTimerModeMax":2}}]}
+{"type":"_HAL_CLOCK_TIMER_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":0,"fields":{"HalClockTimerModePeriodic":0,"HalClockTimerModeOneShot":1,"HalClockTimerModeMax":2}}]}

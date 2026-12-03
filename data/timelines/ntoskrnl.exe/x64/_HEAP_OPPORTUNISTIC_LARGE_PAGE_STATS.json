@@ -1,1 +1,1 @@
-{"type":"_HEAP_OPPORTUNISTIC_LARGE_PAGE_STATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":16,"fields":{"SmallPagesInUseWithinLarge":0,"OpportunisticLargePageCount":8}}]}
+{"type":"_HEAP_OPPORTUNISTIC_LARGE_PAGE_STATS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":16,"fields":{"SmallPagesInUseWithinLarge":0,"OpportunisticLargePageCount":8}}]}

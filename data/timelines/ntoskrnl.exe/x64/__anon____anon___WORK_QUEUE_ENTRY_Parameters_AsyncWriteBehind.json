@@ -1,0 +1,1 @@
+{"type":"__anon____anon___WORK_QUEUE_ENTRY_Parameters_AsyncWriteBehind","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":64,"fields":{"FlushPacket":0,"SharedCacheMap":8,"FlushEvent":16,"IoStatus":40,"DoWriteBehindPostProcessing":56},"types":{"FlushEvent":"_KEVENT","IoStatus":"_IO_STATUS_BLOCK"}}]}

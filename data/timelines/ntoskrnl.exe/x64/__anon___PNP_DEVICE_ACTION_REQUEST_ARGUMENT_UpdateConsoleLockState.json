@@ -1,0 +1,1 @@
+{"type":"__anon___PNP_DEVICE_ACTION_REQUEST_ARGUMENT_UpdateConsoleLockState","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":4,"fields":{"DomainPolicy":0},"types":{"DomainPolicy":"_PNP_DEVICE_IOMMU_DOMAIN_POLICY"}}]}

@@ -1,1 +1,1 @@
-{"type":"_CM_CACHED_VALUE_INDEX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":88,"fields":{"CellIndex":0,"Data":8},"types":{"Data":"<unnamed-tag>"}}]}
+{"type":"_CM_CACHED_VALUE_INDEX","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":88,"fields":{"CellIndex":0,"Data":8},"types":{"Data":"__anon___CM_CACHED_VALUE_INDEX_Data"}}]}

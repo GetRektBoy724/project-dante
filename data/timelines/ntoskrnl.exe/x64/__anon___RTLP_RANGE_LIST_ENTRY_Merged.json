@@ -1,0 +1,1 @@
+{"type":"__anon___RTLP_RANGE_LIST_ENTRY_Merged","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"ListHead":0},"types":{"ListHead":"_LIST_ENTRY"}}]}

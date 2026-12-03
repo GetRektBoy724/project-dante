@@ -1,0 +1,1 @@
+{"type":"__anon___KNODE_Flags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":1,"fields":{"ProcessorOnly":0,"GroupsAssigned":0,"MeasurableDistance":0}},{"from":"10.0.26100.5074","sizeof":1,"fields":{"ProcessorOnly":0,"GroupsAssigned":0,"MeasurableDistance":0,"SmtSetsPresent":0}}]}

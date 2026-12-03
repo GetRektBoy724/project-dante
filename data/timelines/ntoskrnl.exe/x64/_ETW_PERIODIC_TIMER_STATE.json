@@ -1,1 +1,1 @@
-{"type":"_ETW_PERIODIC_TIMER_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"EtwpPeriodicTimerUnset":0,"EtwpPeriodicTimerSet":1}}]}
+{"type":"_ETW_PERIODIC_TIMER_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":0,"fields":{"EtwpPeriodicTimerUnset":0,"EtwpPeriodicTimerSet":1}}]}

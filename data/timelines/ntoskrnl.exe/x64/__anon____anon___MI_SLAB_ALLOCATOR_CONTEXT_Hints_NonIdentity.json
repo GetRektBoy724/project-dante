@@ -1,0 +1,1 @@
+{"type":"__anon____anon___MI_SLAB_ALLOCATOR_CONTEXT_Hints_NonIdentity","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"AllocationHint":0,"FreeHint":8}}]}

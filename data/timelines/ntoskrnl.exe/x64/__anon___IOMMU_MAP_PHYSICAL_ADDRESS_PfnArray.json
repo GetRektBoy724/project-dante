@@ -1,0 +1,1 @@
+{"type":"__anon___IOMMU_MAP_PHYSICAL_ADDRESS_PfnArray","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"PageFrame":0,"NumberOfPages":8}}]}

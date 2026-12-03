@@ -1,1 +1,1 @@
-{"type":"_DMA_REQUEST_LINE_BINDING_DESCRIPTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"RequestLine":0,"ChannelNumber":4}}]}
+{"type":"_DMA_REQUEST_LINE_BINDING_DESCRIPTION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":8,"fields":{"RequestLine":0,"ChannelNumber":4}}]}

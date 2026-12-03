@@ -1,0 +1,1 @@
+{"type":"__anon___MI_COMBINE_BLOCK_u1","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":24,"fields":{"ActiveNode":0,"ListEntry":0,"CombineBase":0},"types":{"ActiveNode":"_RTL_BALANCED_NODE","ListEntry":"_LIST_ENTRY","CombineBase":"_MI_COMBINE_BLOCK_BASE"}}]}

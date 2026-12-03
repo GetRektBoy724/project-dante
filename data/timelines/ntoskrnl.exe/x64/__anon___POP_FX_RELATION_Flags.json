@@ -1,0 +1,1 @@
+{"type":"__anon___POP_FX_RELATION_Flags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":4,"fields":{"Activating":0,"Activated":0,"ParentLinkValid":0,"ChildLinkValid":0,"ShallowestNonBlockingState":0,"Reserved":0,"AsUlong":0}}]}

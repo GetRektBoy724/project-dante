@@ -1,0 +1,1 @@
+{"type":"__anon___HIVE_LOAD_FAILURE_RegistryIO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Action":0,"Handle":8,"Status":16}}]}

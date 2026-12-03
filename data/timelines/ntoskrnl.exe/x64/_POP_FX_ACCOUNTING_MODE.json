@@ -1,1 +1,1 @@
-{"type":"_POP_FX_ACCOUNTING_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":0,"fields":{"PopFxAccountingModeDisabled":0,"PopFxAccountingModeBasic":1,"PopFxAccountingModeEnhanced":2,"PopFxAccountingModeMax":3}}]}
+{"type":"_POP_FX_ACCOUNTING_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"PopFxAccountingModeDisabled":0,"PopFxAccountingModeBasic":1,"PopFxAccountingModeEnhanced":2,"PopFxAccountingModeMax":3}}]}

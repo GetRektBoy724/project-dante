@@ -1,1 +1,1 @@
-{"type":"_KSYSTEM_TIME","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":12,"fields":{"LowPart":0,"High1Time":4,"High2Time":8}}]}
+{"type":"_KSYSTEM_TIME","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"LowPart":0,"High1Time":4,"High2Time":8}}]}

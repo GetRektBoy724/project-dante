@@ -1,1 +1,1 @@
-{"type":"_RTL_CHASH_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":24,"fields":{"Table":0,"EntrySizeShift":8,"EntryMax":12,"EntryCount":16}}]}
+{"type":"_RTL_CHASH_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":24,"fields":{"Table":0,"EntrySizeShift":8,"EntryMax":12,"EntryCount":16}}]}

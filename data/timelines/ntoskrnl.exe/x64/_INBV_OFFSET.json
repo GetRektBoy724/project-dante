@@ -1,1 +1,1 @@
-{"type":"_INBV_OFFSET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.863","sizeof":8,"fields":{"X":0,"Y":4}}]}
+{"type":"_INBV_OFFSET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"X":0,"Y":4}}]}
