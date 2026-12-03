@@ -77,18 +77,45 @@ export function winverAtLeast(v: WinVersion): string {
 }
 
 /**
- * Preamble emitted once per document: the macro plus where its inputs come
- * from. Callers who cannot read UBR pass 0 and get build-level behaviour
- * rather than a wrong answer.
+ * The condition for "exactly this version". A diff knows two builds and
+ * nothing about the range between or beyond them, so equality is the only
+ * claim it can make; the timeline, whose thresholds are real change points,
+ * uses winverAtLeast instead.
  */
-export const WINVER_MACRO = [
+export function winverIs(v: WinVersion): string {
+  return `WINVER_IS(${v.build}, ${v.ubr})`;
+}
+
+/**
+ * The preamble for version-conditional code. Only the macro the document
+ * actually uses is emitted: a diff compares two exact builds (WINVER_IS),
+ * the timeline and constant generators answer "this version or newer"
+ * (WINVER_AT_LEAST) from real change points.
+ */
+const WINVER_INTRO = [
   "// Compare against a full Windows version (build + UBR).",
   "//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber",
   "//   ubr:         HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\UBR",
   "//                (0 when absent — older builds do not always set it)",
-  "#define WINVER_AT_LEAST(b, u) \\",
-  "    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))",
 ].join("\n");
+
+const WINVER_DEFINES = {
+  at_least: [
+    "#define WINVER_AT_LEAST(b, u) \\",
+    "    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))",
+  ],
+  is: [
+    "#define WINVER_IS(b, u) \\",
+    "    (buildNumber == (b) && ubr == (u))",
+  ],
+} as const;
+
+export function winverMacro(which: keyof typeof WINVER_DEFINES = "at_least"): string {
+  return [WINVER_INTRO, ...WINVER_DEFINES[which]].join("\n");
+}
+
+/** "this version or newer" — for change points, not for diffs. */
+export const WINVER_MACRO = winverMacro("at_least");
 
 interface Run {
   lo: number;

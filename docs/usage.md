@@ -602,15 +602,25 @@ shifted everything after it, and a per-build dispatch for moved fields:
 // A new field (VOID* ) was inserted at 0x808; every field at or after
 // 0x808 shifted uniformly by +8 bytes.
 
-if (WINVER_AT_LEAST(28000, 3614)) {
+#define WINVER_IS(b, u) \
+    (buildNumber == (b) && ubr == (u))
+
+if (WINVER_IS(28000, 3614)) {
     freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x810);
-} else if (WINVER_AT_LEAST(26100, 9974)) {
+} else if (WINVER_IS(26100, 9974)) {
     freezeWorkLinks = *(typeof(FreezeWorkLinks)*)(base + 0x808);
 }
 
 // Added:
 //   + JobCpuPartitionObject @ 0x808 (VOID*)
 ```
+
+**Equality, not a range.** A diff establishes exactly two builds: these
+offsets *at `to`*, those *at `from`*. It knows nothing about the builds
+between or after them, so the guard is `WINVER_IS`. The timeline's
+`WINVER_AT_LEAST` is a stronger claim, and it is only made where it is true —
+each of its thresholds is a real change point (the first build with that
+layout).
 
 **Symbol diff** — the RVA of each whitelisted symbol, per build. A symbol
 whose RVA never changed collapses to a `#define`:

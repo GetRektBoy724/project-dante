@@ -1,11 +1,14 @@
 import { Change, ChangeKind } from "./TypeDiffer.js";
-import { parseVersion, winverAtLeast, WINVER_MACRO } from "./TimelinePseudocode.js";
+import { parseVersion, winverIs, winverMacro } from "./TimelinePseudocode.js";
 
 /**
  * Type-diff pseudocode — transcription of the Java reference
  * (java/.../api/diff/DiffPseudocode.java): per-build accessor expressions for
  * moved fields, an insertion explanation derived from offset shifts, and
  * added/removed/type-changed notes. Pure text, no language-specific claims.
+ *
+ * The reference guards each branch with `build == <version>`; that is not
+ * valid C, so the same claim is expressed through WINVER_IS.
  */
 
 export interface PseudocodeContext {
@@ -83,17 +86,20 @@ function insertionAnalysis(out: string[], added: Change[], moved: Change[]): voi
 function branch(out: string[], ctx: PseudocodeContext, moved: Change[], typed: Change[]): void {
   if (moved.length === 0 && typed.length === 0) return;
 
-  // `build == 10.0.28000.3614` is not a valid C expression, and the build
-  // number alone cannot separate two builds of the same line — so compare the
-  // full version (build + UBR).
+  // A diff establishes exactly two builds: these offsets at `to`, those at
+  // `from`. It says nothing about the builds between or after them, so the
+  // guard is EQUALITY. The timeline's WINVER_AT_LEAST is a different claim —
+  // there each threshold is a real change point (a state's `from`), which a
+  // diff of two arbitrary builds has no way to know. `build == 10.0.x.y` is
+  // not valid C either, hence the macro.
   const to = parseVersion(ctx.toBuild);
   const from = parseVersion(ctx.fromBuild);
   if (to == null || from == null) return;
 
   out.push("");
-  out.push(WINVER_MACRO);
+  out.push(winverMacro("is"));
   out.push("");
-  out.push(`if (${winverAtLeast(to)}) {`);
+  out.push(`if (${winverIs(to)}) {`);
   for (const c of typed) {
     if (c.kind === ChangeKind.TYPE_CHANGED && c.detail === "whole type removed") continue;
     out.push(`    // ${c.path}: ${c.fromType ?? "?"} -> ${c.toType ?? "?"}`);
@@ -104,7 +110,7 @@ function branch(out: string[], ctx: PseudocodeContext, moved: Change[], typed: C
       `    ${camel(last)} = *(typeof(${last})*)(base + 0x${hex(c.toOffset ?? 0)});`,
     );
   }
-  out.push(`} else if (${winverAtLeast(from)}) {`);
+  out.push(`} else if (${winverIs(from)}) {`);
   for (const c of moved) {
     const last = lastSegment(c.path);
     out.push(

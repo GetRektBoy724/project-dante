@@ -58,9 +58,12 @@ describe("type diff pseudocode", () => {
       { fromBuild: OLD, toBuild: NEW, typeName: "_LIST_ENTRY" },
       changes,
     );
-    expect(out).toContain("if (WINVER_AT_LEAST(28000, 3614)) {");
+    // equality, not a range: a diff knows these two builds and nothing about
+    // the builds between or after them
+    expect(out).toContain("if (WINVER_IS(28000, 3614)) {");
     expect(out).toContain("flink = *(typeof(Flink)*)(base + 0x18);");
-    expect(out).toContain("} else if (WINVER_AT_LEAST(26100, 9974)) {");
+    expect(out).toContain("} else if (WINVER_IS(26100, 9974)) {");
+    expect(out).not.toContain("WINVER_AT_LEAST");
     expect(out).toContain("flink = *(typeof(Flink)*)(base + 0x10);");
   });
 
