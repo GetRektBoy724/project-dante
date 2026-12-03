@@ -154,14 +154,18 @@ index_folder = {
                 custom(
                     "builds are sorted newest-first by (build, ubr)",
                     "// numeric, not lexicographic: \"26100.863\" is older than\n"
-                    "// \"26100.8521\" even though it sorts after it as text\n"
+                    "// \"26100.8521\" even though it sorts after it as text.\n"
+                    "// Check the sequence is non-increasing rather than comparing to\n"
+                    "// a re-sort: a re-sort assumes the sort is stable, and a deep\n"
+                    "// equality failure says nothing about where the order broke.\n"
                     "const num = function (v) { const p = v.split('.'); return [Number(p[2]), Number(p[3]) || 0]; };\n"
                     "const v = pm.response.json().builds.map(function (b) { return b.buildnumber; });\n"
-                    "const sorted = v.slice().sort(function (a, b) {\n"
-                    "  const x = num(a), y = num(b);\n"
-                    "  return y[0] - x[0] || y[1] - x[1];\n"
-                    "});\n"
-                    "pm.expect(v).to.eql(sorted);",
+                    "const bad = [];\n"
+                    "for (let i = 1; i < v.length; i++) {\n"
+                    "  const a = num(v[i - 1]), b = num(v[i]);\n"
+                    "  if (a[0] < b[0] || (a[0] === b[0] && a[1] < b[1])) bad.push(v[i - 1] + ' before ' + v[i]);\n"
+                    "}\n"
+                    "pm.expect(bad, 'out of order: ' + bad.slice(0, 3).join(' | ')).to.have.lengthOf(0);",
                 ),
                 custom(
                     "the reverse type index is not inlined",
@@ -963,6 +967,11 @@ collection = {
         "description": (
             "Contract tests for the Project Dante read-only API "
             "(Windows kernel types and symbols, Vergilius-compatible).\n\n"
+            "GENERATED FILE — do not edit in Postman and keep it. Its assertions\n"
+            "track the API, so re-import "
+            "postman/project-dante.postman_collection.json\n"
+            "after pulling; a copy imported before a contract change fails with\n"
+            "an assertion that no longer describes the API.\n\n"
             "Run top to bottom: the folders go index -> types -> symbols -> diff -> "
             "transport, and the collection-level guards apply to every request.\n\n"
             "Variables (Collection > Variables):\n"
