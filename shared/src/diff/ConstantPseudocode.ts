@@ -46,8 +46,8 @@ function header(lines: string[], title: string, builds: ConstantBuild[]): void {
  * a lookup that returns 0 for it would tell a caller the symbol does not
  * exist. Report what is actually known — the value in the newer build.
  */
-function presenceOnlySymbol(lines: string[], name: string, build: string, rva: number | undefined): void {
-  lines.push(`// ${name} is present in both builds; RVA movement not compared (add rva=1)`);
+function presenceOnlySymbol(lines: string[], build: string, rva: number | undefined): void {
+  lines.push("// present in both builds; RVA movement not compared (add rva=1)");
   if (rva != null) lines.push(`//   ${build}: 0x${hex(rva)}`);
 }
 
@@ -139,7 +139,7 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
       );
     } else if (c.kind === "UNCHANGED") {
       if (c.toRva != null) lines.push(`// unchanged: 0x${hex(c.toRva)} in both builds`);
-      else presenceOnlySymbol(lines, c.name, to, c.rva);
+      else presenceOnlySymbol(lines, to, c.rva);
     } else if (c.kind === "NOT_FOUND") {
       lines.push("// not found in either build (check the spelling)");
     }
@@ -186,7 +186,7 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
     lines.push(`// ${c.name}${delta}`);
     if (builds.length === 0) {
       if (c.kind === "UNCHANGED") {
-        presenceOnlySymbol(lines, c.name, to, c.rva);
+        presenceOnlySymbol(lines, to, c.rva);
         continue;
       }
       lines.push(`uintptr_t ${ident(c.name)}_rva(uint32_t build) {`);
