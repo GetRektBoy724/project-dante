@@ -83,7 +83,7 @@ export function seal(st: RunAccumulator, lastIndex: number): void {
 export function toHistory(
   st: RunAccumulator,
   builds: string[],
-  sectionNames: string[],
+  sectionNames: Array<string | number>,
   name: string,
   generation: string,
 ): SymbolHistory {

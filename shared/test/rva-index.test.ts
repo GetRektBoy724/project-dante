@@ -104,6 +104,17 @@ describe("rva run accumulation", () => {
     expect(SymbolHistory.safeParse(h).success).toBe(true);
   });
 
+  it("stores numeric PE section indices, the corpus representation", () => {
+    const st: RunAccumulator = newAccumulator();
+    const sections: Array<string | number> = [1, 5];
+    observe(st, 0, 0x1000, 0);
+    observe(st, 1, 0x1000, 1);
+    seal(st, 1);
+    const h = toHistory(st, BUILDS.slice(0, 2), sections, "X", "gen");
+    expect(h.r[0]!.section).toBe(1);
+    expect(SymbolHistory.safeParse(h).success).toBe(true);
+  });
+
   it("serializes deterministically (fixed key order, same bytes)", () => {
     const obs: Obs[] = [
       { rva: 1, section: 0 },

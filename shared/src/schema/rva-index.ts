@@ -13,8 +13,12 @@ export const RvaRun = z.object({
   /** Last build carrying it, inclusive. */
   to: z.string().min(1),
   rva: z.number().int().nonnegative(),
-  /** PE section at the run's start — display metadata, not identity. */
-  section: z.string().min(1),
+  /**
+   * PE section at the run's start — display metadata, not identity. The
+   * corpus stores the section index (a number); older artifacts carried
+   * names, so both are accepted.
+   */
+  section: z.union([z.number().int().nonnegative(), z.string().min(1)]),
 });
 export type RvaRun = z.infer<typeof RvaRun>;
 

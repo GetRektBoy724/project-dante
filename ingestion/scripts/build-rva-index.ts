@@ -45,7 +45,7 @@ const BINARY = "ntoskrnl.exe";
 const ARCH = "x64";
 
 interface DumpSymbols {
-  symbols?: Array<{ name: string; rva: number; section: string }>;
+  symbols?: Array<{ name: string; rva: number; section: string | number }>;
 }
 
 function loadDump(version: string): DumpSymbols {
@@ -72,9 +72,9 @@ function main(): void {
   const names: string[] = [];
   const accs: RunAccumulator[] = [];
   const byName = new Map<string, number>();
-  const sectionIds = new Map<string, number>();
-  const sections: string[] = [];
-  const secId = (s: string): number => {
+  const sectionIds = new Map<string | number, number>();
+  const sections: Array<string | number> = [];
+  const secId = (s: string | number): number => {
     let id = sectionIds.get(s);
     if (id === undefined) {
       id = sections.length;
