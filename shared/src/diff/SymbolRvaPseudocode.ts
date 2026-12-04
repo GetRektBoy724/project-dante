@@ -43,15 +43,30 @@ interface LineRun {
   run: RvaRun;
 }
 
-function runsByLine(history: SymbolHistory): Map<number, LineRun[]> {
+/**
+ * Runs are VALUE runs — one can span release lines when the RVA holds across
+ * them (e.g. __guard_fids_table sits at 0 from 10240 through 14393). The
+ * dispatch answers per build line, so each run is split into per-line
+ * segments: full coverage of every intermediate line, exact bounds on the
+ * first and last.
+ */
+function runsByLine(history: SymbolHistory, lines: RvaLineInfo[]): Map<number, LineRun[]> {
   const byLine = new Map<number, LineRun[]>();
+  const sorted = [...lines].sort((a, b) => a.build - b.build);
   for (const run of history.r) {
     const from = parseVersion(run.from);
     const to = parseVersion(run.to);
     if (!from || !to) continue;
-    const bucket = byLine.get(from.build) ?? [];
-    bucket.push({ from: from.ubr, to: to.ubr, run });
-    byLine.set(from.build, bucket);
+    const spanned = sorted.filter(
+      (l) => l.build >= from.build && l.build <= to.build,
+    );
+    for (const line of spanned) {
+      const segFrom = line.build === from.build ? from.ubr : 0;
+      const segTo = line.build === to.build ? to.ubr : line.maxUbr;
+      const bucket = byLine.get(line.build) ?? [];
+      bucket.push({ from: segFrom, to: segTo, run });
+      byLine.set(line.build, bucket);
+    }
   }
   for (const bucket of byLine.values()) bucket.sort((a, b) => a.from - b.from);
   return byLine;
@@ -79,7 +94,7 @@ export function generateSymbolRvaPseudocode(
   lines.push("");
   lines.push(`size_t ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
 
-  const byLine = runsByLine(history);
+  const byLine = runsByLine(history, opts.lines);
   const lineNumbers = [...byLine.keys()].sort((a, b) => b - a);
 
   for (const b of lineNumbers) {

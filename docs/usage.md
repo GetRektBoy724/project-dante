@@ -77,6 +77,13 @@ A symbol marked `fn` is a function; `data` symbols are globals.
 The start RVA of a symbol depends on its position within the section, so sorting
 by RVA answers "what sits near the front of the image" rather than "what changed".
 
+Every symbol name links to `#/symbol/<name>`: its cross-build RVA history.
+Runs are grouped under presence intervals — absence between intervals is
+shown as its own row, never inherited — and the page carries the generated
+lookup function with a copy button, plus a widget that resolves one
+`(build line, UBR)` and reports whether the answer is `observed`,
+`interpolated`, or refused with a reason.
+
 ### Diff
 
 `#/diff` compares two builds. Choose the two builds, choose **what** to
@@ -147,9 +154,9 @@ https://project-dante-api.dante-worker.workers.dev
 |---|---|
 | Authentication | none — the corpus is public |
 | Format | JSON; errors are RFC 7807 `application/problem+json` |
-| Method | `GET` everywhere, plus `POST /diff` for bulk whitelists |
+| Method | `GET` everywhere, plus `POST /diff` and `POST /rva-fn` for bulk whitelists |
 | CORS | allowlisted origins only (never `*`); responses carry `Vary: Origin` |
-| Caching | edge-cached; honor `Cache-Control` (see each endpoint) |
+| Caching | browsers honor `Cache-Control` per endpoint; on `*.workers.dev` responses are not edge-cached, so treat the headers as advisory |
 | Rate limits | none published; be a good citizen |
 
 Errors look like:
@@ -175,7 +182,10 @@ Errors look like:
 | GET | `/symbols/diff?from=&to=` | symbol changes between two builds |
 | GET | `/diff?from=&to=` | whitelisted diff (types, symbols, fields) |
 | GET | `/timeline?type=&fields=&from=&to=` | per-field offset history across builds |
+| GET | `/rva-fn?symbol=` | generated version-dispatch C for one symbol's RVA |
+| GET | `/rva-fn?names=a,b,c` | the same, in bulk (max 32) |
 | POST | `/diff` | the same, with a JSON body |
+| POST | `/rva-fn` | bulk C emission from `{"symbols":[...]}` (max 32) |
 
 ---
 
@@ -396,6 +406,74 @@ With `rva=1`, each row carries `fromRva`, `toRva` and `rvaDelta`
 (`toRva - fromRva`).
 
 `Cache-Control: public, max-age=300`.
+
+---
+
+### GET /rva-fn
+
+The cross-build counterpart to `/symbols`: one symbol's RVA across the whole
+corpus, as a version-dispatch C function you compile into your tool.
+
+```bash
+curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=PsActiveProcessHead"
+```
+
+```c
+// PsActiveProcessHead — RVA across Windows kernel builds (ntoskrnl.exe, x64)
+// Project Dante — /rva-fn?symbol=PsActiveProcessHead
+// Semantics: the newest OBSERVED build at or before yours, within the
+// same build line. Unobserved UBRs interpolate; absence windows and
+// unknown builds return DANTE_RVA_UNKNOWN, never a stale RVA.
+#define DANTE_RVA_UNKNOWN ((size_t)-1)
+
+size_t PsActiveProcessHead_rva_x64(uint32_t buildNumber, uint32_t ubr) {
+    if (buildNumber == 28000 && ubr >= 100) return 0x3001F0;
+    if (buildNumber == 28000) return 0x3001F0; // line floor
+
+    if (buildNumber == 26100 && ubr > 1000 && ubr < 3000) return DANTE_RVA_UNKNOWN; // absent in this window
+    if (buildNumber == 26100 && ubr >= 3000) return 0x2000;
+    if (buildNumber == 26100 && ubr >= 1000) return 0x1000;
+    if (buildNumber == 26100) return 0x1000; // line floor
+
+    return DANTE_RVA_UNKNOWN; // build not in this corpus
+}
+```
+
+**Semantics.** Every condition carries `buildNumber == <line>`, so a query
+can only ever match its own build line — a caller without a UBR (pass `0`)
+gets that line's floor, never the previous line's newest run. Within the
+line, the answer is the newest observed run at or before the caller's UBR.
+Observed absence windows return `DANTE_RVA_UNKNOWN` exactly; when a symbol
+is absent through a line's observed end, everything after its last run is
+unknown too. The sentinel is `-1`, never `0` — RVA 0 is a real address
+(`__guard_fids_table` sits there in 10240).
+
+`&fmt=json` returns the data behind the C — `{symbol, fn, generation, runs,
+presence, cSource}` — one fetch the site's symbol page reuses.
+
+`&build=<line>&ubr=<n>` answers one `(build, UBR)` with its provenance
+instead of a guess:
+
+```json
+{"symbol": "PsActiveProcessHead", "build": 26100, "ubr": 3500,
+ "rva": 8192, "interpolated": true, "resolvedFrom": "10.0.26100.3000"}
+```
+
+`"observed": true` means the exact build is in the corpus and carries the
+symbol; `"interpolated": true` means the UBR is unobserved and the bounding
+observed builds agree; `rva: null` with a `detail` means they do not agree —
+a presence or RVA change between them — and the endpoint reports that
+rather than guessing.
+
+**Bulk.** `names=a,b,c` (max 32; one R2 read per symbol) or
+`POST /rva-fn` with `{"symbols": [...]}` returns one entry per name,
+`ok: false` for names not in the index. Larger whitelists split client-side.
+Unknown names in a single-symbol query get a `problem+json` 404 with
+`suggestions` from the name index.
+
+`Cache-Control: public, max-age=86400` on the C and `fmt=json`
+(the output is deterministic per corpus generation); `max-age=300` on
+lookups.
 
 ---
 
@@ -634,9 +712,12 @@ whose RVA never changed collapses to a `#define`:
 uintptr_t KiServiceTable_rva(uint32_t buildNumber, uint32_t ubr) {
     if (WINVER_AT_LEAST(28000, 3614)) return 0xe2640;
     if (WINVER_AT_LEAST(28000, 3501)) return 0xe26e0;
-    return 0; // build not in this range
+    return ((uintptr_t)-1); // build not in this range
 }
 ```
+
+The fallback is `-1`, never `0`: RVA 0 is a real address for some symbols
+(`__guard_fids_table` in 10240), so 0 cannot also mean "absent".
 
 **Field-path diff** — the absolute offset of each requested field, per build:
 
@@ -693,7 +774,10 @@ Beware the usual traps: `Win32_OperatingSystem.Version`,
 registry value include it.
 
 A caller who cannot read UBR passes `0` and gets build-level behaviour —
-slightly conservative, never wrong.
+slightly conservative, never wrong *for layouts*, whose change points the
+corpus observes densely. RVA dispatch is a different domain: addresses move
+on essentially every build, so `/rva-fn` answers unobserved UBRs only when
+the bounding observed builds agree, and says so (`interpolated`).
 
 **Version strings are never emitted as literals.** `build == 10.0.28000.3614`
 is not a valid C expression, which is why every condition compares a parsed

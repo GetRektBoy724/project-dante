@@ -144,12 +144,14 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
       lines.push("// not found in either build (check the spelling)");
     }
     // only UNCHANGED-without-RVAs is knowledge-free; a NOT_FOUND symbol still
-    // gets its "returns 0" stub, which is the answer it is asking for
+    // gets its lookup stub, which is the answer it is asking for
     if (c.kind === "UNCHANGED" && builds.length === 0) {
       return lines.join("\n") + "\n";
     }
     emitPreamble(lines, needsDispatch(builds));
-    dispatch(lines, fnName, builds, "uintptr_t", "0");
+    // RVA 0 is a real address (__guard_fids_table in 10240 sits there), so
+    // absence must be -1, never 0
+    dispatch(lines, fnName, builds, "uintptr_t", "((uintptr_t)-1)");
     return lines.join("\n") + "\n";
   }
 
@@ -194,7 +196,7 @@ export function generateSymbolPseudocode(from: string, to: string, changes: Symb
       lines.push("}");
       continue;
     }
-    dispatch(lines, `${ident(c.name)}_rva`, builds, "uintptr_t", "0");
+    dispatch(lines, `${ident(c.name)}_rva`, builds, "uintptr_t", "((uintptr_t)-1)");
   }
   return lines.join("\n") + "\n";
 }

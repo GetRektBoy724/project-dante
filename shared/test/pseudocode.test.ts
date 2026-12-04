@@ -184,7 +184,8 @@ describe("symbol pseudocode", () => {
     // the UBR distinguishes two builds of the same line
     expect(out).toContain("if (WINVER_IS(28000, 3614)) return 0x");
     expect(out).toContain("if (WINVER_IS(26100, 9974)) return 0x");
-    expect(out).toContain("return 0;");
+    // RVA 0 is real for some symbols, so absence is -1, never 0
+    expect(out).toContain("return ((uintptr_t)-1);");
   });
 
   it("records 'unchanged' explicitly", () => {
@@ -199,7 +200,7 @@ describe("symbol pseudocode", () => {
     const changes = [{ name: "Nope", kind: "NOT_FOUND" as const }];
     const out = generateSymbolPseudocode(OLD, NEW, changes);
     expect(out).toContain("// not found in either build (check the spelling)");
-    expect(out).toContain("return 0;");
+    expect(out).toContain("return ((uintptr_t)-1);");
   });
 
   it("handles several symbols with per-symbol functions", () => {

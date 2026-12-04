@@ -12,6 +12,10 @@ public symbols:
 - **Types**: structures, unions, and enumerations (EPROCESS, KPCR, ...) parsed
   from kernel PDBs, with per-build provenance (PDB GUID + age, file version).
 - **Symbols**: public functions and globals with RVA + section.
+- **RVA dispatch**: `/rva-fn?symbol=…` emits a version-stable C lookup
+  function for any export — answers carry their provenance
+  (`observed` / `interpolated` / refused with a reason), and absence is
+  `-1`, never `0` (RVA 0 is a real address).
 - **Diffs & timelines**: cross-build structure diffs, per-field offset
   histories, and generated build-aware pseudocode.
 
@@ -62,6 +66,8 @@ curl "https://project-dante-api.dante-worker.workers.dev/diff\
 curl "https://project-dante-api.dante-worker.workers.dev/timeline\
 ?type=_EPROCESS&fields=Pcb.DirectoryTableBase\
 &from=10.0.10240.16384&to=10.0.28000.3614"
+# give me a function that returns this symbol's RVA on any Windows build
+curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=PsActiveProcessHead"
 ```
 
 | endpoint | purpose |

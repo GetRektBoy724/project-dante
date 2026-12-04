@@ -104,6 +104,28 @@ describe("generateSymbolRvaPseudocode", () => {
     expect(symbolRvaFnName("__guard_fids_table", "x64")).toBe("guard_fids_table_rva_x64");
   });
 
+  it("splits a run that spans release lines into per-line segments", () => {
+    // the real corpus case: __guard_fids_table holds RVA 0 from 10240.16384
+    // straight through 14393.9685 — one value run across two lines
+    const h: History = {
+      n: "Cross",
+      g: "g",
+      r: [{ from: "10.0.10240.16384", to: "10.0.14393.9685", rva: 0, section: 23 }],
+      p: [{ from: "10.0.10240.16384", to: "10.0.14393.9685" }],
+    };
+    const out = generateSymbolRvaPseudocode(h, {
+      ...OPTS,
+      lines: [
+        { build: 10240, maxUbr: 16384 },
+        { build: 14393, maxUbr: 9685 },
+      ],
+    });
+    expect(out).toContain("if (buildNumber == 10240 && ubr >= 16384) return 0x0;");
+    expect(out).toContain("if (buildNumber == 14393 && ubr >= 0) return 0x0;");
+    // present through both lines' observed ends: no absence guards
+    expect(out).not.toContain("absent");
+  });
+
   it("answers ubr=0 from the line's own floor, never the previous line", () => {
     const out = generateSymbolRvaPseudocode(history(), OPTS);
     const floor = out.indexOf("if (buildNumber == 26100) return 0x1000; // line floor");

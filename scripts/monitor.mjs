@@ -154,6 +154,50 @@ async function main() {
     record(false, "GET /diff", e.message);
   }
 
+  // 5b. The RVA index: C emission, determinism, the rva==0 guard, honest
+  //     lookups, 404 suggestions, and the workers.dev edge-cache reality.
+  try {
+    const c = await get(`${API}/rva-fn?symbol=PsActiveProcessHead`, 30_000);
+    const okC =
+      c.status === 200 && typeof c.body === "string" &&
+      c.body.includes("size_t PsActiveProcessHead_rva_x64(") &&
+      c.body.includes("#define DANTE_RVA_UNKNOWN");
+    record(okC, "GET /rva-fn emits the dispatch C", `HTTP ${c.status}`);
+
+    const c2 = await get(`${API}/rva-fn?symbol=PsActiveProcessHead`, 30_000);
+    record(c.body === c2.body, "rva-fn emission is deterministic");
+
+    record(
+      c.headers.get("cf-cache-status") === null,
+      "workers.dev responses carry no cf-cache-status (edge cache is a no-op)",
+      c.headers.get("cf-cache-status") ?? "absent",
+    );
+
+    const zero = await get(`${API}/rva-fn?symbol=__guard_fids_table&build=10240&ubr=16384`, 30_000);
+    record(
+      zero.status === 200 && zero.body?.rva === 0 && zero.body?.observed === true,
+      "RVA 0 answers as a real value, not the sentinel",
+      JSON.stringify(zero.body),
+    );
+
+    const interp = await get(`${API}/rva-fn?symbol=PsActiveProcessHead&build=26100&ubr=3500`, 30_000);
+    record(
+      interp.status === 200 &&
+        (interp.body?.observed === true || interp.body?.interpolated === true || interp.body?.rva === null),
+      "lookups carry observed/interpolated provenance",
+      JSON.stringify(interp.body),
+    );
+
+    const missing = await get(`${API}/rva-fn?symbol=DefinitelyNotARealSymbolName`, 30_000);
+    record(
+      missing.status === 404 && Array.isArray(missing.body?.suggestions),
+      "unknown symbols 404 with suggestions",
+      `HTTP ${missing.status}`,
+    );
+  } catch (e) {
+    record(false, "GET /rva-fn", e.message);
+  }
+
   // 6. The site is deployed and its bundle loads — a Pages deploy that
   //    half-succeeds leaves the HTML while the asset 404s.
   try {
