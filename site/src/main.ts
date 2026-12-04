@@ -197,7 +197,22 @@ async function viewType(name: string, version: string): Promise<void> {
   const doc = await loadBuild(version);
   const t = doc.types.find((x: DumpType) => x.name === name);
   if (!t) {
-    app.innerHTML = `<p class="muted">type ${name} not found in ${version}</p>`;
+    // a type that exists in other builds is a navigation problem, not a
+    // failure: say which builds have it
+    const elsewhere = INDEX?.builds
+      .map((b) => b.buildnumber)
+      .filter((v) => v !== version)
+      .slice(0, 3) ?? [];
+    app.innerHTML = `
+      <div class="notice empty">
+        <h3>${escapeHtml(name)} is not in ${escapeHtml(version)}</h3>
+        <p>This build published ${doc.types.length} types, and that name is not one of them.
+           It may be spelled differently, or absent from this build entirely.</p>
+        <p><a href="#/build/${version}">all types in ${escapeHtml(version)}</a> ·
+           <a href="#/symbols/${version}">symbol search</a>${elsewhere.length > 0
+             ? ` · try <a href="#/type/${encodeURIComponent(name)}/${elsewhere[0]}">${escapeHtml(elsewhere[0])}</a>`
+             : ""}</p>
+      </div>`;
     return;
   }
   const otherVersions = INDEX!.builds.map((b) => b.buildnumber).filter((v) => v !== version);

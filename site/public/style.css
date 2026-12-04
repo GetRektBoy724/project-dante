@@ -70,7 +70,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Clip nothing: a five-column table on a phone scrolls sideways instead of
    losing its right-hand columns, and the header stays put on long lists. */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.table-wrap > table { margin: 0; }
+.table-wrap > table { margin: 0; width: 100%; }
 thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
 
 /* ---------- keyboard focus ---------- */
