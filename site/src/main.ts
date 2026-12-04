@@ -7,6 +7,7 @@
  * All data from the bundled store; all diff logic from @dante/shared.
  */
 import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
+import { releaseGroups, compareBuild } from "./releases.js";
 import { API_URL } from "./api.js";
 import {
   DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
@@ -58,6 +59,7 @@ async function render(): Promise<void> {
     const newest = INDEX?.builds[0]?.buildnumber;
     nav.innerHTML = `
       <a href="#/">builds</a>
+      <a href="#/releases">releases</a>
       ${newest ? `<a href="#/build/${newest}">types</a>
       <a href="#/symbols/${newest}">symbols</a>` : ""}
       <a href="#/diff">diff</a>
@@ -73,7 +75,8 @@ async function render(): Promise<void> {
     route.view !== "docs",
   );
   try {
-    if (route.view === "builds") await viewBuilds();
+    if (route.view === "builds") await viewBuilds(route.query);
+    else if (route.view === "releases") await viewReleases();
     else if (route.view === "build") await viewBuild(route.version, route.query);
     else if (route.view === "type") await viewType(route.name, route.version);
     else if (route.view === "symbols") await viewSymbols(route.version, route.query);
@@ -103,7 +106,46 @@ async function render(): Promise<void> {
 
 // ---------- views ----------
 
-async function viewBuilds(): Promise<void> {
+async function viewReleases(): Promise<void> {
+  if (!INDEX) {
+    app.innerHTML = `<div class="notice error"><h3>the corpus index did not load</h3>
+      <p><button id="retry">retry</button></p></div>`;
+    app.querySelector("#retry")?.addEventListener("click", () => location.reload());
+    return;
+  }
+  const groups = releaseGroups(INDEX.builds);
+  const families = [...new Set(groups.map((g) => g.family))];
+  const sections = families
+    .map((family) => {
+      const inFamily = groups.filter((g) => g.family === family);
+      const rows = inFamily
+        .map((g) => {
+          const href = `#/builds?family=${encodeURIComponent(g.family)}&release=${encodeURIComponent(g.osname)}`;
+          // every cell that names a build is a way in: the release filters,
+          // the base and latest open that build
+          return `<tr>
+            <td class="n"><a href="${href}">${escapeHtml(g.osname)}</a></td>
+            <td><a href="#/build/${g.base}">${escapeHtml(g.base)}</a></td>
+            <td class="num"><a href="${href}">${g.builds.length}</a></td>
+            <td data-priority="low"><a href="#/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
+          </tr>`;
+        })
+        .join("");
+      return `<h3>${escapeHtml(family)} <span class="muted">${inFamily.length} releases</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>release</th><th>base build</th><th class="num">builds</th><th data-priority="low">latest</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`;
+    })
+    .join("");
+  app.innerHTML = `
+    <h2>releases (${groups.length})</h2>
+    <p class="muted">${INDEX.builds.length} builds across ${groups.length} releases.
+      A release is one Windows version line; the base build is its first build.</p>
+    ${sections}`;
+}
+
+async function viewBuilds(query: URLSearchParams): Promise<void> {
   if (!INDEX) {
     // the index failed to load in render(); saying so beats a null deref
     app.innerHTML = `
@@ -115,16 +157,24 @@ async function viewBuilds(): Promise<void> {
     app.querySelector("#retry")?.addEventListener("click", () => location.reload());
     return;
   }
-  const rows = INDEX.builds
+  const family = query.get("family");
+  const release = query.get("osname") ?? query.get("release");
+  const filtered = family && release
+    ? INDEX.builds.filter((b) => b.family === family && b.osname === release)
+    : INDEX.builds;
+  const rows = filtered
     .map((b) => `<tr>
       <td class="n"><a href="#/build/${b.buildnumber}">${b.buildnumber}</a></td>
       <td data-priority="low">${b.binary}</td><td data-priority="low">${b.arch}</td>
       <td>${b.family} ${b.osname}</td>
       <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`)
     .join("");
+  const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
   app.innerHTML = `
-    <h2>builds (${INDEX!.builds.length})</h2>
-    <p class="muted">ingested from public PDBs · store updated ${new Date(INDEX!.updated).toUTCString()}</p>
+    <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${INDEX.builds.length})`}</h2>
+    <p class="muted">${label
+      ? `<a href="#/">all builds</a> · <a href="#/releases">all releases</a> · `
+      : ""}ingested from public PDBs · store updated ${new Date(INDEX.updated).toUTCString()}</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>build</th><th data-priority="low">binary</th><th data-priority="low">arch</th>

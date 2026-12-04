@@ -11,6 +11,20 @@ import { parseRoute, diffHash, orderPair } from "../src/router.js";
 const BUILDS = ["10.0.28000.3614", "10.0.28000.3501", "10.0.28000.3365"];
 const NEWEST = BUILDS[0]!;
 
+describe("release routes", () => {
+  it("routes #/releases", () => {
+    expect(parseRoute("#/releases", "10.0.1.1")).toEqual({ view: "releases" });
+  });
+
+  it("carries the release filter on the builds route", () => {
+    const r = parseRoute("#/builds?family=Windows%2010&release=1607", "10.0.1.1");
+    expect(r.view).toBe("builds");
+    if (r.view !== "builds") throw new Error("unreachable");
+    expect(r.query.get("family")).toBe("Windows 10");
+    expect(r.query.get("release")).toBe("1607");
+  });
+});
+
 describe("routing: query strings do not break the path", () => {
   it("routes a diff hash that carries a query", () => {
     const route = parseRoute("#/diff?from=a&to=b&mode=types&specs=_EPROCESS", NEWEST);

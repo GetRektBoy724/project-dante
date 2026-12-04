@@ -8,7 +8,8 @@
  */
 
 export type Route =
-  | { view: "builds" }
+  | { view: "builds"; query: URLSearchParams }
+  | { view: "releases" }
   | { view: "build"; version: string; query: URLSearchParams }
   | { view: "type"; name: string; version: string }
   | { view: "diff"; query: URLSearchParams }
@@ -27,6 +28,7 @@ export function parseRoute(hash: string, newest: string): Route {
   const query = new URLSearchParams(qAt >= 0 ? raw.slice(qAt + 1) : "");
   const parts = path.split("/").filter(Boolean);
 
+  if (parts[0] === "releases") return { view: "releases" };
   if (parts[0] === "diff") return { view: "diff", query };
   if (parts[0] === "docs") return { view: "docs", query };
   if (parts[0] === "timeline") return { view: "timeline", query };
@@ -47,7 +49,7 @@ export function parseRoute(hash: string, newest: string): Route {
       version: parts[2] ? decodeURIComponent(parts[2]) : newest,
     };
   }
-  return { view: "builds" };
+  return { view: "builds", query };
 }
 
 /** Encodes a diff view's state as a shareable hash. */

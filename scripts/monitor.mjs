@@ -95,6 +95,35 @@ async function main() {
   const oldest = sorted[0].buildnumber;
   const newest = sorted[sorted.length - 1].buildnumber;
 
+  // 2b. Releases are grouped by (family, osname) in the UI; a build labelled
+  //     with the wrong release would land among strangers and inflate its
+  //     count without any page looking broken.
+  if (builds.length > 0) {
+    const groups = new Map();
+    for (const b of builds) {
+      if (!b.family || !b.osname) {
+        record(false, "every build names its family and release", b.buildnumber);
+        continue;
+      }
+      const key = `${b.family} ${b.osname}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(b.buildnumber);
+    }
+    const line = (v) => v.split(".").slice(0, 3).join(".");
+    const strays = [];
+    for (const [release, versions] of groups) {
+      const base = line(versions[0]);
+      for (const v of versions) {
+        if (line(v) !== base) strays.push(`${release}: ${v} is not ${base}`);
+      }
+    }
+    record(
+      strays.length === 0,
+      "every build sits in a release of its own build line",
+      strays.length === 0 ? `${groups.size} releases` : strays.slice(0, 3).join(" | "),
+    );
+  }
+
   // 3. A whole build still parses out of R2 — the path /dump serves and the
   //    site depends on for every type page.
   try {
