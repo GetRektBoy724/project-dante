@@ -131,5 +131,5 @@ thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; box-shadow
   header { padding: 14px 14px 10px; }
   nav a { margin-right: 10px; }
   /* let the table edge bleed to the viewport so the scroll is discoverable */
-  .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 280px); }
+  .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 320px); }
 }
