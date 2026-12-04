@@ -78,13 +78,26 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
  */
 .table-wrap {
   overflow: auto;
-  max-height: calc(100vh - 200px);
+  /* leaves room for the page header, heading and controls, so the box
+     closes above the fold instead of running off the bottom */
+  max-height: calc(100vh - 300px);
   -webkit-overflow-scrolling: touch;
-  border: 1px solid #262633;
+  border: 1px solid #3a3a52;
   border-radius: 4px;
+  /* a surface, not a hairline: the box should read as a region at a glance,
+     the same treatment <pre> gets */
+  background: #101019;
+  /* a scroll area nobody can see is a scroll area nobody discovers */
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a52 #101019;
 }
+.table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+.table-wrap::-webkit-scrollbar-track { background: #101019; }
+.table-wrap::-webkit-scrollbar-thumb { background: #3a3a52; border-radius: 6px; }
+.table-wrap::-webkit-scrollbar-thumb:hover { background: #55557a; }
 .table-wrap > table { margin: 0; width: 100%; }
-thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
+thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; box-shadow: inset 0 -1px 0 #3a3a52; }
+.table-wrap tbody tr:nth-child(even) { background: #17172b; }
 
 /* ---------- keyboard focus ---------- */
 /* The dark theme hides the browser's default ring; make focus visible on
@@ -118,5 +131,5 @@ thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
   header { padding: 14px 14px 10px; }
   nav a { margin-right: 10px; }
   /* let the table edge bleed to the viewport so the scroll is discoverable */
-  .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 240px); }
+  .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 280px); }
 }
