@@ -156,7 +156,7 @@ https://project-dante-api.dante-worker.workers.dev
 | Format | JSON; errors are RFC 7807 `application/problem+json` |
 | Method | `GET` everywhere, plus `POST /diff` and `POST /rva-fn` for bulk whitelists |
 | CORS | allowlisted origins only (never `*`); responses carry `Vary: Origin` |
-| Caching | browsers honor `Cache-Control` per endpoint; on `*.workers.dev` responses are not edge-cached, so treat the headers as advisory |
+| Caching | edge-cached; honor `Cache-Control` (see each endpoint) |
 | Rate limits | none published; be a good citizen |
 
 Errors look like:
