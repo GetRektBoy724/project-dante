@@ -14,3 +14,5 @@ export * from "./diff/ConstantPseudocode.js";
 export * from "./version.js";
 export * from "./timeline-index.js";
 export * from "./shard.js";
+export * from "./rva-index.js";
+export * from "./schema/rva-index.js";

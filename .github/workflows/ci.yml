@@ -179,6 +179,15 @@ jobs:
       - name: Build timeline index
         run: pnpm --filter @dante/ingestion exec tsx scripts/build-timelines.ts
 
+      # RVA index: per-symbol cross-build run histories. Always a full pass
+      # (~2 min, deterministic function of the corpus); push-corpus delta-
+      # pushes only objects whose raw JSON changed. Derived artifacts are
+      # gitignored — only the push manifest is committed.
+      - name: Build RVA index
+        run: pnpm --filter @dante/ingestion exec tsx scripts/build-rva-index.ts
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
       # R2/KV mirror: re-push the corpus so the API serves the new builds
       # (needs CLOUDFLARE_API_TOKEN; skipped without it)
       - name: Mirror corpus to R2/KV
