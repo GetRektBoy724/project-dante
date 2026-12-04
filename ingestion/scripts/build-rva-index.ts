@@ -8,6 +8,7 @@ import {
   type RvaMeta,
   type StableMetrics,
   compareVersions,
+  parseVersion,
   markAbsent,
   newAccumulator,
   observe,
@@ -180,6 +181,16 @@ function main(): void {
     writeFileSync(join(outNames, `${n}.json`), JSON.stringify(sorted) + "\n");
   }
 
+  const lineMap = new Map<number, number>();
+  for (const label of builds) {
+    const v = parseVersion(label);
+    if (!v) continue;
+    lineMap.set(v.build, Math.max(lineMap.get(v.build) ?? 0, v.ubr));
+  }
+  const lines = [...lineMap.entries()]
+    .map(([build, maxUbr]) => ({ build, maxUbr }))
+    .sort((a, b) => a.build - b.build);
+
   const meta: RvaMeta = {
     format: RVA_INDEX_FORMAT,
     generation,
@@ -189,6 +200,8 @@ function main(): void {
     symbols: emitted,
     runs: runTotal,
     stable,
+    lines,
+    buildLabels: builds,
   };
   writeFileSync(join(OUT, "meta.json"), JSON.stringify(meta, null, 1) + "\n");
 

@@ -17,6 +17,10 @@
  *                                              field specs are "Type.Field.SubField"
  *   POST /diff                                 the same, from a JSON body, for whitelists
  *                                              too large for a URL (not cached)
+ *   GET /rva-fn?symbol=                        generated version-dispatch C for one
+ *                                              symbol's RVA (fmt=json; &build=&ubr= lookup)
+ *   GET /rva-fn?names=a,b,c                    bulk C emission (<=32, one R2 read per symbol)
+ *   POST /rva-fn                               the same, from {symbols:[...]} (not cached)
  *
  * Everything is read-only; nothing writes at request time. GET is the
  * canonical read; POST /diff is a read-only query carrier for bulk
@@ -30,7 +34,9 @@ import {
   generateTimelinePseudocode, timeline as buildTimeline,
   statesInRange, selectFields, generateIndexPseudocode, compareVersions, transitionsFromStates,
   resolveNestedPath, shardOf,
+  generateSymbolRvaPseudocode, symbolRvaFnName, symbolKeyFromDigest, resolveRvaLookup,
   type TimelineIndex, type TimelineState,
+  type SymbolHistory, type RvaMeta,
 } from "@dante/shared";
 
 export interface Env {
@@ -81,9 +87,12 @@ function json(data: unknown, status: number, origin: string | null, cache: strin
   });
 }
 
-function problem(status: number, title: string, detail: string, origin: string | null): Response {
+function problem(
+  status: number, title: string, detail: string, origin: string | null,
+  extras?: Record<string, unknown>,
+): Response {
   return new Response(
-    JSON.stringify({ type: "about:blank", title, status, detail }),
+    JSON.stringify({ type: "about:blank", title, status, detail, ...extras }),
     {
       status,
       headers: {
@@ -309,6 +318,207 @@ async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
   throw new Error("brotli bundle: the R2 mirror must store the JSON variant for v1 (see docs)");
 }
 
+const RVA_BINARY = "ntoskrnl.exe";
+const RVA_ARCH = "x64";
+const RVA_KEY_PREFIX = `index/rva/${RVA_BINARY}/${RVA_ARCH}`;
+const RVA_MAX_NAMES = 32;
+const RVA_CACHE_MAX = 256;
+
+const rvaHistoryCache = new Map<string, SymbolHistory | null>();
+const rvaMeta: { value: RvaMeta | null } = { value: null };
+
+function text(body: string, status: number, origin: string | null, cache: string): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": cache,
+      ...corsHeaders(origin),
+    },
+  });
+}
+
+async function getRvaMeta(env: Env): Promise<RvaMeta | null> {
+  if (rvaMeta.value) return rvaMeta.value;
+  const obj = await env.DUMPS.get("index/rva/meta.json");
+  if (!obj) return null;
+  rvaMeta.value = (await obj.json()) as RvaMeta;
+  return rvaMeta.value;
+}
+
+async function getSymbolRuns(env: Env, name: string): Promise<SymbolHistory | null> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(name)));
+  const key = symbolKeyFromDigest(digest);
+  if (rvaHistoryCache.has(key)) return rvaHistoryCache.get(key) ?? null;
+  const obj = await env.DUMPS.get(`${RVA_KEY_PREFIX}/${key}.json.gz`);
+  let history: SymbolHistory | null = null;
+  if (obj) {
+    const bytes = new Uint8Array(await obj.arrayBuffer());
+    const stream = new Response(bytes).body!.pipeThrough(new DecompressionStream("gzip"));
+    history = JSON.parse(await new Response(stream).text()) as SymbolHistory;
+    // the key is a truncated hash; a collision would serve another symbol's history
+    if (history.n !== name) history = null;
+  }
+  rvaHistoryCache.set(key, history);
+  if (rvaHistoryCache.size > RVA_CACHE_MAX) {
+    rvaHistoryCache.delete(rvaHistoryCache.keys().next().value as string);
+  }
+  return history;
+}
+
+async function rvaSuggestions(env: Env, query: string): Promise<string[]> {
+  const shards = await Promise.all(
+    Array.from({ length: 16 }, (_, n) => env.DUMPS.get(`index/rva/names/${n}.json`)),
+  );
+  const needle = query.toLowerCase();
+  const startsWith: string[] = [];
+  const contains: string[] = [];
+  const superstring: string[] = [];
+  for (const obj of shards) {
+    if (!obj) continue;
+    for (const name of Object.keys((await obj.json()) as Record<string, unknown>)) {
+      const lower = name.toLowerCase();
+      if (lower.startsWith(needle)) startsWith.push(name);
+      else if (lower.includes(needle)) contains.push(name);
+      else if (needle.includes(lower)) superstring.push(name);
+    }
+  }
+  return [...startsWith.sort(), ...contains.sort(), ...superstring.sort()].slice(0, 10);
+}
+
+function rvaCoverage(meta: RvaMeta) {
+  return {
+    binary: meta.binary,
+    arch: meta.arch,
+    lines: meta.lines,
+    coverage: {
+      builds: meta.builds,
+      first: meta.buildLabels[0] ?? "",
+      last: meta.buildLabels[meta.buildLabels.length - 1] ?? "",
+    },
+    format: meta.format,
+  };
+}
+
+async function rvaBulk(
+  env: Env, names: string[], meta: RvaMeta,
+): Promise<Array<Record<string, unknown>>> {
+  const results: Array<Record<string, unknown>> = [];
+  for (const name of names) {
+    const history = await getSymbolRuns(env, name);
+    if (!history) {
+      results.push({ symbol: name, ok: false, error: "not in the RVA index" });
+      continue;
+    }
+    results.push({
+      symbol: name,
+      ok: true,
+      fn: symbolRvaFnName(name, meta.arch),
+      cSource: generateSymbolRvaPseudocode(history, rvaCoverage(meta)),
+    });
+  }
+  return results;
+}
+
+async function runRvaFn(env: Env, origin: string | null, url: URL): Promise<Response> {
+  const binary = url.searchParams.get("binary") ?? RVA_BINARY;
+  const arch = url.searchParams.get("arch") ?? RVA_ARCH;
+  if (binary !== RVA_BINARY || arch !== RVA_ARCH) {
+    return problem(400, "Bad request", `only ${RVA_BINARY} ${RVA_ARCH} is indexed in v1`, origin);
+  }
+  const symbol = url.searchParams.get("symbol");
+  const names = listParam(url, "names");
+  if (names && symbol) {
+    return problem(400, "Bad request", "use either symbol= or names=, not both", origin);
+  }
+  if (!names && !symbol) {
+    return problem(400, "Bad request", "symbol= is required (names= for a bulk whitelist)", origin);
+  }
+
+  if (names) {
+    if (names.length > RVA_MAX_NAMES) {
+      return problem(400, "Bad request", `names= is capped at ${RVA_MAX_NAMES} (one R2 read per symbol); split larger lists`, origin);
+    }
+    const meta = await getRvaMeta(env);
+    if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
+    return json({ count: names.length, results: await rvaBulk(env, names, meta) }, 200, origin, VOLATILE_CACHE);
+  }
+
+  const history = await getSymbolRuns(env, symbol!);
+  if (!history) {
+    return problem(404, "Not found", `symbol ${symbol} not in the RVA index`, origin, {
+      suggestions: await rvaSuggestions(env, symbol!),
+    });
+  }
+
+  const meta = await getRvaMeta(env);
+  if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
+
+  const build = url.searchParams.get("build");
+  if (build != null) {
+    const buildNum = Number(build);
+    if (!Number.isInteger(buildNum) || buildNum <= 0) {
+      return problem(400, "Bad request", "build= must be the numeric build line (e.g. 26100)", origin);
+    }
+    const ubrRaw = url.searchParams.get("ubr");
+    const ubr = ubrRaw == null ? 0 : Number(ubrRaw);
+    if (!Number.isInteger(ubr) || ubr < 0) {
+      return problem(400, "Bad request", "ubr= must be a non-negative integer (defaults to 0)", origin);
+    }
+    const lookup = resolveRvaLookup(history, meta.buildLabels, buildNum, ubr);
+    return json({ symbol, build: buildNum, ubr, ...lookup }, 200, origin, VOLATILE_CACHE);
+  }
+
+  const cSource = generateSymbolRvaPseudocode(history, rvaCoverage(meta));
+  if (url.searchParams.get("fmt") === "json") {
+    return json(
+      {
+        symbol,
+        fn: symbolRvaFnName(symbol!, meta.arch),
+        generation: history.g,
+        runs: history.r,
+        presence: history.p,
+        cSource,
+      },
+      200, origin, IMMUTABLE_CACHE,
+    );
+  }
+  return text(cSource, 200, origin, IMMUTABLE_CACHE);
+}
+
+async function handleRvaPost(request: Request, env: Env, origin: string | null): Promise<Response> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) {
+    return problem(413, "Payload too large", `body exceeds ${MAX_BODY_BYTES} bytes`, origin);
+  }
+  const body = await request.text();
+  if (body.length > MAX_BODY_BYTES) {
+    return problem(413, "Payload too large", `body exceeds ${MAX_BODY_BYTES} bytes`, origin);
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(body);
+  } catch {
+    return problem(400, "Bad request", "body must be JSON", origin);
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return problem(400, "Bad request", "body must be a JSON object", origin);
+  }
+  const input = raw as Record<string, unknown>;
+  const symbols = namesFrom(input.symbols, "symbols");
+  if (symbols.error) return problem(400, "Bad request", symbols.error, origin);
+  const names = symbols.list ?? [];
+  if (names.length === 0) {
+    return problem(400, "Bad request", "symbols= is required", origin);
+  }
+  if (names.length > RVA_MAX_NAMES) {
+    return problem(400, "Bad request", `symbols= is capped at ${RVA_MAX_NAMES} (one R2 read per symbol); split larger lists`, origin);
+  }
+  const meta = await getRvaMeta(env);
+  if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
+  return json({ count: names.length, results: await rvaBulk(env, names, meta) }, 200, origin, "no-store");
+}
+
 interface DiffQuery {
   from: string | null;
   to: string | null;
@@ -482,10 +692,13 @@ export default {
     if (request.method === "POST" && path === "/diff") {
       return handleDiffPost(request, env, origin);
     }
+    if (request.method === "POST" && path === "/rva-fn") {
+      return handleRvaPost(request, env, origin);
+    }
     if (request.method !== "GET") {
       return problem(
         405, "Method not allowed",
-        "read-only API; GET everywhere, POST only on /diff (bulk whitelists)",
+        "read-only API; GET everywhere, POST only on /diff and /rva-fn (bulk whitelists)",
         origin,
       );
     }
@@ -759,6 +972,14 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
           .filter((s) => s.name.toLowerCase().includes(needle))
           .slice(0, 200);
         return json(hits, 200, origin, VOLATILE_CACHE);
+      }
+
+      // GET /rva-fn?symbol= — generated version-dispatch C for one symbol's
+      // RVA. fmt=json returns the data behind it; &build=&ubr= answers one
+      // (build, ubr) with observed/interpolated provenance instead of a guess.
+      // names=a,b,c is the bulk whitelist, one R2 read per symbol.
+      if (path === "/rva-fn") {
+        return runRvaFn(env, origin, url);
       }
 
       return problem(404, "Not found", `no route for ${path}`, origin);

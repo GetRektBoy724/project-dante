@@ -72,6 +72,12 @@ export const StableMetrics = z.object({
 });
 export type StableMetrics = z.infer<typeof StableMetrics>;
 
+export const RvaLineInfo = z.object({
+  build: z.number().int().positive(),
+  maxUbr: z.number().int().nonnegative(),
+});
+export type RvaLineInfo = z.infer<typeof RvaLineInfo>;
+
 export const RvaMeta = z.object({
   format: z.number().int().positive(),
   /** Corpus generation (the store index's `updated` value). */
@@ -82,6 +88,10 @@ export const RvaMeta = z.object({
   symbols: z.number().int().nonnegative(),
   runs: z.number().int().nonnegative(),
   stable: StableMetrics,
+  /** Newest observed UBR per build line (emitted C needs line ends). */
+  lines: z.array(RvaLineInfo).default([]),
+  /** Ascending (build, ubr) labels of every observed corpus build. */
+  buildLabels: z.array(z.string().min(1)).default([]),
 });
 export type RvaMeta = z.infer<typeof RvaMeta>;
 

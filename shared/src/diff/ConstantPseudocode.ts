@@ -27,7 +27,7 @@ function hex(n: number): string {
   return n.toString(16);
 }
 
-function ident(spec: string): string {
+export function ident(spec: string): string {
   const cleaned = spec.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   return cleaned.length > 0 ? cleaned : "value";
 }

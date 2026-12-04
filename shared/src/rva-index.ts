@@ -1,4 +1,5 @@
 import type { PresenceInterval, RvaRun, SymbolHistory } from "./schema/rva-index.js";
+import { compareVersions, parseVersion } from "./version.js";
 
 /**
  * Online accumulator for one symbol's cross-build history.
@@ -115,4 +116,95 @@ export function symbolKeyFromDigest(digest: Uint8Array): string {
   let out = "";
   for (let i = 0; i < 16; i++) out += digest[i]!.toString(16).padStart(2, "0");
   return out;
+}
+
+export interface RvaLookup {
+  rva: number | null;
+  /** The exact (build, ubr) is an observed corpus build carrying the symbol. */
+  observed?: boolean;
+  /** The UBR is unobserved; the answer comes from bounding observed builds. */
+  interpolated?: boolean;
+  /** The observed build the answer was resolved from. */
+  resolvedFrom?: string;
+  /** The exact build is observed and the symbol is not in it. */
+  absent?: boolean;
+  detail?: string;
+}
+
+function runAt(history: SymbolHistory, label: string): RvaRun | null {
+  for (const r of history.r) {
+    if (compareVersions(r.from, label) <= 0 && compareVersions(label, r.to) <= 0) return r;
+  }
+  return null;
+}
+
+/**
+ * The honest lookup the generated C cannot make: every answer carries its
+ * provenance. Observed builds answer exactly; unobserved UBRs interpolate
+ * from bounding observed builds only when those bounds AGREE — a change in
+ * presence or RVA between them is reported, not guessed.
+ *
+ * ubr=0 answers the line's earliest observed build (callers with only a
+ * build number pass 0; older builds do not always set the registry value).
+ */
+export function resolveRvaLookup(
+  history: SymbolHistory,
+  buildLabels: string[],
+  build: number,
+  ubr: number,
+): RvaLookup {
+  const line = buildLabels
+    .map((label) => ({ label, v: parseVersion(label)! }))
+    .filter((b) => b.v != null && b.v.build === build)
+    .sort((a, b) => a.v.ubr - b.v.ubr);
+  if (line.length === 0) {
+    return { rva: null, detail: `build ${build} is outside the observed corpus` };
+  }
+
+  const exact = line.find((b) => b.v.ubr === ubr);
+  if (exact) {
+    const run = runAt(history, exact.label);
+    if (run) return { rva: run.rva, observed: true, resolvedFrom: exact.label };
+    return { rva: null, absent: true, detail: `absent in ${exact.label}` };
+  }
+
+  const prev = [...line].reverse().find((b) => b.v.ubr <= ubr) ?? null;
+  const next = line.find((b) => b.v.ubr > ubr) ?? null;
+
+  if (!prev) {
+    const floor = line[0]!;
+    const run = runAt(history, floor.label);
+    if (run) {
+      return {
+        rva: run.rva,
+        interpolated: true,
+        resolvedFrom: floor.label,
+        detail: "ubr below the line's earliest observed build",
+      };
+    }
+    return { rva: null, absent: true, detail: `absent from the line's earliest observed build ${floor.label}` };
+  }
+
+  const prevRun = runAt(history, prev.label);
+  if (!next) {
+    if (prevRun) {
+      return { rva: prevRun.rva, interpolated: true, resolvedFrom: prev.label };
+    }
+    return { rva: null, absent: true, detail: `absent at ${prev.label}, the line's newest observed build` };
+  }
+
+  const nextRun = runAt(history, next.label);
+  if (prevRun && nextRun) {
+    if (prevRun.rva === nextRun.rva) {
+      return { rva: prevRun.rva, interpolated: true, resolvedFrom: prev.label };
+    }
+    return {
+      rva: null,
+      detail: `rva changes between ${prev.label} (0x${prevRun.rva.toString(16)}) and ${next.label} (0x${nextRun.rva.toString(16)})`,
+    };
+  }
+  if (prevRun || nextRun) {
+    return { rva: null, detail: `presence changes between ${prev.label} and ${next.label}` };
+  }
+  return { rva: null, absent: true, detail: `absent at both bounding observed builds (${prev.label}, ${next.label})` };
 }
