@@ -43,6 +43,11 @@ interface LineRun {
   run: RvaRun;
 }
 
+interface LineSpan {
+  from: number;
+  to: number;
+}
+
 /**
  * Runs are VALUE runs — one can span release lines when the RVA holds across
  * them (e.g. __guard_fids_table sits at 0 from 10240 through 14393). The
@@ -65,6 +70,32 @@ function runsByLine(history: SymbolHistory, lines: RvaLineInfo[]): Map<number, L
       const segTo = line.build === to.build ? to.ubr : line.maxUbr;
       const bucket = byLine.get(line.build) ?? [];
       bucket.push({ from: segFrom, to: segTo, run });
+      byLine.set(line.build, bucket);
+    }
+  }
+  for (const bucket of byLine.values()) bucket.sort((a, b) => a.from - b.from);
+  return byLine;
+}
+
+/**
+ * Presence intervals are maximally merged, so a break between two intervals
+ * is exactly a real absence (observed builds in between lack the symbol).
+ * Absence guards come from these breaks — never from UBR arithmetic on
+ * runs: a UBR gap between ADJACENT observed builds is unobserved, not
+ * absent, and at-or-before interpolates across it.
+ */
+function presenceByLine(history: SymbolHistory, lines: RvaLineInfo[]): Map<number, LineSpan[]> {
+  const byLine = new Map<number, LineSpan[]>();
+  const sorted = [...lines].sort((a, b) => a.build - b.build);
+  for (const interval of history.p) {
+    const from = parseVersion(interval.from);
+    const to = parseVersion(interval.to);
+    if (!from || !to) continue;
+    for (const line of sorted.filter((l) => l.build >= from.build && l.build <= to.build)) {
+      const segFrom = line.build === from.build ? from.ubr : 0;
+      const segTo = line.build === to.build ? to.ubr : line.maxUbr;
+      const bucket = byLine.get(line.build) ?? [];
+      bucket.push({ from: segFrom, to: segTo });
       byLine.set(line.build, bucket);
     }
   }
@@ -97,24 +128,24 @@ export function generateSymbolRvaPseudocode(
   const byLine = runsByLine(history, opts.lines);
   const lineNumbers = [...byLine.keys()].sort((a, b) => b - a);
 
+  const presence = presenceByLine(history, opts.lines);
   for (const b of lineNumbers) {
     const runs = byLine.get(b)!;
-    const last = runs[runs.length - 1]!;
-    const lineMax = opts.lines.find((l) => l.build === b)?.maxUbr ?? last.to;
+    const spans = presence.get(b) ?? [];
+    const lineMax = opts.lines.find((l) => l.build === b)?.maxUbr;
     lines.push("");
 
-    for (let i = 1; i < runs.length; i++) {
-      const prev = runs[i - 1]!;
-      const next = runs[i]!;
-      if (next.from > prev.to + 1) {
-        lines.push(
-          `    if (buildNumber == ${b} && ubr > ${prev.to} && ubr < ${next.from}) return DANTE_RVA_UNKNOWN; // absent in this window`,
-        );
-      }
+    for (let i = 1; i < spans.length; i++) {
+      const prev = spans[i - 1]!;
+      const next = spans[i]!;
+      lines.push(
+        `    if (buildNumber == ${b} && ubr > ${prev.to} && ubr < ${next.from}) return DANTE_RVA_UNKNOWN; // absent in this window`,
+      );
     }
 
-    if (last.to < lineMax) {
-      lines.push(`    if (buildNumber == ${b} && ubr > ${last.to}) return DANTE_RVA_UNKNOWN; // absent through this line's observed end`);
+    const lastSpan = spans[spans.length - 1];
+    if (lineMax != null && lastSpan != null && lastSpan.to < lineMax) {
+      lines.push(`    if (buildNumber == ${b} && ubr > ${lastSpan.to}) return DANTE_RVA_UNKNOWN; // absent through this line's observed end`);
     }
 
     for (let i = runs.length - 1; i >= 0; i--) {

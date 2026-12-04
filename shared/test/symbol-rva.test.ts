@@ -126,6 +126,29 @@ describe("generateSymbolRvaPseudocode", () => {
     expect(out).not.toContain("absent");
   });
 
+  it("does not call unobserved UBRs between adjacent builds absent", () => {
+    // the real PsActiveProcessHead shape: present in every observed build,
+    // but per-build RVA churn leaves single-build runs with UBR gaps between
+    // them. Those gaps are unobserved, not absent — at-or-before interpolates
+    const h: History = {
+      n: "Dense",
+      g: "g",
+      r: [
+        { from: "10.0.28000.1575", to: "10.0.28000.1575", rva: 0xa, section: 6 },
+        { from: "10.0.28000.1643", to: "10.0.28000.1643", rva: 0xb, section: 6 },
+      ],
+      p: [{ from: "10.0.28000.1575", to: "10.0.28000.1643" }],
+    };
+    const out = generateSymbolRvaPseudocode(h, {
+      ...OPTS,
+      lines: [{ build: 28000, maxUbr: 1643 }],
+    });
+    expect(out).toContain("if (buildNumber == 28000 && ubr >= 1643) return 0xb;");
+    expect(out).toContain("if (buildNumber == 28000 && ubr >= 1575) return 0xa;");
+    expect(out).not.toContain("absent in this window");
+    expect(out).not.toContain("absent through this line");
+  });
+
   it("answers ubr=0 from the line's own floor, never the previous line", () => {
     const out = generateSymbolRvaPseudocode(history(), OPTS);
     const floor = out.indexOf("if (buildNumber == 26100) return 0x1000; // line floor");
