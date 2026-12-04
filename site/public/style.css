@@ -69,7 +69,20 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------- tables ---------- */
 /* Clip nothing: a five-column table on a phone scrolls sideways instead of
    losing its right-hand columns, and the header stays put on long lists. */
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/*
+ * One scroll container, not two. `overflow-x: auto` alone makes the wrapper
+ * a scrollport of its own, so a sticky header sticks to that box and the page
+ * scrolls the header away. Bounding the height makes the wrapper the scroller
+ * for both axes — header pinned, wide tables swipe sideways, and the controls
+ * above it stay put.
+ */
+.table-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 200px);
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #262633;
+  border-radius: 4px;
+}
 .table-wrap > table { margin: 0; width: 100%; }
 thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
 
@@ -105,5 +118,5 @@ thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; }
   header { padding: 14px 14px 10px; }
   nav a { margin-right: 10px; }
   /* let the table edge bleed to the viewport so the scroll is discoverable */
-  .table-wrap { margin: 0 -14px; padding: 0 14px; }
+  .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 240px); }
 }
