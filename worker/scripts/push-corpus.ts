@@ -6,6 +6,7 @@ import { brotliDecompressSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { shardOf } from "@dante/shared";
 import { pushRvaIndex } from "./push-rva.js";
+import { resolveR2S3Credentials } from "./r2-creds.js";
 
 /**
  * Pushes the corpus to the Worker's backing stores — DELTA-ONLY:
@@ -230,26 +231,19 @@ async function main(): Promise<void> {
   //    job limit. A large first delta is the deliberate backfill.
   const RVA = join(WORKER, "..", "data", "rva-index");
   if (existsSync(join(RVA, "meta.json"))) {
-    const endpoint =
-      process.env.R2_ENDPOINT ??
-      (process.env.R2_ACCOUNT_ID
-        ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
-        : "");
-    const accessKeyId = process.env.R2_ACCESS_KEY_ID ?? "";
-    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY ?? "";
-    if (!endpoint || !accessKeyId || !secretAccessKey) {
+    const creds = await resolveR2S3Credentials();
+    if (!creds) {
       console.warn(
-        "push: RVA index present but R2 S3 credentials missing — skipped " +
-          "(set R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY)",
+        "push: RVA index present but no R2 S3 credentials — skipped " +
+          "(CLOUDFLARE_API_TOKEN derivation failed; or set R2_ACCESS_KEY_ID, " +
+          "R2_SECRET_ACCESS_KEY, R2_ENDPOINT)",
       );
     } else {
       const r = await pushRvaIndex({
         dir: RVA,
         manifestPath: join(WORKER, "..", "data", "rva-mirror.json"),
-        endpoint,
+        ...creds,
         bucket: "project-dante-dumps",
-        accessKeyId,
-        secretAccessKey,
       });
       console.log(`push: RVA INDEX <- ${r.pushed} uploaded, ${r.skipped} unchanged, ${r.failed} failed`);
     }
