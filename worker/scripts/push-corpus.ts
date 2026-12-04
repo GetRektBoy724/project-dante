@@ -5,6 +5,7 @@ import { execSync } from "node:child_process";
 import { brotliDecompressSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { shardOf } from "@dante/shared";
+import { pushRvaIndex } from "./push-rva.js";
 
 /**
  * Pushes the corpus to the Worker's backing stores — DELTA-ONLY:
@@ -68,7 +69,7 @@ function shQuiet(cmd: string): string {
   return execSync(cmd, { cwd: WORKER, stdio: "pipe" }).toString("utf-8");
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const maxIdx = args.indexOf("--max");
   const max = maxIdx >= 0 ? Number(args[maxIdx + 1] ?? 50) : 50;
@@ -92,24 +93,15 @@ function main(): void {
     ? JSON.parse(readFileSync(MANIFEST, "utf-8"))
     : { pushed: {} };
 
-  // 1. KV: the build index only. KV caps a value at 25MiB, and the reverse
-  //    type index alone passes 30MB at the full corpus, so that map lives in
-  //    R2 shards (below) and this value stays a few hundred KB.
   const store = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
     format: number;
     updated: string;
     builds: unknown[];
     types: Record<string, Record<string, string[]>>;
   };
-  const lean = { format: store.format, updated: store.updated, builds: store.builds };
-  const tmpIndex = "/tmp/dante-index.json";
-  writeFileSync(tmpIndex, JSON.stringify(lean));
-  sh(`npx wrangler kv key put index --binding INDEX --path ${tmpIndex} --remote`);
-  rmSync(tmpIndex);
-  console.log(`push: KV INDEX <- ${store.builds.length} builds (1 write)`);
 
-  // 1b. R2: the reverse type index, sharded like the timelines so a lookup
-  //     decodes one shard instead of the whole map
+  // 1. R2: the reverse type index, sharded like the timelines so a lookup
+  //    decodes one shard instead of the whole map
   {
     const shards: Record<number, Record<string, Record<string, string[]>>> = {};
     for (const [name, locations] of Object.entries(store.types)) {
@@ -233,10 +225,54 @@ function main(): void {
     console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${Object.keys(shards).length}`);
   }
 
-  // 3. persist the manifest so the next run's delta starts from here
+  // 4. RVA index: per-symbol objects derived by build-rva-index. Bulk S3 API —
+  //    wrangler is a process per object, and ~79k objects would not fit the
+  //    job limit. A large first delta is the deliberate backfill.
+  const RVA = join(WORKER, "..", "data", "rva-index");
+  if (existsSync(join(RVA, "meta.json"))) {
+    const endpoint =
+      process.env.R2_ENDPOINT ??
+      (process.env.R2_ACCOUNT_ID
+        ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+        : "");
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID ?? "";
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY ?? "";
+    if (!endpoint || !accessKeyId || !secretAccessKey) {
+      console.warn(
+        "push: RVA index present but R2 S3 credentials missing — skipped " +
+          "(set R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY)",
+      );
+    } else {
+      const r = await pushRvaIndex({
+        dir: RVA,
+        manifestPath: join(WORKER, "..", "data", "rva-mirror.json"),
+        endpoint,
+        bucket: "project-dante-dumps",
+        accessKeyId,
+        secretAccessKey,
+      });
+      console.log(`push: RVA INDEX <- ${r.pushed} uploaded, ${r.skipped} unchanged, ${r.failed} failed`);
+    }
+  }
+
+  // 5. KV INDEX LAST: the single commit point. Every R2 object the new build
+  //    list references is already in place, so no reader sees a build whose
+  //    data is missing. The value stays lean — the reverse type index passed
+  //    KV's 25MiB cap at the full corpus and lives in R2 shards above.
+  const lean = { format: store.format, updated: store.updated, builds: store.builds };
+  const tmpIndex = "/tmp/dante-index.json";
+  writeFileSync(tmpIndex, JSON.stringify(lean));
+  sh(`npx wrangler kv key put index --binding INDEX --path ${tmpIndex} --remote`);
+  rmSync(tmpIndex);
+  console.log(`push: KV INDEX <- ${store.builds.length} builds (1 write)`);
+
+  // 6. persist the manifest so the next run's delta starts from here
   saveManifest(manifest);
   console.log("push: mirror manifest updated (data/r2-mirror.json)");
   void shQuiet;
 }
 
-main();
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
