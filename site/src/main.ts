@@ -125,13 +125,14 @@ async function viewReleases(): Promise<void> {
           // the base and latest open that build
           return `<tr>
             <td class="n"><a href="${href}">${escapeHtml(g.osname)}</a></td>
-            <td><a href="#/build/${g.base}">${escapeHtml(g.base)}</a></td>
+            <td><a class="sec" href="#/build/${g.base}">${escapeHtml(g.base)}</a></td>
             <td class="num"><a href="${href}">${g.builds.length}</a></td>
-            <td data-priority="low"><a href="#/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
+            <td data-priority="low"><a class="sec" href="#/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
           </tr>`;
         })
         .join("");
-      return `<h3>${escapeHtml(family)} <span class="muted">${inFamily.length} releases</span></h3>
+      return `<h3 class="family">${escapeHtml(family)}
+        <span class="muted">· ${inFamily.length} releases</span></h3>
         <div class="table-wrap"><table>
           <thead><tr><th>release</th><th>base build</th><th class="num">builds</th><th data-priority="low">latest</th></tr></thead>
           <tbody>${rows}</tbody>

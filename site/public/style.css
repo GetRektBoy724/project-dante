@@ -133,3 +133,10 @@ thead th { position: sticky; top: 0; z-index: 2; background: #1c1c2c; box-shadow
   /* let the table edge bleed to the viewport so the scroll is discoverable */
   .table-wrap { margin: 0 -14px; padding: 0; max-height: calc(100vh - 320px); }
 }
+
+/* releases index: the family is a section, the release is the way in, and
+   the build links are secondary to it */
+h3.family { margin: 1.8em 0 .4em; font-size: 1rem; color: #c9d4ff; }
+h3.family + .table-wrap { margin-top: 0; }
+a.sec { color: #7f8fb8; }
+a.sec:hover { color: #9db8ff; }
