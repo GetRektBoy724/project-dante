@@ -14,6 +14,7 @@ export type Route =
   | { view: "type"; name: string; version: string }
   | { view: "diff"; query: URLSearchParams }
   | { view: "symbols"; version: string; query: URLSearchParams }
+  | { view: "symbol"; name: string }
   | { view: "docs"; query: URLSearchParams }
   | { view: "timeline"; query: URLSearchParams };
 
@@ -32,6 +33,9 @@ export function parseRoute(hash: string, newest: string): Route {
   if (parts[0] === "diff") return { view: "diff", query };
   if (parts[0] === "docs") return { view: "docs", query };
   if (parts[0] === "timeline") return { view: "timeline", query };
+  if (parts[0] === "symbol" && parts[1]) {
+    return { view: "symbol", name: decodeURIComponent(parts[1]) };
+  }
   if (parts[0] === "symbols") {
     return {
       view: "symbols",

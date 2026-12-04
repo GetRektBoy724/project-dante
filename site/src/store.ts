@@ -31,6 +31,58 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface RvaFnDoc {
+  symbol: string;
+  fn: string;
+  generation: string;
+  runs: Array<{ from: string; to: string; rva: number; section: string | number }>;
+  presence: Array<{ from: string; to: string }>;
+  cSource: string;
+}
+
+export interface RvaLookupDoc {
+  symbol: string;
+  build: number;
+  ubr: number;
+  rva: number | null;
+  observed?: boolean;
+  interpolated?: boolean;
+  resolvedFrom?: string;
+  absent?: boolean;
+  detail?: string;
+}
+
+export class SymbolNotFoundError extends Error {
+  suggestions: string[];
+  constructor(detail: string, suggestions: string[]) {
+    super(detail);
+    this.suggestions = suggestions;
+  }
+}
+
+async function rvaFetch<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as
+      | { detail?: string; suggestions?: string[] }
+      | null;
+    if (res.status === 404 && body?.suggestions) {
+      throw new SymbolNotFoundError(body.detail ?? "not found", body.suggestions);
+    }
+    throw new Error(body?.detail ?? `${path} failed (HTTP ${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function loadSymbolRva(name: string): Promise<RvaFnDoc> {
+  return rvaFetch<RvaFnDoc>(`/rva-fn?symbol=${encodeURIComponent(name)}&fmt=json`);
+}
+
+export function lookupSymbolRva(name: string, build: string, ubr: string): Promise<RvaLookupDoc> {
+  const q = new URLSearchParams({ symbol: name, build, ubr });
+  return rvaFetch<RvaLookupDoc>(`/rva-fn?${q.toString()}`);
+}
+
 export async function loadIndex(): Promise<StoreIndex> {
   return getJson<StoreIndex>("/builds");
 }

@@ -133,3 +133,23 @@ describe("orderPair", () => {
     ]);
   });
 });
+
+describe("symbol routes", () => {
+  it("routes #/symbol/:name and decodes it", () => {
+    expect(parseRoute("#/symbol/PsActiveProcessHead", NEWEST)).toEqual({
+      view: "symbol",
+      name: "PsActiveProcessHead",
+    });
+  });
+
+  it("decodes MSVC-mangled names from the hash", () => {
+    // ??_7type_info@@6B@ — the hash carries the encoded form, the route
+    // carries the raw name
+    const route = parseRoute("#/symbol/%3F%3F_7type_info%40%406B%40", NEWEST);
+    expect(route).toEqual({ view: "symbol", name: "??_7type_info@@6B@" });
+  });
+
+  it("falls back to the build list for a bare #/symbol", () => {
+    expect(parseRoute("#/symbol", NEWEST).view).toBe("builds");
+  });
+});

@@ -6,9 +6,10 @@
  *   #/diff                 two-build diff (client-side TypeDiffer)
  * All data from the bundled store; all diff logic from @dante/shared.
  */
-import { loadIndex, loadBuild, type StoreIndex } from "./store.js";
+import { loadIndex, loadBuild, type StoreIndex , RvaFnDoc, loadSymbolRva, lookupSymbolRva, SymbolNotFoundError } from "./store.js";
 import { releaseGroups, compareBuild } from "./releases.js";
 import { API_URL } from "./api.js";
+import { groupRunsByPresence, rvaHex } from "./symbol-runs.js";
 import {
   DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
@@ -80,6 +81,7 @@ async function render(): Promise<void> {
     else if (route.view === "build") await viewBuild(route.version, route.query);
     else if (route.view === "type") await viewType(route.name, route.version);
     else if (route.view === "symbols") await viewSymbols(route.version, route.query);
+    else if (route.view === "symbol") await viewSymbol(route.name);
     else if (route.view === "docs") await viewDocs(route.query.get("to"));
     else if (route.view === "diff") await viewDiff(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
@@ -310,6 +312,117 @@ async function viewType(name: string, version: string): Promise<void> {
   });
 }
 
+async function viewSymbol(name: string): Promise<void> {
+  app.innerHTML = `<p class="loading">loading ${escapeHtml(name)}…</p>`;
+  let doc: RvaFnDoc;
+  try {
+    doc = await loadSymbolRva(name);
+  } catch (e) {
+    if (e instanceof SymbolNotFoundError) {
+      const links =
+        e.suggestions
+          .map((sug) => `<a href="#/symbol/${encodeURIComponent(sug)}">${escapeHtml(sug)}</a>`)
+          .join(" · ") || '<span class="muted">no similar name in the index</span>';
+      app.innerHTML = `
+        <div class="notice error"><h3>symbol ${escapeHtml(name)} is not in the RVA index</h3>
+        <p>suggestions: ${links}</p>
+        <p><a href="#/builds">all builds</a></p></div>`;
+    } else {
+      app.innerHTML = `
+        <div class="notice error"><h3>the RVA index did not load</h3>
+        <p>${escapeHtml(e instanceof Error ? e.message : String(e))}</p>
+        <p><button id="retry" class="btn">retry</button></p></div>`;
+      app.querySelector("#retry")?.addEventListener("click", () => location.reload());
+    }
+    return;
+  }
+
+  const groups = groupRunsByPresence(doc.runs, doc.presence);
+  const groupsHtml = groups
+    .map((g, i) => {
+      const gap =
+        i > 0
+          ? `<tr class="gap"><td colspan="4">absent ${escapeHtml(groups[i - 1]!.interval.to)} → ${escapeHtml(g.interval.from)}</td></tr>`
+          : "";
+      const rows = g.runs
+        .map(
+          (r) => `<tr><td>${escapeHtml(r.from)}</td><td>${escapeHtml(r.to)}</td>
+            <td class="n">${rvaHex(r.rva)}</td><td>${escapeHtml(String(r.section))}</td></tr>`,
+        )
+        .join("");
+      return gap + rows;
+    })
+    .join("");
+
+  const raw = `${API_URL}/rva-fn?symbol=${encodeURIComponent(name)}`;
+  app.innerHTML = `
+    <h2>${escapeHtml(name)} <span class="muted">· <code>${escapeHtml(doc.fn)}</code></span></h2>
+    <p class="muted">present in ${doc.presence.length} interval(s) · ${doc.runs.length} run(s) · corpus ${escapeHtml(doc.generation)}</p>
+    <p class="muted">
+      <a href="${raw}" target="_blank" rel="noopener">raw C</a> ·
+      <a href="${raw}&fmt=json" target="_blank" rel="noopener">json</a>
+    </p>
+
+    <h3>look up one build</h3>
+    <p>
+      <input id="lookup-build" type="number" placeholder="build line (26100)" min="10240" />
+      <input id="lookup-ubr" type="number" placeholder="ubr" min="0" />
+      <button id="lookup-go" class="btn">look up</button>
+    </p>
+    <p id="lookup-result" class="muted">build line + UBR — the answer carries its provenance:
+      <em>observed</em>, <em>interpolated</em>, or refused with a reason</p>
+
+    <h3>history <span class="muted">· absence between intervals is shown, not inherited</span></h3>
+    <div class="table-wrap"><table class="runs">
+      <thead><tr><th>from</th><th>to</th><th class="n">rva</th><th>section</th></tr></thead>
+      <tbody>${groupsHtml}</tbody>
+    </table></div>
+
+    <h3>generated lookup function <button id="copy-c" class="btn">copy</button></h3>
+    <pre><code>${escapeHtml(doc.cSource)}</code></pre>`;
+
+  app.querySelector("#lookup-go")?.addEventListener("click", async () => {
+    const buildInput = app.querySelector("#lookup-build") as HTMLInputElement | null;
+    const ubrInput = app.querySelector("#lookup-ubr") as HTMLInputElement | null;
+    const out = app.querySelector("#lookup-result") as HTMLElement | null;
+    if (!buildInput || !ubrInput || !out) return;
+    const build = buildInput.value.trim();
+    const ubr = ubrInput.value.trim() || "0";
+    if (!build) {
+      out.textContent = "a build line is required (e.g. 26100)";
+      return;
+    }
+    out.textContent = "resolving…";
+    try {
+      const r = await lookupSymbolRva(name, build, ubr);
+      if (r.rva != null) {
+        const flag = r.observed ? "observed" : "interpolated";
+        out.innerHTML =
+          `<b>${rvaHex(r.rva)}</b> — ${flag}` +
+          (r.resolvedFrom ? ` from <code>${escapeHtml(r.resolvedFrom)}</code>` : "");
+      } else {
+        out.innerHTML =
+          `<b>no answer</b>${r.absent ? " — the symbol is absent" : ""}` +
+          (r.detail ? ` (${escapeHtml(r.detail)})` : "");
+      }
+    } catch (e) {
+      out.textContent = e instanceof Error ? e.message : String(e);
+    }
+  });
+
+  app.querySelector("#copy-c")?.addEventListener("click", async () => {
+    const btn = app.querySelector("#copy-c") as HTMLButtonElement | null;
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(doc.cSource);
+      btn.textContent = "copied";
+      setTimeout(() => (btn.textContent = "copy"), 1500);
+    } catch {
+      // clipboard denied — the pre stays selectable
+    }
+  });
+}
+
 async function viewSymbols(version: string, params: URLSearchParams): Promise<void> {
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
   const doc = await loadBuild(version);
@@ -323,7 +436,12 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
   app.appendChild(list);
 
   const columns: Column<(typeof doc.symbols)[number]>[] = [
-    { key: "name", label: "name", sortValue: (x) => x.name, render: (x) => escapeHtml(x.name) },
+    {
+      key: "name",
+      label: "name",
+      sortValue: (x) => x.name,
+      render: (x) => `<a href="#/symbol/${encodeURIComponent(x.name)}">${escapeHtml(x.name)}</a>`,
+    },
     {
       key: "rva",
       label: "rva",
