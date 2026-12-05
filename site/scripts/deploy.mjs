@@ -18,4 +18,4 @@ try {
 execSync(`"${wrangler}" pages deploy "${dist}" --project-name project-dante-site --branch main`, {
   stdio: "inherit",
 });
-console.log("site: deployed to https://project-dante-site.dante-worker.workers.dev");
+console.log("site: deployed to https://project-dante-site.pages.dev (Cloudflare Pages)");
