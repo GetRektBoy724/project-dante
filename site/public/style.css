@@ -48,9 +48,10 @@ input:focus { outline: 1px solid #9db8ff; }
 .docs a { text-decoration: none; border-bottom: 1px dotted #4a5a8a; }
 .docs a:hover { border-bottom-color: #9db8ff; }
 
-/* the symbol page's inline actions */
+/* inline actions (copy buttons, lookup) */
 .btn { background: #1c1c2c; color: #9db8ff; border: 1px solid #2e2e44; border-radius: 4px; padding: 2px 10px; font: inherit; cursor: pointer; }
 .btn:hover { background: #262640; }
+summary .btn.copy { margin-left: 10px; padding: 1px 8px; font-size: .78rem; }
 
 /* runs table: absence between presence intervals is a row, not an inference */
 .runs .gap td {

@@ -47,6 +47,60 @@ function setActiveNav(view: string): void {
   }
 }
 
+/**
+ * The nav's types/symbols links follow the build you are looking at: from a
+ * build's type list, "symbols" opens THAT build's symbols, not the newest
+ * build's. Views without a single build context keep the newest.
+ */
+function syncNavBuild(version: string | undefined): void {
+  const target = version ?? INDEX?.builds[0]?.buildnumber;
+  if (!target) return;
+  const types = nav.querySelector('[data-nav="types"]') as HTMLAnchorElement | null;
+  const symbols = nav.querySelector('[data-nav="symbols"]') as HTMLAnchorElement | null;
+  if (types) types.href = `#/build/${encodeURIComponent(target)}`;
+  if (symbols) symbols.href = `#/symbols/${encodeURIComponent(target)}`;
+}
+
+function buildSelect(id: string, current: string): string {
+  const builds = INDEX?.builds.map((b) => b.buildnumber) ?? [];
+  return `<select id="${id}">${builds
+    .map((v) => `<option value="${v}"${v === current ? " selected" : ""}>${v}</option>`)
+    .join("")}</select>`;
+}
+
+/**
+ * One pseudocode block for every view: collapsible, with a copy button in the
+ * summary. The button stops the click from toggling the details.
+ */
+function pseudocodeBlock(id: string, code: string, label?: string, open = true): string {
+  return `<details${open ? " open" : ""}>
+    <summary>generated pseudocode${label ? ` · ${escapeHtml(label)}` : ""}
+      <button class="btn copy" data-copy="${id}">copy</button>
+    </summary>
+    <pre id="${id}">${escapeHtml(code)}</pre>
+  </details>`;
+}
+
+function wireCopyButtons(root: HTMLElement): void {
+  for (const btn of root.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = document.getElementById(btn.dataset.copy!);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent ?? "");
+        btn.textContent = "copied";
+        setTimeout(() => {
+          btn.textContent = "copy";
+        }, 1500);
+      } catch {
+        // clipboard denied — the pre stays selectable
+      }
+    });
+  }
+}
+
 async function render(): Promise<void> {
   const route = parseHash();
   if (!INDEX) {
@@ -62,8 +116,8 @@ async function render(): Promise<void> {
     nav.innerHTML = `
       <a href="#/">builds</a>
       <a href="#/releases">releases</a>
-      ${newest ? `<a href="#/build/${newest}">types</a>
-      <a href="#/symbols/${newest}">symbols</a>` : ""}
+      ${newest ? `<a data-nav="types" href="#/build/${newest}">types</a>
+      <a data-nav="symbols" href="#/symbols/${newest}">symbols</a>` : ""}
       <a href="#/diff">diff</a>
       <a href="#/timeline">timeline</a>
       <a href="#/docs">docs</a>
@@ -71,6 +125,11 @@ async function render(): Promise<void> {
       <a href="#/docs?to=api">api docs</a>`;
   }
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
+  syncNavBuild(
+    route.view === "build" || route.view === "type" || route.view === "symbols"
+      ? route.version
+      : undefined,
+  );
   // data views get the viewport; prose keeps its 110ch measure
   app.classList.toggle(
     "wide",
@@ -198,8 +257,17 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
 
   app.innerHTML = `
     <h2>${version} <span class="muted">· ${doc.types.length} types</span></h2>
+    <div class="controls">
+      <label>build ${buildSelect("buildpick", version)}</label>
+      <span class="muted">·</span>
+      <a href="#/symbols/${encodeURIComponent(version)}">symbols for this build</a>
+    </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
+  app.querySelector("#buildpick")?.addEventListener("change", (e) => {
+    const v = (e.target as HTMLSelectElement).value;
+    location.hash = `#/build/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`;
+  });
 
   const columns: Column<DumpType>[] = [
     {
@@ -379,8 +447,7 @@ async function viewSymbol(name: string): Promise<void> {
       <tbody>${groupsHtml}</tbody>
     </table></div>
 
-    <h3>generated lookup function <button id="copy-c" class="btn">copy</button></h3>
-    <pre><code>${escapeHtml(doc.cSource)}</code></pre>`;
+    ${pseudocodeBlock("pseudo-symbol", doc.cSource)}`;
 
   app.querySelector("#lookup-go")?.addEventListener("click", async () => {
     const buildInput = app.querySelector("#lookup-build") as HTMLInputElement | null;
@@ -411,17 +478,7 @@ async function viewSymbol(name: string): Promise<void> {
     }
   });
 
-  app.querySelector("#copy-c")?.addEventListener("click", async () => {
-    const btn = app.querySelector("#copy-c") as HTMLButtonElement | null;
-    if (!btn) return;
-    try {
-      await navigator.clipboard.writeText(doc.cSource);
-      btn.textContent = "copied";
-      setTimeout(() => (btn.textContent = "copy"), 1500);
-    } catch {
-      // clipboard denied — the pre stays selectable
-    }
-  });
+  wireCopyButtons(app);
 }
 
 async function viewSymbols(version: string, params: URLSearchParams): Promise<void> {
@@ -433,8 +490,17 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
 
   app.innerHTML = `
     <h2>${version} <span class="muted">· ${doc.symbols.length} symbols</span></h2>
+    <div class="controls">
+      <label>build ${buildSelect("buildpick", version)}</label>
+      <span class="muted">·</span>
+      <a href="#/build/${encodeURIComponent(version)}">types for this build</a>
+    </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
+  app.querySelector("#buildpick")?.addEventListener("change", (e) => {
+    const v = (e.target as HTMLSelectElement).value;
+    location.hash = `#/symbols/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`;
+  });
 
   const columns: Column<(typeof doc.symbols)[number]>[] = [
     {
@@ -753,14 +819,12 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
             .join(", ")}${absent.length > 3 ? `, … ${absent.length - 3} more span(s)` : ""}</p>`
         : ""}
       ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
-      <details open>
-        <summary>generated pseudocode</summary>
-        <pre>${escapeHtml(tl.pseudocode)}</pre>
-      </details>
+      ${pseudocodeBlock("pseudo-timeline", tl.pseudocode)}
       <h3>changes (${transitionList.length})</h3>
       ${transitions || `<p class="muted">no field changes across this range</p>`}
       ${histories ? `<h3>moving fields</h3>
       <table><tr><th>field</th><th>offsets</th><th>builds</th><th>present in</th><th>removed in</th></tr>${histories}</table>` : ""}`;
+      wireCopyButtons(out);
     } catch (e) {
       // a rendering slip must not blank the page
       out.innerHTML = `<p class="muted">could not render this timeline: ${escapeHtml((e as Error).message)}</p>`;
@@ -830,8 +894,8 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
     specs.split(/[,\n]/).map((v) => v.trim()).filter((v) => v.length > 0);
 
   /** Collapsible generated pseudocode; open by default (it is the point). */
-  const pseudo = (code: string, label: string): string =>
-    `<details open><summary>generated pseudocode · ${escapeHtml(label)}</summary><pre>${escapeHtml(code)}</pre></details>`;
+  const pseudo = (code: string, label: string, id: string): string =>
+    pseudocodeBlock(id, code, label);
 
   const renderSymbols = (changes: ReturnType<typeof diffSymbols>): string => {
     if (changes.length === 0) return `<h3>symbols: no changes</h3>`;
@@ -846,7 +910,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       .join("");
     return `<h3>symbols: ${changes.length} row(s)</h3>
       <table><tr><th>kind</th><th>symbol</th><th>from</th><th>to</th><th>Δ</th></tr>${rows}</table>
-      ${pseudo(generateSymbolPseudocode(from, to, changes), "RVA per build")}`;
+      ${pseudo(generateSymbolPseudocode(from, to, changes), "RVA per build", "pseudo-diff-symbols")}`;
   };
 
   const renderFields = (changes: ReturnType<typeof diffFieldPaths>): string => {
@@ -865,7 +929,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
     return `<h3>fields: ${changes.length} row(s)</h3>
       <p class="muted">offsets are absolute from the start of the root type</p>
       <table><tr><th>kind</th><th>spec</th><th>from</th><th>to</th><th>Δ</th><th>type</th><th></th></tr>${rows}</table>
-      ${pseudo(generateFieldPathPseudocode(from, to, changes), "offset per build")}`;
+      ${pseudo(generateFieldPathPseudocode(from, to, changes), "offset per build", "pseudo-diff-fields")}`;
   };
 
   const renderTypes = (results: Array<{ name: string; status: string; changes: Array<{ kind: string; path: string; offsetDelta?: number; fromType?: string; toType?: string }> }>): string => {
@@ -890,7 +954,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
         );
         return `<h3>${escapeHtml(r.name)}: ${r.changes.length} change(s)</h3>
           <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${rows}</table>
-          ${pseudo(code, "build-aware access")}`;
+          ${pseudo(code, "build-aware access", "pseudo-diff-types")}`;
       })
       .join("");
   };
@@ -911,10 +975,12 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
 
     if (which === "symbols") {
       out.innerHTML = renderSymbols(diffSymbols(da.symbols, db.symbols, { only: wanted, includeRva: rva }));
+      wireCopyButtons(out);
       return;
     }
     if (which === "fields") {
       out.innerHTML = renderFields(diffFieldPaths(da, db, wanted));
+      wireCopyButtons(out);
       return;
     }
     const a = new DumpAdapter(da);
@@ -929,6 +995,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       return { name, status: changes.length === 0 ? "UNCHANGED" : "CHANGED", changes };
     });
     out.innerHTML = renderTypes(results);
+    wireCopyButtons(out);
   };
 
   const syncMode = (): void => {
