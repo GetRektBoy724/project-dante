@@ -1,1 +1,1 @@
-{"type":"_UNLOADED_DRIVERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"Name":0,"StartAddress":16,"EndAddress":24,"CurrentTime":32},"types":{"Name":"_UNICODE_STRING","CurrentTime":"_LARGE_INTEGER"}}]}
+{"type":"_UNLOADED_DRIVERS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"Name":0,"StartAddress":16,"EndAddress":24,"CurrentTime":32},"types":{"Name":"_UNICODE_STRING","CurrentTime":"_LARGE_INTEGER"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.21161"}]}

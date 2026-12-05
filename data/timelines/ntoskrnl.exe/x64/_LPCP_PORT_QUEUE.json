@@ -1,1 +1,1 @@
-{"type":"_LPCP_PORT_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"NonPagedPortQueue":0,"Semaphore":8,"ReceiveHead":16},"types":{"ReceiveHead":"_LIST_ENTRY"}}]}
+{"type":"_LPCP_PORT_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"NonPagedPortQueue":0,"Semaphore":8,"ReceiveHead":16},"types":{"ReceiveHead":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.22621.7714"}]}

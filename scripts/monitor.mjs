@@ -201,6 +201,21 @@ async function main() {
     record(false, "GET /rva-fn", e.message);
   }
 
+  // 5c. The timeline marks absence windows instead of inheriting a layout.
+  //     _MI_USER_VA_INFO is one of the corpus's 138 mid-range-absent types.
+  try {
+    const q = new URLSearchParams({ type: "_MI_USER_VA_INFO", from: oldest, to: newest });
+    const { status, body, ms } = await get(`${API}/timeline?${q}`, 60_000);
+    const okShape = status === 200 && Array.isArray(body?.presence) && body.presence.length >= 2;
+    record(okShape, "GET /timeline returns presence intervals", `HTTP ${status}, ${ms}ms`);
+    record(
+      okShape && typeof body.pseudocode === "string" && body.pseudocode.includes("WINVER_AFTER"),
+      "timeline pseudocode marks absence windows",
+    );
+  } catch (e) {
+    record(false, "GET /timeline presence", e.message);
+  }
+
   // 6. The site is deployed and its bundle loads — a Pages deploy that
   //    half-succeeds leaves the HTML while the asset 404s.
   try {

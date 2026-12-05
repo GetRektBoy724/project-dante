@@ -1,1 +1,1 @@
-{"type":"_WHEAP_INFO_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"ErrorSourceCount":0,"ErrorSourceTable":8,"WorkQueue":16}}]}
+{"type":"_WHEAP_INFO_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"ErrorSourceCount":0,"ErrorSourceTable":8,"WorkQueue":16}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_VI_TRACK_IRQL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"Thread":0,"OldIrql":8,"NewIrql":9,"Processor":10,"TickCount":12,"StackTrace":16}}]}
+{"type":"_VI_TRACK_IRQL","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"Thread":0,"OldIrql":8,"NewIrql":9,"Processor":10,"TickCount":12,"StackTrace":16}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

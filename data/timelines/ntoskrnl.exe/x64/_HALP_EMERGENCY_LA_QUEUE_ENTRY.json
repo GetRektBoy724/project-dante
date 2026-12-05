@@ -1,1 +1,1 @@
-{"type":"_HALP_EMERGENCY_LA_QUEUE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":24,"fields":{"ListEntry":0,"EntryType":16},"types":{"ListEntry":"_LIST_ENTRY","EntryType":"_HALP_EMERGENCY_LA_QUEUE_TYPE"}}]}
+{"type":"_HALP_EMERGENCY_LA_QUEUE_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":24,"fields":{"ListEntry":0,"EntryType":16},"types":{"ListEntry":"_LIST_ENTRY","EntryType":"_HALP_EMERGENCY_LA_QUEUE_TYPE"}}],"presence":[{"from":"10.0.19041.264","to":"10.0.28000.3614"}]}

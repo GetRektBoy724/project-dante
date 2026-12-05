@@ -1,1 +1,1 @@
-{"type":"_SEGMENT_HEAP_EXTRA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":16,"fields":{"AllocationTag":0,"InterceptorIndex":2,"UserFlags":2,"ExtraSizeInUnits":3,"Settable":8}}]}
+{"type":"_SEGMENT_HEAP_EXTRA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":16,"fields":{"AllocationTag":0,"InterceptorIndex":2,"UserFlags":2,"ExtraSizeInUnits":3,"Settable":8}}],"presence":[{"from":"10.0.16299.15","to":"10.0.28000.3614"}]}

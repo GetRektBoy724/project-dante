@@ -1,1 +1,1 @@
-{"type":"_ETW_FILTER_STRING_TOKEN_ELEMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Length":0,"String":8}}]}
+{"type":"_ETW_FILTER_STRING_TOKEN_ELEMENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Length":0,"String":8}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

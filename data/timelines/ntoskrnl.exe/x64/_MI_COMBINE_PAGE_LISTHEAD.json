@@ -1,1 +1,1 @@
-{"type":"_MI_COMBINE_PAGE_LISTHEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Table":0,"Lock":8},"types":{"Table":"_RTL_AVL_TREE"}}]}
+{"type":"_MI_COMBINE_PAGE_LISTHEAD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Table":0,"Lock":8},"types":{"Table":"_RTL_AVL_TREE"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_LEAP_SECOND_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":16,"fields":{"Enabled":0,"Count":4,"Data":8}}]}
+{"type":"_LEAP_SECOND_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":16,"fields":{"Enabled":0,"Count":4,"Data":8}}],"presence":[{"from":"10.0.17763.1","to":"10.0.28000.3614"}]}

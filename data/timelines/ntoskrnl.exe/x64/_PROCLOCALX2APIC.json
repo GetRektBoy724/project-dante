@@ -1,1 +1,1 @@
-{"type":"_PROCLOCALX2APIC","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"Type":0,"Length":1,"Reserved":2,"APICID":4,"Flags":8,"ACPIProcessorID":12}}]}
+{"type":"_PROCLOCALX2APIC","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"Type":0,"Length":1,"Reserved":2,"APICID":4,"Flags":8,"ACPIProcessorID":12}}],"presence":[{"from":"10.0.22000.194","to":"10.0.28000.3614"}]}

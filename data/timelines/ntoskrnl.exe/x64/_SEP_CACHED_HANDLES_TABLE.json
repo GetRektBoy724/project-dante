@@ -1,1 +1,1 @@
-{"type":"_SEP_CACHED_HANDLES_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":16,"fields":{"Lock":0,"HashTable":8},"types":{"Lock":"_EX_PUSH_LOCK"}}]}
+{"type":"_SEP_CACHED_HANDLES_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":16,"fields":{"Lock":0,"HashTable":8},"types":{"Lock":"_EX_PUSH_LOCK"}}],"presence":[{"from":"10.0.15063.0","to":"10.0.28000.3614"}]}

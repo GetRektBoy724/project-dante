@@ -1,1 +1,1 @@
-{"type":"EmptyCVariant_FeatureStaging_KVS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4768","sizeof":0,"fields":{"CVariant_FeatureStaging_KVS_Empty":0}}]}
+{"type":"EmptyCVariant_FeatureStaging_KVS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.4768","sizeof":0,"fields":{"CVariant_FeatureStaging_KVS_Empty":0}}],"presence":[{"from":"10.0.26100.4768","to":"10.0.26100.7824"},{"from":"10.0.26100.9278","to":"10.0.26100.10068"},{"from":"10.0.28000.2804","to":"10.0.28000.3614"}]}

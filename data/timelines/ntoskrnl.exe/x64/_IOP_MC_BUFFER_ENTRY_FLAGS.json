@@ -1,1 +1,1 @@
-{"type":"_IOP_MC_BUFFER_ENTRY_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"IOP_MCBF_UNLOCK":1,"IOP_MCBF_SIGNAL_RUNDOWN":2,"IOP_MCBF_CLEANED_UP":4}}]}
+{"type":"_IOP_MC_BUFFER_ENTRY_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"IOP_MCBF_UNLOCK":1,"IOP_MCBF_SIGNAL_RUNDOWN":2,"IOP_MCBF_CLEANED_UP":4}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}

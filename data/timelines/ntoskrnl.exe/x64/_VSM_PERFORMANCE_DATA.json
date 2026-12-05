@@ -1,1 +1,1 @@
-{"type":"_VSM_PERFORMANCE_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":64,"fields":{"LaunchVsmMark":0}}]}
+{"type":"_VSM_PERFORMANCE_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":64,"fields":{"LaunchVsmMark":0}}],"presence":[{"from":"10.0.18362.30","to":"10.0.28000.3614"}]}

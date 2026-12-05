@@ -1,1 +1,1 @@
-{"type":"_DBGKD_READ_WRITE_IO_EXTENDED64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"DataSize":0,"InterfaceType":4,"BusNumber":8,"AddressSpace":12,"IoAddress":16,"DataValue":24}}]}
+{"type":"_DBGKD_READ_WRITE_IO_EXTENDED64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"DataSize":0,"InterfaceType":4,"BusNumber":8,"AddressSpace":12,"IoAddress":16,"DataValue":24}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

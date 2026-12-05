@@ -1,1 +1,1 @@
-{"type":"_PS_RESOURCE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PsResourceNonPagedPool":0,"PsResourcePagedPool":1,"PsResourcePageFile":2,"PsResourceWorkingSet":3,"PsResourceMax":4}}]}
+{"type":"_PS_RESOURCE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PsResourceNonPagedPool":0,"PsResourcePagedPool":1,"PsResourcePageFile":2,"PsResourceWorkingSet":3,"PsResourceMax":4}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

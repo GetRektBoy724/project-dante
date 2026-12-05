@@ -1,1 +1,1 @@
-{"type":"_OBJECT_HEADER_PROCESS_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"ExclusiveProcess":0,"Reserved":8}}]}
+{"type":"_OBJECT_HEADER_PROCESS_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"ExclusiveProcess":0,"Reserved":8}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

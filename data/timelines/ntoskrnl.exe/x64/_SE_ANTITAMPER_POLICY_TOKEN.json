@@ -1,1 +1,1 @@
-{"type":"_SE_ANTITAMPER_POLICY_TOKEN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9278","sizeof":4,"fields":{"Flags":0,"Reserved":0}}]}
+{"type":"_SE_ANTITAMPER_POLICY_TOKEN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.9278","sizeof":4,"fields":{"Flags":0,"Reserved":0}}],"presence":[{"from":"10.0.26100.9278","to":"10.0.26100.10068"},{"from":"10.0.28000.2804","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_IOMMU_DEVICE_CREATION_CONFIGURATION_ACPI","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"InputMappingBase":0,"MappingsCount":4}}]}
+{"type":"_IOMMU_DEVICE_CREATION_CONFIGURATION_ACPI","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":8,"fields":{"InputMappingBase":0,"MappingsCount":4}}],"presence":[{"from":"10.0.22000.194","to":"10.0.28000.3614"}]}

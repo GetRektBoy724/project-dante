@@ -1,1 +1,1 @@
-{"type":"_KCLOCK_TICK_TRACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":40,"fields":{"PerformanceCounter":0,"PreInterruptTime":8,"PostInterruptTime":16,"TimeStampCounter":24,"IsClockOwner":32}}]}
+{"type":"_KCLOCK_TICK_TRACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":40,"fields":{"PerformanceCounter":0,"PreInterruptTime":8,"PostInterruptTime":16,"TimeStampCounter":24,"IsClockOwner":32}}],"presence":[{"from":"10.0.22000.194","to":"10.0.28000.3614"}]}

@@ -130,6 +130,12 @@ fields  [ leave empty for every field — e.g. VadRoot, ActiveProcessLinks ]
   offset delta and the offsets on either side. The index stores member offsets
   but not member types, so `TYPE_CHANGED` appears in `/diff` (which loads full
   builds) and not here.
+- **absence is first-class.** Some types are missing from builds between
+  their first and last appearance — absence *from the corpus*, which is not
+  evidence the structure left the binary. The page names the absent spans
+  ("absent (not in the corpus): …"), the moving-fields table gains a
+  *present in* column, and the generated pseudocode returns `SIZE_MAX` inside
+  those windows instead of an inherited offset.
 - **pseudocode** is generated for the requested fields — a branch per layout
   state, or a single `#define` when the offset never moved. It is a collapsible
   block like the one in the diff view, so a long history does not push the
@@ -471,9 +477,9 @@ rather than guessing.
 Unknown names in a single-symbol query get a `problem+json` 404 with
 `suggestions` from the name index.
 
-`Cache-Control: public, max-age=86400` on the C and `fmt=json`
-(the output is deterministic per corpus generation); `max-age=300` on
-lookups.
+`Cache-Control: public, max-age=3600` on the C and `fmt=json` — the
+output is deterministic per corpus generation, but an hour bounds how long a
+renderer fix can be served stale; `max-age=300` on lookups.
 
 ---
 
@@ -616,8 +622,10 @@ curl "https://project-dante-api.dante-worker.workers.dev/timeline\
   "fieldHistories": [
     { "path": "VadRoot",
       "points": [ { "build": "10.0.26100.863", "offset": 1176 },
-                  { "build": "10.0.28000.1575", "offset": 1176 } ] }
+                  { "build": "10.0.28000.1575", "offset": 1176 } ],
+      "presence": [ { "from": "10.0.26100.863", "to": "10.0.28000.3614" } ] }
   ],
+  "presence": [ { "from": "10.0.26100.1301", "to": "10.0.28000.3614" } ],
   "transitions": [
     { "from": "10.0.26100.863", "to": "10.0.26100.3037",
       "changes": [ { "path": "FreezeWorkLinks", "kind": "ADDED", "toOffset": 2056 } ] }
@@ -631,6 +639,15 @@ previous state's is not listed — it inherits. That is why a range can span the
 whole corpus: measured over 78 builds, `_EPROCESS` has **6 distinct layouts**,
 and all 2,270 types together have 1.3 states each. There is no build-count
 cap.
+
+**`presence` is the exception to inheritance.** It lists the observed builds
+(inside the range) where the corpus actually contains the type — merged across
+contiguous builds, never across a gap. 138 of the 2,445 types are missing from
+builds between their first and last appearance; a gap means the type is absent
+*from the corpus*, not that the structure left the binary. The generated
+pseudocode returns `SIZE_MAX` inside every absence window (using
+`WINVER_AFTER` for the exclusive bounds), and a field removed and re-added
+gets the same treatment — an absent build never receives an inherited offset.
 
 A `from` before the first change point still resolves: the state in effect at
 the start of the range is included as the first entry.

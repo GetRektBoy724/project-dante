@@ -1,1 +1,1 @@
-{"type":"_IO_REMOVE_LOCK_COMMON_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Removed":0,"Reserved":1,"IoCount":4,"RemoveEvent":8},"types":{"RemoveEvent":"_KEVENT"}}]}
+{"type":"_IO_REMOVE_LOCK_COMMON_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Removed":0,"Reserved":1,"IoCount":4,"RemoveEvent":8},"types":{"RemoveEvent":"_KEVENT"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

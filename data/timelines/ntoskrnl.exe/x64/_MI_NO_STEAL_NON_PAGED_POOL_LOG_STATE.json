@@ -1,1 +1,1 @@
-{"type":"_MI_NO_STEAL_NON_PAGED_POOL_LOG_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"Table0EntryIndex":0,"Table1EntryIndex":0,"ActiveTableIndex":0,"EntireState":0}}]}
+{"type":"_MI_NO_STEAL_NON_PAGED_POOL_LOG_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"Table0EntryIndex":0,"Table1EntryIndex":0,"ActiveTableIndex":0,"EntireState":0}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

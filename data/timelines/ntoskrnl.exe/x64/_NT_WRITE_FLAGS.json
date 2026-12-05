@@ -1,1 +1,1 @@
-{"type":"_NT_WRITE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"NT_WRITE_FLAG_NONE":0,"NT_WRITE_FLAG_WRITE_THROUGH":1}}]}
+{"type":"_NT_WRITE_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"NT_WRITE_FLAG_NONE":0,"NT_WRITE_FLAG_WRITE_THROUGH":1}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}

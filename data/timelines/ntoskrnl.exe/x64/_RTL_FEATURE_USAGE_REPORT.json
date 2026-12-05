@@ -1,1 +1,1 @@
-{"type":"_RTL_FEATURE_USAGE_REPORT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":8,"fields":{"FeatureId":0,"ReportingKind":4,"ReportingOptions":6}}]}
+{"type":"_RTL_FEATURE_USAGE_REPORT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":8,"fields":{"FeatureId":0,"ReportingKind":4,"ReportingOptions":6}}],"presence":[{"from":"10.0.19041.264","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_MI_PROCESS_LARGE_PAGE_SLICES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3323","sizeof":16,"fields":{"BaseLargePage":0,"BitArray":8,"NumberOfPages":12,"Visited":12,"Unused":12,"AgeStamp":14}}]}
+{"type":"_MI_PROCESS_LARGE_PAGE_SLICES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3323","sizeof":16,"fields":{"BaseLargePage":0,"BitArray":8,"NumberOfPages":12,"Visited":12,"Unused":12,"AgeStamp":14}}],"presence":[{"from":"10.0.26100.3323","to":"10.0.26100.4061"}]}

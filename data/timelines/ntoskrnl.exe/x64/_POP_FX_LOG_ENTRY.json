@@ -1,1 +1,1 @@
-{"type":"_POP_FX_LOG_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":24,"fields":{"Timestamp":0,"Operation":8,"Component":9,"Processor":10,"Process":12,"Thread":14,"Information":16}}]}
+{"type":"_POP_FX_LOG_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":24,"fields":{"Timestamp":0,"Operation":8,"Component":9,"Processor":10,"Process":12,"Thread":14,"Information":16}}],"presence":[{"from":"10.0.15063.0","to":"10.0.28000.3614"}]}

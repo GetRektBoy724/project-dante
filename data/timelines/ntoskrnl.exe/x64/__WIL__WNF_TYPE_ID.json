@@ -1,1 +1,1 @@
-{"type":"__WIL__WNF_TYPE_ID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":16,"fields":{"TypeId":0},"types":{"TypeId":"_GUID"}}]}
+{"type":"__WIL__WNF_TYPE_ID","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.1","sizeof":16,"fields":{"TypeId":0},"types":{"TypeId":"_GUID"}}],"presence":[{"from":"10.0.17763.1","to":"10.0.17763.253"},{"from":"10.0.18362.30","to":"10.0.28000.3614"}]}

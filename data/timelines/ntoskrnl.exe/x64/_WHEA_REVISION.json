@@ -1,1 +1,1 @@
-{"type":"_WHEA_REVISION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":2,"fields":{"MinorRevision":0,"MajorRevision":1,"AsUSHORT":0}}]}
+{"type":"_WHEA_REVISION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":2,"fields":{"MinorRevision":0,"MajorRevision":1,"AsUSHORT":0}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_MSUBSECTION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"EntireField":0,"ModifiedPagesExist":0,"FlushEntireSubsectionInProgress":0}}]}
+{"type":"_MSUBSECTION_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"EntireField":0,"ModifiedPagesExist":0,"FlushEntireSubsectionInProgress":0}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

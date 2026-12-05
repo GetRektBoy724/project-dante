@@ -1,1 +1,1 @@
-{"type":"DMA_COMPLETION_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":0,"fields":{"DmaComplete":0,"DmaAborted":1,"DmaError":2,"DmaCancelled":3}}]}
+{"type":"DMA_COMPLETION_STATUS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":0,"fields":{"DmaComplete":0,"DmaAborted":1,"DmaError":2,"DmaCancelled":3}}],"presence":[{"from":"10.0.19041.264","to":"10.0.28000.3614"}]}

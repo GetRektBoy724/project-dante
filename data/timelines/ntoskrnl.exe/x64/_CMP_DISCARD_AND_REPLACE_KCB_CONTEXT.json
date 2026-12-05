@@ -1,1 +1,1 @@
-{"type":"_CMP_DISCARD_AND_REPLACE_KCB_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":32,"fields":{"BaseKcb":0,"PrepareStatus":8,"ClonedKcbListHead":16},"types":{"ClonedKcbListHead":"_LIST_ENTRY"}}]}
+{"type":"_CMP_DISCARD_AND_REPLACE_KCB_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":32,"fields":{"BaseKcb":0,"PrepareStatus":8,"ClonedKcbListHead":16},"types":{"ClonedKcbListHead":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.14393.0","to":"10.0.28000.3614"}]}

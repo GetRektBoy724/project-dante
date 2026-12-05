@@ -1,1 +1,1 @@
-{"type":"_DBGKD_LOAD_SYMBOLS32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"PathNameLength":0,"BaseOfDll":4,"ProcessId":8,"CheckSum":12,"SizeOfImage":16,"UnloadSymbols":20}}]}
+{"type":"_DBGKD_LOAD_SYMBOLS32","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"PathNameLength":0,"BaseOfDll":4,"ProcessId":8,"CheckSum":12,"SizeOfImage":16,"UnloadSymbols":20}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

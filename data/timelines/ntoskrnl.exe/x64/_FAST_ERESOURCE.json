@@ -1,1 +1,1 @@
-{"type":"_FAST_ERESOURCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":104,"fields":{"Reserved1":0,"Reserved2":24,"Reserved3":32,"Reserved4":64,"Reserved5":80,"Reserved6":88}}]}
+{"type":"_FAST_ERESOURCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":104,"fields":{"Reserved1":0,"Reserved2":24,"Reserved3":32,"Reserved4":64,"Reserved5":80,"Reserved6":88}}],"presence":[{"from":"10.0.15063.0","to":"10.0.28000.3614"}]}

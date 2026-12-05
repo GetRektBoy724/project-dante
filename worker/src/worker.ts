@@ -33,6 +33,7 @@ import {
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
   generateTimelinePseudocode, timeline as buildTimeline,
   statesInRange, selectFields, generateIndexPseudocode, compareVersions, transitionsFromStates,
+  presenceInRange,
   resolveNestedPath, shardOf,
   generateSymbolRvaPseudocode, symbolRvaFnName, symbolKeyFromDigest, resolveRvaLookup,
   type TimelineIndex, type TimelineState,
@@ -57,6 +58,9 @@ const CORS_ALLOW = new Set([
 
 const IMMUTABLE_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 const VOLATILE_CACHE = "public, max-age=300";
+// Generated code is deterministic per corpus generation, but a renderer fix
+// must not take a day to surface: an hour of edge freshness, not a day.
+const RVA_CACHE = "public, max-age=3600";
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const h: Record<string, string> = {
@@ -480,10 +484,10 @@ async function runRvaFn(env: Env, origin: string | null, url: URL): Promise<Resp
         presence: history.p,
         cSource,
       },
-      200, origin, IMMUTABLE_CACHE,
+      200, origin, RVA_CACHE,
     );
   }
-  return text(cSource, 200, origin, IMMUTABLE_CACHE);
+  return text(cSource, 200, origin, RVA_CACHE);
 }
 
 async function handleRvaPost(request: Request, env: Env, origin: string | null): Promise<Response> {
@@ -818,6 +822,10 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         }
 
         const states = statesInRange(index, rangeStart, rangeEnd);
+        // absence is first-class: clipped presence drives the SIZE_MAX windows
+        // and is part of the response, so consumers can see where the corpus
+        // does not contain the type at all
+        const presence = presenceInRange(index.presence ?? [], rangeStart, rangeEnd);
         if (states.length === 0) {
           return problem(
             404, "Not found",
@@ -893,6 +901,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
             ],
             // the same pairwise table the diff view shows, derived from states
             transitions: transitionsFromStates(states),
+            presence,
             pseudocode: generateIndexPseudocode(
               typeName,
               // nested values are folded into the root states so one generator
@@ -916,6 +925,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
                   (v) => compareVersions(v, rangeStart) >= 0 && compareVersions(v, rangeEnd) <= 0,
                 ).length,
               },
+              presence,
             ),
           },
           200, origin, VOLATILE_CACHE,

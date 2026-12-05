@@ -1,1 +1,1 @@
-{"type":"EmptyCVariant_FeatureStaging_StorageCore","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3912","sizeof":0,"fields":{"CVariant_FeatureStaging_StorageCore_Empty":0}}]}
+{"type":"EmptyCVariant_FeatureStaging_StorageCore","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.3912","sizeof":0,"fields":{"CVariant_FeatureStaging_StorageCore_Empty":0}}],"presence":[{"from":"10.0.26100.3912","to":"10.0.26100.10068"},{"from":"10.0.28000.1761","to":"10.0.28000.3614"}]}

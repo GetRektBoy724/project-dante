@@ -1,1 +1,1 @@
-{"type":"EmptyCVariant_featurestaging_moments","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.2215","sizeof":0,"fields":{"CVariant_featurestaging_moments_Empty":0}}]}
+{"type":"EmptyCVariant_featurestaging_moments","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.2215","sizeof":0,"fields":{"CVariant_featurestaging_moments_Empty":0}}],"presence":[{"from":"10.0.22621.2215","to":"10.0.22621.7714"},{"from":"10.0.26100.1000","to":"10.0.28000.3614"}]}

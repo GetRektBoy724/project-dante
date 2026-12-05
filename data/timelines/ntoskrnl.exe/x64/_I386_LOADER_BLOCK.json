@@ -1,1 +1,1 @@
-{"type":"_I386_LOADER_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"CommonDataArea":0,"MachineType":8,"VirtualBias":12}}]}
+{"type":"_I386_LOADER_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"CommonDataArea":0,"MachineType":8,"VirtualBias":12}}],"presence":[{"from":"10.0.17134.1","to":"10.0.28000.3614"}]}

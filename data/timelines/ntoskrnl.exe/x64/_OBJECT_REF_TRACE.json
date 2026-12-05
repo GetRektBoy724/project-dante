@@ -1,1 +1,1 @@
-{"type":"_OBJECT_REF_TRACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":128,"fields":{"StackTrace":0}}]}
+{"type":"_OBJECT_REF_TRACE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":128,"fields":{"StackTrace":0}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.26100.10068"}]}

@@ -1,1 +1,1 @@
-{"type":"_PSP_JOB_RATE_CONTROL_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"PspJobMinRateControl":0,"PspJobNetRateControl":0,"PspJobIoRateControl":1,"PspJobCpuRateControl":2,"PspJobMaxRateControl":3}}]}
+{"type":"_PSP_JOB_RATE_CONTROL_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"PspJobMinRateControl":0,"PspJobNetRateControl":0,"PspJobIoRateControl":1,"PspJobCpuRateControl":2,"PspJobMaxRateControl":3}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

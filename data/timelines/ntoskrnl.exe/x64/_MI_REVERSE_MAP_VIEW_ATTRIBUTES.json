@@ -1,1 +1,1 @@
-{"type":"_MI_REVERSE_MAP_VIEW_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"FullSectionOffset":0,"NumberOfPtes":0,"PartitionId":0,"SectionOffset":0,"ViewState":0,"EntireField":0}}]}
+{"type":"_MI_REVERSE_MAP_VIEW_ATTRIBUTES","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":8,"fields":{"FullSectionOffset":0,"NumberOfPtes":0,"PartitionId":0,"SectionOffset":0,"ViewState":0,"EntireField":0}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_MMADDRESS_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"u1":0,"EndVa":8},"types":{"u1":"__anon___MMADDRESS_LIST_u1"}}]}
+{"type":"_MMADDRESS_LIST","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"u1":0,"EndVa":8},"types":{"u1":"__anon___MMADDRESS_LIST_u1"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.19041.7844"},{"from":"10.0.26100.1","to":"10.0.26100.10068"}]}

@@ -1,6 +1,12 @@
 import { parseVersion, compareVersions } from "./version.js";
 import { ChangeKind, type Change } from "./diff/TypeDiffer.js";
-import { winverAtLeast, WINVER_MACRO } from "./diff/TimelinePseudocode.js";
+import {
+  winverAtLeast,
+  WINVER_MACRO,
+  WINVER_AT_LEAST_AFTER,
+  absenceWindowConditions,
+} from "./diff/TimelinePseudocode.js";
+import type { PresenceInterval } from "./schema/rva-index.js";
 
 /**
  * Timeline index: one type's layout history as CHANGE POINTS.
@@ -33,6 +39,14 @@ export interface TimelineIndex {
   binary: string;
   arch: string;
   states: TimelineState[];
+  /**
+   * Observed builds where the type exists — merged across contiguous builds,
+   * never across a gap. Absence from the corpus is first-class: emitting an
+   * accessor for a build in a gap would present an inherited layout as
+   * observed (the F1 defect). Optional for indexes built before the format
+   * gained it.
+   */
+  presence?: PresenceInterval[];
 }
 
 /** A member's layout signature, for detecting a change point. */
@@ -60,6 +74,43 @@ export function appendState(index: TimelineIndex, next: TimelineState): boolean 
   if (last && layoutSignature(last) === layoutSignature(next)) return false;
   index.states.push(next);
   return true;
+}
+
+/**
+ * Records `build` as observed for the type: extends the open presence
+ * interval when the build immediately before it in corpus order is also
+ * present, otherwise opens a new interval. `previousBuild` is the corpus
+ * predecessor (null for the first build).
+ */
+export function extendPresence(
+  presence: PresenceInterval[],
+  build: string,
+  previousBuild: string | null,
+): PresenceInterval[] {
+  const last = presence[presence.length - 1];
+  if (last && previousBuild != null && last.to === previousBuild) {
+    last.to = build;
+  } else {
+    presence.push({ from: build, to: build });
+  }
+  return presence;
+}
+
+/** Presence intervals clipped to [from, to]. */
+export function presenceInRange(
+  presence: PresenceInterval[],
+  from: string,
+  to: string,
+): PresenceInterval[] {
+  const out: PresenceInterval[] = [];
+  for (const p of presence) {
+    if (compareVersions(p.to, from) < 0 || compareVersions(p.from, to) > 0) continue;
+    out.push({
+      from: compareVersions(p.from, from) < 0 ? from : p.from,
+      to: compareVersions(p.to, to) > 0 ? to : p.to,
+    });
+  }
+  return out;
 }
 
 /** The state in effect at `build` (the last one at or before it). */
@@ -261,13 +312,16 @@ export function transitionsFromStates(states: TimelineState[]): IndexedTransitio
 
 /**
  * Pseudocode for an index-backed timeline: one branch per state, newest
- * first — the shape a long history actually collapses to.
+ * first — the shape a long history actually collapses to. Absence windows
+ * (the corpus does not contain the type there) return SIZE_MAX before any
+ * layout claim is made.
  */
 export function generateIndexPseudocode(
   typeName: string,
   states: TimelineState[],
   fields: string[],
   range?: { from: string; to: string; builds?: number },
+  presence?: PresenceInterval[],
 ): string {
   const out: string[] = [];
   out.push(`// ${typeName} evolution across ${states.length} layout state(s)`);
@@ -279,14 +333,15 @@ export function generateIndexPseudocode(
   } else if (states.length > 0) {
     out.push(`//   ${states[0]!.from} -> ${states[states.length - 1]!.from}`);
   }
-  // the macro is only needed when at least one field actually varies
+  const windows = absenceWindowConditions(presence ?? [], range);
+  // the macros are only needed when a field varies or an absence window exists
   const anyVaries = fields.some((path) => {
     const values = states.map((s) => s.fields[path] ?? null);
     return values.some((v) => v !== values[0]);
   });
-  if (anyVaries) {
+  if (anyVaries || windows.length > 0) {
     out.push("");
-    out.push(WINVER_MACRO);
+    out.push(windows.length > 0 ? WINVER_AT_LEAST_AFTER : WINVER_MACRO);
   }
 
   for (const path of fields) {
@@ -301,6 +356,9 @@ export function generateIndexPseudocode(
     out.push("");
     out.push(`// ${typeName}.${path}`);
     out.push(`size_t ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
+    for (const cond of windows) {
+      out.push(`    if (${cond}) return SIZE_MAX; // absent`);
+    }
 
     // collapse adjacent equal values so a field that never moved is one line
     const runs: Array<{ lo: number; value: number | null }> = [];

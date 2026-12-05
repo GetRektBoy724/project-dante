@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { compareVersions } from "../src/version.js";
 import {
   appendState,
+  extendPresence,
+  presenceInRange,
   fieldHistoriesFromStates,
   generateIndexPseudocode,
   transitionsFromStates,
@@ -417,5 +419,94 @@ describe("transitionsFromStates: TYPE_CHANGED", () => {
     const kinds = t[0]!.changes.map((c) => c.kind);
     expect(kinds).toContain(ChangeKind.MOVED);
     expect(kinds).toContain(ChangeKind.TYPE_CHANGED);
+  });
+});
+
+describe("presence: absence is first-class", () => {
+  it("extends a presence interval only across contiguous corpus builds", () => {
+    const p: Array<{ from: string; to: string }> = [];
+    extendPresence(p, "10.0.1.1", null);
+    extendPresence(p, "10.0.1.2", "10.0.1.1");
+    // the predecessor is the corpus build before this one, not the last present one
+    extendPresence(p, "10.0.10.1", "10.0.5.1");
+    extendPresence(p, "10.0.10.2", "10.0.10.1");
+    expect(p).toEqual([
+      { from: "10.0.1.1", to: "10.0.1.2" },
+      { from: "10.0.10.1", to: "10.0.10.2" },
+    ]);
+  });
+
+  it("clips presence to the requested range", () => {
+    expect(
+      presenceInRange(
+        [
+          { from: "10.0.1.1", to: "10.0.1.5" },
+          { from: "10.0.9.1", to: "10.0.9.9" },
+        ],
+        "10.0.1.3",
+        "10.0.10.0",
+      ),
+    ).toEqual([
+      { from: "10.0.1.3", to: "10.0.1.5" },
+      { from: "10.0.9.1", to: "10.0.9.9" },
+    ]);
+    expect(presenceInRange([{ from: "10.0.1.1", to: "10.0.1.5" }], "10.0.2.0", "10.0.3.0")).toEqual([]);
+  });
+
+  it("emits an absence window between presence intervals (F1)", () => {
+    const states = [
+      { from: "10.0.19041.1", sizeof: 16, fields: { A: 0 } },
+      { from: "10.0.19041.1000", sizeof: 16, fields: { A: 8 } },
+    ];
+    const out = generateIndexPseudocode(
+      "_T",
+      states,
+      ["A"],
+      { from: "10.0.19041.1", to: "10.0.19041.1000", builds: 3 },
+      [
+        { from: "10.0.19041.1", to: "10.0.19041.1" },
+        { from: "10.0.19041.1000", to: "10.0.19041.1000" },
+      ],
+    );
+    expect(out).toContain("#define WINVER_AFTER(b, u)");
+    expect(out).toContain(
+      "if (WINVER_AFTER(19041, 1) && !WINVER_AT_LEAST(19041, 1000)) return SIZE_MAX; // absent",
+    );
+    expect(out).toContain("if (WINVER_AT_LEAST(19041, 1000)) return 0x8;");
+  });
+
+  it("emits a head window for a constant field that appears late", () => {
+    const states = [{ from: "10.0.19041.500", sizeof: 16, fields: { L: 4 } }];
+    const out = generateIndexPseudocode(
+      "_T",
+      states,
+      ["L"],
+      { from: "10.0.19041.1", to: "10.0.19041.500", builds: 2 },
+      [{ from: "10.0.19041.500", to: "10.0.19041.500" }],
+    );
+    expect(out).toContain("if (!WINVER_AT_LEAST(19041, 500)) return SIZE_MAX; // absent");
+    expect(out).toContain("return 0x4; // constant across this range");
+  });
+
+  it("emits a tail window when the type disappears before the range ends", () => {
+    const states = [{ from: "10.0.19041.1", sizeof: 16, fields: { A: 4 } }];
+    const out = generateIndexPseudocode(
+      "_T",
+      states,
+      ["A"],
+      { from: "10.0.19041.1", to: "10.0.19041.9000", builds: 3 },
+      [{ from: "10.0.19041.1", to: "10.0.19041.1000" }],
+    );
+    expect(out).toContain("if (WINVER_AFTER(19041, 1000)) return SIZE_MAX; // absent");
+  });
+
+  it("keeps the legacy output shape when presence is not supplied", () => {
+    const states = [{ from: "10.0.26100.1", sizeof: 16, fields: { A: 4 } }];
+    const out = generateIndexPseudocode("_T", states, ["A"], {
+      from: "10.0.26100.1",
+      to: "10.0.26100.1",
+    });
+    expect(out).not.toContain("WINVER_AFTER");
+    expect(out).toContain("constant across this range");
   });
 });

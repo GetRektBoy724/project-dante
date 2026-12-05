@@ -1,1 +1,1 @@
-{"type":"_ETW_FILTER_EVENT_NAME_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":40,"fields":{"FilterIn":0,"Level":1,"MatchAnyKeyword":8,"MatchAllKeyword":16,"NameTable":24},"types":{"NameTable":"_RTL_HASH_TABLE"}}]}
+{"type":"_ETW_FILTER_EVENT_NAME_DATA","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":40,"fields":{"FilterIn":0,"Level":1,"MatchAnyKeyword":8,"MatchAllKeyword":16,"NameTable":24},"types":{"NameTable":"_RTL_HASH_TABLE"}}],"presence":[{"from":"10.0.14393.0","to":"10.0.28000.3614"}]}

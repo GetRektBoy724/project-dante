@@ -1,1 +1,1 @@
-{"type":"_HEAP_LFH_ONDEMAND_POINTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":8,"fields":{"Invalid":0,"AllocationInProgress":0,"Spare0":0,"UsageData":2,"AllBits":0}}]}
+{"type":"_HEAP_LFH_ONDEMAND_POINTER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":8,"fields":{"Invalid":0,"AllocationInProgress":0,"Spare0":0,"UsageData":2,"AllBits":0}}],"presence":[{"from":"10.0.17763.348","to":"10.0.28000.3614"}]}

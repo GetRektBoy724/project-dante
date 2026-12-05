@@ -1,1 +1,1 @@
-{"type":"_BOOT_OSL_RAMDISK_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":32,"fields":{"Version":0,"Count":4,"Entries":8}}]}
+{"type":"_BOOT_OSL_RAMDISK_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":32,"fields":{"Version":0,"Count":4,"Entries":8}}],"presence":[{"from":"10.0.26100.1","to":"10.0.26100.10068"}]}

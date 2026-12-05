@@ -1,1 +1,1 @@
-{"type":"_RTL_ATOM_TABLE_REFERENCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"LowBoxList":0,"LowBoxID":16,"ReferenceCount":20,"Flags":22},"types":{"LowBoxList":"_LIST_ENTRY"}}]}
+{"type":"_RTL_ATOM_TABLE_REFERENCE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"LowBoxList":0,"LowBoxID":16,"ReferenceCount":20,"Flags":22},"types":{"LowBoxList":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

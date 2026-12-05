@@ -1,1 +1,1 @@
-{"type":"_EVENT_HEADER_EXTENDED_DATA_ITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Reserved1":0,"ExtType":2,"Linkage":4,"Reserved2":4,"DataSize":6,"DataPtr":8}}]}
+{"type":"_EVENT_HEADER_EXTENDED_DATA_ITEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Reserved1":0,"ExtType":2,"Linkage":4,"Reserved2":4,"DataSize":6,"DataPtr":8}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_WHEA_ERROR_RECORD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":200,"fields":{"Header":0,"SectionDescriptor":128},"types":{"Header":"_WHEA_ERROR_RECORD_HEADER"}}]}
+{"type":"_WHEA_ERROR_RECORD","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":200,"fields":{"Header":0,"SectionDescriptor":128},"types":{"Header":"_WHEA_ERROR_RECORD_HEADER"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

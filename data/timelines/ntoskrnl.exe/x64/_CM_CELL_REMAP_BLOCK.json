@@ -1,1 +1,1 @@
-{"type":"_CM_CELL_REMAP_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"OldCell":0,"NewCell":4}}]}
+{"type":"_CM_CELL_REMAP_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"OldCell":0,"NewCell":4}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.16299.2166"}]}

@@ -1,1 +1,1 @@
-{"type":"_POP_FX_IDLE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"TransitionLatency":0,"ResidencyRequirement":8,"NominalPower":16}}]}
+{"type":"_POP_FX_IDLE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"TransitionLatency":0,"ResidencyRequirement":8,"NominalPower":16}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

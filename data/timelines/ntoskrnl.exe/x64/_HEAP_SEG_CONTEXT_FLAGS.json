@@ -1,1 +1,1 @@
-{"type":"_HEAP_SEG_CONTEXT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":1,"fields":{"LargePagePolicy":0,"FullDecommit":0,"ReleaseEmptySegments":0,"EnableEmptyPageNotification":0,"AllFlags":0}}]}
+{"type":"_HEAP_SEG_CONTEXT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":1,"fields":{"LargePagePolicy":0,"FullDecommit":0,"ReleaseEmptySegments":0,"EnableEmptyPageNotification":0,"AllFlags":0}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

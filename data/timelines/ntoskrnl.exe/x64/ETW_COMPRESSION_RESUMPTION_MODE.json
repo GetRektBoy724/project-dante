@@ -1,1 +1,1 @@
-{"type":"ETW_COMPRESSION_RESUMPTION_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":0,"fields":{"EtwCompressionModeRestart":0,"EtwCompressionModeNoDisable":1,"EtwCompressionModeNoRestart":2}}]}
+{"type":"ETW_COMPRESSION_RESUMPTION_MODE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":0,"fields":{"EtwCompressionModeRestart":0,"EtwCompressionModeNoDisable":1,"EtwCompressionModeNoRestart":2}}],"presence":[{"from":"10.0.14393.0","to":"10.0.28000.3614"}]}

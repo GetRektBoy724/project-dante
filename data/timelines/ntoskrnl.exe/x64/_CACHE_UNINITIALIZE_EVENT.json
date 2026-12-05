@@ -1,1 +1,1 @@
-{"type":"_CACHE_UNINITIALIZE_EVENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Next":0,"Event":8},"types":{"Event":"_KEVENT"}}]}
+{"type":"_CACHE_UNINITIALIZE_EVENT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Next":0,"Event":8},"types":{"Event":"_KEVENT"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

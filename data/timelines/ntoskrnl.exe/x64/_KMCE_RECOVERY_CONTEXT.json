@@ -1,1 +1,1 @@
-{"type":"_KMCE_RECOVERY_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"Flags":0,"Reserved":4,"PhysicalAddress":8,"Record":8}}]}
+{"type":"_KMCE_RECOVERY_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":16,"fields":{"Flags":0,"Reserved":4,"PhysicalAddress":8,"Record":8}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3614"}]}

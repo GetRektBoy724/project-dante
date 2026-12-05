@@ -1,1 +1,1 @@
-{"type":"_INTERRUPT_LINE_INTERNAL_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"Fixed":0,"Irql":1,"Swapping":2,"OldClusterId":4,"OldClusterMask":8,"LineStateDetermined":12}}]}
+{"type":"_INTERRUPT_LINE_INTERNAL_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"Fixed":0,"Irql":1,"Swapping":2,"OldClusterId":4,"OldClusterMask":8,"LineStateDetermined":12}}],"presence":[{"from":"10.0.22000.194","to":"10.0.28000.3614"}]}

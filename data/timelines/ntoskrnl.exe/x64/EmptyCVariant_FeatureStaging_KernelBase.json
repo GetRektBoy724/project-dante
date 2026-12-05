@@ -1,1 +1,1 @@
-{"type":"EmptyCVariant_FeatureStaging_KernelBase","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1761","sizeof":0,"fields":{"CVariant_FeatureStaging_KernelBase_Empty":0}}]}
+{"type":"EmptyCVariant_FeatureStaging_KernelBase","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1761","sizeof":0,"fields":{"CVariant_FeatureStaging_KernelBase_Empty":0}}],"presence":[{"from":"10.0.28000.1761","to":"10.0.28000.3614"}]}

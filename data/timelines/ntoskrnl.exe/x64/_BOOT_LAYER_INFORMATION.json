@@ -1,1 +1,1 @@
-{"type":"_BOOT_LAYER_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":56,"fields":{"LayerType":0,"Flags":4,"IsRootLayer":4,"u":8},"types":{"u":"__anon___BOOT_LAYER_INFORMATION_u"}}]}
+{"type":"_BOOT_LAYER_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":56,"fields":{"LayerType":0,"Flags":4,"IsRootLayer":4,"u":8},"types":{"u":"__anon___BOOT_LAYER_INFORMATION_u"}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

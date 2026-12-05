@@ -1,1 +1,1 @@
-{"type":"_IO_TIMER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"Type":0,"TimerFlag":2,"TimerList":8,"TimerRoutine":24,"Context":32,"DeviceObject":40},"types":{"TimerList":"_LIST_ENTRY"}}]}
+{"type":"_IO_TIMER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"Type":0,"TimerFlag":2,"TimerList":8,"TimerRoutine":24,"Context":32,"DeviceObject":40},"types":{"TimerList":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_REQUESTER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"KernelRequester":0,"UserProcessRequester":1,"UserSharedServiceRequester":2}}]}
+{"type":"_REQUESTER_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"KernelRequester":0,"UserProcessRequester":1,"UserSharedServiceRequester":2}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

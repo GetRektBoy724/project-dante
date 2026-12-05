@@ -1,1 +1,1 @@
-{"type":"_JOBOBJECT_PAGE_PRIORITY_LIMIT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"JOBOBJECT_PAGE_PRIORITY_LIMIT_ENABLE":1,"JOBOBJECT_PAGE_PRIORITY_LIMIT_VALID_FLAGS":1}}]}
+{"type":"_JOBOBJECT_PAGE_PRIORITY_LIMIT_FLAGS","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"JOBOBJECT_PAGE_PRIORITY_LIMIT_ENABLE":1,"JOBOBJECT_PAGE_PRIORITY_LIMIT_VALID_FLAGS":1}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}

@@ -1,1 +1,1 @@
-{"type":"_CM_HIVE_CACHE_OPLOCK_FILE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"OplockOnPrimary":0,"OplockOnLog1":1,"OplockOnLog2":2,"OplocksOnFilesMax":3}}]}
+{"type":"_CM_HIVE_CACHE_OPLOCK_FILE_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"OplockOnPrimary":0,"OplockOnLog1":1,"OplockOnLog2":2,"OplocksOnFilesMax":3}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}

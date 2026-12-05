@@ -1,1 +1,1 @@
-{"type":"_WNF_STATE_NAME_STRUCT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"Version":0,"NameLifetime":0,"DataScope":0,"PermanentData":0,"Sequence":0}}]}
+{"type":"_WNF_STATE_NAME_STRUCT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.18362.30","sizeof":8,"fields":{"Version":0,"NameLifetime":0,"DataScope":0,"PermanentData":0,"Sequence":0}}],"presence":[{"from":"10.0.18362.30","to":"10.0.28000.3614"}]}

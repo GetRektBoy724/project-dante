@@ -1,1 +1,1 @@
-{"type":"_MI_AWE_ATTRIBUTE_CHANGE_WAIT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":40,"fields":{"Next":0,"BasePfn":8,"Gate":16},"types":{"Gate":"_KGATE"}}]}
+{"type":"_MI_AWE_ATTRIBUTE_CHANGE_WAIT_BLOCK","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":40,"fields":{"Next":0,"BasePfn":8,"Gate":16},"types":{"Gate":"_KGATE"}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3614"}]}

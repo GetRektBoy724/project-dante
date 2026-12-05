@@ -1,1 +1,1 @@
-{"type":"_EVENT_DATA_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Ptr":0,"Size":8,"Reserved":12,"Type":12,"Reserved1":13,"Reserved2":14}}]}
+{"type":"_EVENT_DATA_DESCRIPTOR","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Ptr":0,"Size":8,"Reserved":12,"Type":12,"Reserved1":13,"Reserved2":14}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

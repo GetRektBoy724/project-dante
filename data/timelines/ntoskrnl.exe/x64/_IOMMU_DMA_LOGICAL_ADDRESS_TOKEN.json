@@ -1,1 +1,1 @@
-{"type":"_IOMMU_DMA_LOGICAL_ADDRESS_TOKEN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"LogicalAddressBase":0,"Size":8}}]}
+{"type":"_IOMMU_DMA_LOGICAL_ADDRESS_TOKEN","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":16,"fields":{"LogicalAddressBase":0,"Size":8}}],"presence":[{"from":"10.0.22000.194","to":"10.0.28000.3614"}]}

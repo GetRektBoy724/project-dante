@@ -1,1 +1,1 @@
-{"type":"_PPM_SELECTION_DEPENDENCY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Processor":0,"Menu":8},"types":{"Menu":"_PPM_SELECTION_MENU"}}]}
+{"type":"_PPM_SELECTION_DEPENDENCY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Processor":0,"Menu":8},"types":{"Menu":"_PPM_SELECTION_MENU"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

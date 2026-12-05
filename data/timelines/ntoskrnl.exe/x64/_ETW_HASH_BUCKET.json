@@ -1,1 +1,1 @@
-{"type":"_ETW_HASH_BUCKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10586.0","sizeof":56,"fields":{"ListHead":0,"BucketLock":48},"types":{"BucketLock":"_EX_PUSH_LOCK"}}]}
+{"type":"_ETW_HASH_BUCKET","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10586.0","sizeof":56,"fields":{"ListHead":0,"BucketLock":48},"types":{"BucketLock":"_EX_PUSH_LOCK"}}],"presence":[{"from":"10.0.10586.0","to":"10.0.28000.3614"}]}

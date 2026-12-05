@@ -336,3 +336,68 @@ describe("diff pseudocode: presence-only symbols are not absent", () => {
     expect(out).toContain("not found in either build");
   });
 });
+
+describe("timeline absence: F1 regressions", () => {
+  const B = ["10.0.19041.1", "10.0.19041.500", "10.0.19041.1000"];
+  const leaf = (name: string, offset: number) => ({
+    name,
+    offset,
+    type: { kind: "base", name: "ULONG" },
+  });
+  const struct = (fields: Array<[string, number]>) => ({
+    kind: "struct",
+    name: "T",
+    sizeof: 16,
+    fields: fields.map(([n, o]) => leaf(n, o)),
+  });
+
+  it("records movement across an absence gap instead of claiming stability", () => {
+    const entries: BuildEntry[] = [
+      { label: B[0]!, tree: struct([["A", 0]]) as never, present: true },
+      { label: B[1]!, tree: null, present: false },
+      { label: B[2]!, tree: struct([["A", 8]]) as never, present: true },
+    ];
+    const tl = timeline(entries);
+    const a = tl.fieldHistories.find((h) => h.path === "A")!;
+    expect(a.points.map((p) => p.offset)).toEqual([0, 8]);
+
+    const out = generateTimelinePseudocode("T", B, tl);
+    expect(out).not.toContain("Stable across all builds");
+    expect(out).toContain(
+      "if (WINVER_AFTER(19041, 1) && !WINVER_AT_LEAST(19041, 1000)) return SIZE_MAX; // absent",
+    );
+    expect(out).toContain("if (WINVER_AT_LEAST(19041, 1000)) return 0x8;");
+    expect(out).toContain("else if (WINVER_AT_LEAST(19041, 1)) return 0x0;");
+  });
+
+  it("answers SIZE_MAX during a field's removal window, keeping both offsets", () => {
+    const entries: BuildEntry[] = [
+      { label: B[0]!, tree: struct([["L", 4]]) as never, present: true },
+      { label: B[1]!, tree: struct([]) as never, present: true },
+      { label: B[2]!, tree: struct([["L", 8]]) as never, present: true },
+    ];
+    const tl = timeline(entries);
+    const l = tl.fieldHistories.find((h) => h.path === "L")!;
+    expect(l.points.map((p) => p.offset)).toEqual([4, 8]);
+
+    const out = generateTimelinePseudocode("T", B, tl);
+    expect(out).toContain(
+      "if (WINVER_AFTER(19041, 1) && !WINVER_AT_LEAST(19041, 1000)) return SIZE_MAX; // absent",
+    );
+    expect(out).toContain("if (WINVER_AT_LEAST(19041, 1000)) return 0x8;");
+    expect(out).toContain("else if (WINVER_AT_LEAST(19041, 1)) return 0x4;");
+  });
+
+  it("does not list a gapped constant field as stable across all builds", () => {
+    const entries: BuildEntry[] = [
+      { label: B[0]!, tree: null, present: false },
+      { label: B[1]!, tree: struct([["C", 4]]) as never, present: true },
+      { label: B[2]!, tree: struct([["C", 4]]) as never, present: true },
+    ];
+    const tl = timeline(entries);
+    const out = generateTimelinePseudocode("T", B, tl);
+    expect(out).not.toContain("Stable across all builds");
+    expect(out).toContain("if (!WINVER_AT_LEAST(19041, 500)) return SIZE_MAX; // absent");
+    expect(out).toContain("if (WINVER_AT_LEAST(19041, 500)) return 0x4;");
+  });
+});

@@ -1,1 +1,1 @@
-{"type":"_IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"BeginAddress":0,"UnwindData":4,"Flag":4,"FunctionLength":4,"RegF":4,"RegI":4,"H":4,"CR":4,"FrameSize":4}}]}
+{"type":"_IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":8,"fields":{"BeginAddress":0,"UnwindData":4,"Flag":4,"FunctionLength":4,"RegF":4,"RegI":4,"H":4,"CR":4,"FrameSize":4}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

@@ -4,6 +4,7 @@ import { brotliDecompressSync } from "node:zlib";
 import {
   appendState,
   compareVersions,
+  extendPresence,
   type TimelineIndex,
 } from "@dante/shared";
 
@@ -150,6 +151,7 @@ function main(): void {
 
   for (const version of todo) {
     const dump = loadDump(version);
+    const prevBuild = all[all.indexOf(version) - 1] ?? null;
     for (const t of dump.types) {
       const name = safeName(t.name);
       if (name === "") continue;
@@ -165,9 +167,13 @@ function main(): void {
       }
       const next: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
       if (Object.keys(types).length > 0) next.types = types;
-      if (appendState(load(name), next)) {
-        dirty.add(name);
-      }
+      const idx = load(name);
+      // absence is first-class: presence grows only across contiguous builds
+      extendPresence((idx.presence ??= []), version, prevBuild);
+      appendState(idx, next);
+      // every present build extends (or opens) presence, so the file changes
+      // even when the layout did not
+      dirty.add(name);
     }
   }
 

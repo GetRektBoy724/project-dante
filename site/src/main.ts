@@ -10,6 +10,7 @@ import { loadIndex, loadBuild, type StoreIndex , RvaFnDoc, loadSymbolRva, lookup
 import { releaseGroups, compareBuild } from "./releases.js";
 import { API_URL } from "./api.js";
 import { groupRunsByPresence, rvaHex } from "./symbol-runs.js";
+import { absenceSpans } from "./timeline-gaps.js";
 import {
   DumpAdapter, diff, diffSymbols, diffFieldPaths, typeDisplayName, aggregateName,
   generateDiffPseudocode, generateSymbolPseudocode, generateFieldPathPseudocode,
@@ -530,8 +531,10 @@ interface TimelineResult {
   fieldHistories: Array<{
     path: string;
     points: Array<{ build: string; offset: number | null }>;
+    presence?: Array<{ from: string; to: string }>;
     removedIn: string | null;
   }>;
+  presence?: Array<{ from: string; to: string }>;
   pseudocode: string;
   source: "api" | "local";
 }
@@ -585,10 +588,19 @@ async function loadTimeline(
     present: docs[i]!.types.some((t) => t.name === typeName),
   }));
   const tl = buildTimeline(entries);
+  const presence: Array<{ from: string; to: string }> = [];
+  entries.forEach((e, i) => {
+    if (!e.present) return;
+    const prev = i > 0 ? entries[i - 1]! : null;
+    const last = presence[presence.length - 1];
+    if (last && prev?.present && last.to === prev.label) last.to = e.label;
+    else presence.push({ from: e.label, to: e.label });
+  });
   return {
     type: typeName,
     builds: range,
     presentIn: entries.filter((e) => e.present).map((e) => e.label),
+    presence,
     transitions: tl.transitions,
     fieldHistories: tl.fieldHistories,
     pseudocode: generateTimelinePseudocode(typeName, range, tl),
@@ -668,13 +680,24 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     }
     try {
 
-    const present = tl.presentIn ?? tl.builds;
+    const present =
+      tl.presentIn ??
+      (tl.presence
+        ? range.filter((v) => {
+            const i = range.indexOf(v);
+            return tl.presence!.some(
+              (p) => range.indexOf(p.from) <= i && i <= range.indexOf(p.to),
+            );
+          })
+        : tl.builds);
     if (present.length === 0) {
       out.innerHTML = `<p class="muted">${escapeHtml(wantType)} is not published in any of those builds</p>`;
       return;
     }
 
-    const missing = range.filter((v) => !present.includes(v));
+    const absent = tl.presence
+      ? absenceSpans(tl.presence, range)
+      : range.filter((v) => !present.includes(v)).map((v) => ({ from: v, to: v }));
     // the API returns transitions; derive them from states if it did not
     // (an older response, or the local path's own shape)
     const transitionList =
@@ -703,13 +726,19 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       .join("");
 
     const histories = tl.fieldHistories
-      .filter((h) => h.points.length > 1 || h.removedIn != null)
+      .filter(
+        (h) =>
+          h.points.length > 1 ||
+          h.removedIn != null ||
+          (h.presence != null && h.presence.length > 1),
+      )
       .slice(0, 200)
       .map(
         (h) => `<tr>
           <td class="n">${escapeHtml(h.path)}</td>
           <td>${h.points.map((p) => (p.offset == null ? "—" : `0x${p.offset.toString(16)}`)).join(" → ")}</td>
           <td>${h.points.map((p) => escapeHtml(p.build)).join(" → ")}</td>
+          <td>${(h.presence ?? []).map((p) => `${escapeHtml(p.from)} → ${escapeHtml(p.to)}`).join("<br>")}</td>
           <td>${h.removedIn ? escapeHtml(h.removedIn) : ""}</td>
         </tr>`,
       )
@@ -717,7 +746,12 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
 
     out.innerHTML = `
       <h3>${escapeHtml(tl.type)} <span class="muted">· ${tl.builds.length} builds · ${tl.fieldHistories.length} tracked fields</span></h3>
-      ${missing.length > 0 ? `<p class="muted">absent in: ${missing.map(escapeHtml).join(", ")}</p>` : ""}
+      ${absent.length > 0
+        ? `<p class="muted">absent (not in the corpus): ${absent
+            .slice(0, 3)
+            .map((s) => (s.from === s.to ? escapeHtml(s.from) : `${escapeHtml(s.from)} → ${escapeHtml(s.to)}`))
+            .join(", ")}${absent.length > 3 ? `, … ${absent.length - 3} more span(s)` : ""}</p>`
+        : ""}
       ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
       <details open>
         <summary>generated pseudocode</summary>
@@ -726,7 +760,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       <h3>changes (${transitionList.length})</h3>
       ${transitions || `<p class="muted">no field changes across this range</p>`}
       ${histories ? `<h3>moving fields</h3>
-      <table><tr><th>field</th><th>offsets</th><th>builds</th><th>removed in</th></tr>${histories}</table>` : ""}`;
+      <table><tr><th>field</th><th>offsets</th><th>builds</th><th>present in</th><th>removed in</th></tr>${histories}</table>` : ""}`;
     } catch (e) {
       // a rendering slip must not blank the page
       out.innerHTML = `<p class="muted">could not render this timeline: ${escapeHtml((e as Error).message)}</p>`;

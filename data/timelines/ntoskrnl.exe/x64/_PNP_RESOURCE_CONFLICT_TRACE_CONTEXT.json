@@ -1,1 +1,1 @@
-{"type":"_PNP_RESOURCE_CONFLICT_TRACE_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":24,"fields":{"ResourceType":0,"AlternativeCount":4,"ResourceRequests":8,"ArbiterInstance":16}}]}
+{"type":"_PNP_RESOURCE_CONFLICT_TRACE_CONTEXT","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.14393.0","sizeof":24,"fields":{"ResourceType":0,"AlternativeCount":4,"ResourceRequests":8,"ArbiterInstance":16}}],"presence":[{"from":"10.0.14393.0","to":"10.0.28000.3614"}]}

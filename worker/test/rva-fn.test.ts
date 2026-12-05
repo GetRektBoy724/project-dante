@@ -128,7 +128,7 @@ describe("GET /rva-fn", () => {
     const res = await worker.fetch(new Request("https://api.example.com/rva-fn?symbol=TestSym"), env);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/plain");
-    expect(res.headers.get("cache-control")).toContain("max-age=86400");
+    expect(res.headers.get("cache-control")).toContain("max-age=3600");
     const body = await res.text();
     expect(body).toContain("size_t TestSym_rva_x64(uint32_t buildNumber, uint32_t ubr)");
     expect(body).toContain("#define DANTE_RVA_UNKNOWN ((size_t)-1)");

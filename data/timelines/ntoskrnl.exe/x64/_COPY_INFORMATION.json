@@ -1,1 +1,1 @@
-{"type":"_COPY_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.2788","sizeof":16,"fields":{"SourceFileObject":0,"SourceFileOffset":8}}]}
+{"type":"_COPY_INFORMATION","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.19041.2788","sizeof":16,"fields":{"SourceFileObject":0,"SourceFileOffset":8}}],"presence":[{"from":"10.0.19041.2788","to":"10.0.19041.7844"},{"from":"10.0.22000.1761","to":"10.0.28000.3614"}]}

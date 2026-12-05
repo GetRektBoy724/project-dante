@@ -1,1 +1,1 @@
-{"type":"_HEAP_VS_CHUNK_FREE_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":32,"fields":{"Header":0,"OverlapsHeader":0,"Node":8},"types":{"Header":"_HEAP_VS_CHUNK_HEADER","Node":"_RTL_BALANCED_NODE"}}]}
+{"type":"_HEAP_VS_CHUNK_FREE_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.348","sizeof":32,"fields":{"Header":0,"OverlapsHeader":0,"Node":8},"types":{"Header":"_HEAP_VS_CHUNK_HEADER","Node":"_RTL_BALANCED_NODE"}}],"presence":[{"from":"10.0.17763.348","to":"10.0.28000.3614"}]}

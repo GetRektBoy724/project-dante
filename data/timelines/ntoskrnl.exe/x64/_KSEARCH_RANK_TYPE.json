@@ -1,1 +1,1 @@
-{"type":"_KSEARCH_RANK_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"KiSearchRankPerformance":0,"KiSearchRankEfficiency":1,"KiSearchRankMax":2}}]}
+{"type":"_KSEARCH_RANK_TYPE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"KiSearchRankPerformance":0,"KiSearchRankEfficiency":1,"KiSearchRankMax":2}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

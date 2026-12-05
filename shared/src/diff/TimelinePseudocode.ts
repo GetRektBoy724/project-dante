@@ -1,5 +1,5 @@
 import { ChangeKind } from "./TypeDiffer.js";
-import { parseVersion, type ParsedVersion } from "../version.js";
+import { compareVersions, parseVersion, type ParsedVersion } from "../version.js";
 import type { FieldHistory, OffsetPoint, Timeline, Transition } from "./TimelineDiffer.js";
 import { camel, lastSegment } from "./DiffPseudocode.js";
 
@@ -24,14 +24,19 @@ export function generateTimelinePseudocode(
   }
 
   changelog(out, timeline);
-  if (timeline.fieldHistories.some((h) => h.points.length > 1)) {
+  const labels = { from: buildLabels[0]!, to: buildLabels[buildLabels.length - 1]! };
+  const codeFields = timeline.fieldHistories.filter((h) => needsCode(h, buildLabels));
+  if (codeFields.length > 0) {
+    const anyWindows = codeFields.some(
+      (h) => absenceWindowConditions(h.presence ?? [], labels).length > 0,
+    );
     out.push("");
-    out.push(WINVER_MACRO);
+    out.push(anyWindows ? WINVER_AT_LEAST_AFTER : WINVER_MACRO);
   }
-  if (timeline.fieldHistories.some((h) => h.points.length > 1)) {
-    dispatch(out, buildLabels, timeline, typeName);
+  if (codeFields.length > 0) {
+    dispatch(out, buildLabels, codeFields, typeName, labels);
   }
-  stableFields(out, timeline, buildLabels[0]);
+  stableFields(out, timeline, buildLabels);
   return out.join("\n") + "\n";
 }
 
@@ -104,6 +109,12 @@ const WINVER_DEFINES = {
     "#define WINVER_AT_LEAST(b, u) \\",
     "    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))",
   ],
+  at_least_after: [
+    "#define WINVER_AT_LEAST(b, u) \\",
+    "    (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))",
+    "#define WINVER_AFTER(b, u) \\",
+    "    (buildNumber > (b) || (buildNumber == (b) && ubr > (u)))",
+  ],
   is: [
     "#define WINVER_IS(b, u) \\",
     "    (buildNumber == (b) && ubr == (u))",
@@ -116,6 +127,41 @@ export function winverMacro(which: keyof typeof WINVER_DEFINES = "at_least"): st
 
 /** "this version or newer" — for change points, not for diffs. */
 export const WINVER_MACRO = winverMacro("at_least");
+
+/**
+ * Conditions for the windows where the corpus does not contain the entity:
+ * before its first presence, between presence intervals, and after its last
+ * one. Each condition returns true inside the window, where the emitted
+ * accessor must answer SIZE_MAX instead of inheriting a layout.
+ */
+export function absenceWindowConditions(
+  spans: Array<{ from: string; to: string }>,
+  range: { from: string; to: string } | undefined,
+): string[] {
+  const out: string[] = [];
+  if (spans.length === 0 || range == null) return out;
+  const at = (label: string): string => {
+    const v = parseVersion(label)!;
+    return `${v.build}, ${v.ubr}`;
+  };
+  const first = spans[0]!;
+  if (compareVersions(first.from, range.from) > 0) {
+    out.push(`!WINVER_AT_LEAST(${at(first.from)})`);
+  }
+  for (let i = 1; i < spans.length; i++) {
+    out.push(
+      `WINVER_AFTER(${at(spans[i - 1]!.to)}) && !WINVER_AT_LEAST(${at(spans[i]!.from)})`,
+    );
+  }
+  const last = spans[spans.length - 1]!;
+  if (compareVersions(last.to, range.to) < 0) {
+    out.push(`WINVER_AFTER(${at(last.to)})`);
+  }
+  return out;
+}
+
+/** AT_LEAST plus the strict AFTER comparison absence windows need. */
+export const WINVER_AT_LEAST_AFTER = winverMacro("at_least_after");
 
 interface Run {
   lo: number;
@@ -149,7 +195,30 @@ function fnNameFor(path: string, typeName: string): string {
   return `${clean || "field"}_offset`;
 }
 
-function dispatch(out: string[], buildLabels: string[], timeline: Timeline, typeName: string): void {
+/**
+ * A field needs a dispatch function when its offset varies or when its
+ * presence has a window inside the range — a constant field that is absent
+ * for part of the range still needs SIZE_MAX there.
+ */
+function needsCode(h: FieldHistory, buildLabels: string[]): boolean {
+  if (new Set(h.points.map((p) => p.offset)).size > 1) return true;
+  const spans = h.presence ?? [];
+  if (spans.length === 0) return false;
+  const first = buildLabels[0];
+  const last = buildLabels[buildLabels.length - 1];
+  if (!first || !last) return false;
+  if (spans[0]!.from !== first) return true;
+  if (spans[spans.length - 1]!.to !== last) return true;
+  return spans.length > 1;
+}
+
+function dispatch(
+  out: string[],
+  buildLabels: string[],
+  codeFields: FieldHistory[],
+  typeName: string,
+  labels: { from: string; to: string },
+): void {
   const versions = buildLabels.map(parseVersion);
   if (versions.some((v) => v == null)) {
     out.push("");
@@ -158,24 +227,26 @@ function dispatch(out: string[], buildLabels: string[], timeline: Timeline, type
   }
   const vers = versions as WinVersion[];
 
-  const movers = timeline.fieldHistories.filter(
-    (h) => h.points.length > 1 && h.removedIn == null,
-  );
-
-  for (const m of movers) {
+  for (const m of codeFields) {
     const values = buildLabels.map((label) => offsetAtOrBefore(m.points, label, buildLabels));
     const runs = groupRuns(values);
     const present = runs.filter((r) => r.value >= 0);
     if (present.length === 0) continue;
-    if (present.length === 1 && present[0]!.lo === 0) {
-      // one value across every build in range: a constant, not a dispatch
-      continue;
-    }
 
     out.push("");
     out.push(`// ${typeName}.${m.path}`);
     const fnName = fnNameFor(m.path, typeName);
     out.push(`size_t ${fnName}(uint32_t buildNumber, uint32_t ubr) {`);
+
+    for (const cond of absenceWindowConditions(m.presence ?? [], labels)) {
+      out.push(`    if (${cond}) return SIZE_MAX; // absent`);
+    }
+
+    if (runs.length === 1) {
+      out.push(`    return 0x${hex(runs[0]!.value)}; // constant wherever present`);
+      out.push("}");
+      continue;
+    }
 
     let first = true;
     for (let r = runs.length - 1; r >= 0; r--) {
@@ -197,9 +268,13 @@ function dispatch(out: string[], buildLabels: string[], timeline: Timeline, type
 /** A 265-field struct would drown the dispatch; keep the list readable. */
 const STABLE_LIST_LIMIT = 30;
 
-function stableFields(out: string[], timeline: Timeline, firstBuild: string | undefined): void {
+function stableFields(out: string[], timeline: Timeline, buildLabels: string[]): void {
+  const firstBuild = buildLabels[0];
   const stable = timeline.fieldHistories.filter(
-    (h) => h.points.length === 1 && h.removedIn == null,
+    (h) =>
+      h.points.length === 1 &&
+      h.points[0]!.offset >= 0 &&
+      !needsCode(h, buildLabels),
   );
   if (stable.length === 0) return;
   out.push("");

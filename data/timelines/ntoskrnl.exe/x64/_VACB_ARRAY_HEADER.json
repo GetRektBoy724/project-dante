@@ -1,1 +1,1 @@
-{"type":"_VACB_ARRAY_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"VacbArrayIndex":0,"MappingCount":4,"HighestMappedIndex":8,"Reserved":12}}]}
+{"type":"_VACB_ARRAY_HEADER","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"VacbArrayIndex":0,"MappingCount":4,"HighestMappedIndex":8,"Reserved":12}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

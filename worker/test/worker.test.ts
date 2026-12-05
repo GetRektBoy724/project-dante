@@ -92,6 +92,30 @@ function fakeEnv(): FakeEnv {
   })();
   r2Store.set(shardKey, new TextEncoder().encode(JSON.stringify(shard)));
 
+  // a type present at both seeded builds but absent between them: the F1 shape
+  const gappedShard = {
+    binary: "ntoskrnl.exe",
+    arch: "x64",
+    types: {
+      _GAPPED: {
+        type: "_GAPPED",
+        binary: "ntoskrnl.exe",
+        arch: "x64",
+        states: [{ from: "10.0.28000.3614", sizeof: 16, fields: { Q: 4 } }],
+        presence: [
+          { from: "10.0.28000.3614", to: "10.0.28000.3614" },
+          { from: "10.0.28000.4000", to: "10.0.28000.4000" },
+        ],
+      },
+    },
+  };
+  const gappedKey = (() => {
+    let h = 0;
+    for (let i = 0; i < "_GAPPED".length; i++) h = (h * 31 + "_GAPPED".charCodeAt(i)) >>> 0;
+    return `timelines/ntoskrnl.exe/x64/${h % 16}.json`;
+  })();
+  r2Store.set(gappedKey, new TextEncoder().encode(JSON.stringify(gappedShard)));
+
   // a nested type, so "Inner.Value" resolves through it
   const innerIndex = {
     type: "_INNER", binary: "ntoskrnl.exe", arch: "x64",
@@ -567,6 +591,29 @@ describe("worker: routing + contract", () => {
     // the two seeded states differ only in sizeof, so the table is empty but
     // present — the site renders "no field changes" from it
     expect(Array.isArray(body.transitions)).toBe(true);
+  });
+
+  it("GET /timeline marks absence windows and returns presence (F1)", async () => {
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_GAPPED" +
+          "&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      presence: Array<{ from: string; to: string }>;
+      pseudocode: string;
+    }>();
+    expect(body.presence).toEqual([
+      { from: "10.0.28000.3614", to: "10.0.28000.3614" },
+      { from: "10.0.28000.4000", to: "10.0.28000.4000" },
+    ]);
+    expect(body.pseudocode).toContain("#define WINVER_AFTER(b, u)");
+    expect(body.pseudocode).toContain(
+      "if (WINVER_AFTER(28000, 3614) && !WINVER_AT_LEAST(28000, 4000)) return SIZE_MAX; // absent",
+    );
   });
 
   it("GET /timeline honours the fields whitelist", async () => {

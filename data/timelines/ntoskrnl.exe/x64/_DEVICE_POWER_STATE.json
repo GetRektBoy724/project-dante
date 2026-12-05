@@ -1,1 +1,1 @@
-{"type":"_DEVICE_POWER_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PowerDeviceUnspecified":0,"PowerDeviceD0":1,"PowerDeviceD1":2,"PowerDeviceD2":3,"PowerDeviceD3":4,"PowerDeviceMaximum":5}}]}
+{"type":"_DEVICE_POWER_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PowerDeviceUnspecified":0,"PowerDeviceD0":1,"PowerDeviceD1":2,"PowerDeviceD2":3,"PowerDeviceD3":4,"PowerDeviceMaximum":5}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

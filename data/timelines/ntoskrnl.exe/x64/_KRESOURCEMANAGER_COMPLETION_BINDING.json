@@ -1,1 +1,1 @@
-{"type":"_KRESOURCEMANAGER_COMPLETION_BINDING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"NotificationListHead":0,"Port":16,"Key":24,"BindingProcess":32},"types":{"NotificationListHead":"_LIST_ENTRY"}}]}
+{"type":"_KRESOURCEMANAGER_COMPLETION_BINDING","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"NotificationListHead":0,"Port":16,"Key":24,"BindingProcess":32},"types":{"NotificationListHead":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3614"}]}

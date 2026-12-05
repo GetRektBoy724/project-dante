@@ -1,1 +1,1 @@
-{"type":"_MI_STORE_WRITE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"FlushCompleting":0,"FlushInProgress":0,"EntireField":0}}]}
+{"type":"_MI_STORE_WRITE_STATE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.28000.1575","sizeof":4,"fields":{"FlushCompleting":0,"FlushInProgress":0,"EntireField":0}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3614"}]}

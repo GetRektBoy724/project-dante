@@ -1,1 +1,1 @@
-{"type":"_NT_IORING_SUBMISSION_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":80,"fields":{"Head":0,"Tail":4,"Flags":8,"Entries":16},"types":{"Flags":"_NT_IORING_SQ_FLAGS"}}]}
+{"type":"_NT_IORING_SUBMISSION_QUEUE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":80,"fields":{"Head":0,"Tail":4,"Flags":8,"Entries":16},"types":{"Flags":"_NT_IORING_SQ_FLAGS"}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}

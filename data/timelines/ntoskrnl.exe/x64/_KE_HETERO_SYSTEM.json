@@ -1,1 +1,1 @@
-{"type":"_KE_HETERO_SYSTEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":0,"fields":{"KeHeteroSystemNone":0,"KeHeteroSystemVirtualOff":1,"KeHeteroSystemVirtualOn":2,"KeHeteroSystemNative":3,"KeHeteroSystemMaximum":4}}]}
+{"type":"_KE_HETERO_SYSTEM","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":0,"fields":{"KeHeteroSystemNone":0,"KeHeteroSystemVirtualOff":1,"KeHeteroSystemVirtualOn":2,"KeHeteroSystemNative":3,"KeHeteroSystemMaximum":4}}],"presence":[{"from":"10.0.15063.0","to":"10.0.15063.2679"}]}
