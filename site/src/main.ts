@@ -1,10 +1,15 @@
 /**
- * Project Dante site — a static, dependency-light SPA. Four views:
- *   #/                     build list
- *   #/build/<version>      type list (searchable)
- *   #/type/<name>          type detail (rendered cSource + fields)
- *   #/diff                 two-build diff (client-side TypeDiffer)
- * All data from the bundled store; all diff logic from @dante/shared.
+ * Project Dante site — a static, dependency-light SPA on real paths:
+ *   /                      build list
+ *   /build/<version>       type list (searchable)
+ *   /type/<name>           type detail (rendered cSource + fields)
+ *   /type/<name>/<build>   type detail pinned to a build
+ *   /symbol/<name>         cross-build RVA history + generated C
+ *   /releases /diff /timeline /docs
+ *
+ * Cloudflare Pages serves a prerendered HTML file when one exists and falls
+ * back to index.html otherwise, so the crawlable pages (types, releases,
+ * docs) are real documents and every other route still boots this app.
  */
 import { loadIndex, loadBuild, type StoreIndex , RvaFnDoc, loadSymbolRva, lookupSymbolRva, SymbolNotFoundError } from "./store.js";
 import { releaseGroups, compareBuild } from "./releases.js";
@@ -35,14 +40,27 @@ const REPO_URL = "https://github.com/GetRektBoy724/project-dante";
 
 // ---------- routing ----------
 
-function parseHash(): Route {
-  return parseRoute(location.hash, INDEX?.builds[0]?.buildnumber ?? "");
+/** Path + query for the current view, redirecting legacy "#/..." links. */
+function routeInput(): string {
+  const legacy = location.hash.replace(/^#\/?/, "");
+  if (legacy) {
+    const target = `/${legacy}`;
+    history.replaceState(null, "", target);
+    return target;
+  }
+  return location.pathname + location.search;
+}
+
+function navigate(path: string): void {
+  history.pushState(null, "", path);
+  window.scrollTo(0, 0);
+  void render();
 }
 
 function setActiveNav(view: string): void {
   for (const a of nav.querySelectorAll("a")) {
     if (a.hasAttribute("data-external")) continue;
-    const target = a.getAttribute("href")!.replace(/^#\/?/, "").split("/")[0] || "builds";
+    const target = a.getAttribute("href")!.replace(/^\//, "").split("/")[0] || "builds";
     a.classList.toggle("active", target === view);
   }
 }
@@ -57,8 +75,8 @@ function syncNavBuild(version: string | undefined): void {
   if (!target) return;
   const types = nav.querySelector('[data-nav="types"]') as HTMLAnchorElement | null;
   const symbols = nav.querySelector('[data-nav="symbols"]') as HTMLAnchorElement | null;
-  if (types) types.href = `#/build/${encodeURIComponent(target)}`;
-  if (symbols) symbols.href = `#/symbols/${encodeURIComponent(target)}`;
+  if (types) types.href = `/build/${encodeURIComponent(target)}`;
+  if (symbols) symbols.href = `/symbols/${encodeURIComponent(target)}`;
 }
 
 function buildSelect(id: string, current: string): string {
@@ -101,8 +119,21 @@ function wireCopyButtons(root: HTMLElement): void {
   }
 }
 
+function pageTitle(route: Route): string {
+  switch (route.view) {
+    case "releases": return "Releases — Project Dante";
+    case "build": return `${route.version} — Project Dante`;
+    case "type": return `${route.name} — Windows kernel layout — Project Dante`;
+    case "symbol": return `${route.name} — RVA history — Project Dante`;
+    case "symbols": return `Symbols · ${route.version} — Project Dante`;
+    case "diff": return "Diff two builds — Project Dante";
+    case "timeline": return "Type timeline — Project Dante";
+    case "docs": return "Docs — Project Dante";
+    default: return "Project Dante — Windows kernel type index";
+  }
+}
+
 async function render(): Promise<void> {
-  const route = parseHash();
   if (!INDEX) {
     // the guide is static: it must stay reachable even if the corpus index
     // cannot be fetched, so a failed load degrades the nav instead of
@@ -114,16 +145,18 @@ async function render(): Promise<void> {
     }
     const newest = INDEX?.builds[0]?.buildnumber;
     nav.innerHTML = `
-      <a href="#/">builds</a>
-      <a href="#/releases">releases</a>
-      ${newest ? `<a data-nav="types" href="#/build/${newest}">types</a>
-      <a data-nav="symbols" href="#/symbols/${newest}">symbols</a>` : ""}
-      <a href="#/diff">diff</a>
-      <a href="#/timeline">timeline</a>
-      <a href="#/docs">docs</a>
+      <a href="/">builds</a>
+      <a href="/releases">releases</a>
+      ${newest ? `<a data-nav="types" href="/build/${newest}">types</a>
+      <a data-nav="symbols" href="/symbols/${newest}">symbols</a>` : ""}
+      <a href="/diff">diff</a>
+      <a href="/timeline">timeline</a>
+      <a href="/docs">docs</a>
       <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>
-      <a href="#/docs?to=api">api docs</a>`;
+      <a href="/docs?to=api">api docs</a>`;
   }
+  const route = parseRoute(routeInput(), INDEX?.builds[0]?.buildnumber ?? "");
+  document.title = pageTitle(route);
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
   syncNavBuild(
     route.view === "build" || route.view === "type" || route.view === "symbols"
@@ -154,13 +187,13 @@ async function render(): Promise<void> {
       ? `<div class="notice error">
            <h3>the API did not answer</h3>
            <p>The corpus is served by a separate Worker; this request never reached it.</p>
-           <p><button id="retry">retry</button> <a href="#/docs">docs</a></p>
+           <p><button id="retry">retry</button> <a href="/docs">docs</a></p>
          </div>`
       : `<div class="notice error">
            <h3>that did not load</h3>
            <p>${escapeHtml(raw)}</p>
            <p class="muted">Try the build list, or the docs for the same data over the API.</p>
-           <p><a href="#/">all builds</a> · <a href="#/docs">docs</a> · <a href="#/docs?to=api">API</a></p>
+           <p><a href="/">all builds</a> · <a href="/docs">docs</a> · <a href="/docs?to=api">API</a></p>
          </div>`;
     app.querySelector("#retry")?.addEventListener("click", () => location.reload());
   }
@@ -182,14 +215,14 @@ async function viewReleases(): Promise<void> {
       const inFamily = groups.filter((g) => g.family === family);
       const rows = inFamily
         .map((g) => {
-          const href = `#/builds?family=${encodeURIComponent(g.family)}&release=${encodeURIComponent(g.osname)}`;
+          const href = `/builds?family=${encodeURIComponent(g.family)}&release=${encodeURIComponent(g.osname)}`;
           // every cell that names a build is a way in: the release filters,
           // the base and latest open that build
           return `<tr>
             <td class="n"><a href="${href}">${escapeHtml(g.osname)}</a></td>
-            <td><a class="sec" href="#/build/${g.base}">${escapeHtml(g.base)}</a></td>
+            <td><a class="sec" href="/build/${g.base}">${escapeHtml(g.base)}</a></td>
             <td class="num"><a href="${href}">${g.builds.length}</a></td>
-            <td data-priority="low"><a class="sec" href="#/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
+            <td data-priority="low"><a class="sec" href="/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
           </tr>`;
         })
         .join("");
@@ -215,7 +248,7 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
       <div class="notice error">
         <h3>the corpus index did not load</h3>
         <p>The API did not answer, so there are no builds to list.</p>
-        <p><button id="retry">retry</button> <a href="#/docs">docs</a></p>
+        <p><button id="retry">retry</button> <a href="/docs">docs</a></p>
       </div>`;
     app.querySelector("#retry")?.addEventListener("click", () => location.reload());
     return;
@@ -227,7 +260,7 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     : INDEX.builds;
   const rows = filtered
     .map((b) => `<tr>
-      <td class="n"><a href="#/build/${b.buildnumber}">${b.buildnumber}</a></td>
+      <td class="n"><a href="/build/${b.buildnumber}">${b.buildnumber}</a></td>
       <td data-priority="low">${b.binary}</td><td data-priority="low">${b.arch}</td>
       <td>${b.family} ${b.osname}</td>
       <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`)
@@ -236,7 +269,7 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
   app.innerHTML = `
     <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${INDEX.builds.length})`}</h2>
     <p class="muted">${label
-      ? `<a href="#/">all builds</a> · <a href="#/releases">all releases</a> · `
+      ? `<a href="/">all builds</a> · <a href="/releases">all releases</a> · `
       : ""}ingested from public PDBs · store updated ${new Date(INDEX.updated).toUTCString()}</p>
     <div class="table-wrap">
       <table>
@@ -260,13 +293,13 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
     <div class="controls">
       <label>build ${buildSelect("buildpick", version)}</label>
       <span class="muted">·</span>
-      <a href="#/symbols/${encodeURIComponent(version)}">symbols for this build</a>
+      <a href="/symbols/${encodeURIComponent(version)}">symbols for this build</a>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
-    location.hash = `#/build/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`;
+    navigate(`/build/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`);
   });
 
   const columns: Column<DumpType>[] = [
@@ -274,7 +307,7 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       key: "name",
       label: "name",
       sortValue: (t) => t.name,
-      render: (t) => `<a href="#/type/${encodeURIComponent(t.name)}/${version}">${escapeHtml(t.name)}</a>`,
+      render: (t) => `<a href="/type/${encodeURIComponent(t.name)}/${version}">${escapeHtml(t.name)}</a>`,
     },
     {
       key: "kind",
@@ -302,12 +335,12 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
         state = next;
         history.replaceState(
           null, "",
-          `#/build/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
+          `/build/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
         );
       },
       placeholder: "filter types…",
       emptyHtml: state.q
-        ? `<span class="muted">no types match “${escapeHtml(state.q)}” — <a href="#/build/${version}">clear the search</a></span>`
+        ? `<span class="muted">no types match “${escapeHtml(state.q)}” — <a href="/build/${version}">clear the search</a></span>`
         : `<span class="muted">this build published no types</span>`,
     });
   };
@@ -330,9 +363,9 @@ async function viewType(name: string, version: string): Promise<void> {
         <h3>${escapeHtml(name)} is not in ${escapeHtml(version)}</h3>
         <p>This build published ${doc.types.length} types, and that name is not one of them.
            It may be spelled differently, or absent from this build entirely.</p>
-        <p><a href="#/build/${version}">all types in ${escapeHtml(version)}</a> ·
-           <a href="#/symbols/${version}">symbol search</a>${elsewhere.length > 0
-             ? ` · try <a href="#/type/${encodeURIComponent(name)}/${elsewhere[0]}">${escapeHtml(elsewhere[0])}</a>`
+        <p><a href="/build/${version}">all types in ${escapeHtml(version)}</a> ·
+           <a href="/symbols/${version}">symbol search</a>${elsewhere.length > 0
+             ? ` · try <a href="/type/${encodeURIComponent(name)}/${elsewhere[0]}">${escapeHtml(elsewhere[0])}</a>`
              : ""}</p>
       </div>`;
     return;
@@ -345,7 +378,7 @@ async function viewType(name: string, version: string): Promise<void> {
       const typeCell = typeName == null
         ? `t${f.id}`
         : linkName
-          ? `<a href="#/type/${encodeURIComponent(linkName)}/${version}">${escapeHtml(typeName)}</a>`
+          ? `<a href="/type/${encodeURIComponent(linkName)}/${version}">${escapeHtml(typeName)}</a>`
           : escapeHtml(typeName);
       return `<tr><td class="n">${escapeHtml(f.name)}</td><td>0x${f.offset.toString(16)}</td>
       <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>${typeCell}</td></tr>`;
@@ -369,13 +402,13 @@ async function viewType(name: string, version: string): Promise<void> {
     // canonical diff link: types mode, this type pre-filled. orderPair keeps
     // the pair oldest -> newest so deltas do not come out sign-flipped.
     const [a, b] = orderPair(version, other, INDEX!.builds.map((x) => x.buildnumber));
-    location.hash = diffHash({ from: a, to: b, mode: "types", specs: name, rva: false });
+    navigate(diffHash({ from: a, to: b, mode: "types", specs: name, rva: false }));
   });
   document.getElementById("tgo")!.addEventListener("click", () => {
     // history for this type: the whole published range, oldest -> newest
     const all = [...INDEX!.builds.map((x) => x.buildnumber)].reverse();
     location.hash =
-      `#/timeline?type=${encodeURIComponent(name)}` +
+      `/timeline?type=${encodeURIComponent(name)}` +
       `&from=${encodeURIComponent(all[0] ?? version)}` +
       `&to=${encodeURIComponent(all[all.length - 1] ?? version)}`;
   });
@@ -390,12 +423,12 @@ async function viewSymbol(name: string): Promise<void> {
     if (e instanceof SymbolNotFoundError) {
       const links =
         e.suggestions
-          .map((sug) => `<a href="#/symbol/${encodeURIComponent(sug)}">${escapeHtml(sug)}</a>`)
+          .map((sug) => `<a href="/symbol/${encodeURIComponent(sug)}">${escapeHtml(sug)}</a>`)
           .join(" · ") || '<span class="muted">no similar name in the index</span>';
       app.innerHTML = `
         <div class="notice error"><h3>symbol ${escapeHtml(name)} is not in the RVA index</h3>
         <p>suggestions: ${links}</p>
-        <p><a href="#/builds">all builds</a></p></div>`;
+        <p><a href="/builds">all builds</a></p></div>`;
     } else {
       app.innerHTML = `
         <div class="notice error"><h3>the RVA index did not load</h3>
@@ -493,13 +526,13 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
     <div class="controls">
       <label>build ${buildSelect("buildpick", version)}</label>
       <span class="muted">·</span>
-      <a href="#/build/${encodeURIComponent(version)}">types for this build</a>
+      <a href="/build/${encodeURIComponent(version)}">types for this build</a>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
-    location.hash = `#/symbols/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`;
+    navigate(`/symbols/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`);
   });
 
   const columns: Column<(typeof doc.symbols)[number]>[] = [
@@ -507,7 +540,7 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
       key: "name",
       label: "name",
       sortValue: (x) => x.name,
-      render: (x) => `<a href="#/symbol/${encodeURIComponent(x.name)}">${escapeHtml(x.name)}</a>`,
+      render: (x) => `<a href="/symbol/${encodeURIComponent(x.name)}">${escapeHtml(x.name)}</a>`,
     },
     {
       key: "rva",
@@ -541,12 +574,12 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
       state = next;
       history.replaceState(
         null, "",
-        `#/symbols/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
+        `/symbols/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
       );
     },
     placeholder: "filter symbols…",
     emptyHtml: state.q
-      ? `<span class="muted">no symbols match “${escapeHtml(state.q)}” — <a href="#/symbols/${version}">clear the search</a></span>`
+      ? `<span class="muted">no symbols match “${escapeHtml(state.q)}” — <a href="/symbols/${version}">clear the search</a></span>`
       : `<span class="muted">this build published no symbols</span>`,
   });
 }
@@ -734,7 +767,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       to: b,
     });
     if (wanted.length > 0) hash.set("fields", wanted.join(","));
-    history.replaceState(null, "", `#/timeline?${hash.toString()}`);
+    history.replaceState(null, "", `/timeline?${hash.toString()}`);
 
     out.innerHTML = `<p class="loading">loading ${range.length} build(s)…</p>`;
     let tl: TimelineResult;
@@ -1040,7 +1073,7 @@ function linkifyTypes(cSource: string, table: Record<string, { k: string; n?: st
   const escaped = escapeHtml(cSource);
   return escaped.replace(/\b(struct|union|enum) ([A-Za-z_]\w*)/g, (whole, kw: string, name: string) =>
     known.has(name)
-      ? `${kw} <a href="#/type/${encodeURIComponent(name)}/${version}">${name}</a>`
+      ? `${kw} <a href="/type/${encodeURIComponent(name)}/${version}">${name}</a>`
       : whole,
   );
 }
@@ -1049,5 +1082,16 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-window.addEventListener("hashchange", () => void render());
+document.addEventListener("click", (e) => {
+  if (e.defaultPrevented || e.button !== 0) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element | null)?.closest?.("a");
+  if (!a) return;
+  if (a.hasAttribute("data-external") || a.target === "_blank" || a.hasAttribute("download")) return;
+  const href = a.getAttribute("href");
+  if (!href || !href.startsWith("/") || href.startsWith("//")) return;
+  e.preventDefault();
+  navigate(href);
+});
+window.addEventListener("popstate", () => void render());
 void render();

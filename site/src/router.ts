@@ -22,8 +22,9 @@ export type Route =
  * @param hash     location.hash, with or without a leading "#"
  * @param newest   fallback build when the route omits a version
  */
-export function parseRoute(hash: string, newest: string): Route {
-  const raw = hash.replace(/^#\/?/, "");
+export function parseRoute(input: string, newest: string): Route {
+  // accepts "/path?query" (the site) and "#/path?query" (legacy links)
+  const raw = input.replace(/^#/, "").replace(/^\//, "");
   const qAt = raw.indexOf("?");
   const path = qAt >= 0 ? raw.slice(0, qAt) : raw;
   const query = new URLSearchParams(qAt >= 0 ? raw.slice(qAt + 1) : "");
@@ -71,7 +72,7 @@ export function diffHash(state: {
     specs: state.specs,
   });
   if (state.rva) q.set("rva", "1");
-  return `#/diff?${q.toString()}`;
+  return `/diff?${q.toString()}`;
 }
 
 /**
