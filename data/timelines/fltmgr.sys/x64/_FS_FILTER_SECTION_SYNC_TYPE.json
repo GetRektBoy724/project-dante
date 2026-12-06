@@ -1,1 +1,1 @@
-{"type":"_FS_FILTER_SECTION_SYNC_TYPE","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"SyncTypeOther":0,"SyncTypeCreateSection":1}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.16384"}]}
+{"type":"_FS_FILTER_SECTION_SYNC_TYPE","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"SyncTypeOther":0,"SyncTypeCreateSection":1}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.14393.3659"}]}
