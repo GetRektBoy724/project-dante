@@ -9,7 +9,9 @@ import {
 } from "@dante/shared";
 
 /**
- * Builds the timeline index from the committed corpus.
+ * Builds the timeline index from the committed corpus, for every binary in
+ * the store (the multi-binary expansion: each binary's buildnumber space is
+ * independent, so timelines are built and stored per binary).
  *
  * One file per type holding CHANGE POINTS only: a build whose layout matches
  * the previous state's is not stored, it inherits. Over the whole corpus that
@@ -18,40 +20,24 @@ import {
  *
  * Incremental by default: builds already covered are skipped, so a normal
  * ingest run touches only the new build's types. `--full` rebuilds from
- * scratch (use after changing the format).
+ * scratch (use after changing the format). `--binary <name>` restricts the
+ * run to one binary.
  *
- * Usage: tsx scripts/build-timelines.ts [--full]
+ * Usage: tsx scripts/build-timelines.ts [--full] [--binary netio.sys]
  */
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const STORE = join(ROOT, "data", "store");
 const OUT = join(ROOT, "data", "timelines");
-const BINARY = "ntoskrnl.exe";
-const ARCH = "x64";
 
 const full = process.argv.includes("--full");
+const binaryArgIdx = process.argv.indexOf("--binary");
+const onlyBinary = binaryArgIdx >= 0 ? process.argv[binaryArgIdx + 1] : undefined;
 
 function coveredBuilds(dir: string): Set<string> {
   const p = join(dir, "covered.json");
   if (!existsSync(p)) return new Set();
   return new Set(JSON.parse(readFileSync(p, "utf-8")) as string[]);
-}
-
-function loadDump(version: string): {
-  types: Array<{
-    name: string;
-    sizeof: number;
-    data: Array<{
-      name: string;
-      offset: number;
-      id: number;
-      nested?: { kind: string; sizeof: number; data: any[] };
-    }>;
-  }>;
-  typeTable: Record<string, { k: string; n?: string }>;
-} {
-  const p = join(STORE, "dumps", BINARY, ARCH, `${version}.json.br`);
-  return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
 }
 
 function safeName(typeName: string): string {
@@ -61,8 +47,8 @@ function safeName(typeName: string): string {
   return typeName;
 }
 
-function main(): void {
-  const outDir = join(OUT, BINARY, ARCH);
+function buildBinary(binary: string, arch: string, versions: string[]): void {
+  const outDir = join(OUT, binary, arch);
   if (full && existsSync(outDir)) {
     // a full rebuild must start from nothing, or appendState() would stack
     // new states on top of the old ones
@@ -70,21 +56,32 @@ function main(): void {
   }
   mkdirSync(outDir, { recursive: true });
 
-  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
-    builds: Array<{ buildnumber: string }>;
+  const loadDump = (version: string): {
+    types: Array<{
+      name: string;
+      sizeof: number;
+      data: Array<{
+        name: string;
+        offset: number;
+        id: number;
+        nested?: { kind: string; sizeof: number; data: unknown[] };
+      }>;
+    }>;
+    typeTable: Record<string, { k: string; n?: string }>;
+  } => {
+    const p = join(STORE, "dumps", binary, arch, `${version}.json.br`);
+    return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
   };
-  const all = index.builds
-    .map((b) => b.buildnumber)
-    .sort((a, b) => compareVersions(a, b));
 
+  const all = versions.slice().sort(compareVersions);
   const done = full ? new Set<string>() : coveredBuilds(outDir);
   const todo = all.filter((v) => !done.has(v));
 
   if (todo.length === 0) {
-    console.log(`[timelines] up to date (${all.length} builds covered)`);
+    console.log(`[timelines ${binary}] up to date (${all.length} builds covered)`);
     return;
   }
-  console.log(`[timelines] ${todo.length} new build(s) of ${all.length}`);
+  console.log(`[timelines ${binary}] ${todo.length} new build(s) of ${all.length}`);
 
   // load every existing type index once, mutate in memory, write back only
   // the ones that changed
@@ -95,7 +92,7 @@ function main(): void {
     const p = join(outDir, `${typeName}.json`);
     const idx: TimelineIndex = existsSync(p)
       ? (JSON.parse(readFileSync(p, "utf-8")) as TimelineIndex)
-      : { type: typeName, binary: BINARY, arch: ARCH, states: [] };
+      : { type: typeName, binary, arch, states: [] };
     cache.set(typeName, idx);
     return idx;
   };
@@ -123,8 +120,8 @@ function main(): void {
   const indexAnon = (
     version: string,
     parentName: string,
-    field: { name: string; nested?: { kind: string; sizeof: number; data: any[] } },
-    dump: ReturnType<typeof loadDump>,
+    field: { name: string; nested?: { kind: string; sizeof: number; data: unknown[] } },
+    dump: ReturnType<ReturnType<typeof loadDump>>,
     typesOut: Record<string, string>,
   ): void => {
     if (!field.nested) return;
@@ -134,7 +131,7 @@ function main(): void {
 
     const fields: Record<string, number> = {};
     const types: Record<string, string> = {};
-    for (const row of field.nested.data) {
+    for (const row of field.nested.data as Array<{ name: string; offset: number; id: number; nested?: { kind: string; sizeof: number; data: unknown[] } }>) {
       fields[row.name] = row.offset;
       const tt = dump.typeTable?.[String(row.id)];
       if (namedAggregate(tt)) types[row.name] = tt!.n!;
@@ -146,8 +143,7 @@ function main(): void {
       fields,
     };
     if (Object.keys(types).length > 0) next.types = types;
-    if (appendState(load(key), next)) dirty.add(key);
-  };
+    if (appendState(load(key), next)) dirty.add(key);  };
 
   for (const version of todo) {
     const dump = loadDump(version);
@@ -165,12 +161,12 @@ function main(): void {
         if (namedAggregate(tt)) types[row.name] = tt!.n!;
         indexAnon(version, name, row, dump, types);
       }
-      const next: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
-      if (Object.keys(types).length > 0) next.types = types;
       const idx = load(name);
+      const state: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
+      if (Object.keys(types).length > 0) state.types = types;
       // absence is first-class: presence grows only across contiguous builds
       extendPresence((idx.presence ??= []), version, prevBuild);
-      appendState(idx, next);
+      appendState(idx, state);
       // every present build extends (or opens) presence, so the file changes
       // even when the layout did not
       dirty.add(name);
@@ -184,13 +180,39 @@ function main(): void {
     writeFileSync(join(outDir, `${name}.json`), JSON.stringify(idx) + "\n");
   }
 
-  const covered = [...done, ...todo].sort((a, b) => compareVersions(a, b));
+  const covered = [...done, ...todo].sort(compareVersions);
   writeFileSync(join(outDir, "covered.json"), JSON.stringify(covered) + "\n");
 
   const types = readdirSync(outDir).filter((f) => f.endsWith(".json") && f !== "covered.json").length;
   console.log(
-    `[timelines] ${dirty.size} type(s) updated, ${types} type file(s), ${covered.length} build(s) covered`,
+    `[timelines ${binary}] ${dirty.size} type(s) updated, ${types} type file(s), ${covered.length} build(s) covered`,
   );
+}
+
+function main(): void {
+  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
+    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
+  };
+
+  const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
+  for (const b of index.builds) {
+    if (onlyBinary && b.binary !== onlyBinary) continue;
+    const k = `${b.binary}/${b.arch}`;
+    let t = targets.get(k);
+    if (!t) {
+      t = { binary: b.binary, arch: b.arch, versions: [] };
+      targets.set(k, t);
+    }
+    t.versions.push(b.buildnumber);
+  }
+
+  if (targets.size === 0) {
+    console.log(`[timelines] no builds for ${onlyBinary ?? "(none)"}`);
+    return;
+  }
+  for (const t of targets.values()) {
+    buildBinary(t.binary, t.arch, t.versions);
+  }
 }
 
 main();

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_SetFile","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Length":0,"FileInformationClass":8,"FileObject":16,"ReplaceIfExists":24,"AdvanceOnly":25,"ClusterCount":24,"DeleteHandle":24},"types":{"FileInformationClass":"_FILE_INFORMATION_CLASS"}}]}

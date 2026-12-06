@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_QuerySecurity","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"SecurityInformation":0,"Length":8,"SecurityBuffer":16,"MdlAddress":24}}]}

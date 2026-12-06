@@ -161,15 +161,15 @@ describe("pushRvaIndex", () => {
     const h = await serve((_req, res) => res.writeHead(200).end());
     try {
       const { dir, manifest } = makeArtifacts(tempDir());
-      const first = await pushRvaIndex({ ...CREDS, dir, manifestPath: manifest, endpoint: h.endpoint });
+      const first = await pushRvaIndex({ ...CREDS, binary: "ntoskrnl.exe", arch: "x64", dir, manifestPath: manifest, endpoint: h.endpoint });
       expect(first).toMatchObject({ pushed: 3, skipped: 0, failed: 0 });
       expect(h.requests).toHaveLength(3);
 
       const parsed = JSON.parse(readFileSync(manifest, "utf-8")) as { pushed: Record<string, string> };
       expect(Object.keys(parsed.pushed)).toHaveLength(3);
-      expect(parsed.pushed["index/rva/ntoskrnl.exe/x64/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json.gz"]).toHaveLength(64);
+      expect(parsed.pushed["index/rva/ntoskrnl.exe/x64/symbols/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json.gz"]).toHaveLength(64);
 
-      const second = await pushRvaIndex({ ...CREDS, dir, manifestPath: manifest, endpoint: h.endpoint });
+      const second = await pushRvaIndex({ ...CREDS, binary: "ntoskrnl.exe", arch: "x64", dir, manifestPath: manifest, endpoint: h.endpoint });
       expect(second).toMatchObject({ pushed: 0, skipped: 3, failed: 0 });
       expect(h.requests).toHaveLength(3);
     } finally {
@@ -181,7 +181,7 @@ describe("pushRvaIndex", () => {
     const failing = await serve((_req, res) => res.writeHead(403).end("denied"));
     const { dir, manifest } = makeArtifacts(tempDir());
     try {
-      const first = await pushRvaIndex({ ...CREDS, dir, manifestPath: manifest, endpoint: failing.endpoint });
+      const first = await pushRvaIndex({ ...CREDS, binary: "ntoskrnl.exe", arch: "x64", dir, manifestPath: manifest, endpoint: failing.endpoint });
       expect(first).toMatchObject({ pushed: 0, failed: 3 });
       const parsed = JSON.parse(readFileSync(manifest, "utf-8")) as { pushed: Record<string, string> };
       expect(Object.keys(parsed.pushed)).toHaveLength(0);
@@ -191,7 +191,7 @@ describe("pushRvaIndex", () => {
 
     const ok = await serve((_req, res) => res.writeHead(200).end());
     try {
-      const retry = await pushRvaIndex({ ...CREDS, dir, manifestPath: manifest, endpoint: ok.endpoint });
+      const retry = await pushRvaIndex({ ...CREDS, binary: "ntoskrnl.exe", arch: "x64", dir, manifestPath: manifest, endpoint: ok.endpoint });
       expect(retry).toMatchObject({ pushed: 3, failed: 0 });
       expect(existsSync(manifest)).toBe(true);
     } finally {

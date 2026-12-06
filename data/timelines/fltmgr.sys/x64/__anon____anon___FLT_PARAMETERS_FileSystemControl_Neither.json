@@ -1,0 +1,1 @@
+{"type":"__anon____anon___FLT_PARAMETERS_FileSystemControl_Neither","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"OutputBufferLength":0,"InputBufferLength":8,"FsControlCode":16,"InputBuffer":24,"OutputBuffer":32,"OutputMdlAddress":40}}]}

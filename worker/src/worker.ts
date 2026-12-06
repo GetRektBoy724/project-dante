@@ -18,12 +18,14 @@
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds
  *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
  *   GET /timeline?type=&builds=                per-field offset history across builds
+ *                                              (&binary= selects the timeline tree)
  *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields=
  *                                              field specs are "Type.Field.SubField"
  *   POST /diff                                 the same, from a JSON body, for whitelists
  *                                              too large for a URL (not cached)
  *   GET /rva-fn?symbol=                        generated version-dispatch C for one
- *                                              symbol's RVA (fmt=json; &build=&ubr= lookup)
+ *                                              symbol's RVA (fmt=json; &build=&ubr= lookup;
+ *                                              &binary= selects the per-binary index)
  *   GET /rva-fn?names=a,b,c                    bulk C emission (<=32, one R2 read per symbol)
  *   POST /rva-fn                               the same, from {symbols:[...]} (not cached)
  *
@@ -338,12 +340,14 @@ async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
 
 const RVA_BINARY = "ntoskrnl.exe";
 const RVA_ARCH = "x64";
-const RVA_KEY_PREFIX = `index/rva/${RVA_BINARY}/${RVA_ARCH}`;
+// per-binary namespacing: two binaries can hold the same symbol name, and
+// the truncated symbol-key hash alone would not disambiguate them
+const rvaKeyPrefix = (binary: string, arch: string): string => `index/rva/${binary}/${arch}`;
 const RVA_MAX_NAMES = 32;
 const RVA_CACHE_MAX = 256;
 
 const rvaHistoryCache = new Map<string, SymbolHistory | null>();
-const rvaMeta: { value: RvaMeta | null } = { value: null };
+const rvaMetaCache = new Map<string, RvaMeta | null>();
 
 function text(body: string, status: number, origin: string | null, cache: string): Response {
   return new Response(body, {
@@ -356,19 +360,23 @@ function text(body: string, status: number, origin: string | null, cache: string
   });
 }
 
-async function getRvaMeta(env: Env): Promise<RvaMeta | null> {
-  if (rvaMeta.value) return rvaMeta.value;
-  const obj = await env.DUMPS.get("index/rva/meta.json");
-  if (!obj) return null;
-  rvaMeta.value = (await obj.json()) as RvaMeta;
-  return rvaMeta.value;
+async function getRvaMeta(env: Env, binary: string, arch: string): Promise<RvaMeta | null> {
+  const cacheKey = `${binary}/${arch}`;
+  if (rvaMetaCache.has(cacheKey)) return rvaMetaCache.get(cacheKey) ?? null;
+  const obj = await env.DUMPS.get(`${rvaKeyPrefix(binary, arch)}/meta.json`);
+  const meta = obj ? ((await obj.json()) as RvaMeta) : null;
+  rvaMetaCache.set(cacheKey, meta);
+  return meta;
 }
 
-async function getSymbolRuns(env: Env, name: string): Promise<SymbolHistory | null> {
+async function getSymbolRuns(
+  env: Env, name: string, binary: string, arch: string,
+): Promise<SymbolHistory | null> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(name)));
   const key = symbolKeyFromDigest(digest);
-  if (rvaHistoryCache.has(key)) return rvaHistoryCache.get(key) ?? null;
-  const obj = await env.DUMPS.get(`${RVA_KEY_PREFIX}/${key}.json.gz`);
+  const cacheKey = `${binary}/${arch}/${key}`;
+  if (rvaHistoryCache.has(cacheKey)) return rvaHistoryCache.get(cacheKey) ?? null;
+  const obj = await env.DUMPS.get(`${rvaKeyPrefix(binary, arch)}/symbols/${key}.json.gz`);
   let history: SymbolHistory | null = null;
   if (obj) {
     const bytes = new Uint8Array(await obj.arrayBuffer());
@@ -377,16 +385,19 @@ async function getSymbolRuns(env: Env, name: string): Promise<SymbolHistory | nu
     // the key is a truncated hash; a collision would serve another symbol's history
     if (history.n !== name) history = null;
   }
-  rvaHistoryCache.set(key, history);
+  rvaHistoryCache.set(cacheKey, history);
   if (rvaHistoryCache.size > RVA_CACHE_MAX) {
     rvaHistoryCache.delete(rvaHistoryCache.keys().next().value as string);
   }
   return history;
 }
 
-async function rvaSuggestions(env: Env, query: string): Promise<string[]> {
+async function rvaSuggestions(
+  env: Env, query: string, binary: string, arch: string,
+): Promise<string[]> {
+  const prefix = rvaKeyPrefix(binary, arch);
   const shards = await Promise.all(
-    Array.from({ length: 16 }, (_, n) => env.DUMPS.get(`index/rva/names/${n}.json`)),
+    Array.from({ length: 16 }, (_, n) => env.DUMPS.get(`${prefix}/names/${n}.json`)),
   );
   const needle = query.toLowerCase();
   const startsWith: string[] = [];
@@ -423,7 +434,7 @@ async function rvaBulk(
 ): Promise<Array<Record<string, unknown>>> {
   const results: Array<Record<string, unknown>> = [];
   for (const name of names) {
-    const history = await getSymbolRuns(env, name);
+    const history = await getSymbolRuns(env, name, meta.binary, meta.arch);
     if (!history) {
       results.push({ symbol: name, ok: false, error: "not in the RVA index" });
       continue;
@@ -441,9 +452,6 @@ async function rvaBulk(
 async function runRvaFn(env: Env, origin: string | null, url: URL): Promise<Response> {
   const binary = url.searchParams.get("binary") ?? RVA_BINARY;
   const arch = url.searchParams.get("arch") ?? RVA_ARCH;
-  if (binary !== RVA_BINARY || arch !== RVA_ARCH) {
-    return problem(400, "Bad request", `only ${RVA_BINARY} ${RVA_ARCH} is indexed in v1`, origin);
-  }
   const symbol = url.searchParams.get("symbol");
   const names = listParam(url, "names");
   if (names && symbol) {
@@ -457,20 +465,22 @@ async function runRvaFn(env: Env, origin: string | null, url: URL): Promise<Resp
     if (names.length > RVA_MAX_NAMES) {
       return problem(400, "Bad request", `names= is capped at ${RVA_MAX_NAMES} (one R2 read per symbol); split larger lists`, origin);
     }
-    const meta = await getRvaMeta(env);
-    if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
-    return json({ count: names.length, results: await rvaBulk(env, names, meta) }, 200, origin, VOLATILE_CACHE);
+    const meta = await getRvaMeta(env, binary, arch);
+    if (!meta) return problem(503, "RVA index unavailable", `no RVA index for ${binary} ${arch}`, origin);
+    return json({ count: names.length, binary, results: await rvaBulk(env, names, meta) }, 200, origin, VOLATILE_CACHE);
   }
 
-  const history = await getSymbolRuns(env, symbol!);
+  // meta first: an unindexed binary is a 503 on every path, not a
+  // symbol-level 404
+  const meta = await getRvaMeta(env, binary, arch);
+  if (!meta) return problem(503, "RVA index unavailable", `no RVA index for ${binary} ${arch}`, origin);
+
+  const history = await getSymbolRuns(env, symbol!, binary, arch);
   if (!history) {
-    return problem(404, "Not found", `symbol ${symbol} not in the RVA index`, origin, {
-      suggestions: await rvaSuggestions(env, symbol!),
+    return problem(404, "Not found", `symbol ${symbol} not in the RVA index for ${binary}`, origin, {
+      suggestions: await rvaSuggestions(env, symbol!, binary, arch),
     });
   }
-
-  const meta = await getRvaMeta(env);
-  if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
 
   const build = url.searchParams.get("build");
   if (build != null) {
@@ -532,9 +542,11 @@ async function handleRvaPost(request: Request, env: Env, origin: string | null):
   if (names.length > RVA_MAX_NAMES) {
     return problem(400, "Bad request", `symbols= is capped at ${RVA_MAX_NAMES} (one R2 read per symbol); split larger lists`, origin);
   }
-  const meta = await getRvaMeta(env);
-  if (!meta) return problem(503, "RVA index unavailable", "index/rva/meta.json not found", origin);
-  return json({ count: names.length, results: await rvaBulk(env, names, meta) }, 200, origin, "no-store");
+  const binary = typeof input.binary === "string" && input.binary ? input.binary : RVA_BINARY;
+  const arch = typeof input.arch === "string" && input.arch ? input.arch : RVA_ARCH;
+  const meta = await getRvaMeta(env, binary, arch);
+  if (!meta) return problem(503, "RVA index unavailable", `no RVA index for ${binary} ${arch}`, origin);
+  return json({ count: names.length, binary, results: await rvaBulk(env, names, meta) }, 200, origin, "no-store");
 }
 
 interface DiffQuery {
@@ -824,8 +836,13 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
 
-        // newest-first index; timelines read oldest-first
+        // newest-first index; timelines read oldest-first. The build list is
+        // per-binary: buildnumber spaces of different binaries interleave
+        // lexically but mean different OS builds.
+        const binary = url.searchParams.get("binary") ?? idx.builds[0]?.binary ?? "ntoskrnl.exe";
+        const arch = url.searchParams.get("arch") ?? idx.builds[0]?.arch ?? "x64";
         const published = idx.builds
+          .filter((b) => b.binary === binary && b.arch === arch)
           .map((b) => b.buildnumber)
           .sort(compareVersions);
 
@@ -842,9 +859,6 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
           );
         }
 
-        const entry = idx.builds[0];
-        const binary = entry?.binary ?? "ntoskrnl.exe";
-        const arch = entry?.arch ?? "x64";
         const index = await getTimelineIndex(env, binary, arch, typeName);
         if (!index) {
           return problem(404, "Not found", `no timeline index for ${typeName}`, origin);

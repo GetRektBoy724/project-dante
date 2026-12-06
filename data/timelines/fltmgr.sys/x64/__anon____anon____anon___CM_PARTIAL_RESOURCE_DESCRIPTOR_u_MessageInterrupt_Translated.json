@@ -1,0 +1,1 @@
+{"type":"__anon____anon____anon___CM_PARTIAL_RESOURCE_DESCRIPTOR_u_MessageInterrupt_Translated","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Level":0,"Vector":4,"Affinity":8}}]}

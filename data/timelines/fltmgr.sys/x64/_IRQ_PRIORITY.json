@@ -1,0 +1,1 @@
+{"type":"_IRQ_PRIORITY","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"IrqPriorityUndefined":0,"IrqPriorityLow":1,"IrqPriorityNormal":2,"IrqPriorityHigh":3}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.16384"}]}

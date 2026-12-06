@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_DirectoryControl","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"QueryDirectory":0,"NotifyDirectory":0},"types":{"QueryDirectory":"__anon____anon___FLT_PARAMETERS_DirectoryControl_QueryDirectory","NotifyDirectory":"__anon____anon___FLT_PARAMETERS_DirectoryControl_NotifyDirectory"}}]}

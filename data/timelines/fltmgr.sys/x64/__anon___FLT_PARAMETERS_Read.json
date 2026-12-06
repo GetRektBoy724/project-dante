@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_Read","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"Length":0,"Key":8,"ByteOffset":16,"ReadBuffer":24,"MdlAddress":32},"types":{"ByteOffset":"_LARGE_INTEGER"}}]}

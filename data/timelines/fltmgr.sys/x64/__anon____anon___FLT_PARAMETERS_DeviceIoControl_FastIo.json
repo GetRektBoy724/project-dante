@@ -1,0 +1,1 @@
+{"type":"__anon____anon___FLT_PARAMETERS_DeviceIoControl_FastIo","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":40,"fields":{"OutputBufferLength":0,"InputBufferLength":8,"IoControlCode":16,"InputBuffer":24,"OutputBuffer":32}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___IRP_AssociatedIrp","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"MasterIrp":0,"IrpCount":0,"SystemBuffer":0}}]}

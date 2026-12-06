@@ -62,7 +62,7 @@ const META = {
 
 function objectKey(name: string): string {
   const digest = createHash("sha256").update(name).digest();
-  return `index/rva/ntoskrnl.exe/x64/${symbolKeyFromDigest(new Uint8Array(digest))}.json.gz`;
+  return `index/rva/ntoskrnl.exe/x64/symbols/${symbolKeyFromDigest(new Uint8Array(digest))}.json.gz`;
 }
 
 function fakeEnv(): FakeEnv {
@@ -71,9 +71,9 @@ function fakeEnv(): FakeEnv {
   const enc = (s: string) => new TextEncoder().encode(s);
   r2Store.set(objectKey("TestSym"), enc("") && gzipSync(Buffer.from(JSON.stringify(testHistory()))));
   r2Store.set(objectKey("ZeroSym"), gzipSync(Buffer.from(JSON.stringify(zeroHistory()))));
-  r2Store.set("index/rva/meta.json", enc(JSON.stringify(META)));
+  r2Store.set("index/rva/ntoskrnl.exe/x64/meta.json", enc(JSON.stringify(META)));
   r2Store.set(
-    `index/rva/names/${shardOf("TestSym")}.json`,
+    `index/rva/ntoskrnl.exe/x64/names/${shardOf("TestSym")}.json`,
     enc(JSON.stringify({ TestSym: { firstBuild: "10.0.26100.1000", lastBuild: "10.0.28000.200" }, TestSymExtra: { firstBuild: "a", lastBuild: "b" } })),
   );
 
@@ -168,10 +168,40 @@ describe("GET /rva-fn", () => {
     expect(both.status).toBe(400);
   });
 
-  it("400s a non-indexed binary or arch in v1", async () => {
-    const res = await worker.fetch(new Request("https://api.example.com/rva-fn?symbol=TestSym&arch=x86"), env);
-    expect(res.status).toBe(400);
-    expect(((await res.json()) as { detail: string }).detail).toContain("v1");
+  it("503s a binary whose RVA index is not pushed", async () => {
+    // the index is per-binary; fltmgr.sys has no objects in this fake R2
+    const res = await worker.fetch(new Request("https://api.example.com/rva-fn?symbol=TestSym&binary=fltmgr.sys"), env);
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { detail: string }).detail).toContain("fltmgr.sys");
+  });
+
+  it("serves the same symbol name from a second binary's own index", async () => {
+    // the symbol-key hash is over the NAME only, so ntoskrnl and netio.sys
+    // objects share a digest — the per-binary prefix is what keeps them
+    // apart. Give netio.sys a TestSym of its own and prove the worker reads
+    // the right tree.
+    const digest = createHash("sha256").update("TestSym").digest();
+    const key = symbolKeyFromDigest(new Uint8Array(digest));
+    env.r2Store.set(
+      `index/rva/netio.sys/x64/symbols/${key}.json.gz`,
+      gzipSync(Buffer.from(JSON.stringify({
+        n: "TestSym", g: "gen-1",
+        r: [{ from: "10.0.26100.1", to: "10.0.26100.1", rva: 0x9999, section: 5 }],
+        p: [{ from: "10.0.26100.1", to: "10.0.26100.1" }],
+      } as SymbolHistory))),
+    );
+    env.r2Store.set(
+      "index/rva/netio.sys/x64/meta.json",
+      new TextEncoder().encode(JSON.stringify({ ...META, binary: "netio.sys", builds: 1, buildLabels: ["10.0.26100.1"] })),
+    );
+    const res = await worker.fetch(new Request("https://api.example.com/rva-fn?symbol=TestSym&binary=netio.sys&fmt=json"), env);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { runs: Array<{ rva: number }> };
+    expect(body.runs[0]!.rva).toBe(0x9999);
+    // and the ntoskrnl tree is unaffected by the same name
+    const nt = await worker.fetch(new Request("https://api.example.com/rva-fn?symbol=TestSym&fmt=json"), env);
+    const ntb = (await nt.json()) as { runs: Array<{ rva: number }> };
+    expect(ntb.runs[0]!.rva).toBe(0x1000);
   });
 
   it("answers an honest (build, ubr) lookup with provenance", async () => {

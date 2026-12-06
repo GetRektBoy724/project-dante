@@ -1,0 +1,1 @@
+{"type":"__anon____anon___CM_PARTIAL_RESOURCE_DESCRIPTOR_u_Dma","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"Channel":0,"Port":4,"Reserved1":8}}]}

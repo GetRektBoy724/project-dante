@@ -242,11 +242,12 @@ async function main(): Promise<void> {
     console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${Object.keys(shards).length}`);
   }
 
-  // 4. RVA index: per-symbol objects derived by build-rva-index. Bulk S3 API —
-  //    wrangler is a process per object, and ~79k objects would not fit the
-  //    job limit. A large first delta is the deliberate backfill.
+  // 4. RVA index: per-symbol objects derived by build-rva-index, per binary
+  //    (data/rva-index/<binary>/<arch>). Bulk S3 API — wrangler is a process
+  //    per object, and ~79k objects would not fit the job limit. A large
+  //    first delta is the deliberate backfill.
   const RVA = join(WORKER, "..", "data", "rva-index");
-  if (existsSync(join(RVA, "meta.json"))) {
+  if (existsSync(RVA)) {
     const creds = await resolveR2S3Credentials();
     if (!creds) {
       console.warn(
@@ -255,13 +256,37 @@ async function main(): Promise<void> {
           "R2_SECRET_ACCESS_KEY, R2_ENDPOINT)",
       );
     } else {
-      const r = await pushRvaIndex({
-        dir: RVA,
-        manifestPath: join(WORKER, "..", "data", "rva-mirror.json"),
-        ...creds,
-        bucket: "project-dante-dumps",
-      });
-      console.log(`push: RVA INDEX <- ${r.pushed} uploaded, ${r.skipped} unchanged, ${r.failed} failed`);
+      let rvaPushed = 0;
+      let rvaSkipped = 0;
+      let rvaFailed = 0;
+      for (const binary of readdirSync(RVA, { withFileTypes: true })) {
+        if (!binary.isDirectory()) continue;
+        for (const arch of readdirSync(join(RVA, binary.name), { withFileTypes: true })) {
+          if (!arch.isDirectory()) continue;
+          const dir = join(RVA, binary.name, arch.name);
+          if (!existsSync(join(dir, "meta.json"))) continue;
+          const r = await pushRvaIndex({
+            dir,
+            manifestPath: join(WORKER, "..", "data", "rva-mirror.json"),
+            binary: binary.name,
+            arch: arch.name,
+            ...creds,
+            bucket: "project-dante-dumps",
+          });
+          rvaPushed += r.pushed;
+          rvaSkipped += r.skipped;
+          rvaFailed += r.failed;
+        }
+      }
+      console.log(`push: RVA INDEX <- ${rvaPushed} uploaded, ${rvaSkipped} unchanged, ${rvaFailed} failed`);
+
+      // stale v1 keys the worker no longer reads; leaving them would cost
+      // storage forever. Missing objects are fine — the cleanup is idempotent.
+      for (const legacy of ["meta.json", ...Array.from({ length: 16 }, (_, n) => `names/${n}.json`)]) {
+        try {
+          shQuiet(`npx wrangler r2 object delete project-dante-dumps/index/rva/${legacy} --force --remote`);
+        } catch { /* already gone */ }
+      }
     }
   }
 

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_DeviceIoControl","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"OutputBufferLength":0,"InputBufferLength":8,"IoControlCode":16,"Type3InputBuffer":24}}]}

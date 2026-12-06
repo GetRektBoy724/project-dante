@@ -20,14 +20,16 @@ import {
 } from "@dante/shared";
 
 /**
- * Builds the per-symbol cross-build RVA index from the committed corpus.
+ * Builds the per-symbol cross-build RVA index from the committed corpus, for
+ * every binary in the store (the multi-binary expansion: buildnumber spaces
+ * are per-binary, so runs never merge across binaries).
  *
  * Always a full pass: the corpus walk is ~1–2 minutes, so incremental
  * bookkeeping (covered.json) would add edge cases to save nothing. The
  * output is a pure, deterministic function of data/store — CI re-derives it
  * every run and delta-pushes only the objects whose raw JSON changed.
  *
- * Output (data/rva-index/):
+ * Output (data/rva-index/<binary>/<arch>/):
  *   symbols/<key>.json.gz   one per symbol; key = 16 bytes of SHA-256(name)
  *   names/<n>.json          16 name-index shards: name -> {firstBuild,lastBuild}
  *   meta.json               generation, counts, derived stability metrics
@@ -36,38 +38,35 @@ import {
  * metadata), never merge across an absence gap, and embed full (build, UBR)
  * boundaries so a mid-order backfill never re-indexes history.
  *
- * Usage: tsx scripts/build-rva-index.ts
+ * Usage: tsx scripts/build-rva-index.ts [--binary netio.sys]
  */
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const STORE = join(ROOT, "data", "store");
 const OUT = join(ROOT, "data", "rva-index");
-const BINARY = "ntoskrnl.exe";
-const ARCH = "x64";
+
+const binaryArgIdx = process.argv.indexOf("--binary");
+const onlyBinary = binaryArgIdx >= 0 ? process.argv[binaryArgIdx + 1] : undefined;
 
 interface DumpSymbols {
   symbols?: Array<{ name: string; rva: number; section: string | number }>;
 }
 
-function loadDump(version: string): DumpSymbols {
-  const p = join(STORE, "dumps", BINARY, ARCH, `${version}.json.br`);
-  if (!existsSync(p)) {
-    console.error(`[rva-index] missing bundle for ${version}; treating as empty`);
-    return { symbols: [] };
-  }
-  return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8")) as DumpSymbols;
-}
-
-function main(): void {
-  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
-    updated: string;
-    builds: Array<{ buildnumber: string }>;
+function buildBinary(
+  binary: string, arch: string, versions: string[], generation: string,
+): void {
+  const outDir = join(OUT, binary, arch);
+  const loadDump = (version: string): DumpSymbols => {
+    const p = join(STORE, "dumps", binary, arch, `${version}.json.br`);
+    if (!existsSync(p)) {
+      console.error(`[rva-index ${binary}] missing bundle for ${version}; treating as empty`);
+      return { symbols: [] };
+    }
+    return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8")) as DumpSymbols;
   };
-  const builds = index.builds
-    .map((b) => b.buildnumber)
-    .sort((a, b) => compareVersions(a, b));
-  const generation = index.updated;
-  console.log(`[rva-index] ${builds.length} builds, generation ${generation}`);
+
+  const builds = versions.slice().sort(compareVersions);
+  console.log(`[rva-index ${binary}] ${builds.length} builds, generation ${generation}`);
 
   // ---- walk the corpus, accumulating one run history per symbol ----------
   const names: string[] = [];
@@ -106,7 +105,7 @@ function main(): void {
     }
     if ((bi + 1) % 100 === 0 || bi === builds.length - 1) {
       console.error(
-        `[rva-index]   ${bi + 1}/${builds.length} builds · ${names.length} symbols · ` +
+        `[rva-index ${binary}]   ${bi + 1}/${builds.length} builds · ${names.length} symbols · ` +
           `${((Date.now() - t0) / 1000).toFixed(0)}s`,
       );
     }
@@ -117,9 +116,9 @@ function main(): void {
 
   // ---- emit per-symbol objects, name shards, meta ------------------------
   const t1 = Date.now();
-  rmSync(OUT, { recursive: true, force: true });
-  const outSymbols = join(OUT, "symbols");
-  const outNames = join(OUT, "names");
+  rmSync(outDir, { recursive: true, force: true });
+  const outSymbols = join(outDir, "symbols");
+  const outNames = join(outDir, "names");
   mkdirSync(outSymbols, { recursive: true });
   mkdirSync(outNames, { recursive: true });
 
@@ -194,8 +193,8 @@ function main(): void {
   const meta: RvaMeta = {
     format: RVA_INDEX_FORMAT,
     generation,
-    binary: BINARY,
-    arch: ARCH,
+    binary,
+    arch,
     builds: builds.length,
     symbols: emitted,
     runs: runTotal,
@@ -203,14 +202,52 @@ function main(): void {
     lines,
     buildLabels: builds,
   };
-  writeFileSync(join(OUT, "meta.json"), JSON.stringify(meta, null, 1) + "\n");
+  writeFileSync(join(outDir, "meta.json"), JSON.stringify(meta, null, 1) + "\n");
 
   const emitMs = Date.now() - t1;
   console.log(
-    `[rva-index] ${emitted} symbol object(s), ${runTotal} run(s), ${NAME_SHARD_COUNT} name shard(s) — ` +
+    `[rva-index ${binary}] ${emitted} symbol object(s), ${runTotal} run(s), ${NAME_SHARD_COUNT} name shard(s) — ` +
       `walk ${(walkMs / 1000).toFixed(0)}s, emit ${(emitMs / 1000).toFixed(0)}s`,
   );
-  console.log(`[rva-index] stable metrics: ${JSON.stringify(stable)}`);
+  console.log(`[rva-index ${binary}] stable metrics: ${JSON.stringify(stable)}`);
+}
+
+function main(): void {
+  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
+    updated: string;
+    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
+  };
+  const generation = index.updated;
+
+  const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
+  for (const b of index.builds) {
+    if (onlyBinary && b.binary !== onlyBinary) continue;
+    const k = `${b.binary}/${b.arch}`;
+    let t = targets.get(k);
+    if (!t) {
+      t = { binary: b.binary, arch: b.arch, versions: [] };
+      targets.set(k, t);
+    }
+    t.versions.push(b.buildnumber);
+  }
+
+  if (targets.size === 0) {
+    console.log(`[rva-index] no builds for ${onlyBinary ?? "(none)"}`);
+    return;
+  }
+  for (const t of targets.values()) {
+    buildBinary(t.binary, t.arch, t.versions, generation);
+  }
+
+  // the pre-multi-binary layout wrote flat at the root; it is fully replaced
+  // by the per-binary trees above
+  for (const legacy of ["symbols", "names", "meta.json"]) {
+    const p = join(OUT, legacy);
+    if (existsSync(p)) {
+      rmSync(p, { recursive: true, force: true });
+      console.log(`[rva-index] removed legacy flat artifact ${legacy}`);
+    }
+  }
 }
 
 main();

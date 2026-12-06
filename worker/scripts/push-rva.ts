@@ -19,10 +19,12 @@ export interface RvaMirror {
 }
 
 export interface PushRvaOptions {
-  /** data/rva-index (derived artifacts). */
+  /** data/rva-index/<binary>/<arch> (derived artifacts). */
   dir: string;
   /** data/rva-mirror.json (committed delta state). */
   manifestPath: string;
+  binary: string;
+  arch: string;
   endpoint: string;
   bucket: string;
   accessKeyId: string;
@@ -36,9 +38,10 @@ export interface PushRvaResult {
   failed: number;
 }
 
-const KEY_PREFIX = "index/rva/ntoskrnl.exe/x64";
-
 export async function pushRvaIndex(opts: PushRvaOptions): Promise<PushRvaResult> {
+  // all RVA objects are namespaced per binary/arch so two binaries never
+  // collide on a truncated symbol-key hash or a name shard
+  const keyPrefix = `index/rva/${opts.binary}/${opts.arch}`;
   const symbolsDir = join(opts.dir, "symbols");
   const namesDir = join(opts.dir, "names");
   const metaPath = join(opts.dir, "meta.json");
@@ -74,16 +77,16 @@ export async function pushRvaIndex(opts: PushRvaOptions): Promise<PushRvaResult>
     if (!file.endsWith(".json.gz")) continue;
     const bytes = readFileSync(join(symbolsDir, file));
     const raw = gunzipSync(bytes);
-    add(`${KEY_PREFIX}/${file}`, bytes, createHash("sha256").update(raw).digest("hex"), true);
+    add(`${keyPrefix}/symbols/${file}`, bytes, createHash("sha256").update(raw).digest("hex"), true);
   }
   for (const file of readdirSync(namesDir)) {
     if (!file.endsWith(".json")) continue;
     const raw = readFileSync(join(namesDir, file));
-    add(`index/rva/names/${file}`, raw, createHash("sha256").update(raw).digest("hex"), false);
+    add(`${keyPrefix}/names/${file}`, raw, createHash("sha256").update(raw).digest("hex"), false);
   }
   {
     const raw = readFileSync(metaPath);
-    add("index/rva/meta.json", raw, createHash("sha256").update(raw).digest("hex"), false);
+    add(`${keyPrefix}/meta.json`, raw, createHash("sha256").update(raw).digest("hex"), false);
   }
 
   // drop manifest entries for objects no longer produced (renamed symbol set)

@@ -1,0 +1,1 @@
+{"type":"_VPB","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":96,"fields":{"Type":0,"Size":2,"Flags":4,"VolumeLabelLength":6,"DeviceObject":8,"RealDevice":16,"SerialNumber":24,"ReferenceCount":28,"VolumeLabel":32}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.16384"}]}

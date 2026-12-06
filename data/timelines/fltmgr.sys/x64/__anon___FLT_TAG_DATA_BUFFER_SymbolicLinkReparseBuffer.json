@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_TAG_DATA_BUFFER_SymbolicLinkReparseBuffer","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"SubstituteNameOffset":0,"SubstituteNameLength":2,"PrintNameOffset":4,"PrintNameLength":6,"Flags":8,"PathBuffer":12}}]}

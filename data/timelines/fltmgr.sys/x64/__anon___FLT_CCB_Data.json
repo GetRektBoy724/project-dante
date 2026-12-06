@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_CCB_Data","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":88,"fields":{"Manager":0,"Filter":0,"Instance":0,"Volume":0,"Port":0},"types":{"Manager":"_MANAGER_CCB","Filter":"_FILTER_CCB","Instance":"_INSTANCE_CCB","Volume":"_VOLUME_CCB","Port":"_PORT_CCB"}}]}

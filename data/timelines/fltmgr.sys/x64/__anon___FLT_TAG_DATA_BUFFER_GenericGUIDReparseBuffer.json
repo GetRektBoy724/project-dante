@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_TAG_DATA_BUFFER_GenericGUIDReparseBuffer","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":20,"fields":{"TagGuid":0,"DataBuffer":16},"types":{"TagGuid":"_GUID"}}]}

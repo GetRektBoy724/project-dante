@@ -1,0 +1,1 @@
+{"type":"_RTL_QUERY_REGISTRY_TABLE","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"QueryRoutine":0,"Flags":8,"Name":16,"EntryContext":24,"DefaultType":32,"DefaultData":40,"DefaultLength":48}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.16384"}]}

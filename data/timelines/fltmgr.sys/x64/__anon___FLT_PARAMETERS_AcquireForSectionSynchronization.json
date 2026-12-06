@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_AcquireForSectionSynchronization","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"SyncType":0,"PageProtection":4,"OutputInformation":8},"types":{"SyncType":"_FS_FILTER_SECTION_SYNC_TYPE"}}]}

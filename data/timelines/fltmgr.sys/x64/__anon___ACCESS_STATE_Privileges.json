@@ -1,0 +1,1 @@
+{"type":"__anon___ACCESS_STATE_Privileges","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":44,"fields":{"InitialPrivilegeSet":0,"PrivilegeSet":0},"types":{"InitialPrivilegeSet":"_INITIAL_PRIVILEGE_SET","PrivilegeSet":"_PRIVILEGE_SET"}}]}

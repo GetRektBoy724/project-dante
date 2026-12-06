@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_RESOURCE_DESCRIPTOR_u_Interrupt","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"MinimumVector":0,"MaximumVector":4,"AffinityPolicy":8,"PriorityPolicy":12,"TargetedProcessors":16},"types":{"AffinityPolicy":"_IRQ_DEVICE_POLICY","PriorityPolicy":"_IRQ_PRIORITY"}}]}

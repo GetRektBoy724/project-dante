@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_RESOURCE_DESCRIPTOR_u_Memory40","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"Length40":0,"Alignment40":4,"MinimumAddress":8,"MaximumAddress":16},"types":{"MinimumAddress":"_LARGE_INTEGER","MaximumAddress":"_LARGE_INTEGER"}}]}

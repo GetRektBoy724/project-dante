@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_FastIoCheckIfPossible","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"FileOffset":0,"Length":8,"LockKey":16,"CheckForReadOperation":24},"types":{"FileOffset":"_LARGE_INTEGER"}}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_Others","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"Argument1":0,"Argument2":8,"Argument3":16,"Argument4":24,"Argument5":32,"Argument6":40},"types":{"Argument6":"_LARGE_INTEGER"}}]}

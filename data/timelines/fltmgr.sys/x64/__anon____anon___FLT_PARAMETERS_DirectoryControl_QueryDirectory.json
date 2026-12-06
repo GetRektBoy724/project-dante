@@ -1,0 +1,1 @@
+{"type":"__anon____anon___FLT_PARAMETERS_DirectoryControl_QueryDirectory","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":48,"fields":{"Length":0,"FileName":8,"FileInformationClass":16,"FileIndex":24,"DirectoryBuffer":32,"MdlAddress":40},"types":{"FileInformationClass":"_FILE_INFORMATION_CLASS"}}]}

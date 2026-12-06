@@ -1,0 +1,1 @@
+{"type":"__anon____anon___FLT_PARAMETERS_Pnp_QueryDeviceText","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"DeviceTextType":0,"LocaleId":8},"types":{"DeviceTextType":"DEVICE_TEXT_TYPE"}}]}

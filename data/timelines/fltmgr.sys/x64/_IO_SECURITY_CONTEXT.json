@@ -1,0 +1,1 @@
+{"type":"_IO_SECURITY_CONTEXT","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":24,"fields":{"SecurityQos":0,"AccessState":8,"DesiredAccess":16,"FullCreateOptions":20}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.10240.16384"}]}
