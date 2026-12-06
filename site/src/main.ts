@@ -66,17 +66,19 @@ function setActiveNav(view: string): void {
 }
 
 /**
- * The nav's types/symbols links follow the build you are looking at: from a
- * build's type list, "symbols" opens THAT build's symbols, not the newest
- * build's. Views without a single build context keep the newest.
+ * The nav's build-scoped links follow the build AND binary you are looking
+ * at: from a win32k build's type list, "symbols" opens THAT build's
+ * symbols, not the newest kernel build's. Views without a single build
+ * context keep the newest of their binary (default: kernel).
  */
-function syncNavBuild(version: string | undefined): void {
-  const target = version ?? buildsOf(DEFAULT_BINARY)[0]?.buildnumber;
+function syncNavBuild(version: string | undefined, binary: string): void {
+  const target = version ?? buildsOf(binary)[0]?.buildnumber;
   if (!target) return;
+  const q = binQ(binary);
   const types = nav.querySelector('[data-nav="types"]') as HTMLAnchorElement | null;
   const symbols = nav.querySelector('[data-nav="symbols"]') as HTMLAnchorElement | null;
-  if (types) types.href = `/build/${encodeURIComponent(target)}`;
-  if (symbols) symbols.href = `/symbols/${encodeURIComponent(target)}`;
+  if (types) types.href = `/build/${encodeURIComponent(target)}${q}`;
+  if (symbols) symbols.href = `/symbols/${encodeURIComponent(target)}${q}`;
 }
 
 function buildSelect(id: string, current: string, binary: string): string {
@@ -158,10 +160,18 @@ async function render(): Promise<void> {
   const route = parseRoute(routeInput(), buildsOf(DEFAULT_BINARY)[0]?.buildnumber ?? "");
   document.title = pageTitle(route);
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
+  // the binary in context for nav-link purposes: views with ?binary= report
+  // it; build-scoped views resolve it from the version; the rest are kernel
+  const navBinary =
+    (route.query.get("binary") ??
+      (route.view === "build" || route.view === "type" || route.view === "symbols"
+        ? resolveBinary(route.version)
+        : DEFAULT_BINARY));
   syncNavBuild(
     route.view === "build" || route.view === "type" || route.view === "symbols"
       ? route.version
       : undefined,
+    navBinary,
   );
   // data views get the viewport; prose keeps its 110ch measure
   app.classList.toggle(
@@ -237,6 +247,27 @@ function binaryTabs(current: string, base: string): string {
       ? `<b>${escapeHtml(b)}</b>`
       : `<a href="${base}${b === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(b)}`}">${escapeHtml(b)}</a>`)
     .join(" · ")}</p>`;
+}
+
+/**
+ * A binary dropdown for views whose other state (from/to picks, specs)
+ * should survive the switch: changing it rewrites the same view's query
+ * with the new binary, keeping every other parameter.
+ */
+function binarySelectHtml(id: string, current: string): string {
+  const binaries = [...new Set((INDEX?.builds ?? []).map((b) => b.binary))];
+  if (binaries.length < 2) return "";
+  return `<label>binary <select id="${id}">${binaries
+    .map((b) => `<option value="${escapeHtml(b)}"${b === current ? " selected" : ""}>${escapeHtml(b)}</option>`)
+    .join("")}</select></label>`;
+}
+
+/** Rewrites the current URL with a new binary, preserving other params. */
+function switchBinary(binary: string): void {
+  const url = new URL(location.href);
+  if (binary === DEFAULT_BINARY) url.searchParams.delete("binary");
+  else url.searchParams.set("binary", binary);
+  navigate(url.pathname + (url.search || "") + (url.hash || ""));
 }
 
 // ---------- views ----------
@@ -510,6 +541,7 @@ async function viewSymbol(name: string, params: URLSearchParams): Promise<void> 
   const raw = `${API_URL}/rva-fn?symbol=${encodeURIComponent(name)}${binary === DEFAULT_BINARY ? "" : `&binary=${encodeURIComponent(binary)}`}`;
   app.innerHTML = `
     <h2>${escapeHtml(name)} <span class="muted">· <code>${escapeHtml(doc.fn)}</code> · ${escapeHtml(binary)}</span></h2>
+    <div class="controls">${binarySelectHtml("symbinary", binary)}</div>
     <p class="muted">present in ${doc.presence.length} interval(s) · ${doc.runs.length} run(s) · corpus ${escapeHtml(doc.generation)}</p>
     <p class="muted">
       <a href="${raw}" target="_blank" rel="noopener">raw C</a> ·
@@ -532,6 +564,16 @@ async function viewSymbol(name: string, params: URLSearchParams): Promise<void> 
     </table></div>
 
     ${pseudocodeBlock("pseudo-symbol", doc.cSource)}`;
+
+  // the symbol name travels with the switch: same name, other binary's
+  // index (a miss lands on the not-found page with that binary's suggestions)
+  app.querySelector("#symbinary")?.addEventListener("change", (e) => {
+    const next = (e.target as HTMLSelectElement).value;
+    const url = new URL(location.href);
+    if (next === DEFAULT_BINARY) url.searchParams.delete("binary");
+    else url.searchParams.set("binary", next);
+    navigate(url.pathname + (url.search || ""));
+  });
 
   app.querySelector("#lookup-go")?.addEventListener("click", async () => {
     const buildInput = app.querySelector("#lookup-build") as HTMLInputElement | null;
@@ -788,6 +830,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
   app.innerHTML = `
     <h2>timeline</h2>
     <div class="controls">
+      ${binarySelectHtml("tlbinary", binary)}
       <label>type <input id="ttype" type="text" value="${escapeHtml(typeName)}" style="min-width:28ch"></label>
       <label>from ${sel("tfrom", from, oldestFirst)}</label>
       <label>to ${sel("tto", to, oldestFirst)}</label>
@@ -801,6 +844,18 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     </div>
     <p class="muted">per-field offset history across the range, with generated accessor pseudocode</p>
     <div id="tresult"><p class="loading">loading…</p></div>`;
+
+  // switching binary keeps the type/fields but re-picks the range (build
+  // numbers do not exist across binaries)
+  app.querySelector("#tlbinary")?.addEventListener("change", (e) => {
+    const next = (e.target as HTMLSelectElement).value;
+    const url = new URL(location.href);
+    if (next === DEFAULT_BINARY) url.searchParams.delete("binary");
+    else url.searchParams.set("binary", next);
+    url.searchParams.delete("from");
+    url.searchParams.delete("to");
+    navigate(url.pathname + (url.search || ""));
+  });
 
   const run = async (): Promise<void> => {
     const out = document.getElementById("tresult")!;
@@ -968,6 +1023,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
   app.innerHTML = `
     <h2>diff</h2>
     <div class="controls">
+      ${binarySelectHtml("diffbinary", binary)}
       <label>from ${sel("from", from, builds)}</label>
       <label>to ${sel("to", to, builds)}</label>
       <label>what <select id="mode">${MODES.map((m) => `<option value="${m}"${m === mode ? " selected" : ""}>${m}</option>`).join("")}</select></label>
@@ -983,6 +1039,22 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
 
   const parseSpecs = (): string[] =>
     specs.split(/[,\n]/).map((v) => v.trim()).filter((v) => v.length > 0);
+
+  // switching binary keeps the specs/mode but re-picks the from/to pair:
+  // a build of the old binary rarely exists in the new one
+  app.querySelector("#diffbinary")?.addEventListener("change", (e) => {
+    const next = (e.target as HTMLSelectElement).value;
+    const url = new URL(location.href);
+    const keptMode = (document.getElementById("mode") as HTMLSelectElement | null)?.value ?? mode;
+    const keptSpecs = (document.getElementById("specs") as HTMLTextAreaElement | null)?.value ?? specs;
+    if (next === DEFAULT_BINARY) url.searchParams.delete("binary");
+    else url.searchParams.set("binary", next);
+    url.searchParams.set("mode", keptMode);
+    url.searchParams.set("specs", keptSpecs);
+    url.searchParams.delete("from");
+    url.searchParams.delete("to");
+    navigate(url.pathname + (url.search || ""));
+  });
 
   /** Collapsible generated pseudocode; open by default (it is the point). */
   const pseudo = (code: string, label: string, id: string): string =>
