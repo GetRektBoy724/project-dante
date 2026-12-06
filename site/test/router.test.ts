@@ -13,7 +13,7 @@ const NEWEST = BUILDS[0]!;
 
 describe("release routes", () => {
   it("routes #/releases", () => {
-    expect(parseRoute("#/releases", "10.0.1.1")).toEqual({ view: "releases" });
+    expect(parseRoute("#/releases", "10.0.1.1")).toEqual({ view: "releases", query: new URLSearchParams() });
   });
 
   it("carries the release filter on the builds route", () => {
@@ -139,6 +139,7 @@ describe("symbol routes", () => {
     expect(parseRoute("#/symbol/PsActiveProcessHead", NEWEST)).toEqual({
       view: "symbol",
       name: "PsActiveProcessHead",
+      query: new URLSearchParams(),
     });
   });
 
@@ -146,7 +147,7 @@ describe("symbol routes", () => {
     // ??_7type_info@@6B@ — the hash carries the encoded form, the route
     // carries the raw name
     const route = parseRoute("#/symbol/%3F%3F_7type_info%40%406B%40", NEWEST);
-    expect(route).toEqual({ view: "symbol", name: "??_7type_info@@6B@" });
+    expect(route).toMatchObject({ view: "symbol", name: "??_7type_info@@6B@" });
   });
 
   it("falls back to the build list for a bare #/symbol", () => {

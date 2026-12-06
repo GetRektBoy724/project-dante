@@ -14,12 +14,12 @@
  *   GET /builds/:version/types                 type list (summary rows; ?binary=)
  *   GET /builds/:version/types/:name           one type: cSource + rows + fields (?binary=)
  *   GET /types/:name/builds                    reverse-index lookup (R2 shard)
- *   GET /symbols?q=                            symbol search within a build (?build=)
- *   GET /symbols/diff?from=&to=                symbol presence diff between builds
+ *   GET /symbols?q=                            symbol search within a build (?build=, ?binary=)
+ *   GET /symbols/diff?from=&to=                symbol presence diff between builds (?binary=)
  *                                              (&symbols=a,b &rva=1 to whitelist / show movement)
  *   GET /timeline?type=&builds=                per-field offset history across builds
  *                                              (&binary= selects the timeline tree)
- *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields=
+ *   GET /diff?from=&to=                        whitelisted diff: &types= &symbols= &fields= (&binary=)
  *                                              field specs are "Type.Field.SubField"
  *   POST /diff                                 the same, from a JSON body, for whitelists
  *                                              too large for a URL (not cached)
@@ -556,6 +556,7 @@ interface DiffQuery {
   symbols: string[] | null;
   fields: string[] | null;
   rva: boolean;
+  binary: string;
 }
 
 const MAX_BODY_BYTES = 1_000_000;
@@ -573,9 +574,9 @@ async function runDiff(
   query: DiffQuery,
   cache: string,
 ): Promise<Response> {
-  const { from, to, types, symbols, fields, rva } = query;
+  const { from, to, types, symbols, fields, rva, binary } = query;
   if (!from || !to) return problem(400, "Bad request", "from and to are required", origin);
-  const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
+  const [da, db] = await Promise.all([getDump(env, from, "x64", binary), getDump(env, to, "x64", binary)]);
   if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
   if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
 
@@ -690,6 +691,7 @@ async function handleDiffPost(
       symbols: symbols.list ?? null,
       fields: fields.list ?? null,
       rva: input.rva === true || input.rva === "1",
+      binary: typeof input.binary === "string" && input.binary ? input.binary : "ntoskrnl.exe",
     },
     "no-store",
   );
@@ -982,13 +984,14 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       // ABSOLUTE offset from the root type. The same computation serves
       // POST /diff with a JSON body (whitelists too large for a URL).
       if (path === "/diff") {
-        const query = {
+        const query: DiffQuery = {
           from: url.searchParams.get("from"),
           to: url.searchParams.get("to"),
           types: listParam(url, "types"),
           symbols: listParam(url, "symbols"),
           fields: listParam(url, "fields"),
           rva: url.searchParams.get("rva") === "1",
+          binary: url.searchParams.get("binary") ?? "ntoskrnl.exe",
         };
         return runDiff(env, origin, query, VOLATILE_CACHE);
       }
@@ -999,7 +1002,10 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const from = url.searchParams.get("from");
         const to = url.searchParams.get("to");
         if (!from || !to) return problem(400, "Bad request", "from= and to= are required", origin);
-        const [da, db] = await Promise.all([getDump(env, from), getDump(env, to)]);
+        const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
+        const [da, db] = await Promise.all([
+          getDump(env, from, "x64", binary), getDump(env, to, "x64", binary),
+        ]);
         if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
         if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
         const only = listParam(url, "symbols");
@@ -1018,7 +1024,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const q = url.searchParams.get("q") ?? "";
         const build = url.searchParams.get("build");
         if (!build) return problem(400, "Bad request", "build= is required", origin);
-        const doc = await getDump(env, build);
+        const doc = await getDump(env, build, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${build} not in store`, origin);
         const needle = q.toLowerCase();
         const hits = doc.symbols

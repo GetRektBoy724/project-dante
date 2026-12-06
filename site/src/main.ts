@@ -71,7 +71,7 @@ function setActiveNav(view: string): void {
  * build's. Views without a single build context keep the newest.
  */
 function syncNavBuild(version: string | undefined): void {
-  const target = version ?? INDEX?.builds[0]?.buildnumber;
+  const target = version ?? buildsOf(DEFAULT_BINARY)[0]?.buildnumber;
   if (!target) return;
   const types = nav.querySelector('[data-nav="types"]') as HTMLAnchorElement | null;
   const symbols = nav.querySelector('[data-nav="symbols"]') as HTMLAnchorElement | null;
@@ -79,8 +79,8 @@ function syncNavBuild(version: string | undefined): void {
   if (symbols) symbols.href = `/symbols/${encodeURIComponent(target)}`;
 }
 
-function buildSelect(id: string, current: string): string {
-  const builds = INDEX?.builds.map((b) => b.buildnumber) ?? [];
+function buildSelect(id: string, current: string, binary: string): string {
+  const builds = buildsOf(binary).map((b) => b.buildnumber);
   return `<select id="${id}">${builds
     .map((v) => `<option value="${v}"${v === current ? " selected" : ""}>${v}</option>`)
     .join("")}</select>`;
@@ -143,7 +143,7 @@ async function render(): Promise<void> {
     } catch {
       INDEX = null;
     }
-    const newest = INDEX?.builds[0]?.buildnumber;
+    const newest = buildsOf(DEFAULT_BINARY)[0]?.buildnumber;
     nav.innerHTML = `
       <a href="/">builds</a>
       <a href="/releases">releases</a>
@@ -155,7 +155,7 @@ async function render(): Promise<void> {
       <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>
       <a href="/docs?to=api">api docs</a>`;
   }
-  const route = parseRoute(routeInput(), INDEX?.builds[0]?.buildnumber ?? "");
+  const route = parseRoute(routeInput(), buildsOf(DEFAULT_BINARY)[0]?.buildnumber ?? "");
   document.title = pageTitle(route);
   setActiveNav(route.view === "build" || route.view === "type" ? "build" : route.view);
   syncNavBuild(
@@ -170,11 +170,11 @@ async function render(): Promise<void> {
   );
   try {
     if (route.view === "builds") await viewBuilds(route.query);
-    else if (route.view === "releases") await viewReleases();
+    else if (route.view === "releases") await viewReleases(route.query);
     else if (route.view === "build") await viewBuild(route.version, route.query);
-    else if (route.view === "type") await viewType(route.name, route.version);
+    else if (route.view === "type") await viewType(route.name, route.version, route.query);
     else if (route.view === "symbols") await viewSymbols(route.version, route.query);
-    else if (route.view === "symbol") await viewSymbol(route.name);
+    else if (route.view === "symbol") await viewSymbol(route.name, route.query);
     else if (route.view === "docs") await viewDocs(route.query.get("to"));
     else if (route.view === "diff") await viewDiff(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
@@ -199,30 +199,72 @@ async function render(): Promise<void> {
   }
 }
 
+// ---------- binaries ----------
+
+/**
+ * The corpus spans binaries whose buildnumber spaces are independent; the
+ * default view stays the kernel. ?binary= selects anything else.
+ */
+const DEFAULT_BINARY = "ntoskrnl.exe";
+
+/** Builds of one binary, newest first (the index is newest-first already). */
+function buildsOf(binary: string): StoreIndex["builds"] {
+  return INDEX?.builds.filter((b) => b.binary === binary) ?? [];
+}
+
+/**
+ * The binary a version string belongs to. Versions from different binaries
+ * can collide, so the kernel wins ties: /build/<v> keeps meaning what it
+ * always meant, and the other binaries are reached through ?binary= links.
+ */
+function resolveBinary(version: string, override?: string | null): string {
+  if (override) return override;
+  const matches = INDEX?.builds.filter((b) => b.buildnumber === version) ?? [];
+  if (matches.length === 0) return DEFAULT_BINARY;
+  return matches.find((b) => b.binary === DEFAULT_BINARY)?.binary ?? matches[0]!.binary;
+}
+
+/** Query suffix carrying a non-default binary through links. */
+function binQ(binary: string): string {
+  return binary === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(binary)}`;
+}
+
+function binaryTabs(current: string, base: string): string {
+  const binaries = [...new Set((INDEX?.builds ?? []).map((b) => b.binary))];
+  if (binaries.length < 2) return "";
+  return `<p class="muted">binary: ${binaries
+    .map((b) => b === current
+      ? `<b>${escapeHtml(b)}</b>`
+      : `<a href="${base}${b === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(b)}`}">${escapeHtml(b)}</a>`)
+    .join(" · ")}</p>`;
+}
+
 // ---------- views ----------
 
-async function viewReleases(): Promise<void> {
+async function viewReleases(params: URLSearchParams): Promise<void> {
   if (!INDEX) {
     app.innerHTML = `<div class="notice error"><h3>the corpus index did not load</h3>
       <p><button id="retry">retry</button></p></div>`;
     app.querySelector("#retry")?.addEventListener("click", () => location.reload());
     return;
   }
-  const groups = releaseGroups(INDEX.builds);
+  const binary = params.get("binary") ?? DEFAULT_BINARY;
+  const builds = buildsOf(binary);
+  const groups = releaseGroups(builds);
   const families = [...new Set(groups.map((g) => g.family))];
   const sections = families
     .map((family) => {
       const inFamily = groups.filter((g) => g.family === family);
       const rows = inFamily
         .map((g) => {
-          const href = `/builds?family=${encodeURIComponent(g.family)}&release=${encodeURIComponent(g.osname)}`;
+          const href = `/builds?family=${encodeURIComponent(g.family)}&release=${encodeURIComponent(g.osname)}&binary=${encodeURIComponent(binary)}`;
           // every cell that names a build is a way in: the release filters,
           // the base and latest open that build
           return `<tr>
             <td class="n"><a href="${href}">${escapeHtml(g.osname)}</a></td>
-            <td><a class="sec" href="/build/${g.base}">${escapeHtml(g.base)}</a></td>
+            <td><a class="sec" href="/build/${g.base}${binQ(binary)}">${escapeHtml(g.base)}</a></td>
             <td class="num"><a href="${href}">${g.builds.length}</a></td>
-            <td data-priority="low"><a class="sec" href="/build/${g.newest}">${escapeHtml(g.newest)}</a></td>
+            <td data-priority="low"><a class="sec" href="/build/${g.newest}${binQ(binary)}">${escapeHtml(g.newest)}</a></td>
           </tr>`;
         })
         .join("");
@@ -235,8 +277,9 @@ async function viewReleases(): Promise<void> {
     })
     .join("");
   app.innerHTML = `
-    <h2>releases (${groups.length})</h2>
-    <p class="muted">${INDEX.builds.length} builds across ${groups.length} releases.
+    <h2>releases (${groups.length}) <span class="muted">· ${escapeHtml(binary)}</span></h2>
+    ${binaryTabs(binary, "/releases")}
+    <p class="muted">${builds.length} builds across ${groups.length} releases.
       A release is one Windows version line; the base build is its first build.</p>
     ${sections}`;
 }
@@ -253,27 +296,30 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     app.querySelector("#retry")?.addEventListener("click", () => location.reload());
     return;
   }
+  const binary = query.get("binary") ?? DEFAULT_BINARY;
   const family = query.get("family");
   const release = query.get("osname") ?? query.get("release");
+  const ofBinary = buildsOf(binary);
   const filtered = family && release
-    ? INDEX.builds.filter((b) => b.family === family && b.osname === release)
-    : INDEX.builds;
+    ? ofBinary.filter((b) => b.family === family && b.osname === release)
+    : ofBinary;
   const rows = filtered
     .map((b) => `<tr>
-      <td class="n"><a href="/build/${b.buildnumber}">${b.buildnumber}</a></td>
-      <td data-priority="low">${b.binary}</td><td data-priority="low">${b.arch}</td>
+      <td class="n"><a href="/build/${b.buildnumber}${binQ(binary)}">${b.buildnumber}</a></td>
+      <td data-priority="low">${b.arch}</td>
       <td>${b.family} ${b.osname}</td>
       <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`)
     .join("");
   const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
   app.innerHTML = `
-    <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${INDEX.builds.length})`}</h2>
+    <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${ofBinary.length})`} <span class="muted">· ${escapeHtml(binary)}</span></h2>
+    ${binaryTabs(binary, "/")}
     <p class="muted">${label
-      ? `<a href="/">all builds</a> · <a href="/releases">all releases</a> · `
+      ? `<a href="/?binary=${encodeURIComponent(binary)}">all ${escapeHtml(binary)} builds</a> · <a href="/releases?binary=${encodeURIComponent(binary)}">releases</a> · `
       : ""}ingested from public PDBs · store updated ${new Date(INDEX.updated).toUTCString()}</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>build</th><th data-priority="low">binary</th><th data-priority="low">arch</th>
+        <thead><tr><th>build</th><th data-priority="low">arch</th>
           <th>release</th><th data-priority="low">hash</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -281,25 +327,28 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
 }
 
 async function viewBuild(version: string, params: URLSearchParams): Promise<void> {
+  const binary = resolveBinary(version, params.get("binary"));
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
-  const doc = await loadBuild(version);
+  const doc = await loadBuild(version, "x64", binary);
   app.innerHTML = `<p class="loading">indexing…</p>`;
 
   let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
   const list = document.createElement("div");
 
   app.innerHTML = `
-    <h2>${version} <span class="muted">· ${doc.types.length} types</span></h2>
+    <h2>${version} <span class="muted">· ${doc.types.length} types · ${escapeHtml(binary)}</span></h2>
     <div class="controls">
-      <label>build ${buildSelect("buildpick", version)}</label>
+      <label>build ${buildSelect("buildpick", version, binary)}</label>
       <span class="muted">·</span>
-      <a href="/symbols/${encodeURIComponent(version)}">symbols for this build</a>
+      <a href="/symbols/${encodeURIComponent(version)}${binQ(binary)}">symbols for this build</a>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
-    navigate(`/build/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`);
+    const q = new URLSearchParams(serializeListState(state));
+    if (binary !== DEFAULT_BINARY) q.set("binary", binary);
+    navigate(`/build/${encodeURIComponent(v)}?${q.toString()}`);
   });
 
   const columns: Column<DumpType>[] = [
@@ -307,7 +356,7 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       key: "name",
       label: "name",
       sortValue: (t) => t.name,
-      render: (t) => `<a href="/type/${encodeURIComponent(t.name)}/${version}">${escapeHtml(t.name)}</a>`,
+      render: (t) => `<a href="/type/${encodeURIComponent(t.name)}/${version}${binQ(binary)}">${escapeHtml(t.name)}</a>`,
     },
     {
       key: "kind",
@@ -333,44 +382,44 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       state,
       onStateChange: (next) => {
         state = next;
-        history.replaceState(
-          null, "",
-          `/build/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
-        );
+        const q = new URLSearchParams(serializeListState(next));
+        if (binary !== DEFAULT_BINARY) q.set("binary", binary);
+        history.replaceState(null, "", `/build/${encodeURIComponent(version)}?${q.toString()}`);
       },
       placeholder: "filter types…",
       emptyHtml: state.q
-        ? `<span class="muted">no types match “${escapeHtml(state.q)}” — <a href="/build/${version}">clear the search</a></span>`
+        ? `<span class="muted">no types match “${escapeHtml(state.q)}” — <a href="/build/${version}${binQ(binary)}">clear the search</a></span>`
         : `<span class="muted">this build published no types</span>`,
     });
   };
   draw();
 }
 
-async function viewType(name: string, version: string): Promise<void> {
+async function viewType(name: string, version: string, params: URLSearchParams): Promise<void> {
+  const binary = resolveBinary(version, params.get("binary"));
   app.innerHTML = `<p class="loading">loading ${name}…</p>`;
-  const doc = await loadBuild(version);
+  const doc = await loadBuild(version, "x64", binary);
   const t = doc.types.find((x: DumpType) => x.name === name);
   if (!t) {
     // a type that exists in other builds is a navigation problem, not a
     // failure: say which builds have it
-    const elsewhere = INDEX?.builds
+    const elsewhere = buildsOf(binary)
       .map((b) => b.buildnumber)
       .filter((v) => v !== version)
-      .slice(0, 3) ?? [];
+      .slice(0, 3);
     app.innerHTML = `
       <div class="notice empty">
         <h3>${escapeHtml(name)} is not in ${escapeHtml(version)}</h3>
         <p>This build published ${doc.types.length} types, and that name is not one of them.
            It may be spelled differently, or absent from this build entirely.</p>
-        <p><a href="/build/${version}">all types in ${escapeHtml(version)}</a> ·
-           <a href="/symbols/${version}">symbol search</a>${elsewhere.length > 0
-             ? ` · try <a href="/type/${encodeURIComponent(name)}/${elsewhere[0]}">${escapeHtml(elsewhere[0])}</a>`
+        <p><a href="/build/${version}${binQ(binary)}">all types in ${escapeHtml(version)}</a> ·
+           <a href="/symbols/${version}${binQ(binary)}">symbol search</a>${elsewhere.length > 0
+             ? ` · try <a href="/type/${encodeURIComponent(name)}/${elsewhere[0]}${binQ(binary)}">${escapeHtml(elsewhere[0])}</a>`
              : ""}</p>
       </div>`;
     return;
   }
-  const otherVersions = INDEX!.builds.map((b) => b.buildnumber).filter((v) => v !== version);
+  const otherVersions = buildsOf(binary).map((b) => b.buildnumber).filter((v) => v !== version);
   const fields = t.data
     .map((f: DumpType["data"][number]) => {
       const typeName = typeDisplayName(f.id, doc.typeTable);
@@ -378,14 +427,14 @@ async function viewType(name: string, version: string): Promise<void> {
       const typeCell = typeName == null
         ? `t${f.id}`
         : linkName
-          ? `<a href="/type/${encodeURIComponent(linkName)}/${version}">${escapeHtml(typeName)}</a>`
+          ? `<a href="/type/${encodeURIComponent(linkName)}/${version}${binQ(binary)}">${escapeHtml(typeName)}</a>`
           : escapeHtml(typeName);
       return `<tr><td class="n">${escapeHtml(f.name)}</td><td>0x${f.offset.toString(16)}</td>
       <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>${typeCell}</td></tr>`;
     })
     .join("");
   app.innerHTML = `
-    <h2>${t.name} <span class="muted">· ${version} · 0x${t.sizeof.toString(16)} bytes</span></h2>
+    <h2>${t.name} <span class="muted">· ${version} · ${escapeHtml(binary)} · 0x${t.sizeof.toString(16)} bytes</span></h2>
     <div class="controls">
       <span>diff against:</span>
       <select id="other">
@@ -394,36 +443,38 @@ async function viewType(name: string, version: string): Promise<void> {
       <button id="go" type="button">diff</button>
       <button id="tgo" type="button">timeline</button>
     </div>
-    <pre>${linkifyTypes(t.cSource, doc.typeTable, version)}</pre>
+    <pre>${linkifyTypes(t.cSource, doc.typeTable, version, binary)}</pre>
     <h3>fields (${t.data.length})</h3>
     <table><tr><th>name</th><th>offset</th><th>bits</th><th>type</th></tr>${fields}</table>`;
   document.getElementById("go")!.addEventListener("click", () => {
     const other = (document.getElementById("other") as HTMLSelectElement).value;
     // canonical diff link: types mode, this type pre-filled. orderPair keeps
     // the pair oldest -> newest so deltas do not come out sign-flipped.
-    const [a, b] = orderPair(version, other, INDEX!.builds.map((x) => x.buildnumber));
-    navigate(diffHash({ from: a, to: b, mode: "types", specs: name, rva: false }));
+    const [a, b] = orderPair(version, other, buildsOf(binary).map((x) => x.buildnumber));
+    navigate(diffHash({ from: a, to: b, mode: "types", specs: name, rva: false, binary }));
   });
   document.getElementById("tgo")!.addEventListener("click", () => {
     // history for this type: the whole published range, oldest -> newest
-    const all = [...INDEX!.builds.map((x) => x.buildnumber)].reverse();
+    const all = [...buildsOf(binary).map((x) => x.buildnumber)].reverse();
     location.hash =
       `/timeline?type=${encodeURIComponent(name)}` +
       `&from=${encodeURIComponent(all[0] ?? version)}` +
-      `&to=${encodeURIComponent(all[all.length - 1] ?? version)}`;
+      `&to=${encodeURIComponent(all[all.length - 1] ?? version)}` +
+      (binary === DEFAULT_BINARY ? "" : `&binary=${encodeURIComponent(binary)}`);
   });
 }
 
-async function viewSymbol(name: string): Promise<void> {
+async function viewSymbol(name: string, params: URLSearchParams): Promise<void> {
+  const binary = params.get("binary") ?? DEFAULT_BINARY;
   app.innerHTML = `<p class="loading">loading ${escapeHtml(name)}…</p>`;
   let doc: RvaFnDoc;
   try {
-    doc = await loadSymbolRva(name);
+    doc = await loadSymbolRva(name, binary);
   } catch (e) {
     if (e instanceof SymbolNotFoundError) {
       const links =
         e.suggestions
-          .map((sug) => `<a href="/symbol/${encodeURIComponent(sug)}">${escapeHtml(sug)}</a>`)
+          .map((sug) => `<a href="/symbol/${encodeURIComponent(sug)}${binQ(binary)}">${escapeHtml(sug)}</a>`)
           .join(" · ") || '<span class="muted">no similar name in the index</span>';
       app.innerHTML = `
         <div class="notice error"><h3>symbol ${escapeHtml(name)} is not in the RVA index</h3>
@@ -456,9 +507,9 @@ async function viewSymbol(name: string): Promise<void> {
     })
     .join("");
 
-  const raw = `${API_URL}/rva-fn?symbol=${encodeURIComponent(name)}`;
+  const raw = `${API_URL}/rva-fn?symbol=${encodeURIComponent(name)}${binary === DEFAULT_BINARY ? "" : `&binary=${encodeURIComponent(binary)}`}`;
   app.innerHTML = `
-    <h2>${escapeHtml(name)} <span class="muted">· <code>${escapeHtml(doc.fn)}</code></span></h2>
+    <h2>${escapeHtml(name)} <span class="muted">· <code>${escapeHtml(doc.fn)}</code> · ${escapeHtml(binary)}</span></h2>
     <p class="muted">present in ${doc.presence.length} interval(s) · ${doc.runs.length} run(s) · corpus ${escapeHtml(doc.generation)}</p>
     <p class="muted">
       <a href="${raw}" target="_blank" rel="noopener">raw C</a> ·
@@ -495,7 +546,7 @@ async function viewSymbol(name: string): Promise<void> {
     }
     out.textContent = "resolving…";
     try {
-      const r = await lookupSymbolRva(name, build, ubr);
+      const r = await lookupSymbolRva(name, build, ubr, binary);
       if (r.rva != null) {
         const flag = r.observed ? "observed" : "interpolated";
         out.innerHTML =
@@ -515,24 +566,27 @@ async function viewSymbol(name: string): Promise<void> {
 }
 
 async function viewSymbols(version: string, params: URLSearchParams): Promise<void> {
+  const binary = resolveBinary(version, params.get("binary"));
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
-  const doc = await loadBuild(version);
+  const doc = await loadBuild(version, "x64", binary);
 
   let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
   const list = document.createElement("div");
 
   app.innerHTML = `
-    <h2>${version} <span class="muted">· ${doc.symbols.length} symbols</span></h2>
+    <h2>${version} <span class="muted">· ${doc.symbols.length} symbols · ${escapeHtml(binary)}</span></h2>
     <div class="controls">
-      <label>build ${buildSelect("buildpick", version)}</label>
+      <label>build ${buildSelect("buildpick", version, binary)}</label>
       <span class="muted">·</span>
-      <a href="/build/${encodeURIComponent(version)}">types for this build</a>
+      <a href="/build/${encodeURIComponent(version)}${binQ(binary)}">types for this build</a>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
-    navigate(`/symbols/${encodeURIComponent(v)}?${new URLSearchParams(serializeListState(state)).toString()}`);
+    const q = new URLSearchParams(serializeListState(state));
+    if (binary !== DEFAULT_BINARY) q.set("binary", binary);
+    navigate(`/symbols/${encodeURIComponent(v)}?${q.toString()}`);
   });
 
   const columns: Column<(typeof doc.symbols)[number]>[] = [
@@ -540,7 +594,7 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
       key: "name",
       label: "name",
       sortValue: (x) => x.name,
-      render: (x) => `<a href="/symbol/${encodeURIComponent(x.name)}">${escapeHtml(x.name)}</a>`,
+      render: (x) => `<a href="/symbol/${encodeURIComponent(x.name)}${binQ(binary)}">${escapeHtml(x.name)}</a>`,
     },
     {
       key: "rva",
@@ -647,8 +701,9 @@ async function loadTimeline(
   typeName: string,
   range: string[],
   fields: string[] = [],
+  binary = DEFAULT_BINARY,
 ): Promise<TimelineResult> {
-  const q = new URLSearchParams({ type: typeName, builds: range.join(",") });
+  const q = new URLSearchParams({ type: typeName, builds: range.join(","), binary });
   if (fields.length > 0) q.set("fields", fields.join(","));
   try {
     const res = await fetch(`${API_URL}/timeline?${q.toString()}`);
@@ -680,7 +735,7 @@ async function loadTimeline(
     );
   }
 
-  const docs = await Promise.all(range.map((v) => loadBuild(v)));
+  const docs = await Promise.all(range.map((v) => loadBuild(v, "x64", binary)));
   const entries = range.map((label, i) => ({
     label,
     tree: new DumpAdapter(docs[i]!).typeByName(typeName),
@@ -708,7 +763,8 @@ async function loadTimeline(
 }
 
 async function viewTimeline(params: URLSearchParams): Promise<void> {
-  const builds = INDEX!.builds.map((b) => b.buildnumber); // newest first
+  const binary = params.get("binary") ?? DEFAULT_BINARY;
+  const builds = buildsOf(binary).map((b) => b.buildnumber); // newest first
   const oldestFirst = [...builds].reverse();
   const typeName = params.get("type") ?? "_EPROCESS";
 
@@ -765,6 +821,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       type: wantType,
       from: a,
       to: b,
+      binary,
     });
     if (wanted.length > 0) hash.set("fields", wanted.join(","));
     history.replaceState(null, "", `/timeline?${hash.toString()}`);
@@ -772,7 +829,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     out.innerHTML = `<p class="loading">loading ${range.length} build(s)…</p>`;
     let tl: TimelineResult;
     try {
-      tl = await loadTimeline(wantType, range, wanted);
+      tl = await loadTimeline(wantType, range, wanted, binary);
     } catch (e) {
       out.innerHTML = `<p class="muted">${escapeHtml((e as Error).message)}</p>`;
       return;
@@ -876,7 +933,8 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
 }
 
 async function viewDiff(params: URLSearchParams): Promise<void> {
-  const builds = INDEX!.builds.map((b) => b.buildnumber);
+  const binary = params.get("binary") ?? DEFAULT_BINARY;
+  const builds = buildsOf(binary).map((b) => b.buildnumber);
   const [from, to] = params.has("from") || params.has("to")
     ? orderPair(params.get("from") ?? builds[1]!, params.get("to") ?? builds[0]!, builds)
     : [builds[1] ?? builds[0]!, builds[0] ?? builds[1]!];
@@ -1002,9 +1060,9 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       out.innerHTML = `<p class="muted">enter at least one name</p>`;
       return;
     }
-    history.replaceState(null, "", diffHash({ from: f, to: t2, mode: which, specs, rva }));
+    history.replaceState(null, "", diffHash({ from: f, to: t2, mode: which, specs, rva, binary }));
 
-    const [da, db] = await Promise.all([loadBuild(f), loadBuild(t2)]);
+    const [da, db] = await Promise.all([loadBuild(f, "x64", binary), loadBuild(t2, "x64", binary)]);
 
     if (which === "symbols") {
       out.innerHTML = renderSymbols(diffSymbols(da.symbols, db.symbols, { only: wanted, includeRva: rva }));
@@ -1065,7 +1123,12 @@ function fmtDelta(delta: number | null | undefined): string {
  * Vergilius renders type references as links inside the C source. Link the
  * `struct|union|enum NAME` refs that resolve to a page in this build.
  */
-function linkifyTypes(cSource: string, table: Record<string, { k: string; n?: string }>, version: string): string {
+function linkifyTypes(
+  cSource: string,
+  table: Record<string, { k: string; n?: string }>,
+  version: string,
+  binary = DEFAULT_BINARY,
+): string {
   const known = new Set<string>();
   for (const row of Object.values(table)) {
     if ((row.k === "struct" || row.k === "union" || row.k === "enum") && row.n) known.add(row.n);
@@ -1073,7 +1136,7 @@ function linkifyTypes(cSource: string, table: Record<string, { k: string; n?: st
   const escaped = escapeHtml(cSource);
   return escaped.replace(/\b(struct|union|enum) ([A-Za-z_]\w*)/g, (whole, kw: string, name: string) =>
     known.has(name)
-      ? `${kw} <a href="/type/${encodeURIComponent(name)}/${version}">${name}</a>`
+      ? `${kw} <a href="/type/${encodeURIComponent(name)}/${version}${binQ(binary)}">${name}</a>`
       : whole,
   );
 }

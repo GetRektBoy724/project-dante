@@ -9,12 +9,12 @@
 
 export type Route =
   | { view: "builds"; query: URLSearchParams }
-  | { view: "releases" }
+  | { view: "releases"; query: URLSearchParams }
   | { view: "build"; version: string; query: URLSearchParams }
-  | { view: "type"; name: string; version: string }
+  | { view: "type"; name: string; version: string; query: URLSearchParams }
   | { view: "diff"; query: URLSearchParams }
   | { view: "symbols"; version: string; query: URLSearchParams }
-  | { view: "symbol"; name: string }
+  | { view: "symbol"; name: string; query: URLSearchParams }
   | { view: "docs"; query: URLSearchParams }
   | { view: "timeline"; query: URLSearchParams };
 
@@ -30,12 +30,12 @@ export function parseRoute(input: string, newest: string): Route {
   const query = new URLSearchParams(qAt >= 0 ? raw.slice(qAt + 1) : "");
   const parts = path.split("/").filter(Boolean);
 
-  if (parts[0] === "releases") return { view: "releases" };
+  if (parts[0] === "releases") return { view: "releases", query };
   if (parts[0] === "diff") return { view: "diff", query };
   if (parts[0] === "docs") return { view: "docs", query };
   if (parts[0] === "timeline") return { view: "timeline", query };
   if (parts[0] === "symbol" && parts[1]) {
-    return { view: "symbol", name: decodeURIComponent(parts[1]) };
+    return { view: "symbol", name: decodeURIComponent(parts[1]), query };
   }
   if (parts[0] === "symbols") {
     return {
@@ -52,6 +52,7 @@ export function parseRoute(input: string, newest: string): Route {
       view: "type",
       name: decodeURIComponent(parts[1]),
       version: parts[2] ? decodeURIComponent(parts[2]) : newest,
+      query,
     };
   }
   return { view: "builds", query };
@@ -64,6 +65,7 @@ export function diffHash(state: {
   mode: string;
   specs: string;
   rva: boolean;
+  binary?: string;
 }): string {
   const q = new URLSearchParams({
     from: state.from,
@@ -72,6 +74,7 @@ export function diffHash(state: {
     specs: state.specs,
   });
   if (state.rva) q.set("rva", "1");
+  if (state.binary && state.binary !== "ntoskrnl.exe") q.set("binary", state.binary);
   return `/diff?${q.toString()}`;
 }
 

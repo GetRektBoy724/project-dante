@@ -469,6 +469,24 @@ describe("worker: routing + contract", () => {
     expect(missing.status).toBe(400);
   });
 
+  it("GET /symbols and /symbols/diff honor binary=", async () => {
+    // the default (ntoskrnl) must NOT find the netio build
+    const search = await worker.fetch(
+      new Request("https://api.example.com/symbols?q=Netio&build=10.0.26100.1&binary=netio.sys"), env);
+    expect(search.status).toBe(200);
+    const hits = await search.json<Array<{ name: string }>>();
+    expect(hits.map((h) => h.name)).toEqual(["NetioShutdown"]);
+
+    const asDefault = await worker.fetch(
+      new Request("https://api.example.com/symbols?q=Netio&build=10.0.26100.1"), env);
+    expect(asDefault.status).toBe(404);
+
+    const diff = await worker.fetch(
+      new Request("https://api.example.com/symbols/diff?from=10.0.26100.1&to=10.0.26100.1&binary=netio.sys"), env);
+    expect(diff.status).toBe(200);
+    expect((await diff.json<{ counts: { total: number } }>()).counts.total).toBe(0);
+  });
+
   it("GET /diff whitelists symbols and reports movement with rva=1", async () => {
     const res = await worker.fetch(
       new Request(
