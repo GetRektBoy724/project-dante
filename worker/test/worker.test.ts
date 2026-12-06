@@ -265,9 +265,9 @@ describe("worker: routing + contract", () => {
     const res = await worker.fetch(
       new Request("https://api.example.com/dump?version=10.0.28000.3614"), env);
     expect(res.status).toBe(200);
-    // brotli objects stream raw with Content-Encoding: br; the test has no
-    // HTTP hop to decode, so the client side of the contract is explicit
-    expect(res.headers.get("content-encoding")).toBe("br");
+    // brotli objects stream raw (no content-encoding header: the platform
+    // strips it, so pinning it would pin the wrong contract); the test has
+    // no HTTP hop to decode, so the client side is explicit
     const body = JSON.parse(
       brotliDecompressSync(Buffer.from(await res.arrayBuffer())).toString("utf8"),
     ) as { buildnumber: string; types: unknown[] };
@@ -285,11 +285,11 @@ describe("worker: routing + contract", () => {
     expect(unknown.status).toBe(404);
   });
 
-  it("GET /dump streams a brotli-stored binary raw with Content-Encoding: br", async () => {
+  it("GET /dump streams a brotli-stored binary raw (no encoding header)", async () => {
     const res = await worker.fetch(
       new Request("https://api.example.com/dump?version=10.0.26100.1&binary=netio.sys"), env);
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-encoding")).toBe("br");
+    expect(res.headers.get("content-encoding")).toBeNull();
     expect(res.headers.get("content-type")).toBe("application/json");
     // the client side of the contract: the body IS the brotli bytes
     const body = new Uint8Array(await res.arrayBuffer());

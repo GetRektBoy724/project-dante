@@ -94,7 +94,29 @@ export async function loadBuild(version: string, arch = "x64", binary = "ntoskrn
   const hit = cache.get(key);
   if (hit) return hit;
   const q = new URLSearchParams({ version, arch, binary });
-  const doc = await getJson<DumpDocument>(`/dump?${q.toString()}`);
+  const res = await fetch(`${API_URL}/dump?${q.toString()}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { detail?: string } | null;
+    throw new Error(body?.detail ?? `/dump failed (HTTP ${res.status})`);
+  }
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const doc = await decodeBundle(bytes);
   cache.set(key, doc);
   return doc;
+}
+
+/**
+ * The worker streams the stored brotli bytes; Cloudflare STRIPS the
+ * Content-Encoding header on Worker responses, so the browser cannot be
+ * relied on to decompress — decode here. Bytes starting with '{' keep an
+ * identity path for plain-JSON responses.
+ */
+async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
+  if (bytes.length > 0 && bytes[0] === 0x7b) {
+    return JSON.parse(new TextDecoder().decode(bytes)) as DumpDocument;
+  }
+  const { decompress } = await import("brotli/decompress");
+  const raw = decompress(bytes);
+  if (!raw) throw new Error("brotli decode failed");
+  return JSON.parse(new TextDecoder().decode(raw)) as DumpDocument;
 }

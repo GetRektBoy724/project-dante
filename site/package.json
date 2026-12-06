@@ -10,7 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@dante/shared": "workspace:*"
+    "@dante/shared": "workspace:*",
+    "brotli": "^2.2.0"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

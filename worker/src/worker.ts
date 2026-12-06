@@ -5,11 +5,11 @@
  *   R2   DUMPS  : brotli bundles, one object per binary/arch/build
  *
  * Routes:
- *   GET /dump?version=&binary=&arch=                one build's full document.
- *                                                    Non-ntoskrnl binaries are
- *                                                    brotli in R2 and stream raw
- *                                                    with Content-Encoding: br
- *                                                    (client decompresses)
+ *   GET /dump?version=&binary=&arch=                one build's full document,
+ *                                                    streamed as the stored brotli
+ *                                                    bytes (no encoding header:
+ *                                                    Cloudflare strips it, so JSON
+ *                                                    consumers decode brotli)
  *   GET /builds                                the index (KV, edge-cached)
  *   GET /builds/:version/types                 type list (summary rows; ?binary=)
  *   GET /builds/:version/types/:name           one type: cSource + rows + fields (?binary=)
@@ -301,9 +301,10 @@ const dumpCache = new Map<string, DumpDocument>();
 /**
  * Storage contract: every bundle is brotli in R2 under
  * dumps/<binary>/<arch>/<build>.json.br — the exact bytes the local store
- * writes. One shape for all binaries; /dump streams the bytes raw with
- * Content-Encoding: br (clients decompress natively) while in-worker
- * consumers decode via the pure-JS brotli decoder.
+ * writes. One shape for all binaries. /dump streams the bytes raw (the
+ * platform strips Content-Encoding on Worker responses, so consumers that
+ * want JSON decode brotli themselves — the site bundles a decoder);
+ * in-worker consumers decode via the pure-JS brotli decoder.
  */
 function dumpObjectKey(binary: string, arch: string, version: string): string {
   return `dumps/${binary}/${arch}/${version}.json.br`;
@@ -762,9 +763,10 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       // GET /dump?version=&binary=&arch= — one build's full document, the
       // same shape the store holds. Lets the site read the corpus from R2
       // instead of shipping a copy of it in its static bundle. Objects are
-      // brotli in R2; they stream raw with Content-Encoding so the CLIENT
-      // decompresses (browsers handle br natively) and the worker pays no
-      // decode for a route that exists to move bulk bytes.
+      // brotli in R2 and stream raw — Cloudflare strips Content-Encoding
+      // on Worker responses, so the bytes arrive without an encoding
+      // header and consumers that want JSON decode brotli themselves (the
+      // site bundles a decoder; the worker stays zero-CPU on this route).
       if (path === "/dump") {
         const version = url.searchParams.get("version");
         if (!version) return problem(400, "Bad request", "version= is required", origin);
@@ -777,7 +779,6 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
             status: 200,
             headers: {
               "content-type": "application/json",
-              "content-encoding": "br",
               "cache-control": IMMUTABLE_CACHE,
               ...corsHeaders(origin),
             },
