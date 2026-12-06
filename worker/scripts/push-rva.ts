@@ -73,20 +73,35 @@ export async function pushRvaIndex(opts: PushRvaOptions): Promise<PushRvaResult>
     });
   };
 
+  /**
+   * Change detection hashes the CONTENT, not the bytes: every symbol object
+   * embeds `g` (the corpus generation), so byte-hashing re-pushes the whole
+   * index whenever the generation label changes — even when nothing about
+   * the symbol did. Hashing the JSON minus `g` means a re-labeled object
+   * (new corpus, unchanged runs/presence) is skipped; the R2 copy keeps its
+   * older generation label, which stays honest provenance of derivation.
+   * node preserves object key order through parse/stringify, so this is
+   * deterministic for builder-produced bytes.
+   */
+  const contentHash = (raw: Buffer): string => {
+    const parsed = JSON.parse(raw.toString("utf8")) as Record<string, unknown>;
+    delete parsed.g;
+    return createHash("sha256").update(JSON.stringify(parsed)).digest("hex");
+  };
+
   for (const file of readdirSync(symbolsDir)) {
     if (!file.endsWith(".json.gz")) continue;
     const bytes = readFileSync(join(symbolsDir, file));
-    const raw = gunzipSync(bytes);
-    add(`${keyPrefix}/symbols/${file}`, bytes, createHash("sha256").update(raw).digest("hex"), true);
+    add(`${keyPrefix}/symbols/${file}`, bytes, contentHash(gunzipSync(bytes)), true);
   }
   for (const file of readdirSync(namesDir)) {
     if (!file.endsWith(".json")) continue;
     const raw = readFileSync(join(namesDir, file));
-    add(`${keyPrefix}/names/${file}`, raw, createHash("sha256").update(raw).digest("hex"), false);
+    add(`${keyPrefix}/names/${file}`, raw, contentHash(raw), false);
   }
   {
     const raw = readFileSync(metaPath);
-    add(`${keyPrefix}/meta.json`, raw, createHash("sha256").update(raw).digest("hex"), false);
+    add(`${keyPrefix}/meta.json`, raw, contentHash(raw), false);
   }
 
   // drop manifest entries for objects no longer produced (renamed symbol set)
