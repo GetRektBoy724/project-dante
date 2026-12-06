@@ -22,6 +22,10 @@ on:
         description: "How many NEW builds to ingest (0 = none, just checks)"
         type: string
         default: "5"
+      max:
+        description: "Mirror circuit breaker (--max for push-corpus). Raise for a deliberate full re-mirror (renderer change)"
+        type: string
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -210,12 +214,15 @@ jobs:
         run: |
           # --max is a circuit breaker on the delta, not a batch size: a
           # catch-up (renderer change, new corpus) can legitimately exceed a
-          # single ingest batch, so floor it.
+          # single ingest batch, so floor it. A dispatched run may raise it
+          # explicitly for a deliberate full re-mirror.
           MAX="$(( ${LIMIT:-0} + 10 ))"
           [ "$MAX" -lt 100 ] && MAX=100
+          if [ -n "${CUSTOM_MAX:-}" ]; then MAX="$CUSTOM_MAX"; fi
           pnpm --filter @dante/worker exec tsx scripts/push-corpus.ts --max "$MAX"
         env:
           LIMIT: ${{ github.event_name == 'schedule' && '10' || inputs.limit }}
+          CUSTOM_MAX: ${{ inputs.max }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
