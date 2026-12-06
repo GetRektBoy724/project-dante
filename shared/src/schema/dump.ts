@@ -17,8 +17,13 @@ export const FORMAT_VERSION = 1;
  *
  * 3: members of anonymous aggregates are carried as `nested`, so paths
  *    through them resolve instead of dead-ending.
+ *
+ * 4: C++ compiland PDB support — forward-decl records no longer
+ *    materialize (undefined fwd decls stop publishing as empty stub
+ *    types), scoped anonymous names inline, and the renderer follows
+ *    fwd→def lookups.
  */
-export const RENDERER_VERSION = 3;
+export const RENDERER_VERSION = 4;
 
 export const Kind = z.enum([
   "struct",
