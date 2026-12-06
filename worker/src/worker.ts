@@ -299,24 +299,27 @@ async function getTypeLocations(
 const dumpCache = new Map<string, DumpDocument>();
 
 /**
- * Hybrid storage contract (the multi-binary expansion):
- *   ntoskrnl.exe  -> R2 dumps/<binary>/<arch>/<build>.json    (identity JSON,
- *                    1,103 builds already mirrored this way — unchanged)
- *   new binaries  -> R2 dumps/<binary>/<arch>/<build>.json.br (brotli bytes
- *                    as the store writes them; the small drivers don't
- *                    justify an uncompressed mirror)
- * The worker knows which variant a binary uses without an index read.
+ * Storage contract: every bundle is brotli in R2 under
+ * dumps/<binary>/<arch>/<build>.json.br — the exact bytes the local store
+ * writes. One shape for all binaries; /dump streams the bytes raw with
+ * Content-Encoding: br (clients decompress natively) while in-worker
+ * consumers decode via the pure-JS brotli decoder.
  */
 function dumpObjectKey(binary: string, arch: string, version: string): string {
-  const suffix = binary === "ntoskrnl.exe" ? ".json" : ".json.br";
-  return `dumps/${binary}/${arch}/${version}${suffix}`;
+  return `dumps/${binary}/${arch}/${version}.json.br`;
 }
 
 async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument | null> {
   const key = `${binary}/${arch}/${version}`;
   const hit = dumpCache.get(key);
   if (hit) return hit;
-  const obj = await env.DUMPS.get(dumpObjectKey(binary, arch, version));
+  let obj = await env.DUMPS.get(dumpObjectKey(binary, arch, version));
+  // migration fallback: a build whose .json.br object has not landed yet is
+  // still served from the pre-unification identity key; after the mirror
+  // converges this is a single cheap miss
+  if (!obj && binary === "ntoskrnl.exe") {
+    obj = await env.DUMPS.get(`dumps/${binary}/${arch}/${version}.json`);
+  }
   if (!obj) return null;
   const bytes = new Uint8Array(await obj.arrayBuffer());
   const doc = await decodeBundle(bytes);
@@ -327,7 +330,8 @@ async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskr
 // Workers lack a native brotli DecompressionStream (gzip/deflate only), so
 // bundles the pure-JS decoder from the `brotli` package (browser-safe; its
 // `imports` map routes the dictionary to the compact browser variant).
-// Bytes starting with '{' keep the identity path for the ntoskrnl mirror.
+// Bytes starting with '{' keep an identity fallback so the contract
+// tolerates objects written before the unified .br scheme.
 async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
   if (bytes.length > 0 && bytes[0] === 0x7b) {
     return JSON.parse(new TextDecoder().decode(bytes)) as DumpDocument;
@@ -757,10 +761,10 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
 
       // GET /dump?version=&binary=&arch= — one build's full document, the
       // same shape the store holds. Lets the site read the corpus from R2
-      // instead of shipping a copy of it in its static bundle. New-binary
-      // objects are brotli in R2; those stream raw with Content-Encoding
-      // so the CLIENT decompresses (browsers handle br natively) and the
-      // worker pays no decode for a route that exists to move bulk bytes.
+      // instead of shipping a copy of it in its static bundle. Objects are
+      // brotli in R2; they stream raw with Content-Encoding so the CLIENT
+      // decompresses (browsers handle br natively) and the worker pays no
+      // decode for a route that exists to move bulk bytes.
       if (path === "/dump") {
         const version = url.searchParams.get("version");
         if (!version) return problem(400, "Bad request", "version= is required", origin);
@@ -779,6 +783,8 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
             },
           });
         }
+        // legacy identity-JSON object (pre-unification mirror); keep serving
+        // it until the mirror converges to .br keys
         const doc = JSON.parse(await obj.text()) as DumpDocument;
         return json(doc, 200, origin, IMMUTABLE_CACHE);
       }

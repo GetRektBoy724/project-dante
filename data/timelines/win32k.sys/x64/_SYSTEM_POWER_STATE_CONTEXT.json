@@ -1,0 +1,1 @@
+{"type":"_SYSTEM_POWER_STATE_CONTEXT","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":4,"fields":{"Reserved1":0,"TargetSystemState":0,"EffectiveSystemState":0,"CurrentSystemState":0,"IgnoreHibernationPath":0,"PseudoTransition":0,"Reserved2":0,"ContextAsUlong":0}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

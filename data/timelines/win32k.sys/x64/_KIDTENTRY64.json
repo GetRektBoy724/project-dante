@@ -1,0 +1,1 @@
+{"type":"_KIDTENTRY64","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"OffsetLow":0,"Selector":2,"IstIndex":4,"Reserved0":4,"Type":4,"Dpl":4,"Present":4,"OffsetMiddle":6,"OffsetHigh":8,"Reserved1":12,"Alignment":0}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

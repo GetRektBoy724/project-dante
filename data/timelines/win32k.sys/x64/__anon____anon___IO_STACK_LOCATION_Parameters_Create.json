@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_Create","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"SecurityContext":0,"Options":8,"FileAttributes":16,"ShareAccess":18,"EaLength":24}}]}

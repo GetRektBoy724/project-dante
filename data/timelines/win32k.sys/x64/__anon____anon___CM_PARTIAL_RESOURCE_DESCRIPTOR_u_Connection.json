@@ -1,0 +1,1 @@
+{"type":"__anon____anon___CM_PARTIAL_RESOURCE_DESCRIPTOR_u_Connection","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":12,"fields":{"Class":0,"Type":1,"Reserved1":2,"Reserved2":3,"IdLowPart":4,"IdHighPart":8}}]}

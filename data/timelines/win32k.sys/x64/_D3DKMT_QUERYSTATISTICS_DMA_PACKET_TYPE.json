@@ -1,0 +1,1 @@
+{"type":"_D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"D3DKMT_ClientRenderBuffer":0,"D3DKMT_ClientPagingBuffer":1,"D3DKMT_SystemPagingBuffer":2,"D3DKMT_SystemPreemptionBuffer":3,"D3DKMT_DmaPacketTypeMax":4}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

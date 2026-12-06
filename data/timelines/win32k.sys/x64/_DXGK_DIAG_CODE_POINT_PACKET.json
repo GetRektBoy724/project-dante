@@ -1,0 +1,1 @@
+{"type":"_DXGK_DIAG_CODE_POINT_PACKET","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":64,"fields":{"Header":0,"CodePointType":48,"Param1":52,"Param2":56,"Param3":60},"types":{"Header":"_DXGK_DIAG_HEADER","CodePointType":"_DXGK_DIAG_CODE_POINT_TYPE"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

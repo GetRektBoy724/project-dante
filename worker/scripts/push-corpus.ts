@@ -2,10 +2,10 @@ import { forceIpv4IfRequested } from "../../ingestion/src/net/ipv4.js";
 import { readFileSync, readdirSync, writeFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
-import { brotliDecompressSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { shardOf } from "@dante/shared";
 import { pushRvaIndex } from "./push-rva.js";
+import { bulkDelete } from "./r2-bulk.js";
 import { resolveR2S3Credentials } from "./r2-creds.js";
 
 /**
@@ -23,13 +23,12 @@ import { resolveR2S3Credentials } from "./r2-creds.js";
  * breaker against runaway pushes; the deliberate full backfill passes
  * --max explicitly.
  *
- * R2 contract (hybrid, the multi-binary expansion):
- *   ntoskrnl.exe  -> dumps/<binary>/<arch>/<build>.json    (identity JSON;
- *                    the 1,103-build mirror already uses this key — unchanged)
- *   new binaries  -> dumps/<binary>/<arch>/<build>.json.br (brotli bytes
- *                    exactly as the store wrote them — no decompress/
- *                    re-upload round-trip, and the worker's /dump streams
- *                    them with Content-Encoding: br)
+ * R2 contract: dumps/<binary>/<arch>/<build>.json.br — the store's brotli
+ * bytes exactly as written, for every binary. The rederive of the nt
+ * corpus (renderer v4) churns every bundle hash anyway, which is when the
+ * legacy identity-JSON nt keys (.json, no .br) were replaced; the worker's
+ * /dump streams the bytes raw with Content-Encoding: br and its in-worker
+ * consumers decode via the pure-JS brotli decoder.
  *
  * Timelines are mirrored as SHARDED bundles (timelines/<binary>/<arch>/<n>.json,
  * n = hash(type) % 16). One object per type would be 2,270 writes per run;
@@ -138,12 +137,7 @@ async function main(): Promise<void> {
       if (entry.isDirectory()) {
         walk(join(dir, entry.name), `${prefix}${entry.name}/`);
       } else if (entry.name.endsWith(".json.br")) {
-        // the hybrid R2 contract: ntoskrnl keeps its identity-JSON key,
-        // the new binaries keep their brotli bytes (no round-trip)
-        const suffix = prefix.startsWith("dumps/ntoskrnl.exe/") ? ".json" : ".json.br";
-        const key = `${prefix}${entry.name.replace(/\.json\.br$/, "")}${suffix}`;
-        // hash lives in the store index by buildnumber
-        files.push({ key, path: join(dir, entry.name), hash: "" });
+        files.push({ key: `${prefix}${entry.name}`, path: join(dir, entry.name), hash: "" });
       }
     }
   };
@@ -178,15 +172,10 @@ async function main(): Promise<void> {
 
   let n = 0;
   for (const f of pending) {
-    const isBr = f.key.endsWith(".json.br");
-    // ntoskrnl pushes the decompressed JSON; new binaries push the .br
-    // bytes as-is (see the R2 contract at the top of the file)
-    const raw = isBr
-      ? readFileSync(f.path)
-      : Buffer.from(brotliDecompressSync(readFileSync(f.path)).toString("utf-8"), "utf-8");
-    const tmp = `/tmp/dante-r2-${n}.${isBr ? "json.br" : "json"}`;
-    writeFileSync(tmp, raw);
-    sh(`npx wrangler r2 object put project-dante-dumps/${f.key} --file ${tmp} --content-type ${isBr ? "application/octet-stream" : "application/json"} --remote`);
+    // the store's brotli bytes go to R2 as-is — no decompression round-trip
+    const tmp = `/tmp/dante-r2-${n}.json.br`;
+    writeFileSync(tmp, readFileSync(f.path));
+    sh(`npx wrangler r2 object put project-dante-dumps/${f.key} --file ${tmp} --content-type application/octet-stream --remote`);
     rmSync(tmp);
     manifest.pushed[f.key] = f.hash;
     n++;
@@ -195,6 +184,24 @@ async function main(): Promise<void> {
   }
   saveManifest(manifest);
   console.log(`push: R2 DUMPS <- ${n} bundle(s) (${skipped} skipped, 0 Class A ops)`);
+
+  // 2b. retire legacy identity-JSON nt keys: for every build whose .json.br
+  //     object is confirmed in the manifest, the pre-unification `.json`
+  //     object (the old ~6MB identity mirror) is dead weight. Idempotent —
+  //     deleting a key that is already gone is not an error.
+  const legacy = Object.keys(manifest.pushed)
+    .filter((k) => k.endsWith(".json.br") && k.startsWith("dumps/ntoskrnl.exe/"))
+    .map((k) => k.replace(/\.json\.br$/, ".json"));
+  if (legacy.length > 0 && existsSync(join(STORE, "index.json"))) {
+    const creds = await resolveR2S3Credentials();
+    if (creds) {
+      const r = await bulkDelete(legacy, { ...creds, bucket: "project-dante-dumps" });
+      console.log(`push: R2 LEGACY KEYS <- ${r.deleted} deleted, ${r.failed.length} failed`);
+      for (const f of r.failed) console.error(`push: legacy delete failed: ${f.key} — ${f.error}`);
+    } else {
+      console.warn("push: legacy .json key cleanup skipped (no R2 S3 credentials)");
+    }
+  }
 
   // 3. timelines: sharded bundles from data/timelines (per-type files stay
   //    in git for visibility; these shards are what the worker reads)

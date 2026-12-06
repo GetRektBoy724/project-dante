@@ -51,11 +51,10 @@ function fakeEnv(): FakeEnv {
       { name: "MmPagedPoolEnd", rva: 0x34c2d0, section: ".data", isFunction: false },
     ],
   };
-  // the worker's v1 contract: R2 stores the JSON variant under the .json
-  // key (the R2-key fix — the push script and the worker now agree)
+  // the unified contract: every bundle is brotli under the .json.br key
   r2Store.set(
-    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json",
-    new TextEncoder().encode(JSON.stringify(dump)),
+    "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
+    new Uint8Array(brotliCompressSync(Buffer.from(JSON.stringify(dump), "utf-8"))),
   );
 
   // reverse type index, sharded like the pusher writes it
@@ -147,8 +146,8 @@ function fakeEnv(): FakeEnv {
     ],
   };
   r2Store.set(
-    "dumps/ntoskrnl.exe/x64/10.0.28000.4000.json",
-    new TextEncoder().encode(JSON.stringify(newer)),
+    "dumps/ntoskrnl.exe/x64/10.0.28000.4000.json.br",
+    new Uint8Array(brotliCompressSync(Buffer.from(JSON.stringify(newer), "utf-8"))),
   );
 
   // the multi-binary contract: non-ntoskrnl bundles are brotli in R2 under
@@ -266,7 +265,12 @@ describe("worker: routing + contract", () => {
     const res = await worker.fetch(
       new Request("https://api.example.com/dump?version=10.0.28000.3614"), env);
     expect(res.status).toBe(200);
-    const body = await res.json<{ buildnumber: string; types: unknown[] }>();
+    // brotli objects stream raw with Content-Encoding: br; the test has no
+    // HTTP hop to decode, so the client side of the contract is explicit
+    expect(res.headers.get("content-encoding")).toBe("br");
+    const body = JSON.parse(
+      brotliDecompressSync(Buffer.from(await res.arrayBuffer())).toString("utf8"),
+    ) as { buildnumber: string; types: unknown[] };
     expect(body.buildnumber).toBe("10.0.28000.3614");
     expect(body.types).toHaveLength(1);
     expect(res.headers.get("cache-control")).toContain("max-age=86400");
@@ -315,6 +319,24 @@ describe("worker: routing + contract", () => {
     expect(body.fields.map((f) => f.name)).toEqual(["Flink", "Blink"]);
   });
 
+  it("serves a build still on the legacy identity-JSON key (migration fallback)", async () => {
+    // a build whose .json.br object has not landed: the worker must fall
+    // back to the pre-unification .json key instead of 404ing
+    const version = "10.0.28000.7777";
+    const seed = JSON.parse(
+      brotliDecompressSync(Buffer.from(env.r2Store.get("dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br")!)).toString("utf-8"),
+    ) as Record<string, unknown>;
+    env.r2Store.set(
+      `dumps/ntoskrnl.exe/x64/${version}.json`,
+      new TextEncoder().encode(JSON.stringify({ ...seed, buildnumber: version })),
+    );
+    const res = await worker.fetch(
+      new Request(`https://api.example.com/builds/${version}/types`), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<Array<{ name: string }>>();
+    expect(body.map((t) => t.name)).toContain("_LIST_ENTRY");
+  });
+
   it("a brotli binary's build 404s under the default ntoskrnl binary", async () => {
     // buildnumber spaces differ per binary; without binary= the netio
     // version must not resolve against ntoskrnl keys
@@ -344,11 +366,11 @@ describe("worker: routing + contract", () => {
     // cold and any saving observed is the edge cache's
     const version = "10.0.28000.9999";
     const seed = JSON.parse(
-      new TextDecoder().decode(env.r2Store.get("dumps/ntoskrnl.exe/x64/10.0.28000.3614.json")!),
+      brotliDecompressSync(Buffer.from(env.r2Store.get("dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br")!)).toString("utf-8"),
     ) as Record<string, unknown>;
     env.r2Store.set(
-      `dumps/ntoskrnl.exe/x64/${version}.json`,
-      new TextEncoder().encode(JSON.stringify({ ...seed, buildnumber: version })),
+      `dumps/ntoskrnl.exe/x64/${version}.json.br`,
+      new Uint8Array(brotliCompressSync(Buffer.from(JSON.stringify({ ...seed, buildnumber: version }), "utf-8"))),
     );
 
     const first = await worker.fetch(

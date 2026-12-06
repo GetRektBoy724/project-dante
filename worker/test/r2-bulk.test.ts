@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
-import { bulkPut } from "../scripts/r2-bulk.js";
+import { bulkPut, bulkDelete } from "../scripts/r2-bulk.js";
 import { pushRvaIndex } from "../scripts/push-rva.js";
 
 interface Captured {
@@ -137,6 +137,40 @@ describe("bulkPut", () => {
       const result = await bulkPut(jobs, { ...CREDS, endpoint: h.endpoint, concurrency: 4 });
       expect(result.pushed).toBe(20);
       expect(peak).toBeLessThanOrEqual(4);
+    } finally {
+      await h.close();
+    }
+  }, 15_000);
+});
+
+describe("bulkDelete", () => {
+  it("posts DeleteObjects batches of up to 1000 keys with quiet mode", async () => {
+    const h = await serve((_req, res) => res.writeHead(200).end());
+    try {
+      const keys = Array.from({ length: 1500 }, (_, i) => `dumps/ntoskrnl.exe/x64/10.0.1.${i}.json`);
+      const result = await bulkDelete(keys, { ...CREDS, endpoint: h.endpoint });
+      expect(result.deleted).toBe(1500);
+      expect(result.failed).toHaveLength(0);
+      expect(h.requests).toHaveLength(2);
+      const first = h.requests[0]!;
+      expect(first.method).toBe("POST");
+      expect(first.url).toBe(`/${CREDS.bucket}?delete=`);
+      const bodies = h.requests.map((r) => r.body.toString("utf8")).join("");
+      for (const k of [keys[0]!, keys[999]!, keys[1000]!, keys[1499]!]) {
+        expect(bodies).toContain(`<Key>${k}</Key>`);
+      }
+      expect(bodies).toContain("<Quiet>true</Quiet>");
+    } finally {
+      await h.close();
+    }
+  }, 15_000);
+
+  it("records a failed batch without throwing", async () => {
+    const h = await serve((_req, res) => res.writeHead(403).end("denied"));
+    try {
+      const result = await bulkDelete(["k1", "k2"], { ...CREDS, endpoint: h.endpoint });
+      expect(result.deleted).toBe(0);
+      expect(result.failed.map((f) => f.key)).toEqual(["k1", "k2"]);
     } finally {
       await h.close();
     }

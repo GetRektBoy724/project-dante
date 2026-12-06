@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_RESOURCE_DESCRIPTOR_u_DmaV3","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"RequestLine":0,"Reserved":4,"Channel":8,"TransferWidth":12}}]}

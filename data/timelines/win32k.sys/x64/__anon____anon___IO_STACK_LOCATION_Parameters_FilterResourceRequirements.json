@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_FilterResourceRequirements","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"IoResourceRequirementList":0}}]}

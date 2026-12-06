@@ -1,0 +1,1 @@
+{"type":"PROCESS_UI_FLAGS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":0,"fields":{"PROCESS_UIF_NONE":0,"PROCESS_UIF_AUTHORING_MODE":1,"PROCESS_UIF_RESTRICTIONS_DISABLED":2}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

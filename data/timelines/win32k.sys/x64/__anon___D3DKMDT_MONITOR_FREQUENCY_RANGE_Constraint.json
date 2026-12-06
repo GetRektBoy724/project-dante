@@ -1,0 +1,1 @@
+{"type":"__anon___D3DKMDT_MONITOR_FREQUENCY_RANGE_Constraint","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"ActiveSize":0,"MaxPixelRate":0},"types":{"ActiveSize":"_D3DKMDT_2DREGION"}}]}

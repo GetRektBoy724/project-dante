@@ -1,0 +1,1 @@
+{"type":"DIALOG_DPI_CHANGE_BEHAVIORS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.15063.0","sizeof":0,"fields":{"DDC_DEFAULT":0,"DDC_DISABLE_ALL":1,"DDC_DISABLE_RESIZE":2,"DDC_DISABLE_CONTROL_RELAYOUT":4}}],"presence":[{"from":"10.0.15063.0","to":"10.0.15063.0"}]}

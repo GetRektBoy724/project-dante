@@ -94,3 +94,49 @@ export async function bulkPut(jobs: BulkPutJob[], opts: BulkPutOptions): Promise
   await Promise.all(Array.from({ length: concurrency }, worker));
   return result;
 }
+
+export interface BulkDeleteResult {
+  deleted: number;
+  failed: Array<{ key: string; error: string }>;
+}
+
+/**
+ * S3 multi-object delete (DeleteObjects, ≤1000 keys per request): used to
+ * retire legacy mirror keys after the store's key scheme changes — e.g. the
+ * identity-JSON ntoskrnl objects (1,103 × ~6 MB) replaced by .json.br.
+ */
+export async function bulkDelete(
+  keys: string[],
+  opts: { endpoint: string; bucket: string; accessKeyId: string; secretAccessKey: string },
+): Promise<BulkDeleteResult> {
+  const client = new AwsClient({
+    accessKeyId: opts.accessKeyId,
+    secretAccessKey: opts.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  const base = opts.endpoint.replace(/\/+$/, "");
+  const result: BulkDeleteResult = { deleted: 0, failed: [] };
+
+  for (let i = 0; i < keys.length; i += 1000) {
+    const batch = keys.slice(i, i + 1000);
+    try {
+      const res = await client.fetch(`${base}/${opts.bucket}?delete=`, {
+        method: "POST",
+        headers: { "content-type": "application/xml", "x-amz-content-sha256": "UNSIGNED-PAYLOAD" },
+        body:
+          `<Delete><Quiet>true</Quiet>` +
+          batch.map((k) => `<Object><Key>${k.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</Key></Object>`).join("") +
+          `</Delete>`,
+      });
+      if (!res.ok) {
+        result.failed.push(...batch.map((k) => ({ key: k, error: `HTTP ${res.status}` })));
+        continue;
+      }
+      result.deleted += batch.length;
+    } catch (e) {
+      result.failed.push(...batch.map((k) => ({ key: k, error: e instanceof Error ? e.message : String(e) })));
+    }
+  }
+  return result;
+}

@@ -1,0 +1,1 @@
+{"type":"_FAST_MUTEX","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":56,"fields":{"Count":0,"Owner":8,"Contention":16,"Event":24,"OldIrql":48},"types":{"Event":"_KEVENT"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___D3DKMDT_VIDPN_SOURCE_MODE_Format","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":32,"fields":{"Graphics":0,"Text":0},"types":{"Graphics":"_D3DKMDT_GRAPHICS_RENDERING_FORMAT","Text":"_D3DKMDT_TEXT_RENDERING_FORMAT"}}]}

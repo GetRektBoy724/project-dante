@@ -1,0 +1,1 @@
+{"type":"_KTSS64","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":104,"fields":{"Reserved0":0,"Rsp0":4,"Rsp1":12,"Rsp2":20,"Ist":28,"Reserved1":92,"Reserved2":100,"IoMapBase":102}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.15063.0"}]}
