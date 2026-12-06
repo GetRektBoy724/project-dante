@@ -80,7 +80,7 @@ export type RvaLineInfo = z.infer<typeof RvaLineInfo>;
 
 export const RvaMeta = z.object({
   format: z.number().int().positive(),
-  /** Corpus generation (the store index's `updated` value). */
+  /** Corpus generation: a hash of the build list — stable across no-op runs. */
   generation: z.string().min(1),
   binary: z.string().min(1),
   arch: z.string().min(1),

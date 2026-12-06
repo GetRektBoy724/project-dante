@@ -215,9 +215,18 @@ function buildBinary(
 function main(): void {
   const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
     updated: string;
-    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
+    builds: Array<{ buildnumber: string; binary: string; arch: string; buildHash: string }>;
   };
-  const generation = index.updated;
+  // Corpus identity, not a wall clock: the store index re-stamps `updated`
+  // on every save (even a no-op ingest), and every symbol object embeds the
+  // generation — a timestamp here re-hashes ~90k objects as changed and the
+  // mirror re-uploads the whole index every run. The build list's hash
+  // changes only when a build is added or re-derived, so unchanged corpora
+  // produce byte-identical objects and the pusher's manifest skips them.
+  const generation = createHash("sha256")
+    .update(index.builds.map((b) => `${b.binary}/${b.arch}/${b.buildnumber}/${b.buildHash}`).join("\n"))
+    .digest("hex")
+    .slice(0, 16);
 
   const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
   for (const b of index.builds) {
