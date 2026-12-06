@@ -112,6 +112,19 @@ describe("diffHash", () => {
     const hash = diffHash({ from: "a", to: "b", mode: "types", specs: "X", rva: false });
     expect(hash).not.toContain("rva");
   });
+
+  it("carries a non-default binary through the shareable hash", () => {
+    const hash = diffHash({ from: "a", to: "b", mode: "symbols", specs: "X", rva: false, binary: "win32k.sys" });
+    expect(hash).toContain("binary=win32k.sys");
+    const route = parseRoute(hash, NEWEST);
+    if (route.view !== "diff") throw new Error("not a diff route");
+    expect(route.query.get("binary")).toBe("win32k.sys");
+  });
+
+  it("omits the kernel binary (it is the default)", () => {
+    const hash = diffHash({ from: "a", to: "b", mode: "types", specs: "X", rva: false, binary: "ntoskrnl.exe" });
+    expect(hash).not.toContain("binary");
+  });
 });
 
 describe("orderPair", () => {
