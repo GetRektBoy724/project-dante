@@ -23,7 +23,13 @@ import { resolveR2S3Credentials } from "./r2-creds.js";
  * breaker against runaway pushes; the deliberate full backfill passes
  * --max explicitly.
  *
- * R2 contract: JSON variant under dumps/<binary>/<arch>/<build>.json.
+ * R2 contract (hybrid, the multi-binary expansion):
+ *   ntoskrnl.exe  -> dumps/<binary>/<arch>/<build>.json    (identity JSON;
+ *                    the 1,103-build mirror already uses this key — unchanged)
+ *   new binaries  -> dumps/<binary>/<arch>/<build>.json.br (brotli bytes
+ *                    exactly as the store wrote them — no decompress/
+ *                    re-upload round-trip, and the worker's /dump streams
+ *                    them with Content-Encoding: br)
  *
  * Timelines are mirrored as SHARDED bundles (timelines/<binary>/<arch>/<n>.json,
  * n = hash(type) % 16). One object per type would be 2,270 writes per run;
@@ -132,7 +138,10 @@ async function main(): Promise<void> {
       if (entry.isDirectory()) {
         walk(join(dir, entry.name), `${prefix}${entry.name}/`);
       } else if (entry.name.endsWith(".json.br")) {
-        const key = `${prefix}${entry.name.replace(/\.json\.br$/, "")}.json`;
+        // the hybrid R2 contract: ntoskrnl keeps its identity-JSON key,
+        // the new binaries keep their brotli bytes (no round-trip)
+        const suffix = prefix.startsWith("dumps/ntoskrnl.exe/") ? ".json" : ".json.br";
+        const key = `${prefix}${entry.name.replace(/\.json\.br$/, "")}${suffix}`;
         // hash lives in the store index by buildnumber
         files.push({ key, path: join(dir, entry.name), hash: "" });
       }
@@ -146,7 +155,9 @@ async function main(): Promise<void> {
   };
   for (const f of files) {
     const idxEntry = index.builds.find(
-      (b) => b.file === f.key.replace(/\.json$/, ".json.br"),
+      // the index `file` is the STORE path (always .json.br on disk);
+      // the R2 key varies by the hybrid contract above
+      (b) => b.file === f.key.replace(/\.json(\.br)?$/, ".json.br"),
     );
     f.hash = idxEntry?.buildHash ?? "unknown";
   }
@@ -167,10 +178,15 @@ async function main(): Promise<void> {
 
   let n = 0;
   for (const f of pending) {
-    const json = brotliDecompressSync(readFileSync(f.path)).toString("utf-8");
-    const tmp = `/tmp/dante-r2-${n}.json`;
-    writeFileSync(tmp, json);
-    sh(`npx wrangler r2 object put project-dante-dumps/${f.key} --file ${tmp} --content-type application/json --remote`);
+    const isBr = f.key.endsWith(".json.br");
+    // ntoskrnl pushes the decompressed JSON; new binaries push the .br
+    // bytes as-is (see the R2 contract at the top of the file)
+    const raw = isBr
+      ? readFileSync(f.path)
+      : Buffer.from(brotliDecompressSync(readFileSync(f.path)).toString("utf-8"), "utf-8");
+    const tmp = `/tmp/dante-r2-${n}.${isBr ? "json.br" : "json"}`;
+    writeFileSync(tmp, raw);
+    sh(`npx wrangler r2 object put project-dante-dumps/${f.key} --file ${tmp} --content-type ${isBr ? "application/octet-stream" : "application/json"} --remote`);
     rmSync(tmp);
     manifest.pushed[f.key] = f.hash;
     n++;

@@ -11,7 +11,8 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@dante/shared": "workspace:*"
+    "@dante/shared": "workspace:*",
+    "brotli": "^2.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251201.0",

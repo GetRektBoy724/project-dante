@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { shardOf } from "@dante/shared";
 import worker, { type Env } from "../src/worker.js";
 
@@ -26,6 +27,9 @@ function fakeEnv(): FakeEnv {
       { buildnumber: "10.0.28000.3614", arch: "x64", binary: "ntoskrnl.exe",
         family: "Windows 11", osname: "26H2", buildHash: "a".repeat(64),
         timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br" },
+      { buildnumber: "10.0.26100.1", arch: "x64", binary: "netio.sys",
+        family: "Windows 11", osname: "24H2", buildHash: "b".repeat(64),
+        timestamp: 1719000001, file: "dumps/netio.sys/x64/10.0.26100.1.json.br" },
     ],
   };
   kvStore.set("index", JSON.stringify(index));
@@ -147,6 +151,22 @@ function fakeEnv(): FakeEnv {
     new TextEncoder().encode(JSON.stringify(newer)),
   );
 
+  // the multi-binary contract: non-ntoskrnl bundles are brotli in R2 under
+  // the .json.br key (the same bytes the local store wrote)
+  const netio = {
+    ...dump,
+    binary: "netio.sys",
+    buildnumber: "10.0.26100.1",
+    buildHash: "b".repeat(64),
+    symbols: [
+      { name: "NetioShutdown", rva: 0x1a2b3, section: ".text", isFunction: true },
+    ],
+  };
+  r2Store.set(
+    "dumps/netio.sys/x64/10.0.26100.1.json.br",
+    new Uint8Array(brotliCompressSync(Buffer.from(JSON.stringify(netio), "utf-8"))),
+  );
+
   const env = {
     kvStore, r2Store,
     INDEX: {
@@ -158,6 +178,9 @@ function fakeEnv(): FakeEnv {
     },
     DUMPS: {
       async get(key: string): Promise<{
+        key: string;
+        body: ReadableStream<Uint8Array> | null;
+        text(): Promise<string>;
         arrayBuffer(): Promise<ArrayBuffer>;
         json(): Promise<unknown>;
       } | null> {
@@ -165,6 +188,9 @@ function fakeEnv(): FakeEnv {
         const v = r2Store.get(key);
         if (!v) return null;
         return {
+          key,
+          body: new Response(v.slice()).body,
+          text: async () => new TextDecoder().decode(v),
           arrayBuffer: async () => v.slice().buffer as ArrayBuffer,
           json: async () => JSON.parse(new TextDecoder().decode(v)),
         };
@@ -220,7 +246,7 @@ describe("worker: routing + contract", () => {
     );
     expect(res.status).toBe(200);
     const body = await res.json<{ builds: unknown[] }>();
-    expect(body.builds).toHaveLength(1);
+    expect(body.builds).toHaveLength(2);
     expect(res.headers.get("cache-control")).toContain("max-age=300");
     expect(res.headers.get("access-control-allow-origin")).toBe("https://getrektboy724.github.io");
   });
@@ -230,7 +256,7 @@ describe("worker: routing + contract", () => {
       new Request("https://api.example.com/builds"), env);
     expect(res.status).toBe(200);
     const body = await res.json<Record<string, unknown>>();
-    expect(body.builds).toHaveLength(1);
+    expect(body.builds).toHaveLength(2);
     // KV caps a value at 25MiB; the reverse index lives in R2 shards
     expect(body).not.toHaveProperty("types");
     expect(body.format).toBe(1);
@@ -253,6 +279,48 @@ describe("worker: routing + contract", () => {
     const unknown = await worker.fetch(
       new Request("https://api.example.com/dump?version=10.0.1.1"), env);
     expect(unknown.status).toBe(404);
+  });
+
+  it("GET /dump streams a brotli-stored binary raw with Content-Encoding: br", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/dump?version=10.0.26100.1&binary=netio.sys"), env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-encoding")).toBe("br");
+    expect(res.headers.get("content-type")).toBe("application/json");
+    // the client side of the contract: the body IS the brotli bytes
+    const body = new Uint8Array(await res.arrayBuffer());
+    const doc = JSON.parse(
+      brotliDecompressSync(Buffer.from(body)).toString("utf-8")) as {
+        binary: string; buildnumber: string;
+      };
+    expect(doc.binary).toBe("netio.sys");
+    expect(doc.buildnumber).toBe("10.0.26100.1");
+    expect(res.headers.get("cache-control")).toContain("max-age=86400");
+  });
+
+  it("GET /builds/:version/types decodes a brotli bundle in-worker (?binary=)", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.26100.1/types?binary=netio.sys"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<Array<{ name: string; kind: string }>>();
+    expect(body.map((t) => t.name)).toContain("_LIST_ENTRY");
+  });
+
+  it("GET /builds/:version/types/:name resolves fields from a brotli bundle (?binary=)", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.26100.1/types/_LIST_ENTRY?binary=netio.sys"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ name: string; buildnumber?: string; fields: Array<{ name: string }> }>();
+    expect(body.name).toBe("_LIST_ENTRY");
+    expect(body.fields.map((f) => f.name)).toEqual(["Flink", "Blink"]);
+  });
+
+  it("a brotli binary's build 404s under the default ntoskrnl binary", async () => {
+    // buildnumber spaces differ per binary; without binary= the netio
+    // version must not resolve against ntoskrnl keys
+    const res = await worker.fetch(
+      new Request("https://api.example.com/dump?version=10.0.26100.1"), env);
+    expect(res.status).toBe(404);
   });
 
   it("CORS: responses vary on Origin (edge cache must not cross-serve)", async () => {

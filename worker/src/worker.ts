@@ -5,9 +5,14 @@
  *   R2   DUMPS  : brotli bundles, one object per binary/arch/build
  *
  * Routes:
+ *   GET /dump?version=&binary=&arch=                one build's full document.
+ *                                                    Non-ntoskrnl binaries are
+ *                                                    brotli in R2 and stream raw
+ *                                                    with Content-Encoding: br
+ *                                                    (client decompresses)
  *   GET /builds                                the index (KV, edge-cached)
- *   GET /builds/:version/types                 type list (summary rows)
- *   GET /builds/:version/types/:name           one type: cSource + rows + fields
+ *   GET /builds/:version/types                 type list (summary rows; ?binary=)
+ *   GET /builds/:version/types/:name           one type: cSource + rows + fields (?binary=)
  *   GET /types/:name/builds                    reverse-index lookup (R2 shard)
  *   GET /symbols?q=                            symbol search within a build (?build=)
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds
@@ -291,35 +296,44 @@ async function getTypeLocations(
 
 const dumpCache = new Map<string, DumpDocument>();
 
+/**
+ * Hybrid storage contract (the multi-binary expansion):
+ *   ntoskrnl.exe  -> R2 dumps/<binary>/<arch>/<build>.json    (identity JSON,
+ *                    1,103 builds already mirrored this way — unchanged)
+ *   new binaries  -> R2 dumps/<binary>/<arch>/<build>.json.br (brotli bytes
+ *                    as the store writes them; the small drivers don't
+ *                    justify an uncompressed mirror)
+ * The worker knows which variant a binary uses without an index read.
+ */
+function dumpObjectKey(binary: string, arch: string, version: string): string {
+  const suffix = binary === "ntoskrnl.exe" ? ".json" : ".json.br";
+  return `dumps/${binary}/${arch}/${version}${suffix}`;
+}
+
 async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument | null> {
   const key = `${binary}/${arch}/${version}`;
   const hit = dumpCache.get(key);
   if (hit) return hit;
-  const obj = await env.DUMPS.get(`dumps/${key}.json`);
+  const obj = await env.DUMPS.get(dumpObjectKey(binary, arch, version));
   if (!obj) return null;
   const bytes = new Uint8Array(await obj.arrayBuffer());
-  // R2 serves the bundle bytes as-stored (brotli); decompress in-worker
-  const ds = new DecompressionStream("deflate");
-  // brotli is not in web streams; the bundles are brotli — use the raw
-  // decode via the bundled fallback below
-  void ds;
   const doc = await decodeBundle(bytes);
   dumpCache.set(key, doc);
   return doc;
 }
 
-// Brotli in a Worker: Workers lack native brotli DecompressionStream
-// (they support gzip/deflate only). Bundles are stored brotli-compressed,
-// so the worker ships a tiny wasm decoder — the same one the site uses —
-// through the shared package's copy. For v1 the store ALSO carries an
-// uncompressed variant served with Content-Encoding where the platform
-// handles it; decodeBundle falls back to identity when the bytes are
-// already JSON.
+// Workers lack a native brotli DecompressionStream (gzip/deflate only), so
+// bundles the pure-JS decoder from the `brotli` package (browser-safe; its
+// `imports` map routes the dictionary to the compact browser variant).
+// Bytes starting with '{' keep the identity path for the ntoskrnl mirror.
 async function decodeBundle(bytes: Uint8Array): Promise<DumpDocument> {
   if (bytes.length > 0 && bytes[0] === 0x7b) {
     return JSON.parse(new TextDecoder().decode(bytes)) as DumpDocument;
   }
-  throw new Error("brotli bundle: the R2 mirror must store the JSON variant for v1 (see docs)");
+  const { decompress } = await import("brotli/decompress");
+  const raw = decompress(bytes);
+  if (!raw) throw new Error("brotli decode failed");
+  return JSON.parse(new TextDecoder().decode(raw)) as DumpDocument;
 }
 
 const RVA_BINARY = "ntoskrnl.exe";
@@ -729,23 +743,38 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
 
       // GET /dump?version=&binary=&arch= — one build's full document, the
       // same shape the store holds. Lets the site read the corpus from R2
-      // instead of shipping a copy of it in its static bundle.
+      // instead of shipping a copy of it in its static bundle. New-binary
+      // objects are brotli in R2; those stream raw with Content-Encoding
+      // so the CLIENT decompresses (browsers handle br natively) and the
+      // worker pays no decode for a route that exists to move bulk bytes.
       if (path === "/dump") {
         const version = url.searchParams.get("version");
         if (!version) return problem(400, "Bad request", "version= is required", origin);
-        const doc = await getDump(
-          env, version,
-          url.searchParams.get("arch") ?? "x64",
-          url.searchParams.get("binary") ?? "ntoskrnl.exe",
-        );
-        if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
+        const arch = url.searchParams.get("arch") ?? "x64";
+        const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
+        const obj = await env.DUMPS.get(dumpObjectKey(binary, arch, version));
+        if (!obj) return problem(404, "Not found", `build ${version} not in store`, origin);
+        if (obj.key.endsWith(".json.br")) {
+          return new Response(obj.body, {
+            status: 200,
+            headers: {
+              "content-type": "application/json",
+              "content-encoding": "br",
+              "cache-control": IMMUTABLE_CACHE,
+              ...corsHeaders(origin),
+            },
+          });
+        }
+        const doc = JSON.parse(await obj.text()) as DumpDocument;
         return json(doc, 200, origin, IMMUTABLE_CACHE);
       }
 
-      // GET /builds/:version/types
+      // GET /builds/:version/types (accepts ?binary=, default ntoskrnl —
+      // the multi-binary expansion: buildnumber spaces differ per binary,
+      // so the routes the site drives take an explicit binary)
       let m = /^\/builds\/([^/]+)\/types$/.exec(path);
       if (m) {
-        const doc = await getDump(env, m[1]!);
+        const doc = await getDump(env, m[1]!, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
         return json(
           doc.types.map((t) => ({ name: t.name, kind: t.kind, sizeof: t.sizeof })),
@@ -753,12 +782,12 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         );
       }
 
-      // GET /builds/:version/types/:name
+      // GET /builds/:version/types/:name (accepts ?binary=)
       m = /^\/builds\/([^/]+)\/types\/([^/]+)$/.exec(path);
       if (m) {
         const version = m[1] as string;
         const typeName = decodeURIComponent(m[2] as string);
-        const doc = await getDump(env, version);
+        const doc = await getDump(env, version, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
         const t = doc.types.find((x) => x.name === typeName);
         if (!t) return problem(404, "Not found", `type ${typeName} not in ${version}`, origin);
