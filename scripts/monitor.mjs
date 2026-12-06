@@ -39,6 +39,26 @@ async function get(path, timeoutMs = 20_000) {
   return { status: res.status, body, headers: res.headers, ms: Date.now() - at };
 }
 
+/**
+ * /dump streams the stored brotli bytes; the platform strips the
+ * Content-Encoding header, so undici serves them as raw bytes under a JSON
+ * content-type and res.json() fails. Fetch + arrayBuffer + brotli decode,
+ * with an identity path for plain-JSON bodies.
+ */
+async function getDump(path, timeoutMs = 60_000) {
+  const at = Date.now();
+  const res = await fetch(path, { signal: AbortSignal.timeout(timeoutMs) });
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  let body = null;
+  if (bytes.length > 0 && bytes[0] === 0x7b) {
+    body = JSON.parse(new TextDecoder().decode(bytes));
+  } else {
+    const { brotliDecompressSync } = await import("node:zlib");
+    body = JSON.parse(brotliDecompressSync(Buffer.from(bytes)).toString("utf8"));
+  }
+  return { status: res.status, body, headers: res.headers, ms: Date.now() - at };
+}
+
 function compareBuildNumbers(a, b) {
   const pa = a.split(".").map(Number);
   const pb = b.split(".").map(Number);
@@ -127,7 +147,7 @@ async function main() {
   // 3. A whole build still parses out of R2 — the path /dump serves and the
   //    site depends on for every type page.
   try {
-    const { status, body, ms } = await get(`${API}/dump?version=${encodeURIComponent(newest)}`, 60_000);
+    const { status, body, ms } = await getDump(`${API}/dump?version=${encodeURIComponent(newest)}`, 60_000);
     const ok = status === 200 && body?.buildnumber === newest && body.types?.length > 0;
     record(ok, "GET /dump returns a complete build", `${newest}: HTTP ${status}, ${ms}ms, ${body?.types?.length ?? 0} types, ${body?.symbols?.length ?? 0} symbols`);
   } catch (e) {
