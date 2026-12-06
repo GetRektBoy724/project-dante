@@ -75,11 +75,21 @@ export function checkInvariants(
     report.fieldlistMembers += r.data?.length ?? 0;
 
     // Invariant 3: ordinal continuity
+    // The CLI numbers ordinals by ROW position (data.len() at emission),
+    // counting every consumed row — including declarations (nested types,
+    // methods) and markers (bitfields, unhandled) that carry no field
+    // semantics. The expected counter must match that numbering: a row
+    // skipped here without counting would manufacture a gap exactly where
+    // the parser walked correctly (the win32k LF_NESTTYPE pattern).
     let expected = 0;
     for (const m of r.data ?? []) {
       if (typeof m !== "object" || m == null) continue;
       const row = m as { ordinal?: number; name?: string; typeIndex?: number; offset?: number; kind?: string };
-      if (row.kind === "bitfield" || row.kind === "nested" || row.kind === "unhandled-member") continue;
+      if (row.kind === "bitfield" || row.kind === "unhandled-member") {
+        // no ordinal by construction; the row still occupies a slot
+        expected++;
+        continue;
+      }
       if (row.ordinal !== expected) {
         report.violations.ordinalGaps.push({
           typeIndex: r.typeIndex,

@@ -99,7 +99,9 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
         }
         const fieldlist = r.fields != null ? records.get(r.fields) : undefined;
         const fields = fieldlist?.data
-          ? fieldlist.data.map((m) => toFieldRef(m, records))
+          ? fieldlist.data
+              .map((m) => toFieldRef(m, records))
+              .filter((f): f is FieldRef => f !== null)
           : [];
         nodes.set(r.typeIndex, {
           kind: r.kind,
@@ -192,7 +194,15 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
 
   return { byName, nodes, opaqueForwardRefs };
 
-  function toFieldRef(m: unknown, recs: Map<number, Record>): FieldRef {
+  /**
+   * A fieldlist row becomes a FieldRef, or null for rows that declare
+   * rather than occupy: LF_NESTTYPE declares a scoped type for a following
+   * member to reference (win32k PDBs carry the declaration; kernel PDBs
+   * reference the member directly), and unhandled rows (methods, static
+   * members, base classes) are markers for the invariant layer — none of
+   * them are storage fields.
+   */
+  function toFieldRef(m: unknown, recs: Map<number, Record>): FieldRef | null {
     const row = m as {
       name?: string;
       typeIndex?: number;
@@ -202,6 +212,7 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
       length?: number;
       position?: number;
     };
+    if (row.kind === "nested" || row.kind === "unhandled-member") return null;
     // Two bitfield shapes arrive from the CLI: (a) nested rows carrying
     // kind="bitfield" with length/position inline (crate-stitched members
     // inside FieldList.fields), and (b) members whose typeIndex points at a
@@ -224,14 +235,6 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
         offset: Number(row.offset ?? 0),
         ordinal: Number(row.ordinal ?? 0),
         bitfieldWidth: Number(target.data?.[0] ?? 0),
-      };
-    }
-    if (row.kind === "nested") {
-      return {
-        name: row.name ?? null,
-        typeIndex: row.typeIndex ?? 0,
-        offset: 0,
-        ordinal: row.ordinal ?? 0,
       };
     }
     return {

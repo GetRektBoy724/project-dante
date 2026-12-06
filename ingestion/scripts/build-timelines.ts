@@ -7,6 +7,7 @@ import {
   extendPresence,
   type TimelineIndex,
 } from "@dante/shared";
+import { isAnonymous } from "../src/flatten/flatten.js";
 
 /**
  * Builds the timeline index from the committed corpus, for every binary in
@@ -115,13 +116,13 @@ function buildBinary(binary: string, arch: string, versions: string[]): void {
     tt != null &&
     (tt.k === "struct" || tt.k === "union" || tt.k === "enum") &&
     typeof tt.n === "string" &&
-    !tt.n.startsWith("<");
+    !isAnonymous(tt.n);
 
   const indexAnon = (
     version: string,
     parentName: string,
     field: { name: string; nested?: { kind: string; sizeof: number; data: unknown[] } },
-    dump: ReturnType<ReturnType<typeof loadDump>>,
+    dump: ReturnType<typeof loadDump>,
     typesOut: Record<string, string>,
   ): void => {
     if (!field.nested) return;

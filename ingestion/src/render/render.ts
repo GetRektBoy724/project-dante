@@ -44,6 +44,8 @@ interface NamedTypeRef {
 
 interface Row {
   name?: string | null;
+  /** "bitfield" | "nested" | "unhandled-member" for non-member rows. */
+  kind?: string;
   typeIndex?: number;
   offset?: number;
   ordinal?: number;
@@ -74,11 +76,16 @@ function bitfieldInfo(
 
 /**
  * CodeView names compiler-generated anonymous aggregates "<unnamed-tag>"
- * (and namespaces "<anonymous-namespace>"). The Vergilius database stores
- * them as null; treat them as anonymous so the body inlines.
+ * (and namespaces "<anonymous-namespace>"); C++ compiland PDBs (win32k)
+ * scope them as "_OWNER::<unnamed-type-Member>" — the tag sits in the final
+ * path segment, not at position 0. Treat them as anonymous so the body
+ * inlines instead of rendering an un-lexable scoped name.
  */
 function isAnonymousName(name: string | null | undefined): boolean {
-  return name == null || name.startsWith("<unnamed") || name === "<anonymous-namespace>";
+  if (name == null) return true;
+  if (name === "<anonymous-namespace>") return true;
+  const segment = name.slice(name.lastIndexOf(":") + 1);
+  return segment.startsWith("<unnamed");
 }
 
 function isAggregateKind(kind: string): boolean {
@@ -96,8 +103,46 @@ function modifierOf(rec: PdbRecord): string {
  * base/pointer record so members like `ULONG Flags2` or `VOID* Ptr`
  * resolve.
  */
+/**
+ * Forward-declaration indirection: C++ compiland PDBs (win32k) point members
+ * at the FORWARD DECL of a scoped type instead of its definition; kernel
+ * PDBs reference definitions directly. Bodies and sizes live on the
+ * definition, so lookups must follow fwd -> def. Memoized per records map:
+ * renderType is called once per published type against the same map.
+ */
+const fwdToDefCache = new WeakMap<Map<number, PdbRecord>, Map<number, number>>();
+
+function fwdToDefOf(records: Map<number, PdbRecord>): Map<number, number> {
+  const hit = fwdToDefCache.get(records);
+  if (hit) return hit;
+  const nameToDef = new Map<string, number>();
+  const nameToFwd = new Map<string, number>();
+  for (const r of records.values()) {
+    if (!r.name) continue;
+    if (r.kind !== "struct" && r.kind !== "union" && r.kind !== "enum") continue;
+    if (r.forwardDecl) nameToFwd.set(r.name, r.typeIndex);
+    else nameToDef.set(r.name, r.typeIndex);
+  }
+  const map = new Map<number, number>();
+  for (const [name, defTi] of nameToDef) {
+    const fwdTi = nameToFwd.get(name);
+    if (fwdTi !== undefined) map.set(fwdTi, defTi);
+  }
+  fwdToDefCache.set(records, map);
+  return map;
+}
+
 function lookup(records: Map<number, PdbRecord>, typeIndex: number): PdbRecord | undefined {
-  const rec = records.get(typeIndex);
+  const fwdToDef = fwdToDefOf(records);
+  let ti = typeIndex;
+  // follow at most a few fwd hops; a cycle or an unresolvable fwd falls
+  // through to the raw record, which renders as the bodyless form
+  for (let hop = 0; hop < 4; hop++) {
+    const next = fwdToDef.get(ti);
+    if (next === undefined) break;
+    ti = next;
+  }
+  const rec = records.get(ti);
   if (rec) return rec;
   if (isPrimitiveIndex(typeIndex)) {
     const prim = primitiveRecord(typeIndex);
@@ -218,7 +263,7 @@ function renderTopLevelAggregate(
   indent: number,
   baseOffset: number,
 ): string {
-  const rec = records.get(typeIndex)!;
+  const rec = lookup(records, typeIndex)!;
   // Enums carry sizeof: null from the CLI — derive it from the underlying
   // primitive (or record) so the header reads "//0x4 bytes (sizeof)".
   let sizeOf = rec.sizeof ?? 0;
@@ -274,7 +319,7 @@ function renderAggregateBody(
   baseOffset: number,
   _isRoot: boolean,
 ): string {
-  const rec = records.get(typeIndex)!;
+  const rec = lookup(records, typeIndex)!;
   if ((rec.sizeof ?? 0) === 0 && rec.kind !== "enum") {
     // bodyless struct/union (e.g. forward-declared opaque)
     const fl = rec.fields != null ? records.get(rec.fields) : undefined;
@@ -282,7 +327,13 @@ function renderAggregateBody(
   }
 
   const fl = rec.fields != null ? records.get(rec.fields) : undefined;
-  const rows = (fl?.data ?? []) as Row[];
+  // Declaration rows (LF_NESTTYPE) and marker rows (methods, base classes)
+  // are not fields — vergilize's toFieldRef skips them; the renderer reads
+  // the raw fieldlist and must skip the same rows or they render as
+  // "/* unresolved 0x-1 */" placeholders.
+  const rows = ((fl?.data ?? []) as Row[]).filter(
+    (r) => r.kind !== "nested" && r.kind !== "unhandled-member",
+  );
 
   if (rec.kind === "union") {
     return renderUnionBody(records, rows, indent, baseOffset);

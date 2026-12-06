@@ -22,6 +22,16 @@ export const RecordKind = z.enum([
   "base",
   "nested",
   "methodlist",
+  // parsed but unmodeled C++ machinery (the discriminant is the kind);
+  // "unknown" stays reserved for parse failures
+  "member_function",
+  "overloaded_method",
+  "method",
+  "static_member",
+  "base_class",
+  "virtual_base_class",
+  "vftable_ptr",
+  "unhandled",
   "unknown",
 ]);
 export type RecordKind = z.infer<typeof RecordKind>;

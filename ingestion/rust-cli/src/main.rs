@@ -18,7 +18,7 @@ struct Record {
     kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "forwardDecl", skip_serializing_if = "Option::is_none")]
     forward_decl: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     sizeof: Option<u64>,
@@ -505,7 +505,12 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
         }),
         other => records.push(Record {
             type_index: ti,
-            kind: "unknown".into(),
+            // parsed but unmodeled: the discriminant is the honest kind.
+            // "unknown" is reserved for parse failures, which the
+            // invariants treat as a standing alarm — conflating the two
+            // would mute it (win32k PDBs carry C++ machinery the kernel
+            // never emits: member functions, method lists)
+            kind: discriminant_name(&other).into(),
             name: None,
             forward_decl: None,
             sizeof: None,
@@ -513,10 +518,7 @@ fn push_record(records: &mut Vec<Record>, ti: u32, td: TypeData) {
             fields: None,
             is_const: None,
             is_volatile: None,
-            data: vec![json!({
-                "kind": "unknown",
-                "variant": discriminant_name(&other),
-            })],
+            data: vec![],
         }),
     }
 }
@@ -641,14 +643,15 @@ mod tests {
         assert_eq!(records[1].kind, "bitfield");
         assert_eq!(records[1].underlying_type, Some(34));
 
-        // genuinely unhandled variants become opaque records — never dropped
+        // genuinely unhandled variants become records carrying their
+        // discriminant as the kind — never dropped, and never mislabeled
+        // "unknown" (that word is reserved for parse failures)
         push_record(
             &mut records,
             202,
             TypeData::MethodList(pdb::MethodList { methods: vec![] }),
         );
-        assert_eq!(records[2].kind, "unknown");
-        assert_eq!(records[2].data[0]["variant"], "methodlist");
+        assert_eq!(records[2].kind, "methodlist");
     }
 
 }

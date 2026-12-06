@@ -125,8 +125,15 @@ function flattenField(
   return out;
 }
 
-function isAnonymous(name: string | null): boolean {
-  return name == null || name.startsWith("<");
+/**
+ * True for compiler-generated names: bare "<unnamed-tag>" (kernel PDBs) or
+ * scoped "_SCOPE::<unnamed-type-u>" (C++ compiland PDBs like win32k) — the
+ * angle bracket is in the final path segment, not necessarily at position 0.
+ */
+export function isAnonymous(name: string | null): boolean {
+  if (name == null) return true;
+  const segment = name.slice(name.lastIndexOf(":") + 1);
+  return segment.startsWith("<");
 }
 
 /**
@@ -145,7 +152,7 @@ export function flattenAll(db: VergilizedDb, envelope: PdbEnvelope): FlatType[] 
     const node = db.nodes.get(r.typeIndex);
     if (!node || node.name == null) continue;
     // compiler-generated anonymous types are not published types
-    if (node.name.startsWith("<")) continue;
+    if (isAnonymous(node.name)) continue;
     if (db.byName.get(node.name) !== r.typeIndex) continue; // canonical only
     out.push(flattenNode(db, envelope, node, records));
   }
