@@ -104,9 +104,20 @@ export async function pushRvaIndex(opts: PushRvaOptions): Promise<PushRvaResult>
     add(`${keyPrefix}/meta.json`, raw, contentHash(raw), false);
   }
 
-  // drop manifest entries for objects no longer produced (renamed symbol set)
+  // Drop stale entries — but ONLY within this call's namespace: the manifest
+  // is shared across binaries and pushRvaIndex runs once per (binary, arch),
+  // so pruning everything unseen here would wipe the other binaries' entries
+  // and re-upload their whole indexes on every run. The pre-namespaced flat
+  // keys (index/rva/meta.json, index/rva/names/*) are never produced anymore
+  // and get dropped unconditionally.
   for (const key of Object.keys(manifest.pushed)) {
-    if (!seen.has(key)) delete manifest.pushed[key];
+    if (key === "index/rva/meta.json" || key.startsWith("index/rva/names/")) {
+      delete manifest.pushed[key];
+      continue;
+    }
+    if (key.startsWith(`${keyPrefix}/`) && !seen.has(key)) {
+      delete manifest.pushed[key];
+    }
   }
 
   console.log(`push: RVA INDEX <- ${jobs.length} object(s) to upload, ${skipped} unchanged`);

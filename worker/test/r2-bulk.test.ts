@@ -211,6 +211,37 @@ describe("pushRvaIndex", () => {
     }
   }, 20_000);
 
+  it("a second binary's push does not prune the first binary's entries", async () => {
+    // pushRvaIndex runs once per (binary, arch) against one shared manifest;
+    // the prune step once deleted every key it had not just seen, so each
+    // binary wiped the previous ones and every run re-uploaded everything
+    const h = await serve((_req, res) => res.writeHead(200).end());
+    try {
+      const rootA = tempDir();
+      const a = makeArtifacts(rootA);
+      const rootB = tempDir();
+      const b = makeArtifacts(rootB);
+
+      const first = await pushRvaIndex({ ...CREDS, binary: "netio.sys", arch: "x64", dir: a.dir, manifestPath: a.manifest, endpoint: h.endpoint });
+      expect(first.pushed).toBe(3);
+
+      // binary B pushes against the SAME manifest file (one file per repo)
+      const second = await pushRvaIndex({ ...CREDS, binary: "win32k.sys", arch: "x64", dir: b.dir, manifestPath: a.manifest, endpoint: h.endpoint });
+      expect(second.pushed).toBe(3);
+
+      const saved = JSON.parse(readFileSync(a.manifest, "utf8")) as { pushed: Record<string, string> };
+      const keys = Object.keys(saved.pushed);
+      expect(keys.filter((k) => k.startsWith("index/rva/netio.sys/"))).toHaveLength(3);
+      expect(keys.filter((k) => k.startsWith("index/rva/win32k.sys/"))).toHaveLength(3);
+
+      // and a re-run of A now skips everything (its entries survived)
+      const third = await pushRvaIndex({ ...CREDS, binary: "netio.sys", arch: "x64", dir: a.dir, manifestPath: a.manifest, endpoint: h.endpoint });
+      expect(third).toMatchObject({ pushed: 0, skipped: 3, failed: 0 });
+    } finally {
+      await h.close();
+    }
+  }, 20_000);
+
   it("does not record failed uploads, so the next run retries them", async () => {
     const failing = await serve((_req, res) => res.writeHead(403).end("denied"));
     const { dir, manifest } = makeArtifacts(tempDir());
