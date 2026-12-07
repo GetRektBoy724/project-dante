@@ -40,3 +40,37 @@ jobs:
           # override in repo settings (Variables) without touching this file
           MONITOR_MIN_BUILDS: ${{ vars.MONITOR_MIN_BUILDS || '1000' }}
           MONITOR_MAX_STALE_DAYS: ${{ vars.MONITOR_MAX_STALE_DAYS || '10' }}
+
+  # The HTTP probe cannot see the browser paths (bundle evaluation, client
+  # brotli decode, routing, binary threading) — the smoke drives a real
+  # Chromium through the same journeys. A failure of either job emails the
+  # owner. npm --no-save keeps this job at scripts/ + one small package,
+  # preserving the sparse-checkout footprint.
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-1255
+
+      - name: Install playwright-core
+        run: npm install --no-save playwright-core
+
+      - name: Install chromium
+        run: npx playwright-core install chromium --with-deps
+
+      - name: Browser smoke (deployed site)
+        run: node scripts/smoke.mjs
+        env:
+          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante-site.pages.dev' }}

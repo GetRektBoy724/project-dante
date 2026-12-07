@@ -310,6 +310,25 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
+      # Browser smoke, against the JUST-DEPLOYED site: the journeys curl
+      # cannot see — SPA bundle evaluation, client-side brotli decode,
+      # routing, binary threading. A deploy that breaks the browser paths
+      # fails the run that shipped it. The browser binary is cached;
+      # playwright-core is a root devDependency.
+      - name: Browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-1255
+
+      - name: Install chromium
+        run: pnpm exec playwright-core install chromium --with-deps
+
+      - name: Browser smoke (deployed site)
+        run: node scripts/smoke.mjs
+        env:
+          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante-site.pages.dev' }}
+
       # New builds are committed as artifacts by the automation identity:
       # CI commits marked as CI, distinct from human commits.
       - name: Save PDB cache

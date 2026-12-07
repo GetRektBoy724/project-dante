@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Browser smoke test: the user journeys the curl-based monitor cannot see.
+ *
+ * The monitor probes HTTP contracts; this drives a real Chromium through the
+ * SPA — bundle evaluation, client-side brotli decode, routing, binary
+ * threading — the exact surfaces where "works in curl, broken in the
+ * browser" bugs live (the CF Content-Encoding strip shipped precisely this
+ * way).
+ *
+ * Every journey here has broken at least once in production:
+ *   - build pages       (the brotli decode bug: every build page 404ed)
+ *   - binary carryover  (the chooser wiring; a version that exists in two
+ *                        binaries silently resolving to the wrong one)
+ *   - symbol pages      (the RVA index per-binary lookup)
+ *   - diff/timeline     (the tools pages' data paths)
+ *
+ * Runs from CI after every site deploy and from monitor.yml on schedule:
+ *   node scripts/smoke.mjs
+ *
+ * Environment:
+ *   DANTE_SITE   site origin (default: production)
+ *   SMOKE_BINARY a non-default binary present in the index (default: win32k.sys)
+ */
+import process from "node:process";
+
+const SITE = (process.env.DANTE_SITE ?? "https://project-dante-site.pages.dev").replace(/\/$/, "");
+const BINARY = process.env.SMOKE_BINARY ?? "win32k.sys";
+
+const failures = [];
+
+function record(ok, label, detail) {
+  const tag = ok ? "ok " : "FAIL";
+  console.log(`${tag.padEnd(5)} ${label}${detail ? " — " + detail : ""}`);
+  if (!ok) failures.push(label);
+}
+
+/** Resolves playwright-core lazily so local runs without it fail loudly. */
+async function launch() {
+  const { chromium } = await import("playwright-core");
+  // CI installs the browser through the playwright-core package; local runs
+  // may point CHROME at a system chromium
+  const executablePath = process.env.CHROME;
+  return chromium.launch(
+    executablePath ? { executablePath, headless: true } : { headless: true },
+  );
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function main() {
+  let browser;
+  try {
+    browser = await launch();
+  } catch (e) {
+    console.error(`smoke: cannot launch a browser — ${e.message}`);
+    process.exit(1);
+  }
+  const page = await browser.newPage();
+  page.setDefaultTimeout(30_000);
+
+  // surface console/page errors as context for failures
+  const pageErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 200)));
+
+  const text = (sel) => page.locator(sel).first().textContent().catch(() => null);
+  const present = (sel) => page.locator(sel).first().count().then((n) => n > 0);
+
+  // ---- journey 1: the corpus index and binary tabs ----------------------
+  await page.goto(`${SITE}/`, { waitUntil: "networkidle" });
+  record(await present("nav a") && (await text("#app h2"))?.includes("builds"), "home renders the build list", await text("#app h2") ?? "");
+  const tabs = (await text("#app p.muted")) ?? "";
+  record(tabs.includes("binary:") && tabs.includes(BINARY), "binary tabs list the non-default binary", tabs.slice(0, 90));
+
+  // ---- journey 2: a kernel build page (client brotli decode) -------------
+  await page.goto(`${SITE}/build/10.0.28000.3614`, { waitUntil: "networkidle" });
+  await sleep(500);
+  const buildH2 = (await text("#app h2")) ?? "";
+  record(buildH2.includes("10.0.28000.3614") && /types/.test(buildH2), "build page decodes and renders", buildH2);
+  const typeCount = await page.locator("#app tbody tr").count();
+  record(typeCount >= 100, "build page lists its types (first page)", `${typeCount} rows`);
+
+  // ---- journey 3: a type page (fields table + rendered C) ----------------
+  await page.locator("#app tbody tr a").first().click();
+  await page.waitForLoadState("networkidle");
+  await sleep(500);
+  const typeH2 = (await text("#app h2")) ?? "";
+  record(typeH2.includes("·") && !typeH2.includes("that did not load"), "type page renders", typeH2.slice(0, 70));
+  record(await present("#app pre"), "type page shows rendered C");
+
+  // ---- journey 4: binary threading through the second binary ------------
+  await page.goto(`${SITE}/?binary=${encodeURIComponent(BINARY)}`, { waitUntil: "networkidle" });
+  await sleep(500);
+  const binH2 = (await text("#app h2")) ?? "";
+  record(binH2.includes(BINARY), "binary tab filters the build list", binH2);
+  const firstBuild = await page.locator("#app tbody tr a").first().getAttribute("href");
+  record(firstBuild?.includes("binary=") ?? false, "build links carry the binary", firstBuild ?? "");
+
+  if (firstBuild) {
+    await page.goto(`${SITE}${firstBuild}`, { waitUntil: "networkidle" });
+    await sleep(800);
+    const wbH2 = (await text("#app h2")) ?? "";
+    record(wbH2.includes(BINARY), "the second binary's build page renders", wbH2.slice(0, 70));
+
+    // symbols for that build — binary must survive this hop too
+    const symHref = await page.locator('#app a[href*="/symbols/"]').first().getAttribute("href");
+    record(symHref?.includes("binary=") ?? false, "symbols link carries the binary", symHref ?? "");
+    if (symHref) {
+      await page.goto(`${SITE}${symHref}`, { waitUntil: "networkidle" });
+      await sleep(800);
+      const symH2 = (await text("#app h2")) ?? "";
+      record(symH2.includes(BINARY) && /symbols/.test(symH2), "symbols page renders for the second binary", symH2.slice(0, 70));
+      const symRows = await page.locator("#app tbody tr").count();
+      record(symRows > 0, "symbols page lists rows", `${symRows} rows`);
+    }
+  }
+
+  // ---- journey 5: a symbol page (per-binary RVA index) -------------------
+  await page.goto(`${SITE}/symbol/PsActiveProcessHead`, { waitUntil: "networkidle" });
+  await sleep(800);
+  const psH2 = (await text("#app h2")) ?? "";
+  record(psH2.includes("PsActiveProcessHead") && psH2.includes("ntoskrnl.exe"), "symbol page renders from the RVA index", psH2.slice(0, 80));
+  record(await present("#app tbody"), "symbol page shows its run history");
+
+  // ---- journey 6: the tools ------------------------------------------------
+  await page.goto(`${SITE}/diff`, { waitUntil: "networkidle" });
+  await sleep(2500);
+  record(await present("#from") && await present("#to"), "diff controls render");
+  record(await present("#result") && !((await text("#result")) ?? "").includes("loading"), "diff computes a result", ((await text("#result")) ?? "").slice(0, 60) ?? "");
+
+  await page.goto(`${SITE}/timeline`, { waitUntil: "networkidle" });
+  await sleep(3500);
+  const tlResult = (await text("#tresult")) ?? "";
+  record(!tlResult.includes("loading") && tlResult.length > 10, "timeline computes over the default range", tlResult.slice(0, 60));
+
+  record(pageErrors.length === 0, "no uncaught page errors", pageErrors.slice(0, 2).join(" | ") || "none");
+
+  await browser.close();
+
+  if (failures.length > 0) {
+    console.error(`\nsmoke: ${failures.length} failure(s): ${failures.join(", ")}`);
+    process.exit(1);
+  }
+  console.log("\nsmoke: all journeys passed");
+}
+
+main().catch((e) => {
+  console.error(`smoke: crashed — ${e.message}`);
+  process.exit(1);
+});
