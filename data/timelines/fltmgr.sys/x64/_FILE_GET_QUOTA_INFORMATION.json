@@ -1,1 +1,1 @@
-{"type":"_FILE_GET_QUOTA_INFORMATION","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":20,"fields":{"NextEntryOffset":0,"SidLength":4,"Sid":8},"types":{"Sid":"_SID"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3365"}]}
+{"type":"_FILE_GET_QUOTA_INFORMATION","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":20,"fields":{"NextEntryOffset":0,"SidLength":4,"Sid":8},"types":{"Sid":"_SID"}}],"presence":[{"from":"10.0.10240.16384","to":"10.0.28000.3365"},{"from":"10.0.22621.5124","to":"10.0.22621.5124"}]}

@@ -1,1 +1,1 @@
-{"type":"_NT_READ_FLAGS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"NT_READ_FLAG_NONE":0}}],"presence":[{"from":"10.0.22621.382","to":"10.0.22621.6060"}]}
+{"type":"_NT_READ_FLAGS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":0,"fields":{"NT_READ_FLAG_NONE":0}}],"presence":[{"from":"10.0.22621.382","to":"10.0.22621.6060"},{"from":"10.0.22621.608","to":"10.0.22621.608"},{"from":"10.0.22621.5185","to":"10.0.22621.5185"}]}
