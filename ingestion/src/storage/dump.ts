@@ -16,9 +16,14 @@ import { FORMAT_VERSION, RENDERER_VERSION, isPrimitiveIndex, primitiveRecord } f
 export function familyOf(buildnumber: string): { family: string; osname: string } {
   const m = /(\d+)\.(\d+)\.(\d+)\./.exec(buildnumber);
   const ubr = m ? Number(m[3]) : 0;
-  if (ubr >= 28000) return { family: "Windows 11", osname: "26H2" };
-  if (ubr >= 27000) return { family: "Windows 11", osname: "25H2" };
-  if (ubr >= 26200) return { family: "Windows 11", osname: "25H2" };
+  // Line names per Microsoft's release information (learn.microsoft.com/
+  // windows/release-health/windows11-release-information): 26H1 = build
+  // 28000 (the new-device base shipped 2026-02), 26H2 = build 26300 (the
+  // fall enablement update for existing devices), 25H2 = 26200. The
+  // enablement lines (26200/26300) never appear as nt buildnumbers — their
+  // ntoskrnl files stay on the 26100.x line — so the ranges below are what
+  // the nt corpus can actually reach.
+  if (ubr >= 28000) return { family: "Windows 11", osname: "26H1" };
   if (ubr >= 26100) return { family: "Windows 11", osname: "24H2" };
   if (ubr >= 26040) return { family: "Windows 11", osname: "24H2 (Preview)" };
   if (ubr >= 22621) return { family: "Windows 11", osname: "23H2" };

@@ -39,7 +39,7 @@ describe("familyOf", () => {
     expect(familyOf("10.0.26100.1742")).toMatchObject({ family: "Windows 11", osname: "24H2" });
     expect(familyOf("10.0.22621.1")).toMatchObject({ osname: "23H2" });
     expect(familyOf("10.0.19041.1")).toMatchObject({ family: "Windows 10", osname: "20H1" });
-    expect(familyOf("10.0.28000.3614")).toMatchObject({ osname: "26H2" });
+    expect(familyOf("10.0.28000.3614")).toMatchObject({ osname: "26H1" });
   });
 });
 

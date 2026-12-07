@@ -28,7 +28,7 @@ shipping in it):
 
 | binary | builds | what it carries |
 |---|---|---|
-| `ntoskrnl.exe` | 1,103 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 25H2) |
+| `ntoskrnl.exe` | 1,103 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 26H1) |
 | `win32k.sys` | 39 | TH1/TH2-era PDBs: ~320 types, ~2,700 symbols; newer builds are symbols-only (~6,800) |
 | `fltmgr.sys` | 10 | ~280 types, ~1,700 symbols (growing) |
 | `netio.sys` | 10 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |

@@ -225,7 +225,7 @@ curl https://project-dante-api.dante-worker.workers.dev/builds
       "arch": "x64",
       "binary": "ntoskrnl.exe",
       "family": "Windows 11",
-      "osname": "26H2",
+      "osname": "26H1",
       "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0",
       "pdbAge": 6,
       "buildHash": "d6e12d862697...",
