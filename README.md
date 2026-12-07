@@ -21,22 +21,26 @@ public symbols:
 
 ## The corpus
 
-**1,103 builds of `ntoskrnl.exe` x64**, spanning 13 release lines — Windows 10
-1507 (build 10240) through Windows 11 25H2 (build 28000):
+**Four binaries, 1,162 builds, all x64** — the kernel plus three drivers that
+track their own file-version timelines (a build of the OS does not rebuild
+every binary; winbindex's inheritance maps each OS build to the file actually
+shipping in it):
 
-| line | builds | | line | builds |
-|---|---|---|---|---|
-| 10240 (1507) | 119 | | 17763 (1809) | 148 |
-| 10586 (1511) | 22 | | 18362 (1903) | 63 |
-| 14393 (1607) | 174 | | 19041 (2004) | 138 |
-| 15063 (1703) | 78 | | 22000 (21H2) | 57 |
-| 16299 (1709) | 67 | | 22621 (22H2) | 86 |
-| 17134 (1803) | 68 | | 26100 (24H2) | 65 |
-| | | | 28000 (25H2) | 18 |
+| binary | builds | what it carries |
+|---|---|---|
+| `ntoskrnl.exe` | 1,103 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 25H2) |
+| `win32k.sys` | 39 | TH1/TH2-era PDBs: ~320 types, ~2,700 symbols; newer builds are symbols-only (~6,800) |
+| `fltmgr.sys` | 10 | ~280 types, ~1,700 symbols (growing) |
+| `netio.sys` | 10 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |
 
-Each build carries ~2,230 types and ~52,000 public symbols. 43 further builds
-are known but **not** available: the symbol server returns 404 for them, and
-they are recorded as unavailable rather than retried as failures.
+43 further kernel builds are known but **not** available: the symbol server
+returns 404 for them, and they are recorded as unavailable rather than
+retried as failures. The non-kernel binaries backfill automatically in CI
+(~10 files per run); their counts grow over time.
+
+Every route takes `?binary=` (default `ntoskrnl.exe`): buildnumbers are
+per-binary spaces, and a version string that exists in two binaries resolves
+to the kernel unless you say otherwise.
 
 ## Using it
 
@@ -68,22 +72,32 @@ curl "https://project-dante-api.dante-worker.workers.dev/timeline\
 &from=10.0.10240.16384&to=10.0.28000.3614"
 # give me a function that returns this symbol's RVA on any Windows build
 curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=PsActiveProcessHead"
+
+# the same symbol in another binary's own index
+curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=NtGdiGetDhpdev&binary=win32k.sys"
 ```
 
 | endpoint | purpose |
 |---|---|
-| `GET /builds` | corpus index (every published build) |
-| `GET /dump?version=` | one build's full document |
-| `GET /builds/:v/types` | type summaries for a build |
-| `GET /builds/:v/types/:name` | one type: fields resolved, rendered C |
-| `GET /types/:name/builds` | which builds carry a type |
-| `GET /symbols?q=&build=` | symbol search |
-| `GET /symbols/diff?from=&to=` | symbol presence diff |
-| `GET /diff?from=&to=&…` | whitelisted type/field diff |
+| `GET /builds` | corpus index (every published build, all binaries) |
+| `GET /dump?version=&binary=` | one build's full document (brotli bytes) |
+| `GET /builds/:v/types` | type summaries for a build (`?binary=`) |
+| `GET /builds/:v/types/:name` | one type: fields resolved, rendered C (`?binary=`) |
+| `GET /types/:name/builds` | which builds (and binaries) carry a type |
+| `GET /symbols?q=&build=` | symbol search (`?binary=`) |
+| `GET /symbols/diff?from=&to=` | symbol presence diff (`?binary=`) |
+| `GET /diff?from=&to=&…` | whitelisted type/field diff (`?binary=`) |
 | `POST /diff` | same, JSON body for large whitelists |
-| `GET /timeline?type=&fields=&…` | per-field offset history |
+| `GET /timeline?type=&fields=&…` | per-field offset history (`&binary=`) |
+| `GET /rva-fn?symbol=` | version-dispatch C for a symbol's RVA (`?binary=`) |
+| `GET /rva-fn?names=a,b,…` | bulk emission (≤32; POST for the same) |
 
-A Postman collection exercising the whole contract — 32 requests, 176
+`GET /dump` streams the stored brotli bytes as the response body — the
+platform strips `Content-Encoding` on Worker responses, so consumers that
+want JSON decode brotli themselves (browsers do it natively when the header
+survives; the site bundles a decoder for when it doesn't).
+
+A Postman collection exercising the whole contract — 32 requests, 223
 assertions — lives in
 [`postman/project-dante.postman_collection.json`](postman/project-dante.postman_collection.json)
 (regenerate with `python3 postman/generate.py`); CI runs it against every
@@ -92,11 +106,13 @@ deployment.
 ## Architecture
 
 ```
-winbindex / known-builds registry      (build discovery)
+winbindex / known-builds registry      (kernel build discovery)
+winbindex per-binary resolution        (driver file discovery + inheritance)
         │
         ▼
 msdl.microsoft.com  ← symsrv adapter (isolated in one module)
-   ntoskrnl.exe → PE debug dir → PDB GUID+age → ntoskrnl.pdb
+   PE debug dir → PDB GUID+age → .pdb   (ntoskrnl.exe, win32k.sys,
+                                          fltmgr.sys, netio.sys)
         │
         ▼
 thin Rust CLI (pdb crate): full TPI + publics → record JSON
@@ -106,11 +122,12 @@ TypeScript semantics: vergilize → native tree → flatten (rendering pass)
    → renderer / diff / timeline / zod-validated dumps
         │
         ├──► data/store/        brotli'd dumps, committed  (source of truth)
-        ├──► data/timelines/    per-type change points, committed
+        ├──► data/timelines/    per-type change points, per binary, committed
         │
         ▼
 push-corpus.ts  →  Cloudflare KV  (build index)
-                  Cloudflare R2  (dumps, type index, timeline shards)
+                  Cloudflare R2  (brotli bundles, type index, timeline
+                                   shards, RVA index — all delta-only)
                         │
                         ▼
                   Worker API  ←──  static site (Cloudflare Pages)
@@ -158,10 +175,11 @@ than publishing it. A build the symbol server does not host is recorded as
 
 Deployed and self-updating at **$0/month** on Cloudflare's free tier.
 
-Deliberate exclusions, documented rather than forgotten: non-`ntoskrnl`
-binaries (the schema's `binary` dimension exists), x86/ARM64 (same for `arch`),
-and the v2 in-browser PDB parser (behind the dump-format seam; today's
-crate-record corpus becomes its fixtures).
+Deliberate exclusions, documented rather than forgotten: x86/ARM64 (the
+schema's `arch` dimension exists), more binaries (the corpus spans
+ntoskrnl, win32k, fltmgr, and netio; the pipeline takes any winbindex-listed
+binary), and the v2 in-browser PDB parser (behind the dump-format seam;
+today's crate-record corpus becomes its fixtures).
 
 ## License
 
