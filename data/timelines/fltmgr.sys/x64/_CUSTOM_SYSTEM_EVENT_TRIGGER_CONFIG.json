@@ -1,0 +1,1 @@
+{"type":"_CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"Size":0,"TriggerId":8}}],"presence":[{"from":"10.0.17134.1","to":"10.0.28000.3365"}]}

@@ -47,6 +47,7 @@ async function main(): Promise<void> {
     // 1. PE → debug dir → PDB (cached)
     const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
     if (!existsSync(pdbPath)) {
+      if (build.virtualSize == null) throw new Error(`MSU entry, no size: ${build.version}`);
       const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
       const entry = parsePdbDebugEntry(pe);
       const pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));

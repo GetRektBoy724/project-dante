@@ -78,8 +78,8 @@ describe("known-builds registry (append-only)", () => {
     const reg = new KnownBuildsRegistry(join(d, "registry.json"), () => "2026-12-01T00:00:00Z");
     const { added } = reg.addAll(
       [
-        { sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, size: 3 },
-        { sha256: "b".repeat(40), version: "10.0.2.0", peTimestamp: 1, virtualSize: 2, size: 3 },
+        { sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 },
+        { sha256: "b".repeat(40), version: "10.0.2.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 },
       ],
       "winbindex",
     );
@@ -89,8 +89,8 @@ describe("known-builds registry (append-only)", () => {
     const reg2 = new KnownBuildsRegistry(join(d, "registry.json"));
     const { added: added2 } = reg2.addAll(
       [
-        { sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, size: 3 },
-        { sha256: "c".repeat(40), version: "10.0.3.0", peTimestamp: 1, virtualSize: 2, size: 3 },
+        { sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 },
+        { sha256: "c".repeat(40), version: "10.0.3.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 },
       ],
       "winbindex",
     );
@@ -103,7 +103,7 @@ describe("known-builds registry (append-only)", () => {
     const d = dir();
     const reg = new KnownBuildsRegistry(join(d, "registry.json"));
     reg.addAll(
-      [{ sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, size: 3 }],
+      [{ sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 }],
       "winbindex",
     );
     reg.save();
@@ -119,7 +119,7 @@ describe("known-builds registry (append-only)", () => {
     const d = dir();
     const reg = new KnownBuildsRegistry(join(d, "registry.json"), () => "2026-12-01T00:00:00Z");
     reg.addAll(
-      [{ sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, size: 3 }],
+      [{ sha256: "a".repeat(40), version: "10.0.1.0", peTimestamp: 1, virtualSize: 2, virtualSizeCandidates: null, size: 3 }],
       "uupdump",
     );
     expect(reg.builds()[0]).toMatchObject({ discoveredBy: "uupdump", discoveredAt: "2026-12-01T00:00:00Z" });

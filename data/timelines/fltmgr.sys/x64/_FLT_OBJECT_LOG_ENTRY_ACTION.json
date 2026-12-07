@@ -1,0 +1,1 @@
+{"type":"_FLT_OBJECT_LOG_ENTRY_ACTION","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":0,"fields":{"ORT_Reference":1,"ORT_Deference":255,"ORT_FailedRef":5,"ORT_Wait":8}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3365"}]}

@@ -1,0 +1,1 @@
+{"type":"INPUT_REGION_FLAGS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":0,"fields":{"INPUT_REGION_FLAG_NONE":0,"INPUT_REGION_FLAG_PRIMARY":1,"INPUT_REGION_FLAG_PHYSICAL_MONITOR":2,"INPUT_REGION_FLAG_MONITOR_GAP":4}}],"presence":[{"from":"10.0.16299.15","to":"10.0.17134.1"}]}

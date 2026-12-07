@@ -1,1 +1,1 @@
-{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_MountVolume","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Vpb":0,"DeviceObject":8}}]}
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_MountVolume","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":16,"fields":{"Vpb":0,"DeviceObject":8}},{"from":"10.0.22621.2361","sizeof":24,"fields":{"Vpb":0,"DeviceObject":8,"OutputBufferLength":16}}]}

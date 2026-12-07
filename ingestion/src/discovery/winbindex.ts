@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { candidateImageSizes, recoverFileVersion, type KbWindowsVersions } from "./delta-recovery.js";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 /**
@@ -10,13 +11,21 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 const WinbindexEntry = z.object({
   fileInfo: z.object({
     size: z.number(),
-    md5: z.string(),
-    sha1: z.string(),
-    sha256: z.string(),
+    // MSU-indexed entries (delta files) carry only sha256 — no PE hashes,
+    // no version, no virtualSize. The KB assembly manifest names the
+    // version; the delta header bounds the image size to page-aligned
+    // candidates (see delta-recovery.ts).
+    md5: z.string().optional(),
+    sha1: z.string().optional(),
+    // MSU-indexed entries from older update packages carry only md5; the
+    // winbindex map key is the entry's content identity either way
+    sha256: z.string().optional(),
     machineType: z.number(),
     timestamp: z.number(),
-    virtualSize: z.number(),
-    version: z.string(),
+    virtualSize: z.number().optional(),
+    version: z.string().optional(),
+    lastSectionVirtualAddress: z.number().optional(),
+    lastSectionPointerToRawData: z.number().optional(),
     description: z.string().optional(),
   }),
   windowsVersions: z.record(z.string(), z.unknown()).optional(),
@@ -28,7 +37,10 @@ export interface BuildCandidate {
   sha256: string;
   version: string;
   peTimestamp: number;
-  virtualSize: number;
+  /** Null for MSU-indexed entries — probe virtualSizeCandidates instead. */
+  virtualSize: number | null;
+  /** Page-aligned image-size candidates (descending), when virtualSize is null. */
+  virtualSizeCandidates: number[] | null;
   size: number;
 }
 
@@ -54,12 +66,19 @@ export async function fetchNtoskrnlEntries(
     // machineType 34404 = amd64, 332 = i386
     if (arch === "x64" && info.machineType !== 34404) continue;
     if (arch === "x86" && info.machineType !== 332) continue;
+    const version =
+      info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1] ??
+      recoverFileVersion(parsed.data as KbWindowsVersions);
+    if (!version) continue;
+    const virtualSize = info.virtualSize ?? null;
     candidates.push({
-      sha256,
-      version: info.version,
+      sha256: info.sha256 ?? sha256,
+      version,
       peTimestamp: info.timestamp,
-      virtualSize: info.virtualSize,
-      size: info.size,
+      virtualSize,
+      virtualSizeCandidates:
+        virtualSize != null ? null : candidateImageSizes(info),
+      size: info.size ?? 0,
     });
   }
   // Sort by version descending so the newest build comes first.
@@ -94,7 +113,13 @@ export const Registry = z.object({
       version: z.string(),
       sha256: z.string(),
       peTimestamp: z.number(),
-      virtualSize: z.number(),
+      /**
+       * Null for MSU-indexed entries until a download probe resolves the
+       * true SizeOfImage — the candidates needed to probe survive in the
+       * registry so a run with winbindex dark can still fetch them.
+       */
+      virtualSize: z.number().nullable(),
+      virtualSizeCandidates: z.array(z.number()).nullable().optional(),
       discoveredBy: z.string(),
       discoveredAt: z.string(),
     }),
@@ -125,6 +150,7 @@ export class KnownBuildsRegistry {
         sha256: c.sha256,
         peTimestamp: c.peTimestamp,
         virtualSize: c.virtualSize,
+        virtualSizeCandidates: c.virtualSizeCandidates,
         discoveredBy: source,
         discoveredAt: this.now(),
       });
@@ -133,6 +159,21 @@ export class KnownBuildsRegistry {
     }
     this.registry.updated = this.now();
     return { added };
+  }
+
+  /**
+   * Records the SizeOfImage a download probe resolved for an MSU-indexed
+   * entry. Completing a null is a backfill (like the store's rv backfill),
+   * not a rewrite: overwriting an already-known size is refused so a probe
+   * bug can never silently contradict PE-derived metadata.
+   */
+  backfillVirtualSize(sha256: string, size: number): boolean {
+    const entry = this.registry.builds.find((b) => b.sha256 === sha256);
+    if (!entry || entry.virtualSize != null) return false;
+    entry.virtualSize = size;
+    entry.virtualSizeCandidates = null;
+    this.registry.updated = this.now();
+    return true;
   }
 
   /** Rewriting entries is a hard error: the registry only ever grows. */

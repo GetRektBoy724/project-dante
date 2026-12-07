@@ -1,0 +1,1 @@
+{"type":"_RTL_FEATURE_CONFIGURATION_OPERATION","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":0,"fields":{"FeatureConfigurationOperationNone":0,"FeatureConfigurationOperationFeatureState":1,"FeatureConfigurationOperationVariantState":2,"FeatureConfigurationOperationResetState":4}}],"presence":[{"from":"10.0.19041.264","to":"10.0.22621.6060"}]}

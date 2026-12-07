@@ -1,0 +1,1 @@
+{"type":"_WHEA_XPF_MC_BANK_DESCRIPTOR","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":28,"fields":{"BankNumber":0,"ClearOnInitialization":1,"StatusDataFormat":2,"Flags":3,"ControlMsr":4,"StatusMsr":8,"AddressMsr":12,"MiscMsr":16,"ControlData":20},"types":{"Flags":"_XPF_MC_BANK_FLAGS"}}],"presence":[{"from":"10.0.19041.264","to":"10.0.22621.6060"}]}

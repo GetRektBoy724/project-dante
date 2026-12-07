@@ -32,6 +32,40 @@ import type { PdbEnvelope } from "@dante/shared";
 
 const CLI = join(import.meta.dirname, "..", "rust-cli", "target", "release", "dante-pdb");
 const DEBUG_CLI = join(import.meta.dirname, "..", "rust-cli", "target", "debug", "dante-pdb");
+
+/**
+ * Downloads ntoskrnl's PE from msdl. Entries with a known image size have
+ * one canonical URL; MSU-indexed entries (delta files) only bound it — the
+ * page-aligned candidates are probed in descending order until one answers
+ * with a body.
+ */
+async function fetchNtPe(
+  client: SymsrvClient,
+  build: BuildCandidate,
+): Promise<{ pe: Uint8Array; resolvedVirtualSize: number | null }> {
+  if (build.virtualSize != null) {
+    return {
+      pe: await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize)),
+      resolvedVirtualSize: null,
+    };
+  }
+  let lastUrl = "";
+  for (const vs of build.virtualSizeCandidates ?? []) {
+    const url = peUrl("ntoskrnl.exe", build.peTimestamp, vs);
+    try {
+      const bytes = await client.get(url);
+      if (bytes.byteLength > 0) return { pe: bytes, resolvedVirtualSize: vs };
+      lastUrl = url;
+    } catch (e) {
+      if (e instanceof ArtifactUnavailableError) {
+        lastUrl = url;
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new ArtifactUnavailableError(lastUrl, 404);
+}
 const CACHE = join(import.meta.dirname, "..", "..", "data", "pdb-cache");
 const STORE = join(import.meta.dirname, "..", "..", "data", "store");
 const REGISTRY = join(import.meta.dirname, "..", "..", "data", "known-builds.json");
@@ -71,10 +105,14 @@ async function main(): Promise<void> {
   // normalized to the discovery-candidate shape the pipeline consumes
   const byVersion = new Map<string, BuildCandidate>(
     registry.builds().map((b) => [
-      b.version,
+      // discovery candidates carry the clean four-part version; older
+      // registry entries keep the raw "… (WinBuild…)" suffix — normalize
+      // so the two sources dedupe by the same key
+      b.version.split(" ")[0]!,
       {
-        sha256: b.sha256, version: b.version,
-        peTimestamp: b.peTimestamp, virtualSize: b.virtualSize, size: 0,
+        sha256: b.sha256, version: b.version.split(" ")[0]!,
+        peTimestamp: b.peTimestamp, virtualSize: b.virtualSize,
+        virtualSizeCandidates: b.virtualSizeCandidates ?? null, size: 0,
       },
     ]),
   );
@@ -175,10 +213,13 @@ async function main(): Promise<void> {
         }
         if (pdb == null) {
           console.log(`[ingest] ${version}: downloading PE+PDB from msdl...`);
-          const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
+          const { pe, resolvedVirtualSize } = await fetchNtPe(client, build);
+          if (resolvedVirtualSize != null) {
+            registry.backfillVirtualSize(build.sha256, resolvedVirtualSize);
+          }
           if (pe.byteLength === 0) {
             throw new ArtifactUnavailableError(
-              peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize), 200,
+              peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize ?? 0), 200,
             );
           }
           const entry = parsePdbDebugEntry(pe);
@@ -326,6 +367,8 @@ async function main(): Promise<void> {
     `${results.filter((r) => r.action === "unavailable").length} unavailable, ` +
     `${results.filter((r) => r.action === "failed").length} failed`);
   console.log(`[ingest] store: ${stats.bundles} bundles, ${(stats.totalBytes / 1e6).toFixed(1)}MB`);
+  // probe-resolved sizes were backfilled during the loop; persist them
+  registry.save();
 
   const failed = results.filter((r) => r.action === "failed");
   if (failed.length > 0) {

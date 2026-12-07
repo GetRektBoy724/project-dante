@@ -43,6 +43,43 @@ const MAPS_DIR = join(STORE_DIR, "binary-maps");
 const CLI = join(import.meta.dirname, "..", "rust-cli", "target", "release", "dante-pdb");
 const DEBUG_CLI = join(import.meta.dirname, "..", "rust-cli", "target", "debug", "dante-pdb");
 
+/**
+ * Downloads a binary's PE from msdl. Entries with a known image size have
+ * one canonical URL; MSU-indexed entries (delta files) only bound it — the
+ * page-aligned candidates are probed in descending order until one answers
+ * with a body (winbindex's own UI does the same; usually one of the first
+ * is correct). Every miss is a plain msdl 404.
+ */
+async function fetchPe(
+  client: SymsrvClient,
+  binary: string,
+  file: BinaryFileCandidate,
+): Promise<Uint8Array> {
+  if (file.virtualSize != null) {
+    return client.get(peUrl(binary, file.peTimestamp, file.virtualSize));
+  }
+  const candidates = file.virtualSizeCandidates ?? [];
+  let lastUrl = "";
+  for (const vs of candidates) {
+    const url = peUrl(binary, file.peTimestamp, vs);
+    try {
+      const bytes = await client.get(url);
+      if (bytes.byteLength > 0) return bytes;
+      lastUrl = url;
+    } catch (e) {
+      if (e instanceof ArtifactUnavailableError) {
+        lastUrl = url;
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new ArtifactUnavailableError(
+    lastUrl || `msdl candidates exhausted (${candidates.length})`,
+    404,
+  );
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const binaryIdx = args.indexOf("--binary");
@@ -117,9 +154,9 @@ async function main(): Promise<void> {
         pdb = new Uint8Array(readFileSync(pdbPath));
       } else {
         console.log(`[ingest-binary] ${binary} ${version}: downloading PE+PDB...`);
-        const pe = await client.get(peUrl(binary, file.peTimestamp, file.virtualSize));
+        const pe = await fetchPe(client, binary, file);
         if (pe.byteLength === 0) {
-          throw new ArtifactUnavailableError(peUrl(binary, file.peTimestamp, file.virtualSize), 200);
+          throw new ArtifactUnavailableError(peUrl(binary, file.peTimestamp, file.virtualSize ?? 0), 200);
         }
         const dbg = parsePdbDebugEntry(pe);
         pdb = await client.get(pdbUrl(dbg.pdbName, dbg.guid, dbg.age));

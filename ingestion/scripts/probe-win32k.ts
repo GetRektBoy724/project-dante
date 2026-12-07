@@ -52,13 +52,28 @@ if (!candidate) {
   console.error(`OS build ${version} not covered by the win32k mapping`);
   process.exit(1);
 }
-console.log(`file ${candidate.fileVersion} (peTimestamp ${candidate.peTimestamp}, virtualSize 0x${candidate.virtualSize.toString(16)})`);
+console.log(`file ${candidate.fileVersion} (peTimestamp ${candidate.peTimestamp}, virtualSize ${candidate.virtualSize != null ? "0x" + candidate.virtualSize.toString(16) : "unknown — probing candidates"})`);
 
 // download PE -> debug entry -> PDB (the same URLs the ingest script uses)
 const { SymsrvClient, peUrl, pdbUrl } = await import("../src/symsrv/symsrv.js");
 const { parsePdbDebugEntry } = await import("../src/probe/pe-debug-dir.js");
 const client = new SymsrvClient();
-const pe = await client.get(peUrl("win32k.sys", candidate.peTimestamp, candidate.virtualSize));
+let pe: Uint8Array | null = null;
+if (candidate.virtualSize != null) {
+  pe = await client.get(peUrl("win32k.sys", candidate.peTimestamp, candidate.virtualSize));
+} else {
+  for (const vs of candidate.virtualSizeCandidates ?? []) {
+    try {
+      pe = await client.get(peUrl("win32k.sys", candidate.peTimestamp, vs));
+      console.log(`  probe hit: SizeOfImage 0x${vs.toString(16)}`);
+      break;
+    } catch { /* candidate miss */ }
+  }
+}
+if (!pe) {
+  console.error("no candidate URL answered");
+  process.exit(1);
+}
 const dbg = parsePdbDebugEntry(pe);
 console.log(`PDB: ${dbg.pdbName} guid=${dbg.guid} age=${dbg.age}`);
 

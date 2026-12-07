@@ -25,6 +25,7 @@ async function main(): Promise<void> {
   let ok = 0;
 
   for (const b of builds) {
+    if (b.virtualSize == null) continue; // MSU entry: needs candidate probing (ingest does that)
     const url = peUrl("ntoskrnl.exe", b.peTimestamp, b.virtualSize);
     console.log(`[probe]   ${b.version} → ${url}`);
     const pe = await client.get(url);

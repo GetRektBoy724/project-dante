@@ -1,0 +1,1 @@
+{"type":"_WHEA_EVENT_LOG_ENTRY","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.17763.592","sizeof":32,"fields":{"Header":0},"types":{"Header":"_WHEA_EVENT_LOG_ENTRY_HEADER"}}],"presence":[{"from":"10.0.17763.592","to":"10.0.28000.3365"}]}

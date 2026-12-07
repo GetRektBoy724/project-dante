@@ -1,0 +1,1 @@
+{"type":"__anon___KUSER_SHARED_DATA_UserCetAvailableEnvironments","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":4,"fields":{"AllFlags":0,"Win32Process":0,"Sgx2Enclave":0,"VbsBasicEnclave":0,"SpareBits":0}}]}

@@ -1,1 +1,1 @@
-{"type":"__anon___D3DKMDT_GAMMA_RAMP_Data","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"pRgb256x3x16":0,"pDxgi1":0,"pRaw":0}}]}
+{"type":"__anon___D3DKMDT_GAMMA_RAMP_Data","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.10240.16384","sizeof":8,"fields":{"pRgb256x3x16":0,"pDxgi1":0,"pRaw":0}},{"from":"10.0.16299.15","sizeof":8,"fields":{"pRgb256x3x16":0,"pDxgi1":0,"p3x4":0,"pRaw":0}},{"from":"10.0.18362.1","sizeof":8,"fields":{"pRgb256x3x16":0,"pDxgi1":0,"p3x4":0,"pMatrixV2":0,"pRaw":0}}]}

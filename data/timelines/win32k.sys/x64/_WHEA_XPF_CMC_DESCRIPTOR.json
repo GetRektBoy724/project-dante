@@ -1,0 +1,1 @@
+{"type":"_WHEA_XPF_CMC_DESCRIPTOR","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":932,"fields":{"Type":0,"Enabled":2,"NumberOfBanks":3,"Reserved":4,"Notify":8,"Banks":36},"types":{"Notify":"_WHEA_NOTIFICATION_DESCRIPTOR"}}],"presence":[{"from":"10.0.19041.264","to":"10.0.22621.6060"}]}

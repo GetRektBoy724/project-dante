@@ -1,0 +1,1 @@
+{"type":"__anon____anon___WHEA_NOTIFICATION_DESCRIPTOR_u_Gsiv","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.19041.1151","sizeof":24,"fields":{"PollInterval":0,"Vector":4,"SwitchToPollingThreshold":8,"SwitchToPollingWindow":12,"ErrorThreshold":16,"ErrorThresholdWindow":20}}]}

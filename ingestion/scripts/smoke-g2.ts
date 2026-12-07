@@ -38,6 +38,7 @@ async function main(): Promise<void> {
 
   if (!existsSync(pdbPath)) {
     console.log(`[g2] downloading PE ${build.version} ...`);
+    if (build.virtualSize == null) throw new Error(`MSU entry, no size: ${build.version}`);
     const pe = await client.get(peUrl("ntoskrnl.exe", build.peTimestamp, build.virtualSize));
     const entry = parsePdbDebugEntry(pe);
     console.log(`[g2] PDB: ${entry.pdbName} GUID ${entry.guid} age ${entry.age}`);

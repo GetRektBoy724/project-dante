@@ -1,0 +1,1 @@
+{"type":"_WHEA_NOTIFICATION_FLAGS","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.19041.264","sizeof":2,"fields":{"PollIntervalRW":0,"SwitchToPollingThresholdRW":0,"SwitchToPollingWindowRW":0,"ErrorThresholdRW":0,"ErrorThresholdWindowRW":0,"Reserved":0,"AsUSHORT":0}}],"presence":[{"from":"10.0.19041.264","to":"10.0.22621.6060"}]}

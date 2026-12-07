@@ -1,0 +1,1 @@
+{"type":"_AMD64_MXCSR_REG","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.22000.194","sizeof":4,"fields":{"Value":0,"IE":0,"DE":0,"ZE":0,"OE":0,"UE":0,"PE":0,"DAZ":0,"IM":0,"DM":0,"ZM":0,"OM":0,"UM":0,"PM":0,"RC":0,"FZ":0,"res":0}}],"presence":[{"from":"10.0.22000.194","to":"10.0.22621.6060"}]}

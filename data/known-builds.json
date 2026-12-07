@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T10:07:27.980Z",
+  "updated": "2026-12-07T07:41:54.703Z",
   "builds": [
     {
       "version": "10.0.28000.3614 (WinBuild.160101.0800)",
@@ -98,12 +98,30 @@
       "discoveredAt": "2026-12-01T07:32:32.458Z"
     },
     {
+      "version": "10.0.28000.2179",
+      "sha256": "8157852669d9e77c070bda588ff5dd26087fd8dfdb33335f7f5056fa115cd2f0",
+      "peTimestamp": 2999977992,
+      "virtualSize": 21336064,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:36:27.944Z"
+    },
+    {
       "version": "10.0.28000.2113 (WinBuild.160101.0800)",
       "sha256": "c5accdf8e8121899e5eb0335a53802a20110b6461c42306f4face2c99799c8a3",
       "peTimestamp": 539534656,
       "virtualSize": 21336064,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.458Z"
+    },
+    {
+      "version": "10.0.28000.1896",
+      "sha256": "89cdaee934c5f0cb4edf15e4ba36ffd4d564c8cc983df375628958f23a772eb6",
+      "peTimestamp": 1054056259,
+      "virtualSize": 21336064,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:36:27.944Z"
     },
     {
       "version": "10.0.28000.1830 (WinBuild.160101.0800)",
@@ -912,6 +930,15 @@
       "virtualSize": 17068032,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.22621.5192",
+      "sha256": "c5467295ae9e9c3ef8cea2e5f52cd87aa1c0ac7d2b7bec9aa9a74fa408739c49",
+      "peTimestamp": 1975751569,
+      "virtualSize": 17068032,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.22621.5185 (WinBuild.160101.0800)",
@@ -1898,12 +1925,30 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.19041.7850",
+      "sha256": "821f0b27bf8888980ff2f8342da3c6d10808a88eeaa7881d2b4abfa01fbf10be",
+      "peTimestamp": 3244596661,
+      "virtualSize": 17059840,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.19041.7844 (WinBuild.160101.0800)",
       "sha256": "0f31902fd772b802bbda4292460e533ad19dce2cbb105f7771c76f0378ed4f1a",
       "peTimestamp": 329465876,
       "virtualSize": 17059840,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.19041.7811",
+      "sha256": "9a7ed2c42345a6a5d3cd005de83ba669f9e5d0b5f4b077374be2793f4a3219cb",
+      "peTimestamp": 843782581,
+      "virtualSize": 17059840,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.19041.7802 (WinBuild.160101.0800)",
@@ -3178,6 +3223,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.18362.1832",
+      "sha256": "773953df3defe8b3d2dc48ca5641a7016e72edb65b8b6bc0614ce618ac2044cc",
+      "peTimestamp": 2167233819,
+      "virtualSize": 11223040,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.18362.1801 (WinBuild.160101.0800)",
       "sha256": "92018427e9190890940a33f67354ce8a8d2f6f4f03191a7ca81f8bae34461eaa",
       "peTimestamp": 3767339174,
@@ -3186,12 +3240,30 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.18362.1766",
+      "sha256": "f67b1479dbd2297a1fee0227b525a58b8e9c49c78e828303e7de1370403fe920",
+      "peTimestamp": 1188229446,
+      "virtualSize": 11223040,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.18362.1734 (WinBuild.160101.0800)",
       "sha256": "70990afea2a55c3eb207c1356da5fe09d157ed623b401fbb53dc789855e21d85",
       "peTimestamp": 2242907673,
       "virtualSize": 11227136,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.18362.1714",
+      "sha256": "2006e380a5f145d5bd68b89b4d94805bcfc7c18185445f0dac4fe977f2dc6109",
+      "peTimestamp": 2002917776,
+      "virtualSize": 11223040,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.18362.1679 (WinBuild.160101.0800)",
@@ -3208,6 +3280,15 @@
       "virtualSize": 11227136,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.18362.1645",
+      "sha256": "b30a91a401ed04ab61cf902218e52cef577ec4e21359ad22c5ba761265dc4ac4",
+      "peTimestamp": 3687917894,
+      "virtualSize": 11227136,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.18362.1621 (WinBuild.160101.0800)",
@@ -3336,6 +3417,15 @@
       "virtualSize": 11227136,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.18362.1199",
+      "sha256": "8af41c2b1a059a9a9e1c17c6ac93580304088af9b0a80bbd879df0993c5308a2",
+      "peTimestamp": 2570605147,
+      "virtualSize": 11227136,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.18362.1198 (WinBuild.160101.0800)",
@@ -3650,6 +3740,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.17763.9488",
+      "sha256": "f34ff708b121704e6352b200db1e53cc4db0152231cf12da194346208484d93e",
+      "peTimestamp": 3097710516,
+      "virtualSize": 10932224,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.17763.9479 (WinBuild.160101.0800)",
       "sha256": "371bb179ccc87e953ed0e897ddf0c73f21efcabf496188de6a87da99057ac745",
       "peTimestamp": 1307304322,
@@ -3786,6 +3885,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.17763.7683",
+      "sha256": "90c8686c1eb4e201fb26629d62adfd592053b91e048ade23cf83314168b843d8",
+      "peTimestamp": 2396375760,
+      "virtualSize": 10940416,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.17763.7671 (WinBuild.160101.0800)",
       "sha256": "e6e05ec5f95e3c5c6720ef9e86e5da7afd048f8895d077b95c8abcbf4e00dcfc",
       "peTimestamp": 528245111,
@@ -3824,6 +3932,15 @@
       "virtualSize": 10932224,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.17763.7240",
+      "sha256": "e541303946cee42e079848ba9e9e610969db0e02d10958536dfbc24602a16820",
+      "peTimestamp": 3383474050,
+      "virtualSize": 10932224,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.17763.7131 (WinBuild.160101.0800)",
@@ -4074,6 +4191,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.17763.3653",
+      "sha256": "b4b3d10dc8d509cfec38b195194b5bc1aee80b3c813a49854cde3d1ef3f23c76",
+      "peTimestamp": 1586211179,
+      "virtualSize": 10932224,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.17763.3650 (WinBuild.160101.0800)",
       "sha256": "944ec53f47a739e8bd9ebfd86124174b5c993604ff46c4ee612a8ec258b7938f",
       "peTimestamp": 3340596039,
@@ -4144,6 +4270,15 @@
       "virtualSize": 10924032,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.17763.3113",
+      "sha256": "640e8ff6b80ac06e4fe5461a32a7a5333d617d4fb47e2bbe9c791c57aff0c034",
+      "peTimestamp": 437222650,
+      "virtualSize": 10924032,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.17763.3046 (WinBuild.160101.0800)",
@@ -4338,6 +4473,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.17763.2091",
+      "sha256": "cb56ecf9c37ba8d934040df75d7e7b5228bde0f124c92ab3da7c8b38f7920ad8",
+      "peTimestamp": 1161417673,
+      "virtualSize": 10919936,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.17763.2090 (WinBuild.160101.0800)",
       "sha256": "1c8146c4001acde0194408822f16e64ef976faf28d080328f3b8ae3701f93e19",
       "peTimestamp": 2722777651,
@@ -4490,6 +4634,15 @@
       "discoveredAt": "2026-12-01T07:32:32.459Z"
     },
     {
+      "version": "10.0.17763.1579",
+      "sha256": "0b9ac611655bdb9be95196e3b258c4ab12410f00bba12fcb08982e212073f0a9",
+      "peTimestamp": 1622458337,
+      "virtualSize": 10924032,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
+    },
+    {
       "version": "10.0.17763.1577 (WinBuild.160101.0800)",
       "sha256": "e75a7a8e32a2ba8bb718c39ab5ed38288c6aa9e900ef6f6c93071e8be6afe13a",
       "peTimestamp": 1691410778,
@@ -4600,6 +4753,15 @@
       "virtualSize": 10940416,
       "discoveredBy": "winbindex",
       "discoveredAt": "2026-12-01T07:32:32.459Z"
+    },
+    {
+      "version": "10.0.17763.1132",
+      "sha256": "ea2e3b09db6a0c6f9bb58b6d7de3e7a408a32ce86b0b59f426cd060f111b3afc",
+      "peTimestamp": 472098857,
+      "virtualSize": 10940416,
+      "virtualSizeCandidates": null,
+      "discoveredBy": "winbindex",
+      "discoveredAt": "2026-12-07T07:41:54.703Z"
     },
     {
       "version": "10.0.17763.1131 (WinBuild.160101.0800)",

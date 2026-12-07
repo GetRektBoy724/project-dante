@@ -1,0 +1,1 @@
+{"type":"_FLT_OBJECT_LOG","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":131080,"fields":{"Index":0,"Reserved":4,"Log":8}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3365"}]}

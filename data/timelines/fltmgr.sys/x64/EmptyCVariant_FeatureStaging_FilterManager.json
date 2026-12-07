@@ -1,0 +1,1 @@
+{"type":"EmptyCVariant_FeatureStaging_FilterManager","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.22000.469","sizeof":0,"fields":{"CVariant_FeatureStaging_FilterManager_Empty":0}}],"presence":[{"from":"10.0.22000.469","to":"10.0.22000.2600"},{"from":"10.0.22621.2361","to":"10.0.28000.3365"}]}

@@ -1,1 +1,1 @@
-{"type":"_KPRCB_TRACEPOINT_LOG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":8200,"fields":{"Entries":0,"LogIndex":8192}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"}]}
+{"type":"_KPRCB_TRACEPOINT_LOG","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.382","sizeof":8200,"fields":{"Entries":0,"LogIndex":8192}}],"presence":[{"from":"10.0.22621.382","to":"10.0.28000.3614"},{"from":"10.0.22621.5192","to":"10.0.22621.5192"},{"from":"10.0.28000.2179","to":"10.0.28000.2179"}]}

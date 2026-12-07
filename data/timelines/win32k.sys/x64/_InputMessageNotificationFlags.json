@@ -1,0 +1,1 @@
+{"type":"_InputMessageNotificationFlags","binary":"win32k.sys","arch":"x64","states":[{"from":"10.0.16299.15","sizeof":0,"fields":{"IMNF_None":0,"IMNF_AddCotrolToWheel":1,"IMNF_Magnetism":2}}],"presence":[{"from":"10.0.16299.15","to":"10.0.17763.9376"}]}

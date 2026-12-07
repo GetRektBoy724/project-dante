@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readFileSync } from "node:fs";
 import { compareVersions } from "@dante/shared";
+import { candidateImageSizes, recoverFileVersion } from "./delta-recovery.js";
 
 /**
  * Multi-binary winbindex discovery.
@@ -37,8 +38,13 @@ export interface BinaryFileCandidate {
   fileVersion: string;
   /** PE timestamp for the msdl path. */
   peTimestamp: number;
-  /** PE image size for the msdl path. */
-  virtualSize: number;
+  /**
+   * PE image size for the msdl path; null for MSU-indexed entries whose
+   * delta header only bounds it — probe virtualSizeCandidates instead.
+   */
+  virtualSize: number | null;
+  /** Page-aligned image-size candidates (descending), when virtualSize is null. */
+  virtualSizeCandidates: number[] | null;
   /** SHA256 of the PE (the winbindex key). */
   sha256: string;
   /** The OS builds this file is known to have shipped in (KB/BASE records). */
@@ -65,9 +71,12 @@ interface RawEntry {
     virtualSize?: number;
     version?: string;
     size?: number;
+    lastSectionVirtualAddress?: number;
+    lastSectionPointerToRawData?: number;
   };
   windowsVersions?: Record<string, Record<string, {
     updateInfo?: { releaseVersion?: string };
+    assemblies?: Record<string, { assemblyIdentity?: { version?: string } }>;
   }>>;
 }
 
@@ -102,16 +111,25 @@ export function resolveBinary(
   for (const [sha, entry] of Object.entries(rawEntries)) {
     const info = entry.fileInfo;
     if (info.machineType !== 34404) continue;
-    if (typeof info.timestamp !== "number" || typeof info.virtualSize !== "number") continue;
-    const fileVersion = info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1];
+    if (typeof info.timestamp !== "number") continue;
+    // MSU-indexed entries (delta files) carry no PE-derived version — the
+    // KB record's assembly manifest names the file's own version
+    const fileVersion =
+      info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1] ?? recoverFileVersion(entry);
     if (!fileVersion) continue;
+    // ...and no SizeOfImage — the delta header bounds it to page-aligned
+    // candidates that the download path probes against msdl
+    const virtualSize = typeof info.virtualSize === "number" ? info.virtualSize : null;
+    const virtualSizeCandidates =
+      virtualSize != null ? null : candidateImageSizes(info);
 
     let candidate = files.get(sha);
     if (!candidate) {
       candidate = {
         fileVersion,
         peTimestamp: info.timestamp,
-        virtualSize: info.virtualSize,
+        virtualSize,
+        virtualSizeCandidates,
         sha256: sha,
         osBuilds: [],
         isBase: false,

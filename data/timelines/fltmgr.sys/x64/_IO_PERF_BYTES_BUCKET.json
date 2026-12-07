@@ -1,0 +1,1 @@
+{"type":"_IO_PERF_BYTES_BUCKET","binary":"fltmgr.sys","arch":"x64","states":[{"from":"10.0.26100.1","sizeof":24,"fields":{"BasicBucket":0,"TotalBytes":16},"types":{"BasicBucket":"_IO_PERF_BASIC_BUCKET"}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3365"}]}
