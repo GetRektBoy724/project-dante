@@ -98,10 +98,12 @@ export function winverIs(v: WinVersion): string {
  * (WINVER_AT_LEAST) from real change points.
  */
 const WINVER_INTRO = [
-  "// Compare against a full Windows version (build + UBR).",
-  "//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber",
-  "//   ubr:         HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\UBR",
-  "//                (0 when absent — older builds do not always set it)",
+  "// Compare against the KERNEL's version (build + UBR) — query the",
+  "// running ntoskrnl.exe's version resource, not RtlGetVersion: on",
+  "// enablement releases (25H2/26H2) the OS reports the enablement line",
+  "// (e.g. 26300) while the kernel file stays on the base line (26100).",
+  "//   ubr: the kernel version's fourth component (0 when unobtainable",
+  "//   — older builds do not always set it)",
 ].join("\n");
 
 const WINVER_DEFINES = {

@@ -36,6 +36,16 @@ OS build — win32k `10.0.26100.2033` is a specific win32k file, not the OS
 build 26100.2033. When a version string happens to exist in two binaries, the
 kernel wins unless `binary=` says otherwise.
 
+**Every buildnumber in the corpus is a file version, not the Windows version
+your OS reports.** On enablement releases (25H2, 26H2) the OS reports its own
+build line (e.g. 26300.9974) while every system binary — including ntoskrnl —
+is still on the 26100.x base line (kernel file `10.0.26100.9974`). To look up
+the build your machine actually runs, read the kernel image's version
+resource, not `RtlGetVersion`: the versions coincide on base lines (24H2,
+26H1) but diverge on every enablement line. The generated C in
+[rva-fn](#rva-fn) and timelines follows the same rule and documents it in its
+header.
+
 ---
 
 ## 2. Using the website
@@ -765,10 +775,12 @@ offset varies, and the stable fields with their offsets. Builds that share an
 offset collapse into a single range check, so a long history stays readable:
 
 ```
-// Compare against a full Windows version (build + UBR).
-//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber
-//   ubr:         HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\UBR
-//                (0 when absent — older builds do not always set it)
+// Compare against the KERNEL's version (build + UBR) — query the
+// running ntoskrnl.exe's version resource, not RtlGetVersion: on
+// enablement releases (25H2/26H2) the OS reports the enablement line
+// (e.g. 26300) while the kernel file stays on the base line (26100).
+//   ubr: the kernel version's fourth component (0 when unobtainable
+//   — older builds do not always set it)
 #define WINVER_AT_LEAST(b, u) \
     (buildNumber > (b) || (buildNumber == (b) && ubr >= (u)))
 

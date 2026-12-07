@@ -40,9 +40,16 @@ const GOLDEN = `// TestSym — RVA across Windows kernel builds (ntoskrnl.exe, x
 // Semantics: the newest OBSERVED build at or before yours, within the
 // same build line. Unobserved UBRs interpolate; absence windows and
 // unknown builds return DANTE_RVA_UNKNOWN, never a stale RVA.
-//   buildNumber: RtlGetVersion(&vi); vi.dwBuildNumber
-//   ubr: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\UBR
-//        (0 when the registry does not set it: ubr=0 answers the line floor)
+//   buildNumber: the KERNEL's version, not the OS version. Query the
+//   running kernel image's version resource (ntoskrnl.exe)
+//   — kernel mode: read it from the PsLoadedModuleList entry;
+//   user mode: GetFileVersionInfo on \\SystemRoot\\system32\\ntoskrnl.exe.
+//   DO NOT use RtlGetVersion: on enablement releases (25H2/26H2)
+//   it reports the OS line (e.g. 26300) while the kernel file is
+//   still on the base line (26100) — the lookup would miss.
+//   ubr: the kernel version's fourth component (same value as the
+//   UBR registry key on the same machine; 0 when unobtainable):
+//   ubr=0 answers the line floor
 #define DANTE_RVA_UNKNOWN ((size_t)-1)
 
 size_t TestSym_rva_x64(uint32_t buildNumber, uint32_t ubr) {

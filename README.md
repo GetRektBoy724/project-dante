@@ -38,8 +38,17 @@ returns 404 for them, and they are recorded as unavailable rather than
 retried as failures. The non-kernel binaries backfill automatically in CI
 (~10 files per run); their counts grow over time.
 
-Every route takes `?binary=` (default `ntoskrnl.exe`): buildnumbers are
-per-binary spaces, and a version string that exists in two binaries resolves
+Builds are identified by **file version** — the binary's own PE version —
+not the Windows version your OS reports. On enablement releases (25H2,
+26H2) the OS version says 26200/26300 while every system binary —
+including ntoskrnl — is still on the 26100.x base line: a 26H2 device at
+"26300.9974" runs kernel file `10.0.26100.9974`, which is exactly what
+the corpus indexes. When hardcoding from kernel-mode code, key the
+version dispatch on the running kernel image's version, not
+`RtlGetVersion` (which reports the enablement line).
+
+Every route takes `?binary=` (default `ntoskrnl.exe`): buildnumber spaces
+are per-binary, and a version string that exists in two binaries resolves
 to the kernel unless you say otherwise.
 
 ## Using it
