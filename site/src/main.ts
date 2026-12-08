@@ -23,6 +23,7 @@ import {
   type ChangeKind, type Change,
 } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
+import { windowsVersionsOf } from "@dante/shared";
 import { renderMarkdown } from "./markdown.js";
 import { renderList, parseListState, serializeListState, type Column, type ListState } from "./listview.js";
 import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
@@ -239,6 +240,25 @@ function binQ(binary: string): string {
   return binary === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(binary)}`;
 }
 
+/**
+ * The file-version notice shown on the builds/releases pages: every
+ * buildnumber here is the binary's own PE file version, not the Windows
+ * version the OS reports — they differ on enablement releases.
+ */
+function fileVersionNotice(): string {
+  return `<p class="muted">every build number here is a <b>file version</b> (the binary's own PE version), not the Windows version your OS reports — <a href="/docs#file-versions">how they relate</a></p>`;
+}
+
+/**
+ * The Windows versions a build's file serves — the honest release label:
+ * a 26100.x kernel ships on 24H2, 25H2, AND 26H2 devices.
+ */
+function windowsOf(buildnumber: string): string[] {
+  const m = /(\d+)\.(\d+)\.(\d+)\./.exec(buildnumber);
+  if (!m) return [];
+  return windowsVersionsOf(Number(m[3]));
+}
+
 function binaryTabs(current: string, base: string): string {
   const binaries = [...new Set((INDEX?.builds ?? []).map((b) => b.binary))];
   if (binaries.length < 2) return "";
@@ -310,8 +330,10 @@ async function viewReleases(params: URLSearchParams): Promise<void> {
   app.innerHTML = `
     <h2>releases (${groups.length}) <span class="muted">· ${escapeHtml(binary)}</span></h2>
     ${binaryTabs(binary, "/releases")}
+    ${fileVersionNotice()}
     <p class="muted">${builds.length} builds across ${groups.length} releases.
-      A release is one Windows version line; the base build is its first build.</p>
+      A release is one Windows version line; the base build is its first build.
+      A 26100.x kernel serves 24H2, 25H2 and 26H2 alike — enablement versions share one file line.</p>
     ${sections}`;
 }
 
@@ -335,16 +357,20 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     ? ofBinary.filter((b) => b.family === family && b.osname === release)
     : ofBinary;
   const rows = filtered
-    .map((b) => `<tr>
+    .map((b) => {
+      const win = windowsOf(b.buildnumber).join(" · ");
+      return `<tr>
       <td class="n"><a href="/build/${b.buildnumber}${binQ(binary)}">${b.buildnumber}</a></td>
       <td data-priority="low">${b.arch}</td>
-      <td>${b.family} ${b.osname}</td>
-      <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`)
+      <td>${win ? `${escapeHtml(b.family)} ${escapeHtml(win)}` : `${escapeHtml(b.family)} ${escapeHtml(b.osname)}`}</td>
+      <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`;
+    })
     .join("");
   const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
   app.innerHTML = `
     <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${ofBinary.length})`} <span class="muted">· ${escapeHtml(binary)}</span></h2>
     ${binaryTabs(binary, "/")}
+    ${fileVersionNotice()}
     <p class="muted">${label
       ? `<a href="/?binary=${encodeURIComponent(binary)}">all ${escapeHtml(binary)} builds</a> · <a href="/releases?binary=${encodeURIComponent(binary)}">releases</a> · `
       : ""}ingested from public PDBs · store updated ${new Date(INDEX.updated).toUTCString()}</p>
@@ -366,8 +392,10 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
   let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
   const list = document.createElement("div");
 
+  const win = windowsOf(version).join(" · ");
   app.innerHTML = `
     <h2>${version} <span class="muted">· ${doc.types.length} types · ${escapeHtml(binary)}</span></h2>
+    ${win ? `<p class="muted">file version — serves Windows ${escapeHtml(win)} (<a href="/docs#file-versions">file vs Windows version</a>)</p>` : ""}
     <div class="controls">
       <label>build ${buildSelect("buildpick", version, binary)}</label>
       <span class="muted">·</span>

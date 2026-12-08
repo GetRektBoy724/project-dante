@@ -46,6 +46,35 @@ resource, not `RtlGetVersion`: the versions coincide on base lines (24H2,
 [rva-fn](#rva-fn) and timelines follows the same rule and documents it in its
 header.
 
+### Translating between file versions and Windows versions {#file-versions}
+
+Windows version lines come in two kinds. A **base line** is a new kernel
+generation — its files carry the line's own build number (26100 = 24H2,
+28000 = 26H1). An **enablement line** is a marketing version delivered as a
+small package that flips the OS-reported build number (26200 = 25H2,
+26300 = 26H2) while every system file stays on the base line's versioning.
+The UBR is shared: the enablement package does not change it, and
+cumulative updates bump the base and all its enablement lines together.
+
+| file line | kernel file version | devices can report | Windows versions |
+|---|---|---|---|
+| 26100 | `10.0.26100.9974` | 26100.9974 / 26200.9974 / 26300.9974 | 24H2 · 25H2 · 26H2 |
+| 22621 | `10.0.22621.x` | 22621.x / 22631.x | 22H2 · 23H2 |
+| 19041 | `10.0.19041.x` | 19041–19045.x | 2004 · 20H2 · 21H1 · 21H2 · 22H2 |
+| 28000 | `10.0.28000.x` | 28000.x | 26H1 |
+
+**Windows version → file version** (unambiguous): strip the enablement
+line down to its base — `RtlGetVersion` reporting 26300.9974 means the
+kernel is file `10.0.26100.9974`, which is the corpus build to look up.
+
+**File version → Windows version** (NOT unambiguous): the same file ships
+on every enablement version of its line — file `10.0.26100.9974` runs on
+24H2, 25H2, and 26H2 devices alike. Only the device knows which it took
+(`RtlGetVersion`); the file version can only tell you the set. This is why
+the corpus, the version dispatch, and every build page on the site key on
+the file version: it is the exact identity of the binary, and the generated
+C documents how to read it from the running kernel image.
+
 ---
 
 ## 2. Using the website
