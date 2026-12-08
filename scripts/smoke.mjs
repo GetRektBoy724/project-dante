@@ -69,14 +69,15 @@ async function main() {
   // ---- journey 1: the corpus index and binary tabs ----------------------
   await page.goto(`${SITE}/`, { waitUntil: "networkidle" });
   record(await present("nav a") && (await text("#app h2"))?.includes("builds"), "home renders the build list", await text("#app h2") ?? "");
-  const tabs = (await text("#app p.muted")) ?? "";
-  record(tabs.includes("binary:") && tabs.includes(BINARY), "binary tabs list the non-default binary", tabs.slice(0, 90));
+  const tabs = (await text("#app .seg")) ?? "";
+  record(tabs.includes(BINARY), "binary segmented control lists the non-default binary", tabs.slice(0, 90));
 
   // ---- journey 2: a kernel build page (client brotli decode) -------------
   await page.goto(`${SITE}/build/10.0.28000.3614`, { waitUntil: "networkidle" });
   await sleep(500);
   const buildH2 = (await text("#app h2")) ?? "";
-  record(buildH2.includes("10.0.28000.3614") && /types/.test(buildH2), "build page decodes and renders", buildH2);
+  const buildMeta = (await text("#app .meta")) ?? "";
+  record(buildH2.includes("10.0.28000.3614") && /types/.test(buildMeta), "build page decodes and renders", `${buildH2} | ${buildMeta}`.slice(0, 90));
   const typeCount = await page.locator("#app tbody tr").count();
   record(typeCount >= 100, "build page lists its types (first page)", `${typeCount} rows`);
 
@@ -85,22 +86,22 @@ async function main() {
   await page.waitForLoadState("networkidle");
   await sleep(500);
   const typeH2 = (await text("#app h2")) ?? "";
-  record(typeH2.includes("·") && !typeH2.includes("that did not load"), "type page renders", typeH2.slice(0, 70));
+  record(typeH2.length > 1 && !typeH2.includes("did not load"), "type page renders", typeH2.slice(0, 70));
   record(await present("#app pre"), "type page shows rendered C");
 
   // ---- journey 4: binary threading through the second binary ------------
   await page.goto(`${SITE}/?binary=${encodeURIComponent(BINARY)}`, { waitUntil: "networkidle" });
   await sleep(500);
-  const binH2 = (await text("#app h2")) ?? "";
-  record(binH2.includes(BINARY), "binary tab filters the build list", binH2);
+  const binMeta = (await text("#app .meta")) ?? "";
+  record(binMeta.includes(BINARY), "binary tab filters the build list", binMeta.slice(0, 70));
   const firstBuild = await page.locator("#app tbody tr a").first().getAttribute("href");
   record(firstBuild?.includes("binary=") ?? false, "build links carry the binary", firstBuild ?? "");
 
   if (firstBuild) {
     await page.goto(`${SITE}${firstBuild}`, { waitUntil: "networkidle" });
     await sleep(800);
-    const wbH2 = (await text("#app h2")) ?? "";
-    record(wbH2.includes(BINARY), "the second binary's build page renders", wbH2.slice(0, 70));
+    const wbMeta = (await text("#app .meta")) ?? "";
+    record(wbMeta.includes(BINARY), "the second binary's build page renders", wbMeta.slice(0, 70));
 
     // symbols for that build — binary must survive this hop too
     const symHref = await page.locator('#app a[href*="/symbols/"]').first().getAttribute("href");
@@ -108,10 +109,12 @@ async function main() {
     if (symHref) {
       await page.goto(`${SITE}${symHref}`, { waitUntil: "networkidle" });
       await sleep(800);
-      const symH2 = (await text("#app h2")) ?? "";
-      record(symH2.includes(BINARY) && /symbols/.test(symH2), "symbols page renders for the second binary", symH2.slice(0, 70));
+      const symMeta = (await text("#app .meta")) ?? "";
+      record(symMeta.includes(BINARY) && /symbols/.test(symMeta), "symbols page renders for the second binary", symMeta.slice(0, 70));
       const symRows = await page.locator("#app tbody tr").count();
       record(symRows > 0, "symbols page lists rows", `${symRows} rows`);
+      const firstName = (await page.locator("#app tbody tr a").first().textContent()) ?? "";
+      record(!/^__|@@/.test(firstName), "symbols list is de-noised by default (no compiler-generated rows on page 1)", firstName.slice(0, 50));
     }
   }
 
@@ -119,7 +122,8 @@ async function main() {
   await page.goto(`${SITE}/symbol/PsActiveProcessHead`, { waitUntil: "networkidle" });
   await sleep(800);
   const psH2 = (await text("#app h2")) ?? "";
-  record(psH2.includes("PsActiveProcessHead") && psH2.includes("ntoskrnl.exe"), "symbol page renders from the RVA index", psH2.slice(0, 80));
+  const psMeta = (await text("#app .meta")) ?? "";
+  record(psH2.includes("PsActiveProcessHead") && psMeta.includes("ntoskrnl.exe"), "symbol page renders from the RVA index", `${psH2} | ${psMeta}`.slice(0, 90));
   record(await present("#app tbody"), "symbol page shows its run history");
 
   // ---- journey 6: the tools ------------------------------------------------

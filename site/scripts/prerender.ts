@@ -81,11 +81,15 @@ const template = readFileSync(join(DIST, "index.html"), "utf8");
 
 const NAV = `<a href="/">builds</a>
       <a href="/releases">releases</a>
+      <span class="nav-sep"></span>
+      <a href="/build/${newest}">types</a>
+      <a href="/symbols/${newest}">symbols</a>
+      <span class="nav-sep"></span>
       <a href="/diff">diff</a>
       <a href="/timeline">timeline</a>
+      <span class="nav-sep"></span>
       <a href="/docs">docs</a>
-      <a href="${REPO}" data-external target="_blank" rel="noopener noreferrer">github</a>
-      <a href="/docs?to=api">api docs</a>`;
+      <a href="${REPO}" data-external target="_blank" rel="noopener noreferrer">github</a>`;
 
 interface PageMeta {
   title: string;

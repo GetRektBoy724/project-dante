@@ -4,25 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project Dante — Windows kernel type index</title>
+  <meta name="description" content="Self-updating Windows kernel type and symbol index — layouts, offsets, RVAs and diffs across 1,100+ builds, parsed from public PDBs.">
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 </head>
 <body>
-  <header>
-    <h1>Project Dante</h1>
-    <p class="tagline">descends through the Windows kernel, guided by Vergilius</p>
-    <nav id="nav"></nav>
+  <header class="site-header">
+    <div class="header-row">
+      <h1 class="brand"><a href="/"><span class="glyph">&gt;_</span>Project Dante</a></h1>
+      <p class="tagline">descends through the Windows kernel, guided by Vergilius</p>
+      <nav id="nav"></nav>
+    </div>
   </header>
   <main id="app"><p class="loading">loading builds…</p></main>
   <footer>
-    <p>Project Dante · types &amp; symbols from public PDBs · read-only static deployment</p>
-    <p class="links">
-      <a href="https://github.com/GetRektBoy724/project-dante" target="_blank" rel="noopener noreferrer">GitHub repository</a>
-      <span class="sep">·</span>
-      <a href="/docs?to=api">API documentation</a>
-      <span class="sep">·</span>
-      <a href="https://project-dante-api.dante-worker.workers.dev" target="_blank" rel="noopener noreferrer">API endpoint</a>
-    </p>
+    <div class="inner">
+      <p>Project Dante · types &amp; symbols from public PDBs · read-only static deployment</p>
+      <p class="links">
+        <a href="https://github.com/GetRektBoy724/project-dante" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/docs?to=api">API documentation</a>
+        <a href="https://project-dante-api.dante-worker.workers.dev" target="_blank" rel="noopener noreferrer">API endpoint</a>
+      </p>
+    </div>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>

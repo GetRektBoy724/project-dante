@@ -90,6 +90,16 @@ function buildSelect(id: string, current: string, binary: string): string {
 }
 
 /**
+ * Page head everywhere: the name is the h2, the provenance is a meta line —
+ * one hierarchy instead of a title blob of "·"-joined facts.
+ * metaHtml items are caller-built HTML.
+ */
+function pageHead(title: string, metaHtml: string[]): string {
+  return `<h2>${title}</h2>
+  <p class="meta">${metaHtml.join('<span class="sep">·</span>')}</p>`;
+}
+
+/**
  * One pseudocode block for every view: collapsible, with a copy button in the
  * summary. The button stops the click from toggling the details.
  */
@@ -150,13 +160,15 @@ async function render(): Promise<void> {
     nav.innerHTML = `
       <a href="/">builds</a>
       <a href="/releases">releases</a>
-      ${newest ? `<a data-nav="types" href="/build/${newest}">types</a>
+      ${newest ? `<span class="nav-sep"></span>
+      <a data-nav="types" href="/build/${newest}">types</a>
       <a data-nav="symbols" href="/symbols/${newest}">symbols</a>` : ""}
+      <span class="nav-sep"></span>
       <a href="/diff">diff</a>
       <a href="/timeline">timeline</a>
+      <span class="nav-sep"></span>
       <a href="/docs">docs</a>
-      <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>
-      <a href="/docs?to=api">api docs</a>`;
+      <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>`;
   }
   const route = parseRoute(routeInput(), buildsOf(DEFAULT_BINARY)[0]?.buildnumber ?? "");
   document.title = pageTitle(route);
@@ -246,7 +258,7 @@ function binQ(binary: string): string {
  * version the OS reports — they differ on enablement releases.
  */
 function fileVersionNotice(): string {
-  return `<p class="muted">every build number here is a <b>file version</b> (the binary's own PE version), not the Windows version your OS reports — <a href="/docs#file-versions">how they relate</a></p>`;
+  return `<p class="meta">every build number here is a <b>file version</b> (the binary's own PE version), not the Windows version your OS reports — <a href="/docs#file-versions">how they relate</a></p>`;
 }
 
 /**
@@ -262,11 +274,11 @@ function windowsOf(buildnumber: string): string[] {
 function binaryTabs(current: string, base: string): string {
   const binaries = [...new Set((INDEX?.builds ?? []).map((b) => b.binary))];
   if (binaries.length < 2) return "";
-  return `<p class="muted">binary: ${binaries
+  return `<div class="seg" role="tablist" aria-label="binary">${binaries
     .map((b) => b === current
-      ? `<b>${escapeHtml(b)}</b>`
-      : `<a href="${base}${b === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(b)}`}">${escapeHtml(b)}</a>`)
-    .join(" · ")}</p>`;
+      ? `<b role="tab" aria-selected="true">${escapeHtml(b)}</b>`
+      : `<a role="tab" href="${base}${b === DEFAULT_BINARY ? "" : `?binary=${encodeURIComponent(b)}`}">${escapeHtml(b)}</a>`)
+    .join("")}</div>`;
 }
 
 /**
@@ -328,10 +340,10 @@ async function viewReleases(params: URLSearchParams): Promise<void> {
     })
     .join("");
   app.innerHTML = `
-    <h2>releases (${groups.length}) <span class="muted">· ${escapeHtml(binary)}</span></h2>
+    ${pageHead("releases", [`${groups.length} releases`, escapeHtml(binary)])}
     ${binaryTabs(binary, "/releases")}
     ${fileVersionNotice()}
-    <p class="muted">${builds.length} builds across ${groups.length} releases.
+    <p class="meta">${builds.length} builds across ${groups.length} releases.
       A release is one Windows version line; the base build is its first build.
       A 26100.x kernel serves 24H2, 25H2 and 26H2 alike — enablement versions share one file line.</p>
     ${sections}`;
@@ -368,10 +380,10 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     .join("");
   const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
   app.innerHTML = `
-    <h2>${label ? `${label} <span class="muted">· ${filtered.length} builds</span>` : `builds (${ofBinary.length})`} <span class="muted">· ${escapeHtml(binary)}</span></h2>
+    ${pageHead(label || "builds", [`${filtered.length} builds`, escapeHtml(binary)])}
     ${binaryTabs(binary, "/")}
     ${fileVersionNotice()}
-    <p class="muted">${label
+    <p class="meta">${label
       ? `<a href="/?binary=${encodeURIComponent(binary)}">all ${escapeHtml(binary)} builds</a> · <a href="/releases?binary=${encodeURIComponent(binary)}">releases</a> · `
       : ""}ingested from public PDBs · store updated ${new Date(INDEX.updated).toUTCString()}</p>
     <div class="table-wrap">
@@ -394,14 +406,13 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
 
   const win = windowsOf(version).join(" · ");
   app.innerHTML = `
-    <h2>${version} <span class="muted">· ${doc.types.length} types · ${escapeHtml(binary)}</span></h2>
-    ${win ? `<p class="muted">file version — serves Windows ${escapeHtml(win)} (<a href="/docs#file-versions">file vs Windows version</a>)</p>` : ""}
+    ${pageHead(escapeHtml(version), [`${doc.types.length} types`, escapeHtml(binary)])}
+    ${win ? `<p class="meta">file version — serves Windows ${escapeHtml(win)} (<a href="/docs#file-versions">file vs Windows version</a>)</p>` : ""}
     <div class="controls">
       <label>build ${buildSelect("buildpick", version, binary)}</label>
-      <span class="muted">·</span>
+      <span class="spacer"></span>
       <a href="/symbols/${encodeURIComponent(version)}${binQ(binary)}">symbols for this build</a>
-    </div>
-    <p class="muted">click a column header to sort</p>`;
+    </div>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
@@ -493,17 +504,21 @@ async function viewType(name: string, version: string, params: URLSearchParams):
     })
     .join("");
   app.innerHTML = `
-    <h2>${t.name} <span class="muted">· ${version} · ${escapeHtml(binary)} · 0x${t.sizeof.toString(16)} bytes</span></h2>
+    ${pageHead(escapeHtml(t.name), [
+      escapeHtml(version),
+      escapeHtml(binary),
+      `sizeof 0x${t.sizeof.toString(16)}`,
+    ])}
     <div class="controls">
       <span>diff against:</span>
       <select id="other">
         ${otherVersions.map((v) => `<option value="${v}">${v}</option>`).join("")}
       </select>
-      <button id="go" type="button">diff</button>
-      <button id="tgo" type="button">timeline</button>
+      <button id="go" class="btn" type="button">diff</button>
+      <button id="tgo" class="btn" type="button">timeline</button>
     </div>
     <pre>${linkifyTypes(t.cSource, doc.typeTable, version, binary)}</pre>
-    <h3>fields (${t.data.length})</h3>
+    <h3>fields <span class="muted">(${t.data.length})</span></h3>
     <table><tr><th>name</th><th>offset</th><th>bits</th><th>type</th></tr>${fields}</table>`;
   document.getElementById("go")!.addEventListener("click", () => {
     const other = (document.getElementById("other") as HTMLSelectElement).value;
@@ -568,13 +583,13 @@ async function viewSymbol(name: string, params: URLSearchParams): Promise<void> 
 
   const raw = `${API_URL}/rva-fn?symbol=${encodeURIComponent(name)}${binary === DEFAULT_BINARY ? "" : `&binary=${encodeURIComponent(binary)}`}`;
   app.innerHTML = `
-    <h2>${escapeHtml(name)} <span class="muted">· <code>${escapeHtml(doc.fn)}</code> · ${escapeHtml(binary)}</span></h2>
-    <div class="controls">${binarySelectHtml("symbinary", binary)}</div>
-    <p class="muted">present in ${doc.presence.length} interval(s) · ${doc.runs.length} run(s) · corpus ${escapeHtml(doc.generation)}</p>
-    <p class="muted">
-      <a href="${raw}" target="_blank" rel="noopener">raw C</a> ·
+    ${pageHead(escapeHtml(name), [`<code>${escapeHtml(doc.fn)}</code>`, escapeHtml(binary)])}
+    <div class="controls">${binarySelectHtml("symbinary", binary)}
+      <span class="spacer"></span>
+      <a href="${raw}" target="_blank" rel="noopener">raw C</a>
       <a href="${raw}&fmt=json" target="_blank" rel="noopener">json</a>
-    </p>
+    </div>
+    <p class="meta">present in ${doc.presence.length} interval(s) · ${doc.runs.length} run(s) · corpus ${escapeHtml(doc.generation)}</p>
 
     <h3>look up one build</h3>
     <p>
@@ -635,28 +650,54 @@ async function viewSymbol(name: string, params: URLSearchParams): Promise<void> 
   wireCopyButtons(app);
 }
 
+/**
+ * Compiler/linker-generated names — PCH guards, C++ mangled strings, CFG
+ * guards — technically present in every PDB, useful to no one browsing.
+ * __@@_PchSym, ??_C@…, __guard_… all match.
+ */
+function isGeneratedSymbol(name: string): boolean {
+  return /^__/.test(name) || name.includes("@@") || /^\?\?/.test(name);
+}
+
 async function viewSymbols(version: string, params: URLSearchParams): Promise<void> {
   const binary = resolveBinary(version, params.get("binary"));
   app.innerHTML = `<p class="loading">loading ${version}…</p>`;
   const doc = await loadBuild(version, "x64", binary);
 
   let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
+  const showGenerated = params.get("gen") === "1";
+  const rows = showGenerated
+    ? doc.symbols
+    : doc.symbols.filter((s) => !isGeneratedSymbol(s.name));
+  const hidden = doc.symbols.length - rows.length;
   const list = document.createElement("div");
 
   app.innerHTML = `
-    <h2>${version} <span class="muted">· ${doc.symbols.length} symbols · ${escapeHtml(binary)}</span></h2>
+    ${pageHead(escapeHtml(version), [
+      `${rows.length} symbols${hidden > 0 ? ` · ${hidden} generated hidden` : ""}`,
+      escapeHtml(binary),
+    ])}
     <div class="controls">
       <label>build ${buildSelect("buildpick", version, binary)}</label>
-      <span class="muted">·</span>
+      <label class="gen-toggle">
+        <input type="checkbox" id="showgen"${showGenerated ? " checked" : ""}> show generated
+      </label>
+      <span class="spacer"></span>
       <a href="/build/${encodeURIComponent(version)}${binQ(binary)}">types for this build</a>
-    </div>
-    <p class="muted">click a column header to sort</p>`;
+    </div>`;
   app.appendChild(list);
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
     const q = new URLSearchParams(serializeListState(state));
     if (binary !== DEFAULT_BINARY) q.set("binary", binary);
+    if (showGenerated) q.set("gen", "1");
     navigate(`/symbols/${encodeURIComponent(v)}?${q.toString()}`);
+  });
+  app.querySelector("#showgen")?.addEventListener("change", (e) => {
+    const url = new URL(location.href);
+    if ((e.target as HTMLInputElement).checked) url.searchParams.set("gen", "1");
+    else url.searchParams.delete("gen");
+    navigate(url.pathname + (url.search || ""));
   });
 
   const columns: Column<(typeof doc.symbols)[number]>[] = [
@@ -691,20 +732,24 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
   renderList({
     container: list,
     columns,
-    rows: doc.symbols,
+    rows,
     matches: (x, q) => x.name.toLowerCase().includes(q),
     state,
     onStateChange: (next) => {
       state = next;
+      const q = new URLSearchParams(serializeListState(next));
+      if (showGenerated) q.set("gen", "1");
       history.replaceState(
         null, "",
-        `/symbols/${encodeURIComponent(version)}?${new URLSearchParams(serializeListState(next)).toString()}`,
+        `/symbols/${encodeURIComponent(version)}?${q.toString()}${binary !== DEFAULT_BINARY ? `&binary=${encodeURIComponent(binary)}` : ""}`,
       );
     },
     placeholder: "filter symbols…",
     emptyHtml: state.q
-      ? `<span class="muted">no symbols match “${escapeHtml(state.q)}” — <a href="/symbols/${version}">clear the search</a></span>`
-      : `<span class="muted">this build published no symbols</span>`,
+      ? `<span class="muted">no symbols match “${escapeHtml(state.q)}” — <a href="/symbols/${version}${binQ(binary)}">clear the search</a></span>`
+      : hidden > 0
+        ? `<span class="muted">every symbol in this build is compiler-generated — <a href="/symbols/${encodeURIComponent(version)}${binQ(binary)}${showGenerated ? "" : "&gen=1"}">show generated</a></span>`
+        : `<span class="muted">this build published no symbols</span>`,
   });
 }
 
@@ -856,7 +901,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 
   app.innerHTML = `
-    <h2>timeline</h2>
+    ${pageHead("timeline", ["per-field offset history across a build range"])}
     <div class="controls">
       ${binarySelectHtml("tlbinary", binary)}
       <label>type <input id="ttype" type="text" value="${escapeHtml(typeName)}" style="min-width:28ch"></label>
@@ -870,7 +915,6 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
                value="${escapeHtml(fieldsSpec)}">
       </label>
     </div>
-    <p class="muted">per-field offset history across the range, with generated accessor pseudocode</p>
     <div id="tresult"><p class="loading">loading…</p></div>`;
 
   // switching binary keeps the type/fields but re-picks the range (build
@@ -949,7 +993,8 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
 
     const transitions = transitionList
       .map(
-        (t) => `<h4>${escapeHtml(t.from)} → ${escapeHtml(t.to)} <span class="muted">· ${t.changes.length} change(s)</span></h4>
+        (t, i) => `<details${i < 2 ? " open" : ""}>
+        <summary>${escapeHtml(t.from)} → ${escapeHtml(t.to)} <span class="muted">· ${t.changes.length} change(s)</span></summary>
         <table><tr><th>kind</th><th>field</th><th>Δ</th><th>from</th><th>to</th></tr>${t.changes
           .map(
             (ch) => `<tr>
@@ -960,9 +1005,34 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
               <td>${ch.toOffset != null ? `0x${ch.toOffset.toString(16)}` : ""}</td>
             </tr>`,
           )
-          .join("")}</table>`,
+          .join("")}</table></details>`,
       )
       .join("");
+
+    const presentSet = new Set(present);
+    const MAX_STRIP_CELLS = 120;
+    // a cell per build up to the cap; beyond it, contiguous buckets keep the
+    // strip inside the viewport (all/none/some present per bucket)
+    const cellCount = Math.min(range.length, MAX_STRIP_CELLS);
+    const cells: Array<{ label: string; cls: string }> = [];
+    for (let i = 0; i < cellCount; i++) {
+      const start = Math.floor((i * range.length) / cellCount);
+      const end = Math.floor(((i + 1) * range.length) / cellCount);
+      const builds = range.slice(start, Math.max(end, start + 1));
+      const on = builds.filter((v) => presentSet.has(v)).length;
+      cells.push({
+        label:
+          builds.length === 1
+            ? `${builds[0]!} — ${on ? "present" : "absent"}`
+            : `${builds[0]!} → ${builds[builds.length - 1]!} — ${on}/${builds.length} present`,
+        cls: on === builds.length ? "on" : on === 0 ? "off" : "part",
+      });
+    }
+    const strip = `<div class="tl-strip" role="img" aria-label="present in ${present.length} of ${range.length} builds">
+      ${cells.map((c) => `<i class="${c.cls}" title="${escapeHtml(c.label)}"></i>`).join("")}
+    </div>
+    <p class="meta"><span class="tl-legend"><i class="on"></i> present</span> <span class="tl-legend"><i class="part"></i> partial</span> <span class="tl-legend"><i class="off"></i> absent</span>
+       <span class="sep">·</span> oldest ${escapeHtml(range[0]!)} → newest ${escapeHtml(range[range.length - 1]!)}</p>`;
 
     const histories = tl.fieldHistories
       .filter(
@@ -984,19 +1054,24 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
       .join("");
 
     out.innerHTML = `
-      <h3>${escapeHtml(tl.type)} <span class="muted">· ${tl.builds.length} builds · ${tl.fieldHistories.length} tracked fields</span></h3>
+      ${pageHead(escapeHtml(tl.type), [
+        `${tl.builds.length} builds`,
+        `${tl.fieldHistories.length} tracked fields`,
+        `present in ${present.length}`,
+      ])}
+      ${strip}
       ${absent.length > 0
-        ? `<p class="muted">absent (not in the corpus): ${absent
+        ? `<p class="meta">absent (not in the corpus): ${absent
             .slice(0, 3)
             .map((s) => (s.from === s.to ? escapeHtml(s.from) : `${escapeHtml(s.from)} → ${escapeHtml(s.to)}`))
             .join(", ")}${absent.length > 3 ? `, … ${absent.length - 3} more span(s)` : ""}</p>`
         : ""}
-      ${tl.source === "local" ? `<p class="muted">computed in the browser (API unreachable)</p>` : ""}
+      ${tl.source === "local" ? `<p class="meta">computed in the browser (API unreachable)</p>` : ""}
       ${pseudocodeBlock("pseudo-timeline", tl.pseudocode)}
-      <h3>changes (${transitionList.length})</h3>
+      <h3>changes <span class="muted">(${transitionList.length})</span></h3>
       ${transitions || `<p class="muted">no field changes across this range</p>`}
       ${histories ? `<h3>moving fields</h3>
-      <table><tr><th>field</th><th>offsets</th><th>builds</th><th>present in</th><th>removed in</th></tr>${histories}</table>` : ""}`;
+      <div class="table-wrap"><table><tr><th>field</th><th>offsets</th><th>builds</th><th>present in</th><th>removed in</th></tr>${histories}</table></div>` : ""}`;
       wireCopyButtons(out);
     } catch (e) {
       // a rendering slip must not blank the page
@@ -1049,7 +1124,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
     `<select id="${id}">${list.map((v) => `<option value="${v}"${v === value ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 
   app.innerHTML = `
-    <h2>diff</h2>
+    ${pageHead("diff", ["types, symbols, or field offsets between two builds"])}
     <div class="controls">
       ${binarySelectHtml("diffbinary", binary)}
       <label>from ${sel("from", from, builds)}</label>
@@ -1255,6 +1330,16 @@ document.addEventListener("click", (e) => {
   if (!href || !href.startsWith("/") || href.startsWith("//")) return;
   e.preventDefault();
   navigate(href);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target as HTMLElement;
+  if (/^(input|textarea|select)$/i.test(t.tagName)) return;
+  const q = document.querySelector<HTMLInputElement>("#listq");
+  if (q) {
+    e.preventDefault();
+    q.focus();
+  }
 });
 window.addEventListener("popstate", () => void render());
 void render();

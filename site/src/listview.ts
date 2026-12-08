@@ -177,7 +177,7 @@ export function renderList<T>(cfg: ListConfig<T>): void {
 
   container.innerHTML = `
     <div class="controls">
-      <input id="listq" type="search" placeholder="${cfg.placeholder}"
+      <input id="listq" type="search" placeholder="${cfg.placeholder} ( / )"
              value="${state.q.replace(/"/g, "&quot;")}">
       <label class="muted">per page
         <select id="listsize">${sizeOptions}</select>
