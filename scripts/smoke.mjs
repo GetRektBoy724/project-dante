@@ -71,13 +71,18 @@ async function main() {
   record(await present("nav a") && (await text("#app h2"))?.includes("builds"), "home renders the build list", await text("#app h2") ?? "");
   const tabs = (await text("#app .seg")) ?? "";
   record(tabs.includes(BINARY), "binary segmented control lists the non-default binary", tabs.slice(0, 90));
+  // the newest kernel build is the home page's first row — the corpus grows,
+  // the smoke follows it instead of pinning a build that ages out of the tip
+  const newestHref = await page.locator("#app tbody tr a").first().getAttribute("href");
+  const NEWEST = newestHref?.match(/\/build\/([^?]+)/)?.[1] ?? null;
+  record(NEWEST != null, "newest kernel build resolved from the index", NEWEST ?? newestHref ?? "none");
 
   // ---- journey 2: a kernel build page (client brotli decode) -------------
-  await page.goto(`${SITE}/build/10.0.28000.3614`, { waitUntil: "networkidle" });
+  await page.goto(`${SITE}/build/${NEWEST}`, { waitUntil: "networkidle" });
   await sleep(500);
   const buildH2 = (await text("#app h2")) ?? "";
   const buildMeta = (await text("#app .meta")) ?? "";
-  record(buildH2.includes("10.0.28000.3614") && /types/.test(buildMeta), "build page decodes and renders", `${buildH2} | ${buildMeta}`.slice(0, 90));
+  record(buildH2.includes(NEWEST) && /types/.test(buildMeta), "newest build page decodes and renders", `${buildH2} | ${buildMeta}`.slice(0, 90));
   const typeCount = await page.locator("#app tbody tr").count();
   record(typeCount >= 100, "build page lists its types (first page)", `${typeCount} rows`);
 
