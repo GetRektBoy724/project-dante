@@ -356,6 +356,8 @@ details pre { margin: 0; border: 0; border-radius: 0 0 var(--r-m) var(--r-m); }
 .pager input { min-width: 0; }
 
 /* ---------- docs ---------- */
+/* anchored headings must clear the sticky header when scrolled to */
+.docs h2, .docs h3, .docs h4 { scroll-margin-top: 84px; }
 .docs h2 {
   margin-top: 2.2em; padding-bottom: .3em;
   border-bottom: 1px solid var(--line);

@@ -64,11 +64,14 @@ export function renderMarkdown(md: string): string {
       continue;
     }
 
-    // heading
+    // heading — a trailing {#id} (Pandoc attribute syntax) becomes the anchor
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {
       const level = heading[1]!.length;
-      out.push(`<h${level}>${inline(heading[2]!)}</h${level}>`);
+      const attr = /\{#([A-Za-z][\w-]*)\}\s*$/.exec(heading[2]!);
+      const id = attr ? ` id="${attr[1]}"` : "";
+      const text = attr ? heading[2]!.slice(0, attr.index) : heading[2]!;
+      out.push(`<h${level}${id}>${inline(text.trimEnd())}</h${level}>`);
       i++;
       continue;
     }

@@ -41,11 +41,15 @@ const REPO_URL = "https://github.com/GetRektBoy724/project-dante";
 
 // ---------- routing ----------
 
-/** Path + query for the current view, redirecting legacy "#/..." links. */
+/**
+ * Path + query for the current view, redirecting legacy "#/..." links.
+ * A plain anchor ("#file-versions") is not a legacy route — the docs view
+ * consumes it after render, so it must survive into the returned input.
+ */
 function routeInput(): string {
-  const legacy = location.hash.replace(/^#\/?/, "");
+  const legacy = location.hash.match(/^#\/(.+)/);
   if (legacy) {
-    const target = `/${legacy}`;
+    const target = `/${legacy[1]}`;
     history.replaceState(null, "", target);
     return target;
   }
@@ -769,8 +773,12 @@ async function viewDocs(to: string | null): Promise<void> {
   app.innerHTML = `<div class="docs">${renderMarkdown(md)}</div>`;
 
   // "?to=api" (the header/footer links) jumps to a section by a short key:
-  // the heading text is numbered ("3. Using the API"), so match on content
-  if (to) {
+  // the heading text is numbered ("3. Using the API"), so match on content.
+  // A plain anchor ("#file-versions") resolves to a rendered heading id.
+  const anchor = location.hash.match(/^#([\w-]+)/)?.[1];
+  if (anchor) {
+    document.getElementById(anchor)?.scrollIntoView({ block: "start" });
+  } else if (to) {
     const wanted: Record<string, string> = {
       api: "Using the API",
       site: "Using the website",
