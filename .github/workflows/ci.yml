@@ -178,6 +178,16 @@ jobs:
           LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
           pnpm --filter @dante/ingestion exec tsx scripts/ingest.ts --limit "$LIMIT"
 
+      # ARM64 ingestion: the same ingest script, the arm64 winbindex dataset
+      # and arch-scoped registry/store keys. Same alarms, same non-fatal
+      # skip semantics for 404s and refusals.
+      - name: Ingest arm64
+        run: |
+          LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
+          pnpm --filter @dante/ingestion exec tsx scripts/ingest.ts \
+            --arch arm64 --limit "$LIMIT" || \
+            echo "::warning::arm64 ingest reported failures (see log)"
+
       # Multi-binary ingestion: the same standing alarms, keyed by each
       # binary's own file-version space. winbindex inheritance means the
       # binaries' unique-file sets are far smaller than the OS build count,
