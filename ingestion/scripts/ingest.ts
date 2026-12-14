@@ -69,6 +69,7 @@ async function fetchNtPe(
 const CACHE = join(import.meta.dirname, "..", "..", "data", "pdb-cache");
 const STORE = join(import.meta.dirname, "..", "..", "data", "store");
 const REGISTRY = join(import.meta.dirname, "..", "..", "data", "known-builds.json");
+const REGISTRY_ARM64 = join(import.meta.dirname, "..", "..", "data", "known-builds-arm64.json");
 
 const BINARY = "ntoskrnl.exe";
 
@@ -83,6 +84,8 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const limit = Number(args[args.indexOf("--limit") + 1] ?? 2);
   const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
+  const archIdx = args.indexOf("--arch");
+  const ARCH = (archIdx >= 0 ? args[archIdx + 1] : "x64") as "x64" | "x86" | "arm64";
 
   const cli = existsSync(CLI) ? CLI : DEBUG_CLI;
   mkdirSync(CACHE, { recursive: true });
@@ -90,13 +93,13 @@ async function main(): Promise<void> {
   // 1. Discovery: winbindex + append-only registry
   let builds: BuildCandidate[];
   try {
-    builds = await fetchNtoskrnlEntries("x64");
-    console.log(`[ingest] discovery: ${builds.length} ntoskrnl builds from winbindex`);
+    builds = await fetchNtoskrnlEntries(ARCH);
+    console.log(`[ingest] discovery: ${builds.length} ntoskrnl ${ARCH} builds from winbindex`);
   } catch (e) {
     console.warn(`[ingest] winbindex unreachable (${(e as Error).message}); falling back to registry`);
     builds = [] as BuildCandidate[];
   }
-  const registry = new KnownBuildsRegistry(REGISTRY);
+  const registry = new KnownBuildsRegistry(ARCH === "arm64" ? REGISTRY_ARM64 : REGISTRY);
   const { added } = registry.addAll(builds, "winbindex");
   registry.save();
   console.log(`[ingest] registry: ${registry.builds().length} known (+${added})`);
@@ -168,8 +171,8 @@ async function main(): Promise<void> {
 
     const version = build.version.split(" ")[0]!;
     // dedupe: already in the store with this exact version?
-    const existingHash = store.hashOf(BINARY, "x64", version);
-    const storedRv = store.rendererVersionOf(BINARY, "x64", version);
+    const existingHash = store.hashOf(BINARY, ARCH, version);
+    const storedRv = store.rendererVersionOf(BINARY, ARCH, version);
     if (existingHash && storedRv === RENDERER_VERSION) {
       results.push({ version, action: "skipped", detail: "already published" });
       continue;
@@ -281,7 +284,7 @@ async function main(): Promise<void> {
       const doc = buildDumpDocument(envelope, {
         binary: BINARY,
         family: "", osname: "",
-        buildnumber: version, arch: "x64",
+        buildnumber: version, arch: ARCH,
         timestamp: build.peTimestamp,
       }, 0, flat);
       const dirty = doc.types

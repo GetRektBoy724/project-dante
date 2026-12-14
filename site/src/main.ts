@@ -218,9 +218,16 @@ async function render(): Promise<void> {
  */
 const DEFAULT_BINARY = "ntoskrnl.exe";
 
-/** Builds of one binary, newest first (the index is newest-first already). */
-function buildsOf(binary: string): StoreIndex["builds"] {
-  return INDEX?.builds.filter((b) => b.binary === binary) ?? [];
+const DEFAULT_ARCH = "x64";
+
+/**
+ * Builds of one binary+arch, newest first. The index mixes arches since the
+ * ARM64 expansion; version strings collide across arches (10.0.26100.1
+ * exists in both), so every list/picker pins an arch — x64 by default,
+ * matching the worker API's contract.
+ */
+function buildsOf(binary: string, arch: string = DEFAULT_ARCH): StoreIndex["builds"] {
+  return INDEX?.builds.filter((b) => b.binary === binary && b.arch === arch) ?? [];
 }
 
 /**
@@ -232,7 +239,13 @@ function resolveBinary(version: string, override?: string | null): string {
   if (override) return override;
   const matches = INDEX?.builds.filter((b) => b.buildnumber === version) ?? [];
   if (matches.length === 0) return DEFAULT_BINARY;
-  return matches.find((b) => b.binary === DEFAULT_BINARY)?.binary ?? matches[0]!.binary;
+  // the x64 kernel wins ties: /build/<v> keeps meaning what it always meant
+  // (arm64's same version string is reached via explicit arch links)
+  return (
+    matches.find((b) => b.binary === DEFAULT_BINARY && b.arch === DEFAULT_ARCH)?.binary ??
+    matches.find((b) => b.binary === DEFAULT_BINARY)?.binary ??
+    matches[0]!.binary
+  );
 }
 
 /** Query suffix carrying a non-default binary through links. */

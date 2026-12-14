@@ -47,11 +47,24 @@ export interface BuildCandidate {
 const WINBINDEX_RAW =
   "https://raw.githubusercontent.com/m417z/winbindex/gh-pages/data/by_filename_compressed";
 
+/**
+ * winbindex serves the ARM64 dataset from a separate host path
+ * (m417z.com/winbindex-data-arm64/) rather than the gh-pages tree; the
+ * entry shape is identical. x86 shares the x64 file (filtered by
+ * machineType); arm64 is its own dataset, all machineType 43620.
+ */
+const WINBINDEX_ARM64 = "https://m417z.com/winbindex-data-arm64/by_filename_compressed";
+
+function datasetUrl(binary: string, arch: string): string {
+  const base = arch === "arm64" ? WINBINDEX_ARM64 : WINBINDEX_RAW;
+  return `${base}/${binary}.json.gz`;
+}
+
 export async function fetchNtoskrnlEntries(
-  arch: "x64" | "x86",
+  arch: "x64" | "x86" | "arm64",
   fetchFn: typeof fetch = fetch,
 ): Promise<BuildCandidate[]> {
-  const res = await fetchFn(`${WINBINDEX_RAW}/ntoskrnl.exe.json.gz`);
+  const res = await fetchFn(datasetUrl("ntoskrnl.exe", arch));
   if (!res.ok) {
     throw new Error(`winbindex fetch failed: ${res.status}`);
   }
@@ -63,9 +76,9 @@ export async function fetchNtoskrnlEntries(
     const parsed = WinbindexEntry.safeParse(raw);
     if (!parsed.success) continue;
     const info = parsed.data.fileInfo;
-    // machineType 34404 = amd64, 332 = i386
-    if (arch === "x64" && info.machineType !== 34404) continue;
-    if (arch === "x86" && info.machineType !== 332) continue;
+    // machineType: 34404 = amd64, 332 = i386, 43620 = arm64
+    const expected = arch === "arm64" ? 43620 : arch === "x64" ? 34404 : 332;
+    if (info.machineType !== expected) continue;
     const version =
       info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1] ??
       recoverFileVersion(parsed.data as KbWindowsVersions);

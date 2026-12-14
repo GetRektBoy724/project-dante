@@ -562,6 +562,7 @@ interface DiffQuery {
   fields: string[] | null;
   rva: boolean;
   binary: string;
+  arch: string;
 }
 
 const MAX_BODY_BYTES = 1_000_000;
@@ -579,9 +580,9 @@ async function runDiff(
   query: DiffQuery,
   cache: string,
 ): Promise<Response> {
-  const { from, to, types, symbols, fields, rva, binary } = query;
+  const { from, to, types, symbols, fields, rva, binary, arch } = query;
   if (!from || !to) return problem(400, "Bad request", "from and to are required", origin);
-  const [da, db] = await Promise.all([getDump(env, from, "x64", binary), getDump(env, to, "x64", binary)]);
+  const [da, db] = await Promise.all([getDump(env, from, arch, binary), getDump(env, to, arch, binary)]);
   if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
   if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
 
@@ -697,6 +698,7 @@ async function handleDiffPost(
       fields: fields.list ?? null,
       rva: input.rva === true || input.rva === "1",
       binary: typeof input.binary === "string" && input.binary ? input.binary : "ntoskrnl.exe",
+      arch: typeof input.arch === "string" && input.arch ? input.arch : "x64",
     },
     "no-store",
   );
@@ -795,7 +797,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       // so the routes the site drives take an explicit binary)
       let m = /^\/builds\/([^/]+)\/types$/.exec(path);
       if (m) {
-        const doc = await getDump(env, m[1]!, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
+        const doc = await getDump(env, m[1]!, url.searchParams.get("arch") ?? "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
         return json(
           doc.types.map((t) => ({ name: t.name, kind: t.kind, sizeof: t.sizeof })),
@@ -808,7 +810,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
       if (m) {
         const version = m[1] as string;
         const typeName = decodeURIComponent(m[2] as string);
-        const doc = await getDump(env, version, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
+        const doc = await getDump(env, version, url.searchParams.get("arch") ?? "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${version} not in store`, origin);
         const t = doc.types.find((x) => x.name === typeName);
         if (!t) return problem(404, "Not found", `type ${typeName} not in ${version}`, origin);
@@ -849,7 +851,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         // per-binary: buildnumber spaces of different binaries interleave
         // lexically but mean different OS builds.
         const binary = url.searchParams.get("binary") ?? idx.builds[0]?.binary ?? "ntoskrnl.exe";
-        const arch = url.searchParams.get("arch") ?? idx.builds[0]?.arch ?? "x64";
+        const arch = url.searchParams.get("arch") ?? "x64";
         const published = idx.builds
           .filter((b) => b.binary === binary && b.arch === arch)
           .map((b) => b.buildnumber)
@@ -999,6 +1001,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
           fields: listParam(url, "fields"),
           rva: url.searchParams.get("rva") === "1",
           binary: url.searchParams.get("binary") ?? "ntoskrnl.exe",
+          arch: url.searchParams.get("arch") ?? "x64",
         };
         return runDiff(env, origin, query, VOLATILE_CACHE);
       }
@@ -1010,8 +1013,9 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const to = url.searchParams.get("to");
         if (!from || !to) return problem(400, "Bad request", "from= and to= are required", origin);
         const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
+        const arch = url.searchParams.get("arch") ?? "x64";
         const [da, db] = await Promise.all([
-          getDump(env, from, "x64", binary), getDump(env, to, "x64", binary),
+          getDump(env, from, arch, binary), getDump(env, to, arch, binary),
         ]);
         if (!da) return problem(404, "Not found", `build ${from} not in store`, origin);
         if (!db) return problem(404, "Not found", `build ${to} not in store`, origin);
@@ -1031,7 +1035,7 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const q = url.searchParams.get("q") ?? "";
         const build = url.searchParams.get("build");
         if (!build) return problem(400, "Bad request", "build= is required", origin);
-        const doc = await getDump(env, build, "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
+        const doc = await getDump(env, build, url.searchParams.get("arch") ?? "x64", url.searchParams.get("binary") ?? "ntoskrnl.exe");
         if (!doc) return problem(404, "Not found", `build ${build} not in store`, origin);
         const needle = q.toLowerCase();
         const hits = doc.symbols

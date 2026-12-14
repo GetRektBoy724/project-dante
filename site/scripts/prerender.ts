@@ -68,7 +68,7 @@ const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8")) as {
 };
 // the prerendered pages are the kernel view; the other binaries are
 // reached through the SPA's binary tabs and are not SEO pages (yet)
-const builds = index.builds.filter((b) => b.binary === "ntoskrnl.exe");
+const builds = index.builds.filter((b) => b.binary === "ntoskrnl.exe" && b.arch === "x64");
 const newest = builds[0]!.buildnumber;
 const updated = index.updated.slice(0, 10);
 const dump = JSON.parse(
