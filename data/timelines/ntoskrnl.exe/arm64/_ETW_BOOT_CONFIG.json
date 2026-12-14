@@ -1,0 +1,1 @@
+{"type":"_ETW_BOOT_CONFIG","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":24,"fields":{"MaxLoggers":0,"BootLoggersList":8},"types":{"BootLoggersList":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.22000.318","to":"10.0.28000.3779"}]}

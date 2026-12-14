@@ -1,0 +1,1 @@
+{"type":"_HALP_EMERGENCY_LA_QUEUE_ENTRY","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.19041.329","sizeof":24,"fields":{"ListEntry":0,"EntryType":16},"types":{"ListEntry":"_LIST_ENTRY","EntryType":"_HALP_EMERGENCY_LA_QUEUE_TYPE"}}],"presence":[{"from":"10.0.19041.329","to":"10.0.28000.3779"}]}

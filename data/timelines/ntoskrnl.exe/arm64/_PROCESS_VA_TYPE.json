@@ -1,0 +1,1 @@
+{"type":"_PROCESS_VA_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":0,"fields":{"ProcessVAImage":0,"ProcessVASection":1,"ProcessVAPrivate":2,"ProcessVAMax":3}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

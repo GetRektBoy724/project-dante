@@ -1,0 +1,1 @@
+{"type":"__anon__PROCESSOR_IDLESTATE_POLICY_Flags","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":2,"fields":{"AsUSHORT":0,"AllowScaling":0,"Disabled":0,"Reserved":0}}]}

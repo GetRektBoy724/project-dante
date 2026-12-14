@@ -1,0 +1,1 @@
+{"type":"_CMP_DISCARD_AND_REPLACE_KCB_CONTEXT","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"BaseKcb":0,"PrepareStatus":8,"ClonedKcbListHead":16},"types":{"ClonedKcbListHead":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

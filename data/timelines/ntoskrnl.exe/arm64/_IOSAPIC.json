@@ -1,0 +1,1 @@
+{"type":"_IOSAPIC","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.19041.329","sizeof":16,"fields":{"Type":0,"Length":1,"IOSAPICID":2,"Reserved":3,"SystemVectorBase":4,"IOSAPICAddress":8}}],"presence":[{"from":"10.0.19041.329","to":"10.0.28000.3779"}]}

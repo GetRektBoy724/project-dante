@@ -1,0 +1,1 @@
+{"type":"_KSTACK_CONTROL","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":64,"fields":{"StackBase":0,"ActualLimit":8,"StackExpansion":8,"CalloutState":16,"Padding":24,"Previous":32},"types":{"Previous":"_KERNEL_STACK_SEGMENT"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

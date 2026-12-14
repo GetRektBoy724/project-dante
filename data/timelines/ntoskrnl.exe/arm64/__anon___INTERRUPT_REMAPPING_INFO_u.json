@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_REMAPPING_INFO_u","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":12,"fields":{"Msi":0},"types":{"Msi":"__anon____anon___INTERRUPT_REMAPPING_INFO_u_Msi"}}]}

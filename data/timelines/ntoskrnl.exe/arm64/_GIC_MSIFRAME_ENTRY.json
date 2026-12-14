@@ -1,0 +1,1 @@
+{"type":"_GIC_MSIFRAME_ENTRY","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":24,"fields":{"Type":0,"Length":1,"Reserved1":2,"Identifier":4,"PhysicalAddress":8,"Flags":16,"SpiCount":20,"SpiBase":22}}],"presence":[{"from":"10.0.22000.318","to":"10.0.28000.3779"}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___VACB_Overlay","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"FileOffset":0,"ActiveCount":0,"Links":0},"types":{"FileOffset":"_LARGE_INTEGER","Links":"_LIST_ENTRY"}}]}

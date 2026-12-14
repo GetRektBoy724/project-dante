@@ -1,0 +1,1 @@
+{"type":"_RTL_DRIVE_LETTER_CURDIR","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":24,"fields":{"Flags":0,"Length":2,"TimeStamp":4,"DosPath":8},"types":{"DosPath":"_STRING"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

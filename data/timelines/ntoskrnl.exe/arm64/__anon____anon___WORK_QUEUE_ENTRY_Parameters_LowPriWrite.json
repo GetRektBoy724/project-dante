@@ -1,0 +1,1 @@
+{"type":"__anon____anon___WORK_QUEUE_ENTRY_Parameters_LowPriWrite","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":48,"fields":{"SharedCacheMap":0,"IoStatus":8,"CallerWaitEvent":16,"IsLowPriWriteBehind":40},"types":{"CallerWaitEvent":"_KEVENT"}}]}

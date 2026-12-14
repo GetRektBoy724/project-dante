@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_VerifyVolume","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"Vpb":0,"DeviceObject":8}}]}

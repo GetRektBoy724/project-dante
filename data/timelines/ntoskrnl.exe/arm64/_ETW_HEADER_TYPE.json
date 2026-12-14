@@ -1,0 +1,1 @@
+{"type":"_ETW_HEADER_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":0,"fields":{"EtwHeaderTypeNative":0,"EtwHeaderTypeWow":1,"EtwHeaderTypeMax":2}}],"presence":[{"from":"10.0.16299.19","to":"10.0.19041.7940"}]}

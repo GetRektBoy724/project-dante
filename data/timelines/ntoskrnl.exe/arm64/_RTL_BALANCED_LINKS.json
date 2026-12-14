@@ -1,0 +1,1 @@
+{"type":"_RTL_BALANCED_LINKS","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"Parent":0,"LeftChild":8,"RightChild":16,"Balance":24,"Reserved":25}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

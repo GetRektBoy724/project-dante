@@ -1,0 +1,1 @@
+{"type":"_POP_PEP_NOTIFY_DEVICE_DSTATE_REASON","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.18362.116","sizeof":0,"fields":{"PepNotifyDeviceDStateReasonNone":0,"PepNotifyDeviceDStateReasonSystemTransition":1,"PepNotifyDeviceDStateReasonDfx":2,"PepNotifyDeviceDStateReasonMax":3}}],"presence":[{"from":"10.0.18362.116","to":"10.0.28000.3779"}]}

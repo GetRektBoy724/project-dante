@@ -1,0 +1,1 @@
+{"type":"__anon___CC_LWS_PACKET_Overlay","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":8,"fields":{"Partition":0,"PrivateVolumeCacheMap":0}}]}

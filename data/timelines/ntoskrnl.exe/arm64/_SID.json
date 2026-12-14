@@ -1,0 +1,1 @@
+{"type":"_SID","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":12,"fields":{"Revision":0,"SubAuthorityCount":1,"IdentifierAuthority":2,"SubAuthority":8},"types":{"IdentifierAuthority":"_SID_IDENTIFIER_AUTHORITY"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

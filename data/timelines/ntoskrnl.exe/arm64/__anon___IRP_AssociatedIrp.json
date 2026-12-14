@@ -1,0 +1,1 @@
+{"type":"__anon___IRP_AssociatedIrp","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":8,"fields":{"MasterIrp":0,"IrpCount":0,"SystemBuffer":0}}]}

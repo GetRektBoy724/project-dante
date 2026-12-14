@@ -1,0 +1,1 @@
+{"type":"_FS_FILTER_CALLBACK_DATA","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":64,"fields":{"SizeOfFsFilterCallbackData":0,"Operation":4,"Reserved":5,"DeviceObject":8,"FileObject":16,"Parameters":24},"types":{"Parameters":"_FS_FILTER_PARAMETERS"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

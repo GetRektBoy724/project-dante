@@ -1,0 +1,1 @@
+{"type":"__anon___LOADER_PARAMETER_BLOCK_u","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.17134.48","sizeof":16,"fields":{"I386":0,"Arm":0},"types":{"I386":"_I386_LOADER_BLOCK","Arm":"_ARM_LOADER_BLOCK"}},{"from":"10.0.22621.525","sizeof":8,"fields":{"I386":0,"Arm":0},"types":{"I386":"_I386_LOADER_BLOCK","Arm":"_ARM_LOADER_BLOCK"}}]}

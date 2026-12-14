@@ -1,0 +1,1 @@
+{"type":"_HANDLE_TRACE_DB_ENTRY","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":160,"fields":{"ClientId":0,"Handle":16,"Type":24,"StackTrace":32},"types":{"ClientId":"_CLIENT_ID"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

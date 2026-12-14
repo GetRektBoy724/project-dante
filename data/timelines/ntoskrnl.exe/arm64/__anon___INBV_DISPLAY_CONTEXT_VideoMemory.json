@@ -1,0 +1,1 @@
+{"type":"__anon___INBV_DISPLAY_CONTEXT_VideoMemory","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":8,"fields":{"FrameBuffer":0,"BltRoutine":0}}]}

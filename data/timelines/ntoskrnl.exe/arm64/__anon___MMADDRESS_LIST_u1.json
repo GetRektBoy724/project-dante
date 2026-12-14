@@ -1,0 +1,1 @@
+{"type":"__anon___MMADDRESS_LIST_u1","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":8,"fields":{"Flags":0,"FlagsLong":0,"StartVa":0},"types":{"Flags":"_MMSECURE_FLAGS"}}]}

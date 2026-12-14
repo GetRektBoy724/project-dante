@@ -1,0 +1,1 @@
+{"type":"_SE_ISOLATION_POLICY_OPTIONS_MAP","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.26100.9278","sizeof":8,"fields":{"Map":0}}],"presence":[{"from":"10.0.26100.9278","to":"10.0.26100.10248"},{"from":"10.0.28000.2804","to":"10.0.28000.3779"}]}

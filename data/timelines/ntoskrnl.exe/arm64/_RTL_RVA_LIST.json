@@ -1,0 +1,1 @@
+{"type":"_RTL_RVA_LIST","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.17763.55","sizeof":64,"fields":{"RvaCount":0,"StateBitsPerRva":8,"CompressedBuffer":16,"CompressedBufferSize":24,"RvaStateBitMap":32,"StateBitValueMap":48,"ExtensionBuffer":56},"types":{"RvaStateBitMap":"_RTL_BITMAP_EX"}}],"presence":[{"from":"10.0.17763.55","to":"10.0.22621.7714"}]}

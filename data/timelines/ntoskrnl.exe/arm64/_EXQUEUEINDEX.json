@@ -1,0 +1,1 @@
+{"type":"_EXQUEUEINDEX","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":0,"fields":{"ExPoolUntrusted":0,"IoPoolUntrusted":1,"ExPoolMax":8}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

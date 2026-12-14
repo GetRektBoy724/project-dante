@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IRP_Overlay_AsynchronousParameters","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"UserApcRoutine":0,"IssuingProcess":0,"UserApcContext":8}},{"from":"10.0.22000.318","sizeof":16,"fields":{"UserApcRoutine":0,"IssuingProcess":0,"UserApcContext":8,"IoRing":8}}]}

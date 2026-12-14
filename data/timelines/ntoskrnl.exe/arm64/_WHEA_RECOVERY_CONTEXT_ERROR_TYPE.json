@@ -1,0 +1,1 @@
+{"type":"_WHEA_RECOVERY_CONTEXT_ERROR_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.18362.116","sizeof":0,"fields":{"WheaRecoveryContextErrorTypeMemory":1,"WheaRecoveryContextErrorTypePmem":2,"WheaRecoveryContextErrorTypeMax":3}}],"presence":[{"from":"10.0.18362.116","to":"10.0.28000.3779"}]}

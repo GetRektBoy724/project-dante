@@ -1,0 +1,1 @@
+{"type":"_HANDLE_TABLE_FREE_LIST","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":128,"fields":{"FreeListLock":0,"FirstFreeHandleEntry":8,"LastFreeHandleEntry":16,"HandleCount":24,"HighWaterMark":28},"types":{"FreeListLock":"_EX_PUSH_LOCK"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

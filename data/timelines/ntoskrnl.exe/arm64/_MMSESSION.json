@@ -1,0 +1,1 @@
+{"type":"_MMSESSION","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"SystemSpaceViewLock":0,"SystemSpaceViewLockPointer":8,"ViewRoot":16,"ViewCount":24,"BitmapFailures":28},"types":{"SystemSpaceViewLock":"_EX_PUSH_LOCK","ViewRoot":"_RTL_AVL_TREE"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.19041.7940"}]}

@@ -1,0 +1,1 @@
+{"type":"_NB10","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":20,"fields":{"Signature":0,"Offset":4,"TimeStamp":8,"Age":12,"PdbName":16}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

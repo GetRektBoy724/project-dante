@@ -1,0 +1,1 @@
+{"type":"_EXT_IOMMU_DOMAIN_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":0,"fields":{"ExtIommuDomainTypeS1":0,"ExtIommuDomainTypeS2":1,"ExtIommuDomainTypeInvalid":2}}],"presence":[{"from":"10.0.22000.318","to":"10.0.28000.3779"}]}

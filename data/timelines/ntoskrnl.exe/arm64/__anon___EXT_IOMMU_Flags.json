@@ -1,0 +1,1 @@
+{"type":"__anon___EXT_IOMMU_Flags","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.22000.318","sizeof":2,"fields":{"PciSegment":0}}]}

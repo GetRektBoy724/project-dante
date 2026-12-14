@@ -1,0 +1,1 @@
+{"type":"_HANDLE_TRACE_DEBUG_INFO","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":240,"fields":{"RefCount":0,"TableSize":4,"BitMaskFlags":8,"CloseCompactionLock":16,"CurrentStackIndex":72,"TraceDb":80},"types":{"CloseCompactionLock":"_FAST_MUTEX"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

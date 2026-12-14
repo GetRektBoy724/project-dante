@@ -1,0 +1,1 @@
+{"type":"__anon___MMMOD_WRITER_MDL_ENTRY_u","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"IoStatus":0},"types":{"IoStatus":"_IO_STATUS_BLOCK"}}]}

@@ -1,0 +1,1 @@
+{"type":"_EXT_IOMMU_CAPABILITIES_EX","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.28000.1575","sizeof":20,"fields":{"Idr0":0,"Idr1":4,"Idr2":8,"Idr3":12,"Idr5":16}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3779"}]}

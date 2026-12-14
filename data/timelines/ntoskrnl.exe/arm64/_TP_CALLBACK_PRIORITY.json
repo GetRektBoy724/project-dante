@@ -1,0 +1,1 @@
+{"type":"_TP_CALLBACK_PRIORITY","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":0,"fields":{"TP_CALLBACK_PRIORITY_HIGH":0,"TP_CALLBACK_PRIORITY_NORMAL":1,"TP_CALLBACK_PRIORITY_LOW":2,"TP_CALLBACK_PRIORITY_INVALID":3,"TP_CALLBACK_PRIORITY_COUNT":3}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

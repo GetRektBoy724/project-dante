@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_CreateMailslot","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"SecurityContext":0,"Options":8,"Reserved":16,"ShareAccess":18,"Parameters":24}}]}

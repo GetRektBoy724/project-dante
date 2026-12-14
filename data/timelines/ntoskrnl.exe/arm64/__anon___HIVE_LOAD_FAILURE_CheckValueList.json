@@ -1,0 +1,1 @@
+{"type":"__anon___HIVE_LOAD_FAILURE_CheckValueList","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":24,"fields":{"List":0,"Index":8,"Cell":12,"CellPoint":16}}]}

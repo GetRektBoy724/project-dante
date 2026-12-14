@@ -1,0 +1,1 @@
+{"type":"_ALPC_PROCESS_CONTEXT","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"Lock":0,"ViewListHead":8,"PagedPoolQuotaCache":24},"types":{"Lock":"_EX_PUSH_LOCK","ViewListHead":"_LIST_ENTRY"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

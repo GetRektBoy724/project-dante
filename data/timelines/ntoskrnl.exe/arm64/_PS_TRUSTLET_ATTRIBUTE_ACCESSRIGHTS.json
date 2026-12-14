@@ -1,0 +1,1 @@
+{"type":"_PS_TRUSTLET_ATTRIBUTE_ACCESSRIGHTS","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":1,"fields":{"Trustlet":0,"Ntos":0,"WriteHandle":0,"ReadHandle":0,"Reserved":0,"AccessRights":0}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

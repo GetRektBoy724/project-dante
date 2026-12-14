@@ -1,0 +1,1 @@
+{"type":"_RTL_HASH_ENTRY","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"BucketLink":0,"Key":8},"types":{"BucketLink":"_SINGLE_LIST_ENTRY"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

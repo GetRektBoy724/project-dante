@@ -1,0 +1,1 @@
+{"type":"__anon___CONTROL_AREA_u2","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"e2":0},"types":{"e2":"__anon____anon___CONTROL_AREA_u2_e2"}}]}

@@ -1,0 +1,1 @@
+{"type":"_TOKEN_CONTROL","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":40,"fields":{"TokenId":0,"AuthenticationId":8,"ModifiedId":16,"TokenSource":24},"types":{"TokenId":"_LUID","AuthenticationId":"_LUID","ModifiedId":"_LUID","TokenSource":"_TOKEN_SOURCE"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

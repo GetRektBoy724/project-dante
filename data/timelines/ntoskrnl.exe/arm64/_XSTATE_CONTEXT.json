@@ -1,0 +1,1 @@
+{"type":"_XSTATE_CONTEXT","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.28000.1575","sizeof":32,"fields":{"Mask":0,"Length":8,"Flags":12,"Reserved0":13,"Area":16,"Buffer":24}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3779"}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___DEVICE_NODE_DockInfo","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"DockStatus":0,"ListEntry":8,"SerialNumber":24},"types":{"DockStatus":"PROFILE_STATUS","ListEntry":"_LIST_ENTRY"}}]}

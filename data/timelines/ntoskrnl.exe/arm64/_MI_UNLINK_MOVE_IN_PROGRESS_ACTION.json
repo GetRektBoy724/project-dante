@@ -1,0 +1,1 @@
+{"type":"_MI_UNLINK_MOVE_IN_PROGRESS_ACTION","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.26100.1","sizeof":0,"fields":{"MiUnlinkMoveInProgressNone":0,"MiUnlinkMoveInProgressIncrementLarge":1,"MiUnlinkMoveInProgressIncrementSmall":2,"MiUnlinkMoveInProgressIncrementBoth":3}}],"presence":[{"from":"10.0.26100.1","to":"10.0.28000.3779"}]}

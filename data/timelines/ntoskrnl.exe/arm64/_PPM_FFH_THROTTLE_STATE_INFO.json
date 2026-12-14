@@ -1,0 +1,1 @@
+{"type":"_PPM_FFH_THROTTLE_STATE_INFO","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":32,"fields":{"EnableLogging":0,"MismatchCount":4,"Initialized":8,"LastValue":16,"LastLogTickCount":24},"types":{"LastLogTickCount":"_LARGE_INTEGER"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

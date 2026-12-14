@@ -1,0 +1,1 @@
+{"type":"__anon___FS_FILTER_PARAMETERS_NotifyStreamFileObject","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"NotificationType":0,"SafeToRecurse":8},"types":{"NotificationType":"_FS_FILTER_STREAM_FO_NOTIFICATION_TYPE"}}]}

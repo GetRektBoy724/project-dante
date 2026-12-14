@@ -1,0 +1,1 @@
+{"type":"__anon___INTERRUPT_VECTOR_DATA_GenericMessage","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":16,"fields":{"Address":0,"DataPayload":8},"types":{"Address":"_LARGE_INTEGER"}}]}

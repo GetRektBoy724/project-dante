@@ -1,0 +1,1 @@
+{"type":"_POP_FX_WORK_ORDER","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":56,"fields":{"WorkItem":0,"WorkCount":32,"Context":40,"WatchdogTimerInfo":48},"types":{"WorkItem":"_WORK_QUEUE_ITEM"}}],"presence":[{"from":"10.0.16299.19","to":"10.0.28000.3779"}]}

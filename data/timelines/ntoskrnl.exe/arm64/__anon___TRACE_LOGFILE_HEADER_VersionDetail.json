@@ -1,0 +1,1 @@
+{"type":"__anon___TRACE_LOGFILE_HEADER_VersionDetail","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.16299.19","sizeof":4,"fields":{"MajorVersion":0,"MinorVersion":1,"SubVersion":2,"SubMinorVersion":3}}]}
