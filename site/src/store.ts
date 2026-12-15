@@ -74,14 +74,16 @@ async function rvaFetch<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function loadSymbolRva(name: string, binary = "ntoskrnl.exe"): Promise<RvaFnDoc> {
-  return rvaFetch<RvaFnDoc>(`/rva-fn?symbol=${encodeURIComponent(name)}&binary=${encodeURIComponent(binary)}&fmt=json`);
+export function loadSymbolRva(
+  name: string, binary = "ntoskrnl.exe", arch = "x64",
+): Promise<RvaFnDoc> {
+  return rvaFetch<RvaFnDoc>(`/rva-fn?symbol=${encodeURIComponent(name)}&binary=${encodeURIComponent(binary)}&arch=${encodeURIComponent(arch)}&fmt=json`);
 }
 
 export function lookupSymbolRva(
-  name: string, build: string, ubr: string, binary = "ntoskrnl.exe",
+  name: string, build: string, ubr: string, binary = "ntoskrnl.exe", arch = "x64",
 ): Promise<RvaLookupDoc> {
-  const q = new URLSearchParams({ symbol: name, build, ubr, binary });
+  const q = new URLSearchParams({ symbol: name, build, ubr, binary, arch });
   return rvaFetch<RvaLookupDoc>(`/rva-fn?${q.toString()}`);
 }
 
