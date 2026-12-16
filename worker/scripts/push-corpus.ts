@@ -207,7 +207,10 @@ async function main(): Promise<void> {
   //    in git for visibility; these shards are what the worker reads)
   const TL = join(WORKER, "..", "data", "timelines");
   if (existsSync(TL)) {
-    const shards: Record<number, Record<string, unknown>> = {};
+    // One bucket per (binary, arch, shard): a flat shard-number map made the
+    // arches overwrite each other's labels and merge their types into one
+    // shard, so the second arch's timeline tree never reached R2 intact.
+    const shards = new Map<string, { binary: string; arch: string; types: Record<string, unknown> }>();
     const walkTypes = (dir: string, binary: string, arch: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         if (entry.isDirectory()) {
@@ -217,10 +220,13 @@ async function main(): Promise<void> {
         if (!entry.name.endsWith(".json") || entry.name === "covered.json") continue;
         const name = entry.name.replace(/\.json$/, "");
         const s2 = shardOf(name);
-        const bucket = (shards[s2] ??= { binary, arch, types: {} as Record<string, unknown> });
-        (bucket.types as Record<string, unknown>)[name] = JSON.parse(
-          readFileSync(join(dir, entry.name), "utf-8"),
-        );
+        const bucketKey = `${binary}/${arch}/${s2}`;
+        let bucket = shards.get(bucketKey);
+        if (!bucket) {
+          bucket = { binary, arch, types: {} as Record<string, unknown> };
+          shards.set(bucketKey, bucket);
+        }
+        bucket.types[name] = JSON.parse(readFileSync(join(dir, entry.name), "utf-8"));
       }
     };
     for (const binary of readdirSync(TL, { withFileTypes: true })) {
@@ -232,21 +238,19 @@ async function main(): Promise<void> {
     }
 
     let pushedShards = 0;
-    for (const [n, body] of Object.entries(shards)) {
-      const binary = (body as { binary: string }).binary;
-      const arch = (body as { arch: string }).arch;
-      const key = `timelines/${binary}/${arch}/${n}.json`;
+    for (const [bk, body] of shards) {
+      const key = `timelines/${bk}.json`;
       const json = JSON.stringify(body);
       const hash = createHash("sha256").update(json).digest("hex");
       if (manifest.pushed[key] === hash) continue;
-      const tmp = `/tmp/dante-tl-${n}.json`;
+      const tmp = `/tmp/dante-tl-${bk.replace(/\//g, "-")}.json`;
       writeFileSync(tmp, json);
       sh(`npx wrangler r2 object put project-dante-dumps/${key} --file ${tmp} --content-type application/json --remote`);
       rmSync(tmp);
       manifest.pushed[key] = hash;
       pushedShards++;
     }
-    console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${Object.keys(shards).length}`);
+    console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${shards.size}`);
   }
 
   // 4. RVA index: per-symbol objects derived by build-rva-index, per binary
