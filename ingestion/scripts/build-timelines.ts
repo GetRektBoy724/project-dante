@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { brotliDecompressSync } from "node:zlib";
 import {
   appendState,
@@ -27,13 +28,48 @@ import { isAnonymous } from "../src/flatten/flatten.js";
  * Usage: tsx scripts/build-timelines.ts [--full] [--binary netio.sys]
  */
 
-const ROOT = join(import.meta.dirname, "..", "..");
-const STORE = join(ROOT, "data", "store");
-const OUT = join(ROOT, "data", "timelines");
+export interface TimelineBuildOptions {
+  full?: boolean;
+  onlyBinary?: string;
+}
 
-const full = process.argv.includes("--full");
-const binaryArgIdx = process.argv.indexOf("--binary");
-const onlyBinary = binaryArgIdx >= 0 ? process.argv[binaryArgIdx + 1] : undefined;
+/** Builds (or incrementally extends) the timelines of the repo at `root`. */
+export function buildAll(root: string, opts: TimelineBuildOptions = {}): void {
+  const store = join(root, "data", "store");
+  const out = join(root, "data", "timelines");
+  const index = JSON.parse(readFileSync(join(store, "index.json"), "utf-8")) as {
+    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
+  };
+
+  const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
+  for (const b of index.builds) {
+    if (opts.onlyBinary && b.binary !== opts.onlyBinary) continue;
+    const k = `${b.binary}/${b.arch}`;
+    let t = targets.get(k);
+    if (!t) {
+      t = { binary: b.binary, arch: b.arch, versions: [] };
+      targets.set(k, t);
+    }
+    t.versions.push(b.buildnumber);
+  }
+
+  if (targets.size === 0) {
+    console.log(`[timelines] no builds for ${opts.onlyBinary ?? "(none)"}`);
+    return;
+  }
+  for (const t of targets.values()) {
+    buildBinary(store, out, t.binary, t.arch, t.versions, opts);
+  }
+}
+
+const isScript =
+  process.argv[1] != null && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isScript) {
+  const full = process.argv.includes("--full");
+  const binaryArgIdx = process.argv.indexOf("--binary");
+  const onlyBinary = binaryArgIdx >= 0 ? process.argv[binaryArgIdx + 1] : undefined;
+  buildAll(join(import.meta.dirname, "..", ".."), { full, onlyBinary });
+}
 
 function coveredBuilds(dir: string): Set<string> {
   const p = join(dir, "covered.json");
@@ -48,8 +84,16 @@ function safeName(typeName: string): string {
   return typeName;
 }
 
-function buildBinary(binary: string, arch: string, versions: string[]): void {
-  const outDir = join(OUT, binary, arch);
+function buildBinary(
+  store: string,
+  out: string,
+  binary: string,
+  arch: string,
+  versions: string[],
+  opts: TimelineBuildOptions,
+): void {
+  const full = opts.full ?? false;
+  const outDir = join(out, binary, arch);
   if (full && existsSync(outDir)) {
     // a full rebuild must start from nothing, or appendState() would stack
     // new states on top of the old ones
@@ -70,7 +114,7 @@ function buildBinary(binary: string, arch: string, versions: string[]): void {
     }>;
     typeTable: Record<string, { k: string; n?: string }>;
   } => {
-    const p = join(STORE, "dumps", binary, arch, `${version}.json.br`);
+    const p = join(store, "dumps", binary, arch, `${version}.json.br`);
     return JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8"));
   };
 
@@ -189,31 +233,3 @@ function buildBinary(binary: string, arch: string, versions: string[]): void {
     `[timelines ${binary}] ${dirty.size} type(s) updated, ${types} type file(s), ${covered.length} build(s) covered`,
   );
 }
-
-function main(): void {
-  const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf-8")) as {
-    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
-  };
-
-  const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
-  for (const b of index.builds) {
-    if (onlyBinary && b.binary !== onlyBinary) continue;
-    const k = `${b.binary}/${b.arch}`;
-    let t = targets.get(k);
-    if (!t) {
-      t = { binary: b.binary, arch: b.arch, versions: [] };
-      targets.set(k, t);
-    }
-    t.versions.push(b.buildnumber);
-  }
-
-  if (targets.size === 0) {
-    console.log(`[timelines] no builds for ${onlyBinary ?? "(none)"}`);
-    return;
-  }
-  for (const t of targets.values()) {
-    buildBinary(t.binary, t.arch, t.versions);
-  }
-}
-
-main();

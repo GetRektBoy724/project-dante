@@ -56,7 +56,8 @@ jobs:
 
       # Standing gates as tests: G1 (synthetic goldens), G3 (offline
       # real-PDB tree goldens vs committed oracle), G5 (renderer goldens),
-      # plus the vergilize/diff/probe/winbindex suites.
+      # G7 (timeline/store consistency — enrichment must not corrupt
+      # timelines), plus the vergilize/diff/probe/winbindex suites.
       - name: Unit + gate tests
         run: pnpm --filter @dante/ingestion exec vitest run
 

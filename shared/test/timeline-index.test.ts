@@ -436,6 +436,46 @@ describe("presence: absence is first-class", () => {
     ]);
   });
 
+  it("absorbs a build wedged between already-covered builds (MSU recovery)", () => {
+    // mirrors the _EPROCESS corruption: the interval already spans past the
+    // wedged build, whose corpus predecessor sits inside that same interval
+    const p: Array<{ from: string; to: string }> = [];
+    extendPresence(p, "10.0.1.1", null);
+    extendPresence(p, "10.0.10.1", "10.0.1.1");
+    extendPresence(p, "10.0.5.1", "10.0.2.1");
+    expect(p).toEqual([{ from: "10.0.1.1", to: "10.0.10.1" }]);
+  });
+
+  it("absorbs a wedged build by covering-search when the tail interval is newer", () => {
+    const p: Array<{ from: string; to: string }> = [];
+    extendPresence(p, "10.0.1.1", null);
+    extendPresence(p, "10.0.1.2", "10.0.1.1");
+    extendPresence(p, "10.0.20.1", "10.0.5.9");
+    extendPresence(p, "10.0.5.1", "10.0.1.2");
+    expect(p).toEqual([
+      { from: "10.0.1.1", to: "10.0.5.1" },
+      { from: "10.0.20.1", to: "10.0.20.1" },
+    ]);
+  });
+
+  it("ignores a build already inside an interval", () => {
+    const p: Array<{ from: string; to: string }> = [
+      { from: "10.0.1.1", to: "10.0.10.1" },
+    ];
+    extendPresence(p, "10.0.5.1", "10.0.5.0");
+    expect(p).toEqual([{ from: "10.0.1.1", to: "10.0.10.1" }]);
+  });
+
+  it("keeps new single-build intervals sorted", () => {
+    const p: Array<{ from: string; to: string }> = [];
+    extendPresence(p, "10.0.9.1", null);
+    extendPresence(p, "10.0.2.1", null);
+    expect(p).toEqual([
+      { from: "10.0.2.1", to: "10.0.2.1" },
+      { from: "10.0.9.1", to: "10.0.9.1" },
+    ]);
+  });
+
   it("clips presence to the requested range", () => {
     expect(
       presenceInRange(

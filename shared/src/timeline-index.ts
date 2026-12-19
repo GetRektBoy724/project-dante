@@ -77,22 +77,41 @@ export function appendState(index: TimelineIndex, next: TimelineState): boolean 
 }
 
 /**
- * Records `build` as observed for the type: extends the open presence
- * interval when the build immediately before it in corpus order is also
- * present, otherwise opens a new interval. `previousBuild` is the corpus
+ * Records `build` as observed for the type. `previousBuild` is the corpus
  * predecessor (null for the first build).
+ *
+ * The predecessor may be ANY build already inside an interval — not just the
+ * last one. MSU delta recovery ingests builds out of chronological order:
+ * a build wedged between two already-covered ones arrives when the last
+ * interval covers a much newer version. Searching only the tail (the old
+ * behavior) opened a spurious single-build interval there, corrupting the
+ * list into overlapping, unsorted spans that emitted impossible absence
+ * windows ("after 28000 but before 17763").
  */
 export function extendPresence(
   presence: PresenceInterval[],
   build: string,
   previousBuild: string | null,
 ): PresenceInterval[] {
-  const last = presence[presence.length - 1];
-  if (last && previousBuild != null && last.to === previousBuild) {
-    last.to = build;
-  } else {
-    presence.push({ from: build, to: build });
+  for (const span of presence) {
+    if (compareVersions(span.from, build) <= 0 && compareVersions(build, span.to) <= 0) {
+      return presence;
+    }
   }
+  if (previousBuild != null) {
+    for (const span of presence) {
+      const covers =
+        compareVersions(span.from, previousBuild) <= 0 &&
+        compareVersions(span.to, previousBuild) >= 0;
+      if (covers) {
+        if (compareVersions(build, span.from) < 0) span.from = build;
+        if (compareVersions(build, span.to) > 0) span.to = build;
+        return presence;
+      }
+    }
+  }
+  presence.push({ from: build, to: build });
+  presence.sort((a, b) => compareVersions(a.from, b.from));
   return presence;
 }
 
