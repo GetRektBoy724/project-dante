@@ -266,7 +266,8 @@ jobs:
               process.exit(strip(head) === strip(fs.readFileSync(f, "utf8")) ? 0 : 1);
             ' "$1"
           }
-          for f in data/known-builds.json data/store/index.json; do
+          for f in data/known-builds.json data/known-builds-arm64.json \
+                   data/store/index.json data/store/binary-maps/*.json; do
             git diff --staged --quiet -- "$f" && continue
             if ts_only "$f"; then
               echo "$f: only the updated stamp changed; reverting"
@@ -277,7 +278,14 @@ jobs:
           if git diff --staged --quiet; then
             echo "no new builds; nothing to commit"
           else
-            git commit -m "ingest: new kernel builds $(date -u +%F)"
+            # the store index only survives the stamp-revert above when real
+            # builds were added; without it this run only recorded mirror
+            # bookkeeping (re-pushed shard hashes) — say so honestly
+            if git diff --staged --quiet -- data/store/index.json data/store/dumps; then
+              git commit -m "mirror: record re-pushed shard hashes $(date -u +%F)"
+            else
+              git commit -m "ingest: new kernel builds $(date -u +%F)"
+            fi
             git pull --rebase origin main
             git push origin main
           fi

@@ -21,17 +21,18 @@ public symbols:
 
 ## The corpus
 
-**Four binaries, 1,162 builds, all x64** — the kernel plus three drivers that
-track their own file-version timelines (a build of the OS does not rebuild
-every binary; winbindex's inheritance maps each OS build to the file actually
-shipping in it):
+**Five binary/arch namespaces, 2,280 builds** — the kernel on two
+architectures plus three drivers that track their own file-version timelines
+(a build of the OS does not rebuild every binary; winbindex's inheritance maps
+each OS build to the file actually shipping in it):
 
-| binary | builds | what it carries |
+| namespace | builds | what it carries |
 |---|---|---|
-| `ntoskrnl.exe` | 1,103 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 26H1) |
-| `win32k.sys` | 39 | TH1/TH2-era PDBs: ~320 types, ~2,700 symbols; newer builds are symbols-only (~6,800) |
-| `fltmgr.sys` | 10 | ~280 types, ~1,700 symbols (growing) |
-| `netio.sys` | 10 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |
+| `ntoskrnl.exe` x64 | 1,126 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 26H1) |
+| `ntoskrnl.exe` arm64 | 648 | 16299 → 28000, 9 release lines; types and symbols like x64 |
+| `win32k.sys` x64 | 258 | TH1/TH2-era PDBs: ~320 types, ~2,700 symbols; newer builds are symbols-only (~6,800) |
+| `fltmgr.sys` x64 | 85 | ~280 types, ~1,700 symbols (growing) |
+| `netio.sys` x64 | 163 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |
 
 43 further kernel builds are known but **not** available: the symbol server
 returns 404 for them, and they are recorded as unavailable rather than
@@ -47,9 +48,12 @@ the corpus indexes. When hardcoding from kernel-mode code, key the
 version dispatch on the running kernel image's version, not
 `RtlGetVersion` (which reports the enablement line).
 
-Every route takes `?binary=` (default `ntoskrnl.exe`): buildnumber spaces
-are per-binary, and a version string that exists in two binaries resolves
-to the kernel unless you say otherwise.
+Every route takes `?binary=` (default `ntoskrnl.exe`) and `?arch=`
+(default `x64`): buildnumber spaces are per-binary, and a version string
+that exists in two binaries resolves to the kernel unless you say
+otherwise. The kernel's arch namespaces are independent — the same version
+string exists in both x64 and arm64, and `arch=` picks which one answers
+(a tie resolves to x64 unless you say otherwise).
 
 ## Using it
 
@@ -164,8 +168,11 @@ the CORS grant depends on the request's `Origin`.
 
 `.github/workflows/ci.yml`:
 
-- **every push** — typecheck ×4, unit and gate tests, Rust tests + clippy, the
-  reference tree's tests, schema drift check.
+- **every push** — typecheck ×4, unit and gate tests (G1 synthetic goldens,
+  G3 real-PDB tree goldens, G5 renderer goldens, G6 Vergilius parity, and
+  G7 timeline/store consistency — enrichment of the build index must not
+  corrupt the timelines built from the earlier corpus), Rust tests + clippy,
+  the reference tree's tests, schema drift check.
 - **weekly (Mon 03:00 UTC) and on demand** — discovery → download → decode →
   validate → publish → rebuild the timeline index → mirror to KV/R2 → deploy
   the worker → run the API contract against the deployment → deploy the site.
@@ -184,11 +191,11 @@ than publishing it. A build the symbol server does not host is recorded as
 
 Deployed and self-updating at **$0/month** on Cloudflare's free tier.
 
-Deliberate exclusions, documented rather than forgotten: x86/ARM64 (the
-schema's `arch` dimension exists), more binaries (the corpus spans
-ntoskrnl, win32k, fltmgr, and netio; the pipeline takes any winbindex-listed
-binary), and the v2 in-browser PDB parser (behind the dump-format seam;
-today's crate-record corpus becomes its fixtures).
+Deliberate exclusions, documented rather than forgotten: x86 (the schema's
+`arch` dimension exists and arm64 is live), more binaries (the corpus spans
+ntoskrnl, win32k, fltmgr, and netio; the pipeline takes any
+winbindex-listed binary), and the v2 in-browser PDB parser (behind the
+dump-format seam; today's crate-record corpus becomes its fixtures).
 
 ## License
 
