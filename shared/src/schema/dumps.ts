@@ -18,6 +18,9 @@ export interface BuildMeta {
   /** PDB file name from the PE's debug directory (e.g. ntkrnlmp.pdb);
    *  absent on dumps published before download links existed. */
   pdbName?: string;
+  /** The RSDS age from the PE's debug directory — the age msdl indexes
+   *  PDBs by. NOT the PDB-header age (pdbAge): msdl 404s that. */
+  pdbAgeMsdl?: number;
   /** PE SizeOfImage in bytes; absent on older dumps. */
   sizeOfImage?: number;
   /** SHA256 of the PE file itself (winbindex's key), for verifying a
@@ -51,6 +54,7 @@ export interface DumpDocument {
   pdbAge: number;
   /** PE-side provenance for download links; absent on pre-links dumps. */
   pdbName?: string;
+  pdbAgeMsdl?: number;
   sizeOfImage?: number;
   peSha256?: string;
   buildHash: string;

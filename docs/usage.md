@@ -346,8 +346,8 @@ curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/d
   "pdb": {
     "name": "ntkrnlmp.pdb",
     "guid": "b14557a9-9c5e-a9a5-8ae8-d68448d96a93",
-    "age": 6,
-    "url": "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A936/ntkrnlmp.pdb"
+    "age": 1,
+    "url": "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A9361/ntkrnlmp.pdb"
   },
   "pe": {
     "timestamp": 1719000000,
@@ -363,7 +363,10 @@ Notes:
 
 - The PDB name is the one the PE's debug directory declares — `ntkrnlmp.pdb`
   for the kernel (both arches), `fltMgr.pdb` for the filter manager — **not**
-  derivable from the module name.
+  derivable from the module name. The `age` in the link is the debug
+  directory's RSDS age (1 on every corpus build) — the PDB **header** age
+  the rest of the API reports (`pdbAge`) is a different number, and msdl
+  404s it.
 - `pe.sha256` is the downloaded file's digest (winbindex's identity), so a
   downloader can verify the bytes against the build that was indexed.
 - Links are live pointers into Microsoft's server: every corpus build had a

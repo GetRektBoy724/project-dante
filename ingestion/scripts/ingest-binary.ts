@@ -149,6 +149,7 @@ async function main(): Promise<void> {
 
       // download PE + PDB
       let pdb: Uint8Array;
+      let pdbAgeMsdl: number | undefined;
       const pdbPath = join(CACHE, `${file.sha256.slice(0, 12)}.pdb`);
       if (existsSync(pdbPath)) {
         pdb = new Uint8Array(readFileSync(pdbPath));
@@ -160,6 +161,7 @@ async function main(): Promise<void> {
         }
         const dbg = parsePdbDebugEntry(pe);
         pdb = await client.get(pdbUrl(dbg.pdbName, dbg.guid, dbg.age));
+        pdbAgeMsdl = dbg.age;
         writeFileSync(pdbPath, pdb);
       }
 
@@ -192,6 +194,7 @@ async function main(): Promise<void> {
         arch: "x64",
         timestamp: file.peTimestamp,
         pdbName: PDB_NAME_BY_BINARY[binary],
+        pdbAgeMsdl: pdbAgeMsdl,
         sizeOfImage: file.virtualSize ?? undefined,
         peSha256: file.sha256,
       }, 0, flat);

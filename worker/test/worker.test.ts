@@ -28,7 +28,7 @@ function fakeEnv(): FakeEnv {
         family: "Windows 11", osname: "26H2", buildHash: "a".repeat(64),
         timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
         pdbGuid: "b14557a9-9c5e-a9a5-8ae8-d68448d96a93", pdbAge: 6,
-        pdbName: "ntkrnlmp.pdb", sizeOfImage: 21336064, peSha256: "c".repeat(64) },
+        pdbName: "ntkrnlmp.pdb", pdbAgeMsdl: 1, sizeOfImage: 21336064, peSha256: "c".repeat(64) },
       { buildnumber: "10.0.26100.1", arch: "x64", binary: "netio.sys",
         family: "Windows 11", osname: "24H2", buildHash: "b".repeat(64),
         timestamp: 1719000001, file: "dumps/netio.sys/x64/10.0.26100.1.json.br" },
@@ -438,8 +438,9 @@ describe("worker: routing + contract", () => {
     expect(res.status).toBe(200);
     const body = await res.json<{ pdb: { name: string; url: string }; pe: { url: string; sha256: string } }>();
     expect(body.pdb.name).toBe("ntkrnlmp.pdb");
+    // the msdl age (RSDS age), NOT the PDB-header age (6) — msdl 404s that
     expect(body.pdb.url).toBe(
-      "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A936/ntkrnlmp.pdb",
+      "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A931/ntkrnlmp.pdb",
     );
     // timestamp hex uppercase, image size hex lowercase — msdl's path form
     expect(body.pe.url).toBe(

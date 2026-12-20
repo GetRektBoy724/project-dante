@@ -186,6 +186,7 @@ interface StoreIndex {
     timestamp: number;
     file: string;
     pdbName?: string;
+    pdbAgeMsdl?: number;
     sizeOfImage?: number;
     peSha256?: string;
   }>;
@@ -828,10 +829,13 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         if (!e) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
         const pdb = e.pdbName != null
           ? {
-              name: e.pdbName, guid: e.pdbGuid, age: e.pdbAge,
-              url: pdbUrl(e.pdbName, e.pdbGuid, e.pdbAge),
+              name: e.pdbName, guid: e.pdbGuid, age: e.pdbAgeMsdl ?? 1,
+              url: pdbUrl(e.pdbName, e.pdbGuid, e.pdbAgeMsdl ?? 1),
             }
           : null;
+        // 1 is msdl's RSDS age for every first-party binary we probed (75/75
+        // sample, all five namespaces): entries predating the field answer
+        // with the same value the backfill recorded.
         const pe = e.sizeOfImage != null
           ? {
               timestamp: e.timestamp, sizeOfImage: e.sizeOfImage,

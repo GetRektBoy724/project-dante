@@ -192,6 +192,7 @@ async function main(): Promise<void> {
       // download (cached by content)
       const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
       let sizeOfImage: number | null = build.virtualSize ?? null;
+      let pdbAgeMsdl: number | undefined;
       if (!existsSync(pdbPath)) {
         // A re-derivation of a build already in the store does not need the
         // PE at all: the store recorded its PDB GUID and age, and the PE is
@@ -209,6 +210,7 @@ async function main(): Promise<void> {
           for (const [name, age] of [["ntkrnlmp.pdb", 1], ["ntoskrnl.pdb", 1]] as const) {
             try {
               pdb = await client.get(pdbUrl(name, known.pdbGuid, age));
+              pdbAgeMsdl = age;
               break;
             } catch (e) {
               if (!(e instanceof ArtifactUnavailableError)) throw e;
@@ -229,6 +231,7 @@ async function main(): Promise<void> {
           }
           const entry = parsePdbDebugEntry(pe);
           pdb = await client.get(pdbUrl(entry.pdbName, entry.guid, entry.age));
+          pdbAgeMsdl = entry.age;
         }
         writeFileSync(pdbPath, pdb);
       }
@@ -289,6 +292,7 @@ async function main(): Promise<void> {
         buildnumber: version, arch: ARCH,
         timestamp: build.peTimestamp,
         pdbName: PDB_NAME_BY_BINARY[BINARY],
+        pdbAgeMsdl: pdbAgeMsdl,
         sizeOfImage: sizeOfImage ?? undefined,
         peSha256: build.sha256,
       }, 0, flat);

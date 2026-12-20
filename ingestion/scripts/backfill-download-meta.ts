@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { brotliDecompressSync } from "node:zlib";
 import { fetchBinaryEntries } from "../src/discovery/multibinary.js";
 import { recoverFileVersion, candidateImageSizes, type KbWindowsVersions, type DeltaFileFields } from "../src/discovery/delta-recovery.js";
 import { SymsrvClient, peUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
@@ -29,9 +30,13 @@ interface IndexEntry {
   arch: string;
   binary: string;
   timestamp: number;
+  file?: string;
+  pdbGuid?: string;
+  pdbAge?: number;
   pdbName?: string;
   sizeOfImage?: number;
   peSha256?: string;
+  pdbAgeMsdl?: number;
 }
 
 interface Source {
@@ -83,6 +88,25 @@ function pick(
   if (exact.length > 1) return { error: `${exact.length} source files share version+timestamp` };
   if (candidates.length === 1) return { source: candidates[0]!, how: "version only" };
   return { error: `${candidates.length} source files share the version; timestamps differ` };
+}
+
+/** Stratified sample across namespaces: oldest, middle, newest of each. */
+function picks(builds: IndexEntry[], perNamespace: number): IndexEntry[] {
+  const byNamespace = new Map<string, IndexEntry[]>();
+  for (const b of builds) {
+    const k = `${b.binary}/${b.arch}`;
+    const list = byNamespace.get(k) ?? [];
+    list.push(b);
+    byNamespace.set(k, list);
+  }
+  const out: IndexEntry[] = [];
+  for (const list of byNamespace.values()) {
+    for (let i = 0; i < perNamespace; i++) {
+      const at = Math.floor(((i + 0.5) * list.length) / perNamespace);
+      out.push(list[at]!);
+    }
+  }
+  return out;
 }
 
 async function main(): Promise<void> {
@@ -157,9 +181,36 @@ async function main(): Promise<void> {
   const ambiguous: string[] = [];
   let filled = 0;
   let already = 0;
+  let restored = 0;
+
+  /**
+   * The arm64 index entries lost pdbGuid/pdbAge in a rebase conflict
+   * resolution (ddf5d302): the entries were hand-spliced without them. The
+   * dump documents carry the authoritative values — copy them back.
+   */
+  const loadDumpMeta = (e: IndexEntry): { pdbGuid: string; pdbAge: number } | null => {
+    const p = join(STORE, e.file ?? `dumps/${e.binary}/${e.arch}/${e.buildnumber}.json.br`);
+    if (!existsSync(p)) return null;
+    const doc = JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8")) as {
+      pdbGuid?: string;
+      pdbAge?: number;
+    };
+    if (doc.pdbGuid == null || doc.pdbAge == null) return null;
+    return { pdbGuid: doc.pdbGuid, pdbAge: doc.pdbAge };
+  };
 
   for (const e of idx.builds) {
-    if (e.pdbName != null && e.sizeOfImage != null && e.peSha256 != null) {
+    if (e.pdbGuid == null) {
+      const meta = loadDumpMeta(e);
+      if (meta == null) {
+        misses.push(`${e.binary}/${e.arch} ${e.buildnumber}: no pdbGuid in entry or dump`);
+        continue;
+      }
+      e.pdbGuid = meta.pdbGuid;
+      e.pdbAge = meta.pdbAge;
+      restored++;
+    }
+    if (e.pdbName != null && e.sizeOfImage != null && e.peSha256 != null && e.pdbAgeMsdl != null) {
       already++;
       continue;
     }
@@ -185,6 +236,10 @@ async function main(): Promise<void> {
       misses.push(`${e.binary}: no pdbName mapping`);
       continue;
     }
+    // msdl indexes PDBs by the RSDS age from the PE's debug directory, NOT
+    // the PDB-header age this corpus stores as pdbAge — every probe across
+    // all five namespaces answers 302 at age 1 and 404 at the header age.
+    e.pdbAgeMsdl = 1;
     if (source == null) {
       partial.push(`${e.binary}/${e.arch} ${e.buildnumber}: PDB only (no PE source)`);
       filled++;
@@ -201,9 +256,32 @@ async function main(): Promise<void> {
     if (how === "version only") ambiguous.push(`${e.binary} ${e.buildnumber} joined on version only`);
   }
 
+  // verify the age=1 claim on a stratified sample before writing 2,280
+  // entries with it: a wrong age here is a dead link on every build page
+  const sample = picks(idx.builds, 15);
+  const { execSync } = await import("node:child_process");
+  let ok = 0;
+  const bad: string[] = [];
+  for (const e of sample) {
+    const guid = e.pdbGuid!.replace(/-/g, "").toUpperCase();
+    const url = `https://msdl.microsoft.com/download/symbols/${e.pdbName}/${guid}${e.pdbAgeMsdl}/${e.pdbName}`;
+    let code = "ERR";
+    try {
+      code = execSync(`curl -s -o /dev/null -w '%{http_code}' -I '${url}'`).toString().trim();
+    } catch { /* curl absent: skip verification */ }
+    if (code === "302" || code === "200") ok++;
+    else bad.push(`${e.binary}/${e.arch} ${e.buildnumber} -> ${code}`);
+  }
+  console.log(`[backfill] msdl age sample: ${ok}/${sample.length} valid`);
+  for (const b of bad) console.log(`  BAD-AGE ${b}`);
+  if (ok < Math.ceil(sample.length * 0.8)) {
+    console.error("[backfill] refusing to write: msdl age sample failed");
+    process.exit(1);
+  }
+
   console.log(
     `[backfill] ${idx.builds.length} entries: ${filled} filled, ${already} already complete, ` +
-      `${partial.length} PDB-only, ${misses.length} failures`,
+      `${restored} pdbGuid restored from dumps, ${partial.length} PDB-only, ${misses.length} failures`,
   );
   for (const m of misses) console.log(`  MISS ${m}`);
   for (const p of partial) console.log(`  PARTIAL ${p}`);

@@ -33,6 +33,7 @@ export interface IndexEntry {
   rv?: number;
   /** PE-side provenance for download links (absent on pre-links entries). */
   pdbName?: string;
+  pdbAgeMsdl?: number;
   sizeOfImage?: number;
   peSha256?: string;
 }
@@ -154,6 +155,7 @@ export class BundleStore {
       entry.buildHash = doc.buildHash;
       entry.rv = RENDERER_VERSION;
       if (doc.pdbName != null) entry.pdbName = doc.pdbName;
+      if (doc.pdbAgeMsdl != null) entry.pdbAgeMsdl = doc.pdbAgeMsdl;
       if (doc.sizeOfImage != null) entry.sizeOfImage = doc.sizeOfImage;
       if (doc.peSha256 != null) entry.peSha256 = doc.peSha256;
       idx.updated = new Date().toISOString();
@@ -192,6 +194,7 @@ export class BundleStore {
       file: `dumps/${doc.binary}/${doc.arch}/${doc.buildnumber}.json.br`,
       rv: RENDERER_VERSION,
       ...(doc.pdbName != null && { pdbName: doc.pdbName }),
+      ...(doc.pdbAgeMsdl != null && { pdbAgeMsdl: doc.pdbAgeMsdl }),
       ...(doc.sizeOfImage != null && { sizeOfImage: doc.sizeOfImage }),
       ...(doc.peSha256 != null && { peSha256: doc.peSha256 }),
     });
