@@ -560,11 +560,15 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
       if (!version) return;
       navigate(`/${path}/${encodeURIComponent(version)}${binQ(binary, arch)}`);
     };
-    const redraw = (): void => {
+    const redrawBinaries = (): void => {
       const binaries = [...new Set(all.filter((b) => b.arch === archSel!.value).map((b) => b.binary))];
+      const picked = binaries.includes(binSel!.value) ? binSel!.value : DEFAULT_BINARY;
       binSel!.innerHTML = binaries
-        .map((b) => `<option value="${escapeHtml(b)}"${b === DEFAULT_BINARY ? " selected" : ""}>${escapeHtml(b)}</option>`)
+        .map((b) => `<option value="${escapeHtml(b)}"${b === picked ? " selected" : ""}>${escapeHtml(b)}</option>`)
         .join("");
+      redrawVersions();
+    };
+    const redrawVersions = (): void => {
       const versions = all
         .filter((b) => b.arch === archSel!.value && b.binary === binSel!.value)
         .map((b) => b.buildnumber);
@@ -576,9 +580,12 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
       archSel.innerHTML = arches
         .map((a) => `<option value="${escapeHtml(a)}"${a === DEFAULT_ARCH ? " selected" : ""}>${escapeHtml(a)}</option>`)
         .join("");
-      redraw();
-      archSel.addEventListener("change", redraw);
-      binSel.addEventListener("change", redraw);
+      redrawBinaries();
+      // an arch change narrows the binaries (rebuild that select); a binary
+      // change must NOT rebuild the select the user just picked from —
+      // only the versions it filters
+      archSel.addEventListener("change", redrawBinaries);
+      binSel.addEventListener("change", redrawVersions);
       app.querySelector("#d-types")?.addEventListener("click", () => go("build"));
       app.querySelector("#d-symbols")?.addEventListener("click", () => go("symbols"));
     }

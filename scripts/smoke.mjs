@@ -65,6 +65,7 @@ async function main() {
 
   const text = (sel) => page.locator(sel).first().textContent().catch(() => null);
   const present = (sel) => page.locator(sel).first().count().then((n) => n > 0);
+  const p_url = (pg) => pg.url();
 
   // ---- journey 1: the corpus index and binary tabs ----------------------
   await page.goto(`${SITE}/`, { waitUntil: "networkidle" });
@@ -135,7 +136,22 @@ async function main() {
   const archSeg = armSeg.find((s) => s.includes("arm64")) ?? "";
   record(archSeg.includes("x64") && archSeg.includes("arm64"), "arch segmented control offers both arches", archSeg.slice(0, 60));
   const armBuild = await page.locator("#app tbody tr a").first().getAttribute("href");
-  record(armBuild?.includes("arch=arm64") ?? false, "arm64 build links carry the arch", armBuild ?? "");
+  record(armBuild?.includes("arch=" + "arm64") ?? false, "arm64 build links carry the arch", armBuild ?? "");
+
+  // the cascade's binary pick must persist: choosing win32k.sys narrows the
+  // versions (regression: a redraw-on-own-change reset the pick to the kernel)
+  await page.goto(`${SITE}/`, { waitUntil: "networkidle" });
+  await page.selectOption("#d-binary", BINARY);
+  await page.waitForTimeout(300);
+  const pickedBack = await page.locator("#d-binary").inputValue();
+  record(pickedBack === BINARY, "descent binary pick persists after change", pickedBack);
+  const cascadeVersions = await page.locator("#d-version option").count();
+  record(cascadeVersions < 400, "descent versions narrowed to the picked binary", `${cascadeVersions} versions`);
+  await page.click("#d-types");
+  await page.waitForTimeout(1200);
+  const cascadeUrl = p_url(page);
+  record(cascadeUrl.includes(BINARY), "descent browses the picked binary", cascadeUrl.slice(0, 80));
+
   if (armBuild) {
     await page.goto(`${SITE}${armBuild}`, { waitUntil: "networkidle" });
     await sleep(800);
