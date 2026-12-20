@@ -98,8 +98,8 @@ function buildSelect(id: string, current: string, binary: string, arch: string =
  * one hierarchy instead of a title blob of "·"-joined facts.
  * metaHtml items are caller-built HTML.
  */
-function pageHead(title: string, metaHtml: string[]): string {
-  return `<h2>${title}</h2>
+function pageHead(title: string, metaHtml: string[], display = false): string {
+  return `<h2${display ? ' class="display"' : ""}>${title}</h2>
   <p class="meta">${metaHtml.join('<span class="sep">·</span>')}</p>`;
 }
 
@@ -481,7 +481,36 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     })
     .join("");
   const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
+  const isThreshold = !family && !release;
+
+  // the threshold: an unfiltered view of the corpus is the front door, so it
+  // opens with the epigraph and a way down before any table appears
+  const lines = [...new Set(ofBinary.map((b) => b.osname))];
+  const oldest = ofBinary[ofBinary.length - 1]?.buildnumber ?? "";
+  const threshold = isThreshold
+    ? `
+    <section class="threshold">
+      <p class="kicker">· the corpus ·</p>
+      <p class="threshold-quote">«The descent into Hell is easy…»</p>
+      <p class="threshold-sub">…and so is the descent into the Windows kernel.
+        ${ofBinary.length} builds of undocumented structures, parsed from their public PDBs,
+        from ${escapeHtml(oldest)} to ${escapeHtml(ofBinary[0]?.buildnumber ?? "")} — pick a name and go down.</p>
+      <form id="descend" class="threshold-search">
+        <input id="thresholdq" type="text" placeholder="_EPROCESS, _KPRCB, PsActiveProcessHead…"
+               spellcheck="false" aria-label="jump to a type or symbol" />
+        <button class="btn" type="submit">descend</button>
+      </form>
+      <div class="threshold-stats">
+        <div><b>${ofBinary.length}</b><span>builds</span></div>
+        <div><b>${lines.length}</b><span>release lines</span></div>
+        <div><b>${escapeHtml(oldest.split(".")[2] ?? "")}</b><span>since build line</span></div>
+        <div><b>${escapeHtml((ofBinary[0]?.buildnumber ?? "").split(".")[2] ?? "")}</b><span>to build line</span></div>
+      </div>
+    </section>`
+    : "";
+
   app.innerHTML = `
+    ${threshold}
     ${pageHead(label || "builds", [
       `${filtered.length} builds`,
       escapeHtml(binary),
@@ -501,6 +530,16 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+
+  if (isThreshold) {
+    app.querySelector("#descend")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = app.querySelector("#thresholdq") as HTMLInputElement | null;
+      const name = input?.value.trim() ?? "";
+      if (!name) return;
+      navigate(`/type/${encodeURIComponent(name)}`);
+    });
+  }
 }
 
 async function viewBuild(version: string, params: URLSearchParams): Promise<void> {
@@ -523,7 +562,7 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       `${doc.types.length} types`,
       escapeHtml(binary),
       ...(arch !== DEFAULT_ARCH ? [escapeHtml(arch)] : []),
-    ])}
+    ], true)}
     ${win ? `<p class="meta">file version — serves Windows ${escapeHtml(win)} (<a href="/docs#file-versions">file vs Windows version</a>)</p>` : ""}
     ${archTabs(arch, binary === DEFAULT_BINARY ? "/" : `/?binary=${encodeURIComponent(binary)}`, binary)}
     <div class="controls">
@@ -631,7 +670,7 @@ async function viewType(name: string, version: string, params: URLSearchParams):
       escapeHtml(binary),
       ...(arch !== DEFAULT_ARCH ? [escapeHtml(arch)] : []),
       `sizeof 0x${t.sizeof.toString(16)}`,
-    ])}
+    ], true)}
     <div class="controls">
       <span>diff against:</span>
       <select id="other">
@@ -711,7 +750,7 @@ async function viewSymbol(name: string, params: URLSearchParams): Promise<void> 
       `<code>${escapeHtml(doc.fn)}</code>`,
       escapeHtml(binary),
       ...(arch !== DEFAULT_ARCH ? [escapeHtml(arch)] : []),
-    ])}
+    ], true)}
     <div class="controls">
       ${binarySelectHtml("symbinary", binary)}
       ${archSelectHtml("symarch", arch, binary)}
@@ -1227,7 +1266,7 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
         `${tl.builds.length} builds`,
         `${tl.fieldHistories.length} tracked fields`,
         `present in ${present.length}`,
-      ])}
+      ], true)}
       ${strip}
       ${absent.length > 0
         ? `<p class="meta">absent (not in the corpus): ${absent
