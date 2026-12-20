@@ -38,15 +38,23 @@ import {
  * metadata), never merge across an absence gap, and embed full (build, UBR)
  * boundaries so a mid-order backfill never re-indexes history.
  *
- * Usage: tsx scripts/build-rva-index.ts [--binary netio.sys]
+ * Usage: tsx scripts/build-rva-index.ts [--binary netio.sys] [--force]
+ *
+ * An unchanged corpus (generation = hash of the build list + buildHashes,
+ * identical to the last full build) skips the walk entirely — the output
+ * would be byte-identical, and the mirror would push nothing anyway.
+ * --force rebuilds regardless; --binary runs never skip (a scoped run
+ * under a changed corpus would still write the whole-corpus generation).
  */
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const STORE = join(ROOT, "data", "store");
 const OUT = join(ROOT, "data", "rva-index");
+const GENERATION_FILE = join(ROOT, "data", "rva-generation.txt");
 
 const binaryArgIdx = process.argv.indexOf("--binary");
 const onlyBinary = binaryArgIdx >= 0 ? process.argv[binaryArgIdx + 1] : undefined;
+const force = process.argv.includes("--force");
 
 interface DumpSymbols {
   symbols?: Array<{ name: string; rva: number; section: string | number }>;
@@ -223,10 +231,29 @@ function main(): void {
   // mirror re-uploads the whole index every run. The build list's hash
   // changes only when a build is added or re-derived, so unchanged corpora
   // produce byte-identical objects and the pusher's manifest skips them.
+  // The index format rides in the hash: a format bump invalidates the skip.
   const generation = createHash("sha256")
-    .update(index.builds.map((b) => `${b.binary}/${b.arch}/${b.buildnumber}/${b.buildHash}`).join("\n"))
+    .update(
+      `${RVA_INDEX_FORMAT}\n` +
+      index.builds.map((b) => `${b.binary}/${b.arch}/${b.buildnumber}/${b.buildHash}`).join("\n"),
+    )
     .digest("hex")
     .slice(0, 16);
+
+  // Unchanged corpus: the output would be byte-identical to the committed
+  // generation's, so skip the walk. Full-corpus runs only — a --binary run
+  // leaves the generation file alone, since its output covers a subset.
+  if (!onlyBinary && !force) {
+    const last = existsSync(GENERATION_FILE)
+      ? readFileSync(GENERATION_FILE, "utf-8").trim()
+      : "";
+    if (last === generation) {
+      console.log(
+        `[rva-index] corpus unchanged since the last build (generation ${generation}) — skipping`,
+      );
+      return;
+    }
+  }
 
   const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
   for (const b of index.builds) {
@@ -256,6 +283,11 @@ function main(): void {
       rmSync(p, { recursive: true, force: true });
       console.log(`[rva-index] removed legacy flat artifact ${legacy}`);
     }
+  }
+
+  if (!onlyBinary) {
+    writeFileSync(GENERATION_FILE, generation + "\n");
+    console.log(`[rva-index] generation ${generation} recorded`);
   }
 }
 
