@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SymsrvClient, peUrl, pdbUrl, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
+import { SymsrvClient, peUrl, pdbUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
@@ -191,6 +191,7 @@ async function main(): Promise<void> {
       };
       // download (cached by content)
       const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
+      let sizeOfImage: number | null = build.virtualSize ?? null;
       if (!existsSync(pdbPath)) {
         // A re-derivation of a build already in the store does not need the
         // PE at all: the store recorded its PDB GUID and age, and the PE is
@@ -219,6 +220,7 @@ async function main(): Promise<void> {
           const { pe, resolvedVirtualSize } = await fetchNtPe(client, build);
           if (resolvedVirtualSize != null) {
             registry.backfillVirtualSize(build.sha256, resolvedVirtualSize);
+            sizeOfImage = resolvedVirtualSize;
           }
           if (pe.byteLength === 0) {
             throw new ArtifactUnavailableError(
@@ -286,6 +288,9 @@ async function main(): Promise<void> {
         family: "", osname: "",
         buildnumber: version, arch: ARCH,
         timestamp: build.peTimestamp,
+        pdbName: PDB_NAME_BY_BINARY[BINARY],
+        sizeOfImage: sizeOfImage ?? undefined,
+        peSha256: build.sha256,
       }, 0, flat);
       const dirty = doc.types
         .map((t) => {

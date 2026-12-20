@@ -1,14 +1,11 @@
 import { z } from "zod";
 
 /**
- * The ONE module that knows msdl.microsoft.com's symsrv path scheme.
- * If Microsoft changes it, this file is the blast radius.
- *
- * PE path:  {name}/{TIMESTAMP}{IMAGESIZE}/{name}
- * PDB path: {pdbName}/{GUID}{AGE}/{pdbName}
+ * The msdl download client (budgeted GET/HEAD with backoff). The symsrv
+ * path scheme itself — PE/PDB URL shapes and the per-binary PDB-name map —
+ * lives in shared/src/symsrv.ts; that file is the blast radius if
+ * Microsoft changes the scheme.
  */
-
-const SYMSRV = "https://msdl.microsoft.com/download/symbols";
 
 export interface SymsrvBudget {
   /** Max bytes per run across all downloads. */
@@ -120,16 +117,7 @@ export class SymsrvClient {
   }
 }
 
-export function peUrl(name: string, timestamp: number, imageSize: number): string {
-  // Convention: timestamp hex uppercase, image-size hex lowercase
-  // (matches msdl's own path form, e.g. .../EE8E2F4Fc7000/ntoskrnl.exe).
-  return `${SYMSRV}/${name}/${timestamp.toString(16).toUpperCase()}${imageSize
-    .toString(16)}/${name}`;
-}
-
-export function pdbUrl(pdbName: string, guid: string, age: number): string {
-  return `${SYMSRV}/${pdbName}/${guid.replace(/-/g, "").toUpperCase()}${age}/${pdbName}`;
-}
+export { pdbUrl, peUrl, PDB_NAME_BY_BINARY, SYMSRV } from "@dante/shared";
 
 export const PdbDebugEntry = z.object({
   /** PDB name from the debug directory entry, e.g. "ntoskrnl.pdb". */

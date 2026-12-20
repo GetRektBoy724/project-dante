@@ -31,6 +31,10 @@ export interface IndexEntry {
   file: string;
   /** Renderer semantics version that produced cSource (absent ⇒ 1). */
   rv?: number;
+  /** PE-side provenance for download links (absent on pre-links entries). */
+  pdbName?: string;
+  sizeOfImage?: number;
+  peSha256?: string;
 }
 
 export interface StoreIndex {
@@ -149,6 +153,9 @@ export class BundleStore {
       )!;
       entry.buildHash = doc.buildHash;
       entry.rv = RENDERER_VERSION;
+      if (doc.pdbName != null) entry.pdbName = doc.pdbName;
+      if (doc.sizeOfImage != null) entry.sizeOfImage = doc.sizeOfImage;
+      if (doc.peSha256 != null) entry.peSha256 = doc.peSha256;
       idx.updated = new Date().toISOString();
       this.writeIndex(idx);
       return { action: "republished" };
@@ -184,6 +191,9 @@ export class BundleStore {
       timestamp: doc.timestamp,
       file: `dumps/${doc.binary}/${doc.arch}/${doc.buildnumber}.json.br`,
       rv: RENDERER_VERSION,
+      ...(doc.pdbName != null && { pdbName: doc.pdbName }),
+      ...(doc.sizeOfImage != null && { sizeOfImage: doc.sizeOfImage }),
+      ...(doc.peSha256 != null && { peSha256: doc.peSha256 }),
     });
     for (const t of doc.types) {
       const perBinary = idx.types[t.name] ?? (idx.types[t.name] = {});

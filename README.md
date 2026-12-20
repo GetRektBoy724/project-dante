@@ -96,6 +96,7 @@ curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=NtGdiGetD
 | `GET /dump?version=&binary=` | one build's full document (brotli bytes) |
 | `GET /builds/:v/types` | type summaries for a build (`?binary=`) |
 | `GET /builds/:v/types/:name` | one type: fields resolved, rendered C (`?binary=`) |
+| `GET /builds/:v/downloads` | msdl download links for the build's PE + PDB (`?binary=&arch=`) |
 | `GET /types/:name/builds` | which builds (and binaries) carry a type |
 | `GET /symbols?q=&build=` | symbol search (`?binary=`) |
 | `GET /symbols/diff?from=&to=` | symbol presence diff (`?binary=`) |

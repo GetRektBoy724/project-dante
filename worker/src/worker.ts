@@ -13,6 +13,7 @@
  *   GET /builds                                the index (KV, edge-cached)
  *   GET /builds/:version/types                 type list (summary rows; ?binary=)
  *   GET /builds/:version/types/:name           one type: cSource + rows + fields (?binary=)
+ *   GET /builds/:version/downloads             msdl PE + PDB links for this build (?binary=&arch=)
  *   GET /types/:name/builds                    reverse-index lookup (R2 shard)
  *   GET /symbols?q=                            symbol search within a build (?build=, ?binary=)
  *   GET /symbols/diff?from=&to=                symbol presence diff between builds (?binary=)
@@ -43,6 +44,7 @@ import {
   presenceInRange,
   resolveNestedPath, shardOf,
   generateSymbolRvaPseudocode, symbolRvaFnName, symbolKeyFromDigest, resolveRvaLookup,
+  pdbUrl, peUrl,
   type TimelineIndex, type TimelineState,
   type SymbolHistory, type RvaMeta,
 } from "@dante/shared";
@@ -178,9 +180,14 @@ interface StoreIndex {
     binary: string;
     family: string;
     osname: string;
+    pdbGuid: string;
+    pdbAge: number;
     buildHash: string;
     timestamp: number;
     file: string;
+    pdbName?: string;
+    sizeOfImage?: number;
+    peSha256?: string;
   }>;
   types?: Record<string, Record<string, string[]>>;
 }
@@ -801,6 +808,43 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         if (!doc) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
         return json(
           doc.types.map((t) => ({ name: t.name, kind: t.kind, sizeof: t.sizeof })),
+          200, origin, IMMUTABLE_CACHE,
+        );
+      }
+
+      // GET /builds/:version/downloads?binary=&arch= — direct msdl links for
+      // this build's PE and PDB, computed from the index (no storage, no
+      // re-hosting; Microsoft's symbol server stays the canonical host).
+      // peSha256 lets a downloader verify the bytes against what we indexed.
+      m = /^\/builds\/([^/]+)\/downloads$/.exec(path);
+      if (m) {
+        const idx = await getIndex(env);
+        if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
+        const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
+        const arch = url.searchParams.get("arch") ?? "x64";
+        const e = idx.builds.find(
+          (b) => b.binary === binary && b.arch === arch && b.buildnumber === m![1]!,
+        );
+        if (!e) return problem(404, "Not found", `build ${m[1]} not in store`, origin);
+        const pdb = e.pdbName != null
+          ? {
+              name: e.pdbName, guid: e.pdbGuid, age: e.pdbAge,
+              url: pdbUrl(e.pdbName, e.pdbGuid, e.pdbAge),
+            }
+          : null;
+        const pe = e.sizeOfImage != null
+          ? {
+              timestamp: e.timestamp, sizeOfImage: e.sizeOfImage,
+              ...(e.peSha256 != null && { sha256: e.peSha256 }),
+              url: peUrl(binary, e.timestamp, e.sizeOfImage),
+            }
+          : null;
+        return json(
+          {
+            binary, arch, buildnumber: e.buildnumber,
+            pdb, pe,
+            source: "https://msdl.microsoft.com/download/symbols",
+          },
           200, origin, IMMUTABLE_CACHE,
         );
       }

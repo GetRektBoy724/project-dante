@@ -480,9 +480,24 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       <label>build ${buildSelect("buildpick", version, binary, arch)}</label>
       <span class="muted">·</span>
       <a href="/symbols/${encodeURIComponent(version)}${binQ(binary, arch)}">symbols for this build</a>
+      <span class="muted">·</span>
+      <span id="downloads"></span>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
+  // download links are best-effort decoration: a failure hides the row,
+  // it never breaks the page
+  const downloads = app.querySelector("#downloads")!;
+  fetch(`${API_URL}/builds/${encodeURIComponent(version)}/downloads?binary=${encodeURIComponent(binary)}&arch=${encodeURIComponent(arch)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { pdb?: { url?: string } | null; pe?: { url?: string } | null } | null) => {
+      if (!d || (!d.pdb?.url && !d.pe?.url)) return;
+      const parts: string[] = [];
+      if (d.pe?.url) parts.push(`<a href="${escapeHtml(d.pe.url)}" title="download the PE from Microsoft's symbol server">PE ↗</a>`);
+      if (d.pdb?.url) parts.push(`<a href="${escapeHtml(d.pdb.url)}" title="download the PDB from Microsoft's symbol server">PDB ↗</a>`);
+      downloads.innerHTML = `downloads: ${parts.join(" · ")}`;
+    })
+    .catch(() => {});
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
     const q = new URLSearchParams(serializeListState(state));

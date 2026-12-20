@@ -26,7 +26,9 @@ function fakeEnv(): FakeEnv {
     builds: [
       { buildnumber: "10.0.28000.3614", arch: "x64", binary: "ntoskrnl.exe",
         family: "Windows 11", osname: "26H2", buildHash: "a".repeat(64),
-        timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br" },
+        timestamp: 1719000000, file: "dumps/ntoskrnl.exe/x64/10.0.28000.3614.json.br",
+        pdbGuid: "b14557a9-9c5e-a9a5-8ae8-d68448d96a93", pdbAge: 6,
+        pdbName: "ntkrnlmp.pdb", sizeOfImage: 21336064, peSha256: "c".repeat(64) },
       { buildnumber: "10.0.26100.1", arch: "x64", binary: "netio.sys",
         family: "Windows 11", osname: "24H2", buildHash: "b".repeat(64),
         timestamp: 1719000001, file: "dumps/netio.sys/x64/10.0.26100.1.json.br" },
@@ -428,6 +430,37 @@ describe("worker: routing + contract", () => {
     const body = await res.json<Array<{ name: string; kind: string }>>();
     expect(body).toEqual([{ name: "_LIST_ENTRY", kind: "struct", sizeof: 16 }]);
     expect(res.headers.get("cache-control")).toContain("max-age=86400");
+  });
+
+  it("GET /builds/:v/downloads emits msdl links computed from the index", async () => {
+    const res = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.28000.3614/downloads"), env);
+    expect(res.status).toBe(200);
+    const body = await res.json<{ pdb: { name: string; url: string }; pe: { url: string; sha256: string } }>();
+    expect(body.pdb.name).toBe("ntkrnlmp.pdb");
+    expect(body.pdb.url).toBe(
+      "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A936/ntkrnlmp.pdb",
+    );
+    // timestamp hex uppercase, image size hex lowercase — msdl's path form
+    expect(body.pe.url).toBe(
+      "https://msdl.microsoft.com/download/symbols/ntoskrnl.exe/6675DBC01459000/ntoskrnl.exe",
+    );
+    expect(body.pe.sha256).toBe("c".repeat(64));
+    expect(res.headers.get("cache-control")).toContain("max-age=86400");
+  });
+
+  it("GET /builds/:v/downloads is PDB-only (pe null) without sizeOfImage, 404s unknown", async () => {
+    const partial = await worker.fetch(
+      new Request("https://api.example.com/builds/10.0.26100.1/downloads?binary=netio.sys"), env);
+    expect(partial.status).toBe(200);
+    const body = await partial.json<{ pdb: null; pe: null }>();
+    expect(body.pdb).toBeNull();
+    expect(body.pe).toBeNull();
+
+    const missing = await worker.fetch(
+      new Request("https://api.example.com/builds/9.9.9999.9/downloads"), env);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("content-type")).toContain("application/problem+json");
   });
 
   it("GET /builds/:v/types/:name returns the full type incl. cSource", async () => {

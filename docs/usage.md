@@ -234,6 +234,7 @@ Errors look like:
 | GET | `/builds` | the corpus index: builds + reverse type index |
 | GET | `/builds/:version/types` | type list for one build |
 | GET | `/builds/:version/types/:name` | one type: rendered C + members |
+| GET | `/builds/:version/downloads` | msdl PE + PDB download links for one build |
 | GET | `/types/:name/builds` | which builds publish a type |
 | GET | `/symbols?q=&build=` | symbol search within a build |
 | GET | `/symbols/diff?from=&to=` | symbol changes between two builds |
@@ -323,6 +324,53 @@ curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/t
 
 `kind` is one of `struct`, `union`, `enum`. `sizeof` is bytes.
 `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`.
+
+---
+
+### GET /builds/:version/downloads
+
+Direct download links for the build's **PE** and **PDB**, pointing at
+Microsoft's public symbol server — the corpus never re-hosts binaries; these
+are the same URLs the ingest pipeline fetched the artifacts from. Links are
+computed from the index at request time (no storage, no R2 operations).
+
+```bash
+curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/downloads
+```
+
+```json
+{
+  "binary": "ntoskrnl.exe",
+  "arch": "x64",
+  "buildnumber": "10.0.28000.3614",
+  "pdb": {
+    "name": "ntkrnlmp.pdb",
+    "guid": "b14557a9-9c5e-a9a5-8ae8-d68448d96a93",
+    "age": 6,
+    "url": "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A936/ntkrnlmp.pdb"
+  },
+  "pe": {
+    "timestamp": 1719000000,
+    "sizeOfImage": 21336064,
+    "sha256": "f231c7830318cfea43e12be4d61ba2a8eed4f7ecd155330a6b979d9553f9a5ae",
+    "url": "https://msdl.microsoft.com/download/symbols/ntoskrnl.exe/6676738C1458C00/ntoskrnl.exe"
+  },
+  "source": "https://msdl.microsoft.com/download/symbols"
+}
+```
+
+Notes:
+
+- The PDB name is the one the PE's debug directory declares — `ntkrnlmp.pdb`
+  for the kernel (both arches), `fltMgr.pdb` for the filter manager — **not**
+  derivable from the module name.
+- `pe.sha256` is the downloaded file's digest (winbindex's identity), so a
+  downloader can verify the bytes against the build that was indexed.
+- Links are live pointers into Microsoft's server: every corpus build had a
+  working PDB at ingest time, but availability is Microsoft's, not ours.
+- A build whose PE identity is no longer resolvable (one arm64 orphan) has
+  `"pe": null` — the PDB link always answers.
+- `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`.
 
 ---
 

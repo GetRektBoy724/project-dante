@@ -15,6 +15,14 @@ export interface BuildMeta {
   buildnumber: string;
   arch: "x86" | "x64" | "arm64";
   timestamp: number;
+  /** PDB file name from the PE's debug directory (e.g. ntkrnlmp.pdb);
+   *  absent on dumps published before download links existed. */
+  pdbName?: string;
+  /** PE SizeOfImage in bytes; absent on older dumps. */
+  sizeOfImage?: number;
+  /** SHA256 of the PE file itself (winbindex's key), for verifying a
+   *  downloaded PE against the build we indexed; absent on older dumps. */
+  peSha256?: string;
 }
 
 export interface DumpSymbol {
@@ -41,6 +49,10 @@ export interface DumpDocument {
   timestamp: number;
   pdbGuid: string;
   pdbAge: number;
+  /** PE-side provenance for download links; absent on pre-links dumps. */
+  pdbName?: string;
+  sizeOfImage?: number;
+  peSha256?: string;
   buildHash: string;
   types: Array<DumpType & { cSource: string }>;
   symbols: DumpSymbol[];

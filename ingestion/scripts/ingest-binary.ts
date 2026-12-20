@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { forceIpv4IfRequested } from "../src/net/ipv4.js";
-import { SymsrvClient, peUrl, pdbUrl, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
+import { SymsrvClient, peUrl, pdbUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
 import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
 import { fetchBinaryEntries, resolveBinary, type BinaryFileCandidate } from "../src/discovery/multibinary.js";
 import { BundleStore } from "../src/storage/store.js";
@@ -191,6 +191,9 @@ async function main(): Promise<void> {
         buildnumber: version,
         arch: "x64",
         timestamp: file.peTimestamp,
+        pdbName: PDB_NAME_BY_BINARY[binary],
+        sizeOfImage: file.virtualSize ?? undefined,
+        peSha256: file.sha256,
       }, 0, flat);
 
       // render artifacts check

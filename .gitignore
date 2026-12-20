@@ -26,3 +26,6 @@ data/rva-index/
 site/public/docs/
 # wrangler local dev/bundle scratch
 .wrangler/
+
+# local code index (codegraph)
+.codegraph/
