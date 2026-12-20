@@ -124,6 +124,31 @@ body {
   letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3);
 }
 
+/* ---------- the descent (Vergilius flow: arch -> binary -> version) ---------- */
+.descent {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.descent-picks {
+  display: flex; justify-content: center; align-items: end;
+  gap: 10px 14px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.descent-picks > label {
+  display: flex; flex-direction: column; gap: 5px;
+  font-family: var(--mono); font-size: .7rem;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.descent-picks select { min-width: 0; text-align: left; }
+.descent-picks label:nth-of-type(2) select { min-width: 16ch; }
+.descent-arrow {
+  color: var(--line-strong); font-family: var(--mono);
+  padding-bottom: 9px; user-select: none;
+}
+.descent-go { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
 /* ---------- section kickers ---------- */
 h2::before {
   content: ""; display: block; width: 34px; height: 1px;
@@ -543,6 +568,10 @@ footer .links a:hover { color: var(--acc); text-decoration: underline; }
   .threshold { margin-top: 4px; }
   .threshold-search { flex-direction: column; }
   .threshold-search .btn { align-self: center; padding: 8px 28px; }
+  .descent-picks {
+    flex-direction: column; align-items: center; gap: 10px;
+  }
+  .descent-arrow { padding: 0; transform: rotate(90deg); }
 }
 @media (max-width: 480px) {
   .table-wrap {

@@ -506,6 +506,20 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
         <div><b>${escapeHtml(oldest.split(".")[2] ?? "")}</b><span>since build line</span></div>
         <div><b>${escapeHtml((ofBinary[0]?.buildnumber ?? "").split(".")[2] ?? "")}</b><span>to build line</span></div>
       </div>
+      <div class="descent" id="descent">
+        <p class="kicker">· the descent ·</p>
+        <div class="descent-picks">
+          <label>arch <select id="d-arch"></select></label>
+          <span class="descent-arrow">→</span>
+          <label>binary <select id="d-binary"></select></label>
+          <span class="descent-arrow">→</span>
+          <label>file version <select id="d-version"></select></label>
+        </div>
+        <div class="descent-go">
+          <button class="btn" id="d-types" type="button">browse types</button>
+          <button class="btn" id="d-symbols" type="button">browse symbols</button>
+        </div>
+      </div>
     </section>`
     : "";
 
@@ -532,6 +546,43 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     </div>`;
 
   if (isThreshold) {
+    // the Vergilius descent: arch -> binary -> file version -> browse.
+    // Each pick narrows the next; the buttons open the chosen build.
+    const all = INDEX?.builds ?? [];
+    const arches = [...new Set(all.map((b) => b.arch))].sort();
+    const archSel = app.querySelector("#d-arch") as HTMLSelectElement | null;
+    const binSel = app.querySelector("#d-binary") as HTMLSelectElement | null;
+    const verSel = app.querySelector("#d-version") as HTMLSelectElement | null;
+    const go = (path: "build" | "symbols"): void => {
+      const arch = archSel!.value;
+      const binary = binSel!.value;
+      const version = verSel!.value;
+      if (!version) return;
+      navigate(`/${path}/${encodeURIComponent(version)}${binQ(binary, arch)}`);
+    };
+    const redraw = (): void => {
+      const binaries = [...new Set(all.filter((b) => b.arch === archSel!.value).map((b) => b.binary))];
+      binSel!.innerHTML = binaries
+        .map((b) => `<option value="${escapeHtml(b)}"${b === DEFAULT_BINARY ? " selected" : ""}>${escapeHtml(b)}</option>`)
+        .join("");
+      const versions = all
+        .filter((b) => b.arch === archSel!.value && b.binary === binSel!.value)
+        .map((b) => b.buildnumber);
+      verSel!.innerHTML = versions
+        .map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`)
+        .join("");
+    };
+    if (archSel && binSel && verSel) {
+      archSel.innerHTML = arches
+        .map((a) => `<option value="${escapeHtml(a)}"${a === DEFAULT_ARCH ? " selected" : ""}>${escapeHtml(a)}</option>`)
+        .join("");
+      redraw();
+      archSel.addEventListener("change", redraw);
+      binSel.addEventListener("change", redraw);
+      app.querySelector("#d-types")?.addEventListener("click", () => go("build"));
+      app.querySelector("#d-symbols")?.addEventListener("click", () => go("symbols"));
+    }
+
     app.querySelector("#descend")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = app.querySelector("#thresholdq") as HTMLInputElement | null;
