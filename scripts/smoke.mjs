@@ -123,7 +123,29 @@ async function main() {
     }
   }
 
-  // ---- journey 5: a symbol page (per-binary RVA index) -------------------
+  // ---- journey 5: the arm64 arch dimension -------------------------------
+  // arm64 is reached through explicit arch links; its newest build must
+  // render through the same brotli decode path as the kernel's x64 one
+  await page.goto(`${SITE}/?arch=arm64`, { waitUntil: "networkidle" });
+  await sleep(600);
+  const armMeta = (await text("#app .meta")) ?? "";
+  record(armMeta.includes("arm64"), "arch tab filters the build list to arm64", armMeta.slice(0, 70));
+  // home carries two segmented controls (binary, arch); the arch one is the second
+  const armSeg = await page.locator("#app .seg").allTextContents();
+  const archSeg = armSeg.find((s) => s.includes("arm64")) ?? "";
+  record(archSeg.includes("x64") && archSeg.includes("arm64"), "arch segmented control offers both arches", archSeg.slice(0, 60));
+  const armBuild = await page.locator("#app tbody tr a").first().getAttribute("href");
+  record(armBuild?.includes("arch=arm64") ?? false, "arm64 build links carry the arch", armBuild ?? "");
+  if (armBuild) {
+    await page.goto(`${SITE}${armBuild}`, { waitUntil: "networkidle" });
+    await sleep(800);
+    const abMeta = (await text("#app .meta")) ?? "";
+    record(abMeta.includes("arm64") && !abMeta.includes("did not load"), "an arm64 build page decodes and renders", abMeta.slice(0, 80));
+    const armRows = await page.locator("#app tbody tr").count();
+    record(armRows > 0, "arm64 build lists its types", `${armRows} rows`);
+  }
+
+  // ---- journey 6: a symbol page (per-binary RVA index) -------------------
   await page.goto(`${SITE}/symbol/PsActiveProcessHead`, { waitUntil: "networkidle" });
   await sleep(800);
   const psH2 = (await text("#app h2")) ?? "";
@@ -131,7 +153,7 @@ async function main() {
   record(psH2.includes("PsActiveProcessHead") && psMeta.includes("ntoskrnl.exe"), "symbol page renders from the RVA index", `${psH2} | ${psMeta}`.slice(0, 90));
   record(await present("#app tbody"), "symbol page shows its run history");
 
-  // ---- journey 6: the tools ------------------------------------------------
+  // ---- journey 7: the tools ------------------------------------------------
   await page.goto(`${SITE}/diff`, { waitUntil: "networkidle" });
   await sleep(2500);
   record(await present("#from") && await present("#to"), "diff controls render");
