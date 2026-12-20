@@ -496,7 +496,7 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
         ${ofBinary.length} builds of undocumented structures, parsed from their public PDBs,
         from ${escapeHtml(oldest)} to ${escapeHtml(ofBinary[0]?.buildnumber ?? "")} — pick a name and go down.</p>
       <form id="descend" class="threshold-search">
-        <input id="thresholdq" type="text" placeholder="_EPROCESS, _KPRCB, PsActiveProcessHead…"
+        <input id="thresholdq" type="text" placeholder="a type or a symbol — _EPROCESS, PsActiveProcessHead…"
                spellcheck="false" aria-label="jump to a type or symbol" />
         <button class="btn" type="submit">descend</button>
       </form>
@@ -532,12 +532,25 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     </div>`;
 
   if (isThreshold) {
-    app.querySelector("#descend")?.addEventListener("submit", (e) => {
+    app.querySelector("#descend")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = app.querySelector("#thresholdq") as HTMLInputElement | null;
       const name = input?.value.trim() ?? "";
       if (!name) return;
-      navigate(`/type/${encodeURIComponent(name)}`);
+      // the query can be either kind of name (_EPROCESS vs PsActiveProcessHead):
+      // the cheap single-symbol RVA lookup settles it — a hit is a symbol page,
+      // a miss falls to the type page, whose own not-found handles the rest
+      const btn = app.querySelector("#descend .btn") as HTMLButtonElement | null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "searching…";
+      }
+      try {
+        await loadSymbolRva(name, binary, arch);
+        navigate(`/symbol/${encodeURIComponent(name)}${binQ(binary, arch)}`);
+      } catch {
+        navigate(`/type/${encodeURIComponent(name)}`);
+      }
     });
   }
 }
