@@ -300,7 +300,7 @@ async function main(): Promise<void> {
           readFileSync(join(RVA, "ntoskrnl.exe", "x64", "meta.json"), "utf-8"),
         ) as { generation?: string };
         if (gen.generation != null) {
-          writeFileSync(join(STORE, "rva-generation.txt"), gen.generation + "\n");
+          writeFileSync(join(STORE, "..", "rva-generation.txt"), gen.generation + "\n");
           console.log(`push: RVA generation ${gen.generation} recorded`);
         }
       }
