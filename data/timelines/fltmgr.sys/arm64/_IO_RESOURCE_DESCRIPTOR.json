@@ -1,0 +1,1 @@
+{"type":"_IO_RESOURCE_DESCRIPTOR","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":32,"fields":{"Option":0,"Type":1,"ShareDisposition":2,"Spare1":3,"Flags":4,"Spare2":6,"u":8},"types":{"u":"__anon___IO_RESOURCE_DESCRIPTOR_u"}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

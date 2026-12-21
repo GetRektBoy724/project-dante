@@ -1,0 +1,1 @@
+{"type":"__anon___FILE_LIST_CTRL_ContextCtrl","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":40,"fields":{"FileContextCtrl":0,"StreamContextCtrl":0},"types":{"FileContextCtrl":"_FSRTL_PER_FILE_CONTEXT","StreamContextCtrl":"_FSRTL_PER_STREAM_CONTEXT"}}]}

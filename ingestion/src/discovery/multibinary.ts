@@ -22,6 +22,19 @@ import { candidateImageSizes, recoverFileVersion } from "./delta-recovery.js";
 const WINBINDEX_RAW =
   "https://raw.githubusercontent.com/m417z/winbindex/gh-pages/data/by_filename_compressed";
 
+/** winbindex serves ARM64 from a separate host; the entry shape is identical. */
+const WINBINDEX_ARM64 = "https://m417z.com/winbindex-data-arm64/by_filename_compressed";
+
+function datasetHost(arch: "x64" | "arm64"): string {
+  return arch === "arm64" ? WINBINDEX_ARM64 : WINBINDEX_RAW;
+}
+
+/** The PE machine header value winbindex records per architecture. */
+export const MACHINE_TYPE: Record<"x64" | "arm64", number> = {
+  x64: 34404,
+  arm64: 43620,
+};
+
 export const WinbindexFileInfo = z.object({
   machineType: z.number(),
   timestamp: z.number(),
@@ -64,7 +77,7 @@ export interface BinaryResolution {
   uncovered: string[];
 }
 
-interface RawEntry {
+export interface RawEntry {
   fileInfo: {
     machineType?: number;
     timestamp?: number;
@@ -80,12 +93,37 @@ interface RawEntry {
   }>>;
 }
 
+/** One dataset fetch with retry: raw.githubusercontent stalls mid-read
+ *  often enough (observed in production runs) that a single attempt cannot
+ *  be the difference between a full run and a crash. */
+async function fetchWithRetry(
+  url: string,
+  fetchFn: typeof fetch,
+  attempts = 3,
+): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (attempt > 1) await new Promise((r) => setTimeout(r, 2000 * 2 ** (attempt - 2)));
+    try {
+      const res = await fetchFn(url, { signal: AbortSignal.timeout(120_000) });
+      if (res.ok) return res;
+      // 4xx won't improve with retries; 5xx might
+      if (res.status < 500 && res.status !== 429) return res;
+      lastError = new Error(`HTTP ${res.status}`);
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`fetch failed: ${url}`);
+}
+
 export async function fetchBinaryEntries(
   binary: string,
+  arch: "x64" | "arm64" = "x64",
   fetchFn: typeof fetch = fetch,
 ): Promise<Record<string, RawEntry>> {
-  const res = await fetchFn(`${WINBINDEX_RAW}/${binary}.json.gz`);
-  if (!res.ok) throw new Error(`winbindex ${binary}: HTTP ${res.status}`);
+  const res = await fetchWithRetry(`${datasetHost(arch)}/${binary}.json.gz`, fetchFn);
+  if (!res.ok) throw new Error(`winbindex ${binary} ${arch}: HTTP ${res.status}`);
   const { gunzipSync } = await import("node:zlib");
   const gz = new Uint8Array(await res.arrayBuffer());
   return JSON.parse(gunzipSync(gz).toString("utf8")) as Record<string, RawEntry>;
@@ -103,21 +141,21 @@ export function resolveBinary(
   binary: string,
   rawEntries: Record<string, RawEntry>,
   corpusBuilds: string[],
+  arch: "x64" | "arm64" = "x64",
 ): BinaryResolution {
-  // 1. collect unique x64 files with numeric identity fields
+  // 1. collect unique files of this architecture with numeric identity fields
   const files = new Map<string, BinaryFileCandidate>();
   const osBuildToFileSha = new Map<string, Set<string>>();
 
   for (const [sha, entry] of Object.entries(rawEntries)) {
     const info = entry.fileInfo;
-    if (info.machineType !== 34404) continue;
+    if (info == null || info.machineType !== MACHINE_TYPE[arch]) continue;
     if (typeof info.timestamp !== "number") continue;
     // MSU-indexed entries (delta files) carry no PE-derived version — the
     // KB record's assembly manifest names the file's own version
     const fileVersion =
       info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1] ?? recoverFileVersion(entry);
-    if (!fileVersion) continue;
-    // ...and no SizeOfImage — the delta header bounds it to page-aligned
+    if (!fileVersion) continue;    // ...and no SizeOfImage — the delta header bounds it to page-aligned
     // candidates that the download path probes against msdl
     const virtualSize = typeof info.virtualSize === "number" ? info.virtualSize : null;
     const virtualSizeCandidates =

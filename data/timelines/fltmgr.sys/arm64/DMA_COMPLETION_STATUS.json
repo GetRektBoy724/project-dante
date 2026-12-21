@@ -1,0 +1,1 @@
+{"type":"DMA_COMPLETION_STATUS","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":0,"fields":{"DmaComplete":0,"DmaAborted":1,"DmaError":2,"DmaCancelled":3}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

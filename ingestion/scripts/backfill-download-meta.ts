@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
-import { fetchBinaryEntries } from "../src/discovery/multibinary.js";
+import { fetchBinaryEntries, MACHINE_TYPE } from "../src/discovery/multibinary.js";
 import { recoverFileVersion, candidateImageSizes, type KbWindowsVersions, type DeltaFileFields } from "../src/discovery/delta-recovery.js";
 import { SymsrvClient, peUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
 
@@ -45,13 +45,13 @@ interface Source {
   virtualSize: number | null;
 }
 
-async function driverSource(binary: string): Promise<Map<string, Source[]>> {
-  const raw = await fetchBinaryEntries(binary);
+async function driverSource(binary: string, arch: "x64" | "arm64"): Promise<Map<string, Source[]>> {
+  const raw = await fetchBinaryEntries(binary, arch);
   const byVersion = new Map<string, Source[]>();
   for (const [sha, entry] of Object.entries(raw)) {
     const info = (entry as { fileInfo?: { machineType?: number; timestamp?: number; virtualSize?: number; version?: string } })
       .fileInfo;
-    if (info?.machineType !== 34404) continue;
+    if (info?.machineType !== MACHINE_TYPE[arch]) continue;
     if (typeof info.timestamp !== "number") continue;
     const version = info.version?.match(/^(\d+\.\d+\.\d+\.\d+)/)?.[1];
     if (!version) continue;
@@ -116,15 +116,67 @@ async function main(): Promise<void> {
     builds: IndexEntry[];
   };
 
+  /**
+   * The arm64 index entries lost pdbGuid/pdbAge in a rebase conflict
+   * resolution (ddf5d302): the entries were hand-spliced without them. The
+   * dump documents carry the authoritative values — copy them back.
+   */
+  const loadDumpMeta = (e: IndexEntry): { pdbGuid: string; pdbAge: number } | null => {
+    const p = join(STORE, e.file ?? `dumps/${e.binary}/${e.arch}/${e.buildnumber}.json.br`);
+    if (!existsSync(p)) return null;
+    const doc = JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8")) as {
+      pdbGuid?: string;
+      pdbAge?: number;
+    };
+    if (doc.pdbGuid == null || doc.pdbAge == null) return null;
+    return { pdbGuid: doc.pdbGuid, pdbAge: doc.pdbAge };
+  };
+
+  // phase 0: pdbGuid restore (from dump docs) and the msdl RSDS age need no
+  // network at all — do them first so a flaky dataset fetch cannot block the
+  // bulk of the work
+  const misses: string[] = [];
+  const partial: string[] = [];
+  const ambiguous: string[] = [];
+  let restored = 0;
+  let filled = 0;
+  const missingPeSource: IndexEntry[] = [];
+  for (const e of idx.builds) {
+    if (e.pdbGuid == null) {
+      const meta = loadDumpMeta(e);
+      if (meta == null) {
+        misses.push(`${e.binary}/${e.arch} ${e.buildnumber}: no pdbGuid in entry or dump`);
+        continue;
+      }
+      e.pdbGuid = meta.pdbGuid;
+      e.pdbAge = meta.pdbAge;
+      restored++;
+    }
+    if (e.pdbName == null) e.pdbName = PDB_NAME_BY_BINARY[e.binary];
+    if (e.pdbAgeMsdl == null && e.pdbGuid != null) e.pdbAgeMsdl = 1;
+    if (e.sizeOfImage == null || e.peSha256 == null) missingPeSource.push(e);
+  }
+  console.log(
+    `[backfill] offline phase: ${idx.builds.length} entries, ${missingPeSource.length} need a PE source`,
+  );
+
   const sources = new Map<string, Map<string, Source[]>>();
-  sources.set("ntoskrnl.exe/x64", registrySource(join(ROOT, "data", "known-builds.json")));
-  sources.set("ntoskrnl.exe/arm64", registrySource(join(ROOT, "data", "known-builds-arm64.json")));
   const rawDrivers = new Map<string, Record<string, unknown>>();
-  for (const binary of ["win32k.sys", "fltmgr.sys", "netio.sys"]) {
-    console.log(`[backfill] fetching winbindex ${binary}...`);
-    const raw = await fetchBinaryEntries(binary);
-    rawDrivers.set(binary, raw);
-    sources.set(`${binary}/x64`, await driverSource(binary));
+  if (missingPeSource.length > 0) {
+    sources.set("ntoskrnl.exe/x64", registrySource(join(ROOT, "data", "known-builds.json")));
+    sources.set("ntoskrnl.exe/arm64", registrySource(join(ROOT, "data", "known-builds-arm64.json")));
+    for (const e of missingPeSource) {
+      const k = `${e.binary}/${e.arch}`;
+      if (sources.has(k) || e.binary === "ntoskrnl.exe") continue;
+      console.log(`[backfill] fetching winbindex ${k}...`);
+      try {
+        const raw = await fetchBinaryEntries(e.binary, e.arch as "x64" | "arm64");
+        rawDrivers.set(k, raw);
+        sources.set(k, await driverSource(e.binary, e.arch as "x64" | "arm64"));
+      } catch (err) {
+        console.log(`  PARTIAL ${e.binary}/${e.arch} ${e.buildnumber}: PE source unreachable (${(err as Error).message.slice(0, 60)})`);
+      }
+    }
   }
 
   const client = new SymsrvClient({ maxBytes: 2_000_000_000, maxMs: 30 * 60_000, maxAttempts: 3 });
@@ -142,14 +194,15 @@ async function main(): Promise<void> {
    */
   async function recoverMsuDriver(
     binary: string,
+    arch: "x64" | "arm64",
     version: string,
     storeTimestamp: number,
   ): Promise<Source | null> {
-    const raw = rawDrivers.get(binary) ?? {};
+    const raw = rawDrivers.get(`${binary}/${arch}`) ?? {};
     let fallback: Source | null = null;
     for (const [sha, entry] of Object.entries(raw)) {
       const e = entry as KbWindowsVersions & { fileInfo?: DeltaFileFields & { machineType?: number; timestamp?: number; virtualSize?: number } };
-      if (e.fileInfo?.machineType !== 34404) continue;
+      if (e.fileInfo?.machineType !== MACHINE_TYPE[arch]) continue;
       if (recoverFileVersion(e) !== version) continue;
       const ts = e.fileInfo.timestamp;
       if (typeof ts !== "number") continue;
@@ -176,42 +229,12 @@ async function main(): Promise<void> {
     return fallback;
   }
 
-  const misses: string[] = [];
-  const partial: string[] = [];
-  const ambiguous: string[] = [];
-  let filled = 0;
-  let already = 0;
-  let restored = 0;
-
-  /**
-   * The arm64 index entries lost pdbGuid/pdbAge in a rebase conflict
-   * resolution (ddf5d302): the entries were hand-spliced without them. The
-   * dump documents carry the authoritative values — copy them back.
-   */
-  const loadDumpMeta = (e: IndexEntry): { pdbGuid: string; pdbAge: number } | null => {
-    const p = join(STORE, e.file ?? `dumps/${e.binary}/${e.arch}/${e.buildnumber}.json.br`);
-    if (!existsSync(p)) return null;
-    const doc = JSON.parse(brotliDecompressSync(readFileSync(p)).toString("utf-8")) as {
-      pdbGuid?: string;
-      pdbAge?: number;
-    };
-    if (doc.pdbGuid == null || doc.pdbAge == null) return null;
-    return { pdbGuid: doc.pdbGuid, pdbAge: doc.pdbAge };
-  };
-
-  for (const e of idx.builds) {
-    if (e.pdbGuid == null) {
-      const meta = loadDumpMeta(e);
-      if (meta == null) {
-        misses.push(`${e.binary}/${e.arch} ${e.buildnumber}: no pdbGuid in entry or dump`);
-        continue;
-      }
-      e.pdbGuid = meta.pdbGuid;
-      e.pdbAge = meta.pdbAge;
-      restored++;
-    }
-    if (e.pdbName != null && e.sizeOfImage != null && e.peSha256 != null && e.pdbAgeMsdl != null) {
-      already++;
+  // phase 1: PE-side provenance (sizeOfImage + peSha256) for the entries
+  // the ingest could not stamp — the PDB link is already complete for every
+  // entry; a PE source that cannot be resolved leaves the entry PDB-only
+  for (const e of missingPeSource) {
+    if (e.pdbName == null) {
+      misses.push(`${e.binary}: no pdbName mapping`);
       continue;
     }
     let source: Source | null = null;
@@ -220,26 +243,13 @@ async function main(): Promise<void> {
     if ("source" in result) {
       source = result.source;
       how = result.how;
-    } else if (e.binary !== "ntoskrnl.exe") {
-      const recovered = await recoverMsuDriver(e.binary, e.buildnumber, e.timestamp);
+    } else if (e.binary !== "ntoskrnl.exe" && rawDrivers.has(`${e.binary}/${e.arch}`)) {
+      const recovered = await recoverMsuDriver(e.binary, e.arch as "x64" | "arm64", e.buildnumber, e.timestamp);
       if (recovered != null) {
         source = recovered;
         how = "msu probe";
       }
     }
-    // the PDB identity (guid+age) is already in the entry, so the PDB link
-    // is fillable for every build; the PE link needs sizeOfImage, which a
-    // source may genuinely lack (e.g. an arm64 build winbindex no longer
-    // lists) — fill what is known, warn on the rest
-    e.pdbName = PDB_NAME_BY_BINARY[e.binary];
-    if (e.pdbName == null) {
-      misses.push(`${e.binary}: no pdbName mapping`);
-      continue;
-    }
-    // msdl indexes PDBs by the RSDS age from the PE's debug directory, NOT
-    // the PDB-header age this corpus stores as pdbAge — every probe across
-    // all five namespaces answers 302 at age 1 and 404 at the header age.
-    e.pdbAgeMsdl = 1;
     if (source == null) {
       partial.push(`${e.binary}/${e.arch} ${e.buildnumber}: PDB only (no PE source)`);
       filled++;
@@ -279,8 +289,11 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  const complete = idx.builds.filter(
+    (b) => b.pdbName != null && b.pdbAgeMsdl != null && b.sizeOfImage != null && b.peSha256 != null,
+  ).length;
   console.log(
-    `[backfill] ${idx.builds.length} entries: ${filled} filled, ${already} already complete, ` +
+    `[backfill] ${idx.builds.length} entries: ${complete} complete, ` +
       `${restored} pdbGuid restored from dumps, ${partial.length} PDB-only, ${misses.length} failures`,
   );
   for (const m of misses) console.log(`  MISS ${m}`);

@@ -1,0 +1,1 @@
+{"type":"_KPROCESSOR_STATE","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":1712,"fields":{"SpecialRegisters":0,"ArchState":160,"ContextFrame":800},"types":{"SpecialRegisters":"_KSPECIAL_REGISTERS","ArchState":"_KARM64_ARCH_STATE","ContextFrame":"_CONTEXT"}}],"presence":[{"from":"10.0.17134.1","to":"10.0.22621.6060"}]}

@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_QueryDirectory","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":32,"fields":{"Length":0,"FileName":8,"FileInformationClass":16,"FileIndex":24},"types":{"FileInformationClass":"_FILE_INFORMATION_CLASS"}}]}

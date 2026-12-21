@@ -1,0 +1,1 @@
+{"type":"__anon___DMM_MONITOR_SERIALIZATION_MonitorFlags","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.22000.258","sizeof":2,"fields":{"SyncLockIdentical":0,"HighColorSupport":0,"WideColorSupport":0,"DisplayPortAddressValid":0,"IsUsb4Monitor":0,"Padding":0}}]}

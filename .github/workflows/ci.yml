@@ -198,10 +198,12 @@ jobs:
       - name: Ingest other binaries
         run: |
           LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
-          for binary in netio.sys fltmgr.sys win32k.sys; do
-            pnpm --filter @dante/ingestion exec tsx scripts/ingest-binary.ts \
-              --binary "$binary" --limit "$LIMIT" || \
-              echo "::warning::ingest-binary $binary reported failures (see log)"
+          for arch in x64 arm64; do
+            for binary in netio.sys fltmgr.sys win32k.sys; do
+              pnpm --filter @dante/ingestion exec tsx scripts/ingest-binary.ts \
+                --binary "$binary" --arch "$arch" --limit "$LIMIT" || \
+                echo "::warning::ingest-binary $binary $arch reported failures (see log)"
+            done
           done
 
       # Timeline index: change points per type, from the corpus. Incremental,

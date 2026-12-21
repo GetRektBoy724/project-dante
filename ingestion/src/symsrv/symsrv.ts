@@ -22,6 +22,14 @@ export const DEFAULT_BUDGET: SymsrvBudget = {
   maxAttempts: 3,
 };
 
+/**
+ * Hard ceiling on one HTTP exchange (connect + headers + body). The byte
+ * and wall-clock budgets cap a whole run; without a per-request ceiling a
+ * single hung fetch (a stalled msdl connection answers nothing and node's
+ * fetch has no default timeout) parks the pipeline forever.
+ */
+const REQUEST_TIMEOUT_MS = 120_000;
+
 export class BudgetExceededError extends Error {}
 
 /**
@@ -74,6 +82,7 @@ export class SymsrvClient {
           method,
           redirect: "follow",
           headers: { "User-Agent": "project-dante/0.1 (+github)" },
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
       } catch (e) {
         // network errors (connect timeouts, resets) back off like 5xx

@@ -26,7 +26,7 @@ const cli = existsSync(CLI) ? CLI : DEBUG_CLI;
 
 const version = process.argv[2] ?? "10.0.22621.5766";
 
-const maps = JSON.parse(readFileSync(join(ROOT, "data", "store", "binary-maps", "win32k.sys.json"), "utf-8")) as {
+const maps = JSON.parse(readFileSync(join(ROOT, "data", "store", "binary-maps", "win32k.sys-x64.json"), "utf-8")) as {
   osBuildToFile: Record<string, string>;
 };
 const fileVersion = maps.osBuildToFile[version];

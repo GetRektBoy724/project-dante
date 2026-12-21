@@ -1,0 +1,1 @@
+{"type":"__anon___IRP_AssociatedIrp","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":8,"fields":{"MasterIrp":0,"IrpCount":0,"SystemBuffer":0}}]}

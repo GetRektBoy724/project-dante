@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_VerifyVolume","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":16,"fields":{"Vpb":0,"DeviceObject":8}}]}

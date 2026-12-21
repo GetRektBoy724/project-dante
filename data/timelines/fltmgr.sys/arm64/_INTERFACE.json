@@ -1,0 +1,1 @@
+{"type":"_INTERFACE","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":32,"fields":{"Size":0,"Version":2,"Context":8,"InterfaceReference":16,"InterfaceDereference":24}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

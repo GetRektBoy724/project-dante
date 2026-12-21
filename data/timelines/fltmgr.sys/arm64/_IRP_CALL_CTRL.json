@@ -1,0 +1,1 @@
+{"type":"_IRP_CALL_CTRL","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":48,"fields":{"Volume":0,"Irp":8,"IrpCtrl":16,"StartingCallbackNode":24,"OperationStatusCallbackListHead":32,"Flags":40},"types":{"OperationStatusCallbackListHead":"_SINGLE_LIST_ENTRY","Flags":"ICC_FLAGS"}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

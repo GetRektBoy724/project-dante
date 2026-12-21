@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_UsageNotification","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":16,"fields":{"InPath":0,"Reserved":1,"Type":8},"types":{"Type":"_DEVICE_USAGE_NOTIFICATION_TYPE"}}]}

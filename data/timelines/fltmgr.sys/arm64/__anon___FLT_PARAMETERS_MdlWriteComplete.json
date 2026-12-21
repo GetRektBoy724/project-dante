@@ -1,0 +1,1 @@
+{"type":"__anon___FLT_PARAMETERS_MdlWriteComplete","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":16,"fields":{"FileOffset":0,"MdlChain":8},"types":{"FileOffset":"_LARGE_INTEGER"}}]}

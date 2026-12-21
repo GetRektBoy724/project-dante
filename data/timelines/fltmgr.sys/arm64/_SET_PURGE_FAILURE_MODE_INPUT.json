@@ -1,0 +1,1 @@
+{"type":"_SET_PURGE_FAILURE_MODE_INPUT","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":4,"fields":{"Flags":0}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

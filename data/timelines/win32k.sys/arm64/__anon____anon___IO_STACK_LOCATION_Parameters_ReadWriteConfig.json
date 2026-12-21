@@ -1,0 +1,1 @@
+{"type":"__anon____anon___IO_STACK_LOCATION_Parameters_ReadWriteConfig","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":32,"fields":{"WhichSpace":0,"Buffer":8,"Offset":16,"Length":24}}]}

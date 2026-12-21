@@ -21,18 +21,22 @@ public symbols:
 
 ## The corpus
 
-**Five binary/arch namespaces, 2,280 builds** — the kernel on two
-architectures plus three drivers that track their own file-version timelines
-(a build of the OS does not rebuild every binary; winbindex's inheritance maps
-each OS build to the file actually shipping in it):
+**Eight binary/arch namespaces** — the kernel on two architectures and the
+three drivers on x64, with driver arm64 backfilling — each tracking its own
+file-version timeline (a build of the OS does not rebuild every binary;
+winbindex's inheritance maps each OS build to the file actually shipping in
+it). Build counts grow with every CI run.
 
 | namespace | builds | what it carries |
 |---|---|---|
 | `ntoskrnl.exe` x64 | 1,126 | ~2,000–2,200 types and ~52,000 public symbols per build, 13 release lines (1507 → 26H1) |
 | `ntoskrnl.exe` arm64 | 648 | 16299 → 28000, 9 release lines; types and symbols like x64 |
 | `win32k.sys` x64 | 258 | TH1/TH2-era PDBs: ~320 types, ~2,700 symbols; newer builds are symbols-only (~6,800) |
+| `win32k.sys` arm64 | growing | 1809-era PDBs carry full type streams (~360 types, ~5,400 symbols); backfilling in CI |
 | `fltmgr.sys` x64 | 85 | ~280 types, ~1,700 symbols (growing) |
+| `fltmgr.sys` arm64 | growing | ~280 types, ~1,700 symbols (growing) |
 | `netio.sys` x64 | 163 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |
+| `netio.sys` arm64 | growing | symbols-only (~2,400) (growing) |
 
 43 further kernel builds are known but **not** available: the symbol server
 returns 404 for them, and they are recorded as unavailable rather than

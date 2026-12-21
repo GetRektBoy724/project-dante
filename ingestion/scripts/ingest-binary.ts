@@ -31,7 +31,7 @@ import { compareVersions } from "@dante/shared";
  * (data/store/binary-maps/<binary>.json) lets the API resolve an OS build
  * to the file in effect.
  *
- * Usage: tsx scripts/ingest-binary.ts --binary netio.sys [--limit N]
+ * Usage: tsx scripts/ingest-binary.ts --binary netio.sys [--arch arm64] [--limit N]
  */
 
 forceIpv4IfRequested();
@@ -90,6 +90,13 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const limit = Number(args[args.indexOf("--limit") + 1] ?? 5);
+  const archIdx = args.indexOf("--arch");
+  const archRaw = archIdx >= 0 ? args[archIdx + 1] : undefined;
+  const arch = archRaw === "arm64" ? "arm64" : "x64";
+  if (archRaw != null && archRaw !== arch) {
+    console.error(`unsupported arch "${archRaw}" (x64 | arm64)`);
+    process.exit(1);
+  }
 
   const cli = existsSync(CLI) ? CLI : DEBUG_CLI;
   if (!existsSync(cli)) {
@@ -107,26 +114,26 @@ async function main(): Promise<void> {
   const familyOf = new Map(storeIndex.builds.map((b) => [b.buildnumber, { family: b.family, osname: b.osname }]));
 
   // resolve the binary's files
-  console.log(`[ingest-binary] ${binary}: resolving winbindex...`);
-  const raw = await fetchBinaryEntries(binary);
-  const resolution = resolveBinary(binary, raw, corpusBuilds);
+  console.log(`[ingest-binary] ${binary} ${arch}: resolving winbindex...`);
+  const raw = await fetchBinaryEntries(binary, arch);
+  const resolution = resolveBinary(binary, raw, corpusBuilds, arch);
   console.log(
-    `[ingest-binary] ${binary}: ${resolution.files.length} unique file(s) covering ` +
+    `[ingest-binary] ${binary} ${arch}: ${resolution.files.length} unique file(s) covering ` +
     `${resolution.osBuildToFile.size}/${corpusBuilds.length} OS builds ` +
     `(${resolution.uncovered.length} before first appearance)`,
   );
 
-  // write the OS-build → file mapping (the worker reads this)
+  // write the OS-build → file mapping (per arch, like every corpus dimension)
   mkdirSync(MAPS_DIR, { recursive: true });
   const mapping: Record<string, string> = {};
   for (const [osBuild, file] of resolution.osBuildToFile) {
     mapping[osBuild] = file.fileVersion;
   }
   writeFileSync(
-    join(MAPS_DIR, `${binary}.json`),
-    JSON.stringify({ binary, updated: new Date().toISOString(), osBuildToFile: mapping }, null, 1) + "\n",
+    join(MAPS_DIR, `${binary}-${arch}.json`),
+    JSON.stringify({ binary, arch, updated: new Date().toISOString(), osBuildToFile: mapping }, null, 1) + "\n",
   );
-  console.log(`[ingest-binary] ${binary}: mapping written (${Object.keys(mapping).length} entries)`);
+  console.log(`[ingest-binary] ${binary} ${arch}: mapping written (${Object.keys(mapping).length} entries)`);
 
   // ingest unique files
   const store = new BundleStore(STORE_DIR);
@@ -137,8 +144,8 @@ async function main(): Promise<void> {
     if (published >= limit) break;
 
     const version = file.fileVersion;
-    const existingHash = store.hashOf(binary, "x64", version);
-    const storedRv = store.rendererVersionOf(binary, "x64", version);
+    const existingHash = store.hashOf(binary, arch, version);
+    const storedRv = store.rendererVersionOf(binary, arch, version);
     if (existingHash && storedRv === RENDERER_VERSION) {
       console.log(`[ingest-binary] ${binary} ${version}: already published, skipping`);
       continue;
@@ -191,7 +198,7 @@ async function main(): Promise<void> {
         family: meta.family,
         osname: meta.osname,
         buildnumber: version,
-        arch: "x64",
+        arch,
         timestamp: file.peTimestamp,
         pdbName: PDB_NAME_BY_BINARY[binary],
         pdbAgeMsdl: pdbAgeMsdl,

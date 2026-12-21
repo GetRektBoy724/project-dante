@@ -1,0 +1,1 @@
+{"type":"_IO_PRIORITY_HINT","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":0,"fields":{"IoPriorityVeryLow":0,"IoPriorityLow":1,"IoPriorityNormal":2,"IoPriorityHigh":3,"IoPriorityCritical":4,"MaxIoPriorityTypes":5}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

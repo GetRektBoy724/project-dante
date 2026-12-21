@@ -28,17 +28,17 @@ Builds are identified by their full version string, for example
 `10.0.28000.3614`. Use `GET /builds` (or the site's build list) to discover
 what is published; the list is newest-first.
 
-The corpus spans **five binary/arch namespaces**: `ntoskrnl.exe` x64
-(~1,126 builds) and `ntoskrnl.exe` arm64 (~648 builds, 16299 → 26H1), plus
-`win32k.sys`, `fltmgr.sys`, and `netio.sys` on x64 (their own file-version
-timelines, backfilling in CI). Every route takes `binary=` (default
-`ntoskrnl.exe`) and `arch=` (default `x64`). A driver's file version is its
-own build number, **not** an OS build — win32k `10.0.26100.2033` is a
-specific win32k file, not the OS build 26100.2033. When a version string
-happens to exist in two binaries, the kernel wins unless `binary=` says
-otherwise; when the same kernel version exists in both architectures,
-`arch=` picks the namespace (a tie resolves to x64 unless you say
-otherwise).
+The corpus spans **eight binary/arch namespaces**: the kernel (`ntoskrnl.exe`)
+on x64 (~1,126 builds) and arm64 (~648 builds, 16299 → 26H1), plus
+`win32k.sys`, `fltmgr.sys`, and `netio.sys` — on x64 with their own
+file-version timelines, and on arm64 backfilling in CI. Every route takes
+`binary=` (default `ntoskrnl.exe`) and `arch=` (default `x64`). A driver's
+file version is its own build number, **not** an OS build — win32k
+`10.0.26100.2033` is a specific win32k file, not the OS build 26100.2033.
+When a version string happens to exist in two binaries, the kernel wins
+unless `binary=` says otherwise; when the same kernel version exists in both
+architectures, `arch=` picks the namespace (a tie resolves to x64 unless you
+say otherwise).
 
 **Every buildnumber in the corpus is a file version, not the Windows version
 your OS reports.** On enablement releases (25H2, 26H2) the OS reports its own
@@ -1033,7 +1033,7 @@ console.log(fields[0].toOffset.toString(16)); // "28"
 
 ## 8. What is not in the corpus (yet)
 
-- `x64` and `arm64` for the kernel — x86 is not in the corpus.
+- `x64` and `arm64` for every corpus binary — x86 is not in the corpus.
 - Binaries are `ntoskrnl.exe`, `win32k.sys`, `fltmgr.sys`, `netio.sys`; the
   three drivers are still backfilling (their build counts grow with each CI
   run).

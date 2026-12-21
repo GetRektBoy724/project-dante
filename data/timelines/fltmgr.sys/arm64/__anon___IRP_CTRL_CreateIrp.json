@@ -1,0 +1,1 @@
+{"type":"__anon___IRP_CTRL_CreateIrp","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":32,"fields":{"NameCacheCtrl":0,"SavedFsContext":8,"SavedFileName":16},"types":{"SavedFileName":"_UNICODE_STRING"}}]}

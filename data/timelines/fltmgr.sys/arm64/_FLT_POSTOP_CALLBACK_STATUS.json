@@ -1,0 +1,1 @@
+{"type":"_FLT_POSTOP_CALLBACK_STATUS","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":0,"fields":{"FLT_POSTOP_FINISHED_PROCESSING":0,"FLT_POSTOP_MORE_PROCESSING_REQUIRED":1,"FLT_POSTOP_DISALLOW_FSFILTER_IO":2}}],"presence":[{"from":"10.0.16299.98","to":"10.0.28000.3614"}]}

@@ -1,0 +1,1 @@
+{"type":"__anon___FS_FILTER_PARAMETERS_AcquireForModifiedPageWriter","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":16,"fields":{"EndingOffset":0,"ResourceToRelease":8}}]}

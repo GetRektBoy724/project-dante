@@ -1,0 +1,1 @@
+{"type":"__anon____anon___FLT_PARAMETERS_DeviceIoControl_Neither","binary":"fltmgr.sys","arch":"arm64","states":[{"from":"10.0.16299.98","sizeof":48,"fields":{"OutputBufferLength":0,"InputBufferLength":8,"IoControlCode":16,"InputBuffer":24,"OutputBuffer":32,"OutputMdlAddress":40}}]}

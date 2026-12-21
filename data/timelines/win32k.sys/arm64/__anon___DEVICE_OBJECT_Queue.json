@@ -1,0 +1,1 @@
+{"type":"__anon___DEVICE_OBJECT_Queue","binary":"win32k.sys","arch":"arm64","states":[{"from":"10.0.17134.1","sizeof":72,"fields":{"ListEntry":0,"Wcb":0},"types":{"ListEntry":"_LIST_ENTRY","Wcb":"_WAIT_CONTEXT_BLOCK"}}]}
