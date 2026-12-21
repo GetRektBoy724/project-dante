@@ -291,6 +291,20 @@ async function main(): Promise<void> {
       }
       console.log(`push: RVA INDEX <- ${rvaPushed} uploaded, ${rvaSkipped} unchanged, ${rvaFailed} failed`);
 
+      // R2 now holds this corpus's RVA index: record the generation so the
+      // next run's builder can skip an unchanged rebuild. Written HERE, never
+      // by the builder — a generation is only true once its artifacts are on
+      // the mirror (a local build that never pushed must not teach CI to skip).
+      if (rvaFailed === 0 && rvaPushed + rvaSkipped > 0) {
+        const gen = JSON.parse(
+          readFileSync(join(RVA, "ntoskrnl.exe", "x64", "meta.json"), "utf-8"),
+        ) as { generation?: string };
+        if (gen.generation != null) {
+          writeFileSync(join(STORE, "rva-generation.txt"), gen.generation + "\n");
+          console.log(`push: RVA generation ${gen.generation} recorded`);
+        }
+      }
+
       // stale v1 keys the worker no longer reads; leaving them would cost
       // storage forever. Missing objects are fine — the cleanup is idempotent.
       for (const legacy of ["meta.json", ...Array.from({ length: 16 }, (_, n) => `names/${n}.json`)]) {

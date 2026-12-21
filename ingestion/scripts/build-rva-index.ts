@@ -285,10 +285,6 @@ function main(): void {
     }
   }
 
-  if (!onlyBinary) {
-    writeFileSync(GENERATION_FILE, generation + "\n");
-    console.log(`[rva-index] generation ${generation} recorded`);
-  }
 }
 
 main();
