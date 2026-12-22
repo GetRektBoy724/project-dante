@@ -21,11 +21,11 @@ public symbols:
 
 ## The corpus
 
-**Eight binary/arch namespaces** — the kernel on two architectures and the
-three drivers on x64, with driver arm64 backfilling — each tracking its own
-file-version timeline (a build of the OS does not rebuild every binary;
-winbindex's inheritance maps each OS build to the file actually shipping in
-it). Build counts grow with every CI run.
+**Ten binary/arch namespaces** — the kernel on two architectures and four
+drivers on both arches (x64 complete, ci.dll backfilling) — each tracking
+its own file-version timeline (a build of the OS does not rebuild every
+binary; winbindex's inheritance maps each OS build to the file actually
+shipping in it). Build counts grow with every CI run.
 
 | namespace | builds | what it carries |
 |---|---|---|
@@ -37,6 +37,8 @@ it). Build counts grow with every CI run.
 | `fltmgr.sys` arm64 | growing | ~280 types, ~1,700 symbols (growing) |
 | `netio.sys` x64 | 163 | symbols-only (~2,000) — its PDBs carry no type stream (growing) |
 | `netio.sys` arm64 | growing | symbols-only (~2,400) (growing) |
+| `ci.dll` x64 | growing | Code Integrity — symbols-only (~1,100–2,800/build): its PDBs carry no type stream either |
+| `ci.dll` arm64 | growing | symbols-only, like x64 |
 
 43 further kernel builds are known but **not** available: the symbol server
 returns 404 for them, and they are recorded as unavailable rather than

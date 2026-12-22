@@ -25,5 +25,6 @@ describe("symsrv URL builders", () => {
     expect(PDB_NAME_BY_BINARY["win32k.sys"]).toBe("win32k.pdb");
     expect(PDB_NAME_BY_BINARY["fltmgr.sys"]).toBe("fltMgr.pdb");
     expect(PDB_NAME_BY_BINARY["netio.sys"]).toBe("netio.pdb");
+    expect(PDB_NAME_BY_BINARY["ci.dll"]).toBe("ci.pdb");
   });
 });

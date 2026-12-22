@@ -277,7 +277,8 @@ async function main(): Promise<void> {
     const url = `https://msdl.microsoft.com/download/symbols/${e.pdbName}/${guid}${e.pdbAgeMsdl}/${e.pdbName}`;
     let code = "ERR";
     try {
-      code = execSync(`curl -s -o /dev/null -w '%{http_code}' -I '${url}'`).toString().trim();
+      // ranged GET, not HEAD: msdl answers 405 to HEAD on some paths
+    code = execSync(`curl -s -o /dev/null -w '%{http_code}' -r 0-0 '${url}'`).toString().trim();
     } catch { /* curl absent: skip verification */ }
     if (code === "302" || code === "200") ok++;
     else bad.push(`${e.binary}/${e.arch} ${e.buildnumber} -> ${code}`);

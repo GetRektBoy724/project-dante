@@ -20,6 +20,7 @@ export const PDB_NAME_BY_BINARY: Record<string, string> = {
   "win32k.sys": "win32k.pdb",
   "fltmgr.sys": "fltMgr.pdb",
   "netio.sys": "netio.pdb",
+  "ci.dll": "ci.pdb",
 };
 
 export function pdbUrl(pdbName: string, guid: string, age: number): string {

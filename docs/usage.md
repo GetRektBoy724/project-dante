@@ -28,12 +28,13 @@ Builds are identified by their full version string, for example
 `10.0.28000.3614`. Use `GET /builds` (or the site's build list) to discover
 what is published; the list is newest-first.
 
-The corpus spans **eight binary/arch namespaces**: the kernel (`ntoskrnl.exe`)
+The corpus spans **ten binary/arch namespaces**: the kernel (`ntoskrnl.exe`)
 on x64 (~1,126 builds) and arm64 (~648 builds, 16299 → 26H1), plus
-`win32k.sys`, `fltmgr.sys`, and `netio.sys` — on x64 with their own
-file-version timelines, and on arm64 backfilling in CI. Every route takes
-`binary=` (default `ntoskrnl.exe`) and `arch=` (default `x64`). A driver's
-file version is its own build number, **not** an OS build — win32k
+`win32k.sys`, `fltmgr.sys`, `netio.sys`, and `ci.dll` — on x64 with their
+own file-version timelines, and on arm64 backfilling in CI (ci.dll is
+symbols-only: its PDBs carry no type stream, like netio's). Every route
+takes `binary=` (default `ntoskrnl.exe`) and `arch=` (default `x64`). A
+driver's file version is its own build number, **not** an OS build — win32k
 `10.0.26100.2033` is a specific win32k file, not the OS build 26100.2033.
 When a version string happens to exist in two binaries, the kernel wins
 unless `binary=` says otherwise; when the same kernel version exists in both

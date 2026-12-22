@@ -16,7 +16,8 @@ import type { PdbEnvelope } from "@dante/shared";
 import { compareVersions } from "@dante/shared";
 
 /**
- * Ingests a non-ntoskrnl binary (netio.sys, fltmgr.sys, win32k.sys).
+ * Ingests a non-ntoskrnl binary (netio.sys, fltmgr.sys, win32k.sys,
+ * ci.dll).
  *
  * Unlike ntoskrnl (which changes with every OS build), these binaries ship
  * ~80-130 unique files across the corpus. This script:

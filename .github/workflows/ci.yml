@@ -199,7 +199,7 @@ jobs:
         run: |
           LIMIT="${{ github.event_name == 'schedule' && '10' || inputs.limit }}"
           for arch in x64 arm64; do
-            for binary in netio.sys fltmgr.sys win32k.sys; do
+            for binary in netio.sys fltmgr.sys win32k.sys ci.dll; do
               pnpm --filter @dante/ingestion exec tsx scripts/ingest-binary.ts \
                 --binary "$binary" --arch "$arch" --limit "$LIMIT" || \
                 echo "::warning::ingest-binary $binary $arch reported failures (see log)"
