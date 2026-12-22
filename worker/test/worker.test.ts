@@ -377,7 +377,7 @@ describe("worker: routing + contract", () => {
 
     const first = await worker.fetch(
       new Request(`https://api.example.com/dump?version=${version}`, {
-        headers: { origin: "https://project-dante-site.pages.dev" },
+        headers: { origin: "https://project-dante.com" },
       }),
       env,
     );

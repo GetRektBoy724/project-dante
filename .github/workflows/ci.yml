@@ -311,7 +311,7 @@ jobs:
           # wrangler deploy returns before every edge has the new build;
           # wait for the worker to answer before asserting its contract
           for i in $(seq 1 20); do
-            if curl -fsS --max-time 10 "${{ vars.PROJECT_DANTE_API || 'https://project-dante-api.dante-worker.workers.dev' }}/builds" > /dev/null; then
+            if curl -fsS --max-time 10 "${{ vars.PROJECT_DANTE_API || 'https://api.project-dante.com' }}/builds" > /dev/null; then
               echo "worker is serving"
               break
             fi
@@ -348,7 +348,7 @@ jobs:
       - name: Browser smoke (deployed site)
         run: node scripts/smoke.mjs
         env:
-          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante-site.pages.dev' }}
+          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante.com' }}
 
       # New builds are committed as artifacts by the automation identity:
       # CI commits marked as CI, distinct from human commits.

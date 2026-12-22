@@ -18,4 +18,6 @@ try {
 execSync(`"${wrangler}" pages deploy "${dist}" --project-name project-dante-site --branch main`, {
   stdio: "inherit",
 });
-console.log("site: deployed to https://project-dante-site.pages.dev (Cloudflare Pages)");
+// the site serves the custom apex domain (Pages custom domain, bound in the
+// dashboard once); the pages.dev subdomain rides along with the project
+console.log("site: deployed to https://project-dante.com (Cloudflare Pages)");

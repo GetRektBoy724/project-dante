@@ -17,8 +17,8 @@
  */
 import process from "node:process";
 
-const API = (process.env.DANTE_API ?? "https://project-dante-api.dante-worker.workers.dev").replace(/\/$/, "");
-const SITE = (process.env.DANTE_SITE ?? "https://project-dante-site.pages.dev").replace(/\/$/, "");
+const API = (process.env.DANTE_API ?? "https://api.project-dante.com").replace(/\/$/, "");
+const SITE = (process.env.DANTE_SITE ?? "https://project-dante.com").replace(/\/$/, "");
 const MIN_BUILDS = Number(process.env.MONITOR_MIN_BUILDS ?? 1000);
 const MAX_STALE_DAYS = Number(process.env.MONITOR_MAX_STALE_DAYS ?? 10);
 

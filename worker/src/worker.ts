@@ -56,9 +56,12 @@ export interface Env {
 
 const CORS_ALLOW = new Set([
   "https://getrektboy724.github.io",
-  // the deployed Pages project is "project-dante-site"; the bare
-  // "project-dante.pages.dev" entry was stale and never matched, so the real
-  // site origin got no grant (caught by the Postman contract run)
+  // the custom domains (the canonical site + API on one zone); www is
+  // 301-redirected to the apex at the edge, but a browser preflight can
+  // still arrive on it before following the redirect
+  "https://project-dante.com",
+  "https://www.project-dante.com",
+  // the pages.dev origins: kept while anything still links there
   "https://project-dante-site.pages.dev",
   "https://project-dante.pages.dev",
   "http://localhost:5173",

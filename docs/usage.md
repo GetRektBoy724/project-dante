@@ -84,7 +84,7 @@ C documents how to read it from the running kernel image.
 
 ## 2. Using the website
 
-Open **https://project-dante-site.pages.dev**.
+Open **https://project-dante.com**.
 
 Every view has its own address, so links can be shared: the route lives after
 the `#`, and filters are kept there too.
@@ -203,7 +203,7 @@ You can also reach it from any type page — the **timeline** button next to
 Base URL:
 
 ```
-https://project-dante-api.dante-worker.workers.dev
+https://api.project-dante.com
 ```
 
 ### Conventions
@@ -257,7 +257,7 @@ full corpus it is over 30 MB, past the 25 MiB a single KV value can hold, so it
 is served per type by [`GET /types/:name/builds`](#get-typesnamebuilds).
 
 ```bash
-curl https://project-dante-api.dante-worker.workers.dev/builds
+curl https://api.project-dante.com/builds
 ```
 
 ```json
@@ -293,7 +293,7 @@ what the site reads at runtime instead of shipping a copy of the corpus in its
 static bundle.
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/dump?version=10.0.28000.3614"
+curl "https://api.project-dante.com/dump?version=10.0.28000.3614"
 ```
 
 Optional `arch` (default `x64`) and `binary` (default `ntoskrnl.exe`). Returns
@@ -313,7 +313,7 @@ Missing `version` is a `400`; an unpublished build is a `404`.
 Summary rows for every type published in the build.
 
 ```bash
-curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/types
+curl https://api.project-dante.com/builds/10.0.28000.3614/types
 ```
 
 ```json
@@ -336,7 +336,7 @@ are the same URLs the ingest pipeline fetched the artifacts from. Links are
 computed from the index at request time (no storage, no R2 operations).
 
 ```bash
-curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/downloads
+curl https://api.project-dante.com/builds/10.0.28000.3614/downloads
 ```
 
 ```json
@@ -383,7 +383,7 @@ Notes:
 One type: the rendered C declaration, plus the structured members.
 
 ```bash
-curl https://project-dante-api.dante-worker.workers.dev/builds/10.0.28000.3614/types/_LIST_ENTRY
+curl https://api.project-dante.com/builds/10.0.28000.3614/types/_LIST_ENTRY
 ```
 
 ```json
@@ -434,7 +434,7 @@ A missing type is `404`:
 Which builds publish a given type. Use it to find the versions worth diffing.
 
 ```bash
-curl https://project-dante-api.dante-worker.workers.dev/types/_EPROCESS/builds
+curl https://api.project-dante.com/types/_EPROCESS/builds
 ```
 
 ```json
@@ -453,7 +453,7 @@ An unknown type returns `404`. `Cache-Control: public, max-age=300`.
 Substring search over one build's public symbols. `build` is required.
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/symbols?q=KiServiceTable&build=10.0.28000.3614"
+curl "https://api.project-dante.com/symbols?q=KiServiceTable&build=10.0.28000.3614"
 ```
 
 ```json
@@ -487,7 +487,7 @@ unrestricted RVA reporting buries the signal.
 | `rva` | `1` to report RVA movement |
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/symbols/diff\
+curl "https://api.project-dante.com/symbols/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &symbols=KiServiceTable,KiSystemCall64&rva=1"
 ```
@@ -528,7 +528,7 @@ The cross-build counterpart to `/symbols`: one symbol's RVA across the whole
 corpus, as a version-dispatch C function you compile into your tool.
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=PsActiveProcessHead"
+curl "https://api.project-dante.com/rva-fn?symbol=PsActiveProcessHead"
 ```
 
 ```c
@@ -605,7 +605,7 @@ supported operation.
 | `rva` | `1` to report symbol RVA movement |
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/diff\
+curl "https://api.project-dante.com/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &types=_EPROCESS&symbols=KiServiceTable\
 &fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
@@ -660,7 +660,7 @@ Measured against the deployment, roughly 52 KB of specs succeeds and ~104 KB
 fails at the request line; many proxies stop at 8 KB (about 300 specs).
 
 ```bash
-curl -X POST https://project-dante-api.dante-worker.workers.dev/diff \
+curl -X POST https://api.project-dante.com/diff \
   -H 'content-type: application/json' \
   -d '{
     "from": "10.0.28000.3501",
@@ -710,7 +710,7 @@ pseudocode describing the layout's evolution.
 | `fields` | comma-separated member names or nested paths (`Pcb.DirectoryTableBase`) |
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/timeline\
+curl "https://api.project-dante.com/timeline\
 ?type=_EPROCESS&fields=VadRoot,ActiveProcessLinks\
 &from=10.0.26100.1301&to=10.0.28000.3614"
 ```
@@ -957,7 +957,7 @@ Find the current offset, then diff it against the builds you support:
 
 ```bash
 # where is it today?
-curl "https://project-dante-api.dante-worker.workers.dev/diff\
+curl "https://api.project-dante.com/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
 ```
@@ -968,7 +968,7 @@ absolute, so the values are directly usable.
 ### Track a data symbol across releases
 
 ```bash
-curl "https://project-dante-api.dante-worker.workers.dev/symbols/diff\
+curl "https://api.project-dante.com/symbols/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &symbols=KiServiceTable,PspNotifyEnableMask&rva=1"
 ```
@@ -980,17 +980,17 @@ reports whatever it did, including `UNCHANGED`.
 
 ```bash
 # 1. list the builds
-curl "https://project-dante-api.dante-worker.workers.dev/types/_EPROCESS/builds"
+curl "https://api.project-dante.com/types/_EPROCESS/builds"
 
 # 2. pick two versions from that list, oldest first
-curl "https://project-dante-api.dante-worker.workers.dev/diff\
+curl "https://api.project-dante.com/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614&types=_EPROCESS"
 ```
 
 ### From JavaScript
 
 ```js
-const api = "https://project-dante-api.dante-worker.workers.dev";
+const api = "https://api.project-dante.com";
 
 const res = await fetch(
   `${api}/diff?from=10.0.28000.3501&to=10.0.28000.3614` +

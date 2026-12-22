@@ -73,4 +73,4 @@ jobs:
       - name: Browser smoke (deployed site)
         run: node scripts/smoke.mjs
         env:
-          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante-site.pages.dev' }}
+          DANTE_SITE: ${{ vars.PROJECT_DANTE_SITE || 'https://project-dante.com' }}

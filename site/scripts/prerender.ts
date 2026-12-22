@@ -24,8 +24,8 @@ const SITE = join(import.meta.dirname, "..");
 const ROOT = join(SITE, "..");
 const DIST = join(SITE, "dist");
 const STORE = join(ROOT, "data", "store");
-const BASE = "https://project-dante-site.pages.dev";
-const API = "https://project-dante-api.dante-worker.workers.dev";
+const BASE = "https://project-dante.com";
+const API = "https://api.project-dante.com";
 const REPO = "https://github.com/GetRektBoy724/project-dante";
 
 interface IndexBuild {

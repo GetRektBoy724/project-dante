@@ -897,7 +897,7 @@ transport_folder = {
                 ),
             ],
             headers=[
-                {"key": "Origin", "value": "https://project-dante-site.pages.dev"},
+                {"key": "Origin", "value": "https://project-dante.com"},
                 {"key": "Access-Control-Request-Method", "value": "POST"},
             ],
         ),
@@ -914,14 +914,14 @@ transport_folder = {
                 custom(
                     "echoes the allowed origin",
                     "pm.expect(pm.response.headers.get('access-control-allow-origin'))\n"
-                    "  .to.eql('https://project-dante-site.pages.dev');",
+                    "  .to.eql('https://project-dante.com');",
                 ),
                 custom(
                     "is not a wildcard",
                     "pm.expect(pm.response.headers.get('access-control-allow-origin')).to.not.eql('*');",
                 ),
             ],
-            headers=[{"key": "Origin", "value": "https://project-dante-site.pages.dev"}],
+            headers=[{"key": "Origin", "value": "https://project-dante.com"}],
         ),
         req(
             "22. Disallowed origin gets no CORS grant",
@@ -996,7 +996,7 @@ collection = {
             "Run top to bottom: the folders go index -> types -> symbols -> diff -> "
             "transport, and the collection-level guards apply to every request.\n\n"
             "Variables (Collection > Variables):\n"
-            "  baseUrl   the deployed worker, or http://localhost:8787 for "
+            "  baseUrl   the deployed API (https://api.project-dante.com), or http://localhost:8787 for "
             "`wrangler dev`\n"
             "  build     a published build\n"
             "  buildOld  an earlier build of the same release line, for diffs\n\n"
@@ -1008,7 +1008,7 @@ collection = {
     "variable": [
         {
             "key": "baseUrl",
-            "value": "https://project-dante-api.dante-worker.workers.dev",
+            "value": "https://api.project-dante.com",
             "type": "string",
         },
         {"key": "build", "value": "10.0.28000.3614", "type": "string"},

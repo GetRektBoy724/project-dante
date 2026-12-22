@@ -63,10 +63,10 @@ string exists in both x64 and arm64, and `arch=` picks which one answers
 
 ## Using it
 
-- **Website** — <https://project-dante-site.pages.dev> — browse builds, read
+- **Website** — <https://project-dante.com> — browse builds, read
   rendered C for any type, search symbols, diff builds, and walk a type's
   offset history.
-- **API** — <https://project-dante-api.dante-worker.workers.dev> — the same
+- **API** — <https://api.project-dante.com> — the same
   corpus as JSON. Read-only, no key.
 
 Both are free and need no account. The full guide — site walkthrough, every
@@ -78,22 +78,22 @@ Quick taste:
 
 ```bash
 # which builds carry _EPROCESS?
-curl https://project-dante-api.dante-worker.workers.dev/types/_EPROCESS/builds
+curl https://api.project-dante.com/types/_EPROCESS/builds
 
 # did these offsets move between two builds?
-curl "https://project-dante-api.dante-worker.workers.dev/diff\
+curl "https://api.project-dante.com/diff\
 ?from=10.0.28000.3501&to=10.0.28000.3614\
 &fields=_EPROCESS.UniqueProcessId,_EPROCESS.Pcb.DirectoryTableBase"
 
 # the whole history of one nested field, as compilable C
-curl "https://project-dante-api.dante-worker.workers.dev/timeline\
+curl "https://api.project-dante.com/timeline\
 ?type=_EPROCESS&fields=Pcb.DirectoryTableBase\
 &from=10.0.10240.16384&to=10.0.28000.3614"
 # give me a function that returns this symbol's RVA on any Windows build
-curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=PsActiveProcessHead"
+curl "https://api.project-dante.com/rva-fn?symbol=PsActiveProcessHead"
 
 # the same symbol in another binary's own index
-curl "https://project-dante-api.dante-worker.workers.dev/rva-fn?symbol=NtGdiGetDhpdev&binary=win32k.sys"
+curl "https://api.project-dante.com/rva-fn?symbol=NtGdiGetDhpdev&binary=win32k.sys"
 ```
 
 | endpoint | purpose |

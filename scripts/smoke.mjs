@@ -24,7 +24,7 @@
  */
 import process from "node:process";
 
-const SITE = (process.env.DANTE_SITE ?? "https://project-dante-site.pages.dev").replace(/\/$/, "");
+const SITE = (process.env.DANTE_SITE ?? "https://project-dante.com").replace(/\/$/, "");
 const BINARY = process.env.SMOKE_BINARY ?? "win32k.sys";
 
 const failures = [];
