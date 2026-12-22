@@ -17,6 +17,12 @@ export interface StoreIndex {
     buildHash: string;
     timestamp: number;
     file: string;
+    pdbGuid: string;
+    pdbAge: number;
+    pdbName?: string;
+    pdbAgeMsdl?: number;
+    sizeOfImage?: number;
+    peSha256?: string;
   }>;
 }
 

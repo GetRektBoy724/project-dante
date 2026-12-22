@@ -23,7 +23,7 @@ import {
   type ChangeKind, type Change,
 } from "@dante/shared";
 import type { DumpType } from "@dante/shared";
-import { windowsVersionsOf } from "@dante/shared";
+import { windowsVersionsOf, pdbUrl, peUrl } from "@dante/shared";
 import { renderMarkdown } from "./markdown.js";
 import { renderList, parseListState, serializeListState, type Column, type ListState } from "./listview.js";
 import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
@@ -356,6 +356,22 @@ function binarySelectHtml(id: string, current: string): string {
     .join("")}</select></label>`;
 }
 
+/**
+ * PE + PDB download links for one build, computed from the index entry —
+ * the same msdl URLs the API's /builds/:v/downloads emits, without a
+ * per-row or per-page fetch. Empty when the entry predates the fields.
+ */
+function downloadLinks(entry: StoreIndex["builds"][number]): string {
+  const parts: string[] = [];
+  if (entry.sizeOfImage != null) {
+    parts.push(`<a href="${escapeHtml(peUrl(entry.binary, entry.timestamp, entry.sizeOfImage))}" title="download the PE from Microsoft's symbol server">PE ↗</a>`);
+  }
+  if (entry.pdbName != null && entry.pdbGuid != null) {
+    parts.push(`<a href="${escapeHtml(pdbUrl(entry.pdbName, entry.pdbGuid, entry.pdbAgeMsdl ?? 1))}" title="download the PDB from Microsoft's symbol server">PDB ↗</a>`);
+  }
+  return parts.join(" · ");
+}
+
 /** Rewrites the current URL with a new binary, preserving other params. */
 function switchBinary(binary: string): void {
   const url = new URL(location.href);
@@ -440,7 +456,8 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
       <td class="n"><a href="/build/${b.buildnumber}${binQ(binary, arch)}">${b.buildnumber}</a></td>
       <td data-priority="low">${b.arch}</td>
       <td>${win ? `${escapeHtml(b.family)} ${escapeHtml(win)}` : `${escapeHtml(b.family)} ${escapeHtml(b.osname)}`}</td>
-      <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td></tr>`;
+      <td data-priority="low"><code>${b.buildHash.slice(0, 12)}</code></td>
+      <td data-priority="low">${downloadLinks(b) || '<span class="muted">—</span>'}</td></tr>`;
     })
     .join("");
   const label = family && release ? `${escapeHtml(family)} ${escapeHtml(release)}` : "";
@@ -455,7 +472,8 @@ async function viewBuilds(query: URLSearchParams): Promise<void> {
     <div class="table-wrap">
       <table>
         <thead><tr><th>build</th><th data-priority="low">arch</th>
-          <th>release</th><th data-priority="low">hash</th></tr></thead>
+          <th>release</th><th data-priority="low">hash</th>
+          <th data-priority="low">downloads</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -472,6 +490,10 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
   const list = document.createElement("div");
 
   const win = windowsOf(version).join(" · ");
+  const entry = INDEX?.builds.find(
+    (b) => b.binary === binary && b.arch === arch && b.buildnumber === version,
+  );
+  const downloads = entry ? downloadLinks(entry) : "";
   app.innerHTML = `
     <h2>${version} <span class="muted">· ${doc.types.length} types · ${escapeHtml(binary)}${arch !== DEFAULT_ARCH ? " · " + escapeHtml(arch) : ""}</span></h2>
     ${win ? `<p class="muted">file version — serves Windows ${escapeHtml(win)} (<a href="/docs#file-versions">file vs Windows version</a>)</p>` : ""}
@@ -481,23 +503,10 @@ async function viewBuild(version: string, params: URLSearchParams): Promise<void
       <span class="muted">·</span>
       <a href="/symbols/${encodeURIComponent(version)}${binQ(binary, arch)}">symbols for this build</a>
       <span class="muted">·</span>
-      <span id="downloads"></span>
+      <span>downloads: ${downloads || '<span class="muted">—</span>'}</span>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
-  // download links are best-effort decoration: a failure hides the row,
-  // it never breaks the page
-  const downloads = app.querySelector("#downloads")!;
-  fetch(`${API_URL}/builds/${encodeURIComponent(version)}/downloads?binary=${encodeURIComponent(binary)}&arch=${encodeURIComponent(arch)}`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { pdb?: { url?: string } | null; pe?: { url?: string } | null } | null) => {
-      if (!d || (!d.pdb?.url && !d.pe?.url)) return;
-      const parts: string[] = [];
-      if (d.pe?.url) parts.push(`<a href="${escapeHtml(d.pe.url)}" title="download the PE from Microsoft's symbol server">PE ↗</a>`);
-      if (d.pdb?.url) parts.push(`<a href="${escapeHtml(d.pdb.url)}" title="download the PDB from Microsoft's symbol server">PDB ↗</a>`);
-      downloads.innerHTML = `downloads: ${parts.join(" · ")}`;
-    })
-    .catch(() => {});
   app.querySelector("#buildpick")?.addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
     const q = new URLSearchParams(serializeListState(state));
@@ -753,12 +762,20 @@ async function viewSymbols(version: string, params: URLSearchParams): Promise<vo
   let state: ListState = parseListState(params, { sort: "name", dir: "asc", size: 100 });
   const list = document.createElement("div");
 
+  const entry = INDEX?.builds.find(
+    (b) => b.binary === binary && b.arch === arch && b.buildnumber === version,
+  );
+  const downloads = entry ? downloadLinks(entry) : "";
+
   app.innerHTML = `
     <h2>${version} <span class="muted">· ${doc.symbols.length} symbols · ${escapeHtml(binary)}${arch !== DEFAULT_ARCH ? " · " + escapeHtml(arch) : ""}</span></h2>
+    ${archTabs(arch, `/symbols/${encodeURIComponent(version)}${binary !== DEFAULT_BINARY ? `?binary=${encodeURIComponent(binary)}` : ""}`, binary)}
     <div class="controls">
       <label>build ${buildSelect("buildpick", version, binary, arch)}</label>
       <span class="muted">·</span>
       <a href="/build/${encodeURIComponent(version)}${binQ(binary, arch)}">types for this build</a>
+      <span class="muted">·</span>
+      <span>downloads: ${downloads || '<span class="muted">—</span>'}</span>
     </div>
     <p class="muted">click a column header to sort</p>`;
   app.appendChild(list);
