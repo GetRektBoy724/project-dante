@@ -48,14 +48,8 @@ async function launch() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function main() {
-  let browser;
-  try {
-    browser = await launch();
-  } catch (e) {
-    console.error(`smoke: cannot launch a browser — ${e.message}`);
-    process.exit(1);
-  }
+async function runJourneys(browser) {
+  failures.length = 0;
   const page = await browser.newPage();
   page.setDefaultTimeout(30_000);
 
@@ -181,6 +175,26 @@ async function main() {
   record(!tlResult.includes("loading") && tlResult.length > 10, "timeline computes over the default range", tlResult.slice(0, 60));
 
   record(pageErrors.length === 0, "no uncaught page errors", pageErrors.slice(0, 2).join(" | ") || "none");
+}
+
+async function main() {
+  const browser = await launch().catch((e) => {
+    console.error(`smoke: cannot launch a browser — ${e.message}`);
+    process.exit(1);
+  });
+
+  // Cloudflare Pages' deploy returns before every edge PoP has the new
+  // bundle; a smoke run inside that window saw a stale/mixed site where
+  // binary= filtering didn't answer (the redesign merge's first CI run
+  // failed five assertions that passed minutes later). One settled retry
+  // on failure covers the race without masking real regressions: a run
+  // that fails twice is still red.
+  await runJourneys(browser);
+  if (failures.length > 0) {
+    console.log(`\nsmoke: ${failures.length} failure(s) — retrying once after a settle (deploy propagation can lag the deploy step)`);
+    await sleep(20_000);
+    await runJourneys(browser);
+  }
 
   await browser.close();
 
