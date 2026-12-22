@@ -3878,6 +3878,7 @@
     "timelines/win32k.sys/arm64/5.json": "bf77e8f102d06d6e1dfc32a40a43dbb8edbbcc23dd38c7222c2ab5d340214b8c",
     "timelines/win32k.sys/arm64/1.json": "885db57237d13e373c8f1dc5be4e7d216f9ee46e7ade6718a562e836f78c9f91",
     "timelines/win32k.sys/arm64/6.json": "5fbc19985ebdc3d232a83e32e33983053030edaf62cc9fc23e8c4056dd38a894",
-    "timelines/win32k.sys/arm64/0.json": "96c7b4b398488005d8ec3d7ca7e478ded77a882800fd88453c45e6697ef15f69"
+    "timelines/win32k.sys/arm64/0.json": "96c7b4b398488005d8ec3d7ca7e478ded77a882800fd88453c45e6697ef15f69",
+    "dumps/win32k.sys/arm64/10.0.28000.3779.json.br": "b16591145ef5113230e25220d5cf65649dadf1a2273f8e22062486f33f4e549a"
   }
 }
