@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { compareVersions, type TimelineIndex } from "@dante/shared";
+import { compareVersions, compareVersionsDesc, type TimelineIndex } from "@dante/shared";
 import { buildAll } from "../scripts/build-timelines.js";
 import { isAnonymous } from "../src/flatten/flatten.js";
 
@@ -125,6 +125,29 @@ describe("G7 layer 1: structural invariants over committed timelines", () => {
       from: "10.0.10240.16384",
       to: "10.0.28000.3779",
     });
+  });
+
+  it("the store index is in canonical order (newest-first by version)", () => {
+    // the store's writeIndex canonicalization is the contract /builds serves;
+    // a hand-resolved merge once shipped a Python-sorted index that broke
+    // every position-based consumer (Postman pins, newest-first listing)
+    const store = loadStoreIndex();
+    for (let i = 0; i + 1 < store.builds.length; i++) {
+      const a = store.builds[i]!.buildnumber;
+      const b = store.builds[i + 1]!.buildnumber;
+      // equal versions keep insertion order (ties across binaries are
+      // legal); a later entry may never sort strictly newer — and the
+      // comparator is negative when the FIRST argument is newer
+      expect(compareVersionsDesc(a, b)).toBeLessThanOrEqual(0);
+    }
+    const raw = readFileSync(join(TIMELINES, "..", "store", "index.json"), "utf-8");
+    const parsed = JSON.parse(raw) as { types: Record<string, Record<string, string[]>> };
+    for (const name of Object.keys(parsed.types)) {
+      for (const bin of Object.keys(parsed.types[name]!)) {
+        const list = parsed.types[name]![bin]!;
+        expect([...list].sort()).toEqual(list);
+      }
+    }
   });
 });
 
