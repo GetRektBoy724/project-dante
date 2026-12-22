@@ -719,6 +719,29 @@ describe("worker: routing + contract", () => {
     expect(body.pseudocode).toContain("layout state");
   });
 
+  it("GET /timeline defaults to the kernel even when another binary's build sorts first", async () => {
+    // the production incident: a ci.dll build tied 28000.3779 and sorted to
+    // index position 0, and the route's old builds[0].binary default sent
+    // every binary-less timeline request to a symbols-only namespace
+    const kv = env as unknown as { kvStore: Map<string, string> };
+    const idx = JSON.parse(kv.kvStore.get("index")!) as {
+      builds: Array<Record<string, unknown>>;
+    };
+    const first = idx.builds[0]!;
+    const stranger = { ...first, buildnumber: "10.0.28000.3779", binary: "ci.dll", arch: "x64" };
+    kv.kvStore.set("index", JSON.stringify({ ...idx, builds: [stranger, ...idx.builds] }));
+
+    const res = await worker.fetch(
+      new Request(
+        "https://api.example.com/timeline?type=_LIST_ENTRY&from=10.0.28000.3614&to=10.0.28000.4000",
+      ),
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<{ type: string }>();
+    expect(body.type).toBe("_LIST_ENTRY");
+  });
+
   it("GET /timeline returns the pairwise change table", async () => {
     const res = await worker.fetch(
       new Request(

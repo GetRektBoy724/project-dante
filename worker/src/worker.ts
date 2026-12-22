@@ -895,10 +895,14 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         const idx = await getIndex(env);
         if (!idx) return problem(503, "index unavailable", "KV INDEX not populated", origin);
 
-        // newest-first index; timelines read oldest-first. The build list is
-        // per-binary: buildnumber spaces of different binaries interleave
-        // lexically but mean different OS builds.
-        const binary = url.searchParams.get("binary") ?? idx.builds[0]?.binary ?? "ntoskrnl.exe";
+        // The build list is per-binary: buildnumber spaces of different
+        // binaries interleave lexically but mean different OS builds. The
+        // default is ntoskrnl.exe like every other route — deriving it from
+        // idx.builds[0].binary assumed the first build is always the
+        // kernel, which version ties across binaries broke (a ci.dll build
+        // sorted first and every default-binary timeline went to a
+        // symbols-only namespace with no timeline tree).
+        const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
         const arch = url.searchParams.get("arch") ?? "x64";
         const published = idx.builds
           .filter((b) => b.binary === binary && b.arch === arch)
