@@ -176,7 +176,7 @@ the CORS grant depends on the request's `Origin`.
 `.github/workflows/ci.yml`:
 
 - **every push** — typecheck ×4, unit and gate tests (G1 synthetic goldens,
-  G3 real-PDB tree goldens, G5 renderer goldens, G6 Vergilius parity, and
+  G3 real-PDB tree goldens, G5 renderer goldens, G6 Vergilius parity (loss-protection: Dante annotations stripped before the compare), and
   G7 timeline/store consistency — enrichment of the build index must not
   corrupt the timelines built from the earlier corpus), Rust tests + clippy,
   the reference tree's tests, schema drift check.

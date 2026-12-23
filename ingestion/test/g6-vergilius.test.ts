@@ -48,6 +48,22 @@ function normalize(text: string): string {
     .trim();
 }
 
+/**
+ * Strips OUR renderer extensions from a render, leaving exactly what
+ * Vergilius's renderer would have emitted. The golden comparison runs on
+ * the stripped form: everything Vergilius has must still be present —
+ * nothing dropped or reworded — while Dante-side annotations (bit
+ * positions) are free additions the gate does not penalize. The gate is a
+ * loss-protection contract, not a feature freeze.
+ */
+function stripDanteExtensions(text: string): string {
+  return normalize(
+    text
+      // bitfield placement comments: "…:1; /* bits 0-0 */ //0x1f0"
+      .replace(/\s*\/\* bits \d+-\d+ \*\//g, ""),
+  );
+}
+
 function loadEnvelope(): { records: Map<number, PdbRecord>; byName: Map<string, number>; types: string[] } {
   const env = JSON.parse(gunzipSync(readFileSync(ENVELOPE_GZ)).toString("utf-8")) as PdbEnvelope;
   const records = new Map<number, PdbRecord>(env.records.map((r) => [r.typeIndex, r] as const));
@@ -72,10 +88,10 @@ describe("G6: real-PDB renderer gate", () => {
   });
 
   for (const [name, expected] of Object.entries(golden.goldens)) {
-    it(`${name} matches the vergilius.com capture byte-for-byte`, () => {
+    it(`${name} carries everything the vergilius.com capture has (Dante annotations stripped)`, () => {
       const ti = byName.get(name);
       expect(ti, `${name} present in the real envelope`).toBeDefined();
-      expect(normalize(renderType(records, ti!))).toBe(normalize(expected));
+      expect(stripDanteExtensions(renderType(records, ti!))).toBe(normalize(expected));
     });
   }
 
