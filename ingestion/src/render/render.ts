@@ -62,14 +62,20 @@ interface Row {
 function bitfieldInfo(
   records: Map<number, PdbRecord>,
   row: Row,
-): { underlyingTi: number; width: number } | null {
+): { underlyingTi: number; width: number; position?: number } | null {
   if (row.bitfieldWidth != null) {
-    return { underlyingTi: row.typeIndex ?? UNKNOWN_TI, width: row.bitfieldWidth };
+    const rowAny = row as Row & { bitfieldPosition?: number };
+    return {
+      underlyingTi: row.typeIndex ?? UNKNOWN_TI,
+      width: row.bitfieldWidth,
+      position: rowAny.bitfieldPosition,
+    };
   }
   const rec = lookup(records, row.typeIndex ?? UNKNOWN_TI);
   if (rec?.kind === "bitfield") {
     const width = Number(rec.data?.[0] ?? 0);
-    return { underlyingTi: rec.underlying_type ?? UNKNOWN_TI, width };
+    const position = rec.data?.[1] != null ? Number(rec.data?.[1]) : undefined;
+    return { underlyingTi: rec.underlying_type ?? UNKNOWN_TI, width, position };
   }
   return null;
 }
@@ -605,7 +611,14 @@ function renderBitfieldLine(
   const ti = info?.underlyingTi ?? (row.typeIndex ?? UNKNOWN_TI);
   const decl = renderNode(records, ti, 0, baseOffset, false);
   const line = `${pad}${decl} ${row.name ?? ""}:${info?.width ?? 0};`;
-  return [line + offsetComment(line) + hex((row.offset ?? 0) + baseOffset)];
+  // the storage-unit bit range, when known: two members can share the
+  // unit's byte offset yet occupy different bits — the C declaration
+  // cannot express that, so it rides as a comment
+  const annotated =
+    info?.position != null
+      ? line.replace(/;$/, `; /* bits ${info.position}-${info.position + info.width - 1} */`)
+      : line;
+  return [annotated + offsetComment(line) + hex((row.offset ?? 0) + baseOffset)];
 }
 
 
