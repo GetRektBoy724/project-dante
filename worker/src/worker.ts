@@ -1029,6 +1029,16 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
                     .map((h) => [h.path, h.points[i]!.offset as number] as const),
                 ],
               ),
+              // bitfield placement per member: the fields map carries the
+              // STORAGE UNIT's byte offset, this carries where in that unit
+              // the member sits — a hardcoding accessor needs both together
+              bitfields: st.bitfields
+                ? Object.fromEntries(
+                    fields
+                      .filter((f) => st.bitfields?.[f] != null)
+                      .map((f) => [f, st.bitfields![f]] as const),
+                  )
+                : undefined,
             })),
             fieldHistories: [
               ...fields.map((path) => ({

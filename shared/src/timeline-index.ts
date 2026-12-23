@@ -388,6 +388,10 @@ export function generateIndexPseudocode(
   range?: { from: string; to: string; builds?: number },
   presence?: PresenceInterval[],
 ): string {
+  // bitfield placement lookup per field per state: the accessor comment
+  // carries the storage-unit bit range, which the C declaration cannot
+  const placement = (path: string, state: TimelineState): { position: number; width: number } | null =>
+    state.bitfields?.[path] ?? null;
   const out: string[] = [];
   out.push(`// ${typeName} evolution across ${states.length} layout state(s)`);
   if (range) {
@@ -425,11 +429,22 @@ export function generateIndexPseudocode(
       out.push(`    if (${cond}) return SIZE_MAX; // absent`);
     }
 
-    // collapse adjacent equal values so a field that never moved is one line
+    // Collapse adjacent states into runs. A run breaks on an OFFSET change
+    // — and, for a bitfield member with measured placement, also on a BITS
+    // change: two members of one storage unit share the byte offset, so a
+    // position-only shift is invisible to the offset compare, yet changes
+    // what the accessor must extract.
     const runs: Array<{ lo: number; value: number | null }> = [];
     values.forEach((v, i) => {
       const last = runs[runs.length - 1];
-      if (last && last.value === v) return;
+      if (last) {
+        const prevPlacement = placement(path, states[last.lo]!);
+        const thisPlacement = placement(path, states[i]!);
+        const bitsChanged =
+          (prevPlacement?.position !== thisPlacement?.position) ||
+          (prevPlacement?.width !== thisPlacement?.width);
+        if (last.value === v && !bitsChanged) return;
+      }
       runs.push({ lo: i, value: v });
     });
 
@@ -439,13 +454,18 @@ export function generateIndexPseudocode(
       out.push("}");
       continue;
     }
-
     let first = true;
     for (let r = runs.length - 1; r >= 0; r--) {
       const run = runs[r]!;
       const version = parseVersion(states[run.lo]!.from);
       const cond = version ? winverAtLeast(version) : null;
-      const body = run.value == null ? "return SIZE_MAX; // not present" : `return 0x${run.value.toString(16)};`;
+      // the storage-unit byte offset plus the bits this run's placement
+      // occupies: both numbers the accessor needs together
+      const bits = placement(path, states[run.lo]!);
+      const bitsNote = run.value != null && bits != null
+        ? ` /* bits ${bits.position}-${bits.position + bits.width - 1} */`
+        : "";
+      const body = run.value == null ? "return SIZE_MAX; // not present" : `return 0x${run.value.toString(16)};${bitsNote}`;
       if (cond == null) {
         out.push(`    ${body}`);
         continue;
