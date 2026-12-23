@@ -32,6 +32,14 @@ export interface TimelineState {
    * only those are stored: 13% of members, +37% on a state.
    */
   types?: Record<string, string>;
+  /**
+   * Bitfield placement: member name -> bit position and width within the
+   * shared storage unit. Only present when the build's dump recorded
+   * positions (pre-position dumps omit the map entirely, and a transition
+   * whose two states disagree about measurement never claims a bitfield
+   * change from the unmeasured side).
+   */
+  bitfields?: Record<string, { position: number; width: number }>;
 }
 
 export interface TimelineIndex {
@@ -54,6 +62,7 @@ export function layoutSignature(state: {
   sizeof: number;
   fields: Record<string, number>;
   types?: Record<string, string>;
+  bitfields?: Record<string, { position: number; width: number }>;
 }): string {
   const names = Object.keys(state.fields).sort();
   const fields = names.map((n) => `${n}=${state.fields[n]}`).join(",");
@@ -62,7 +71,16 @@ export function layoutSignature(state: {
   const types = state.types
     ? Object.keys(state.types).sort().map((n) => `${n}:${state.types![n]}`).join(",")
     : "";
-  return `${state.sizeof}|${fields}|${types}`;
+  // bitfield placement rides in the signature: a member shifting to a
+  // different bit position is a layout change the fields string cannot see
+  // (every member of a run shares the storage unit's byte offset)
+  const bitfields = state.bitfields
+    ? Object.keys(state.bitfields)
+        .sort()
+        .map((n) => `${n}:${state.bitfields![n]!.position}+${state.bitfields![n]!.width}`)
+        .join(",")
+    : "";
+  return `${state.sizeof}|${fields}|${types}|${bitfields}`;
 }
 
 /**
@@ -318,6 +336,34 @@ export function transitionsFromStates(states: TimelineState[]): IndexedTransitio
     for (const [name, offset] of Object.entries(to.fields)) {
       if (from.fields[name] == null) {
         changes.push({ path: name, kind: ChangeKind.ADDED, toOffset: offset });
+      }
+    }
+
+    // bitfield placement: width and position within the shared storage
+    // unit. The offset compare above sees only the unit's byte offset —
+    // every member of a bitfield run shares it — so a placement change is
+    // invisible there. Compared only when both states measured bitfields:
+    // an unmeasured side (a pre-position state) cannot claim a change.
+    if (from.bitfields != null && to.bitfields != null) {
+      const names = new Set([
+        ...Object.keys(from.bitfields),
+        ...Object.keys(to.bitfields),
+      ]);
+      for (const name of names) {
+        const a = from.bitfields[name];
+        const b = to.bitfields[name];
+        if (a != null && b != null && a.position === b.position && a.width === b.width) continue;
+        const bits = (x?: { position: number; width: number }): string =>
+          x == null ? "not a bitfield" : `bits ${x.position}-${x.position + x.width - 1}`;
+        changes.push({
+          path: name,
+          kind: ChangeKind.BITFIELD_CHANGED,
+          fromOffset: from.fields[name],
+          toOffset: to.fields[name],
+          fromType: bits(a),
+          toType: bits(b),
+          detail: `${bits(a)} -> ${bits(b)}`,
+        });
       }
     }
 

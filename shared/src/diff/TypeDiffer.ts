@@ -28,6 +28,8 @@ export interface FieldTypeLike {
   name: string | null;
   offset: number;
   bitfieldWidth?: number;
+  /** LF_BITFIELD position (undefined on pre-position data). */
+  bitfieldPosition?: number;
   type: TypeLike;
 }
 
@@ -172,12 +174,31 @@ function compareMatched(
       offsetDelta: delta,
     });
   }
-  if (fromField.bitfieldWidth !== toField.bitfieldWidth) {
+  // a bitfield member changes when its WIDTH moves OR when it shifts to a
+  // different bit position within the same storage unit — the offset is
+  // the storage unit's byte offset, identical for every member in the
+  // run, so a position-only change is invisible to the offset compare.
+  const widthChanged = fromField.bitfieldWidth !== toField.bitfieldWidth;
+  // comparable only when both sides carry positions: undefined (a build
+  // predating the field) vs 0 (the first member of a bitfield run) must not
+  // read as a change — the rederive transition would otherwise flood every
+  // bitfield-leading struct with spurious BITFIELD_CHANGED entries
+  const positionChanged =
+    fromField.bitfieldPosition != null &&
+    toField.bitfieldPosition != null &&
+    fromField.bitfieldPosition !== toField.bitfieldPosition;
+  if (widthChanged || positionChanged) {
+    const bits = (w?: number, p?: number): string =>
+      w == null
+        ? "not a bitfield"
+        : p != null
+          ? `bits ${p}-${p + w - 1}`
+          : `width ${w}`;
     out.push({
       path: fieldPath,
       kind: ChangeKind.BITFIELD_CHANGED,
-      fromType: fromField.bitfieldWidth != null ? `width ${fromField.bitfieldWidth}` : undefined,
-      toType: toField.bitfieldWidth != null ? `width ${toField.bitfieldWidth}` : undefined,
+      fromType: bits(fromField.bitfieldWidth, fromField.bitfieldPosition),
+      toType: bits(toField.bitfieldWidth, toField.bitfieldPosition),
     });
   }
 

@@ -18,6 +18,9 @@ export interface FlatField {
   offset: number;
   ordinal: number;
   bitfieldWidth?: number;
+  /** LF_BITFIELD position: the member's bit offset within its storage
+   *  unit. Absent on non-bitfield members and pre-position entries. */
+  bitfieldPosition?: number;
   storageOffset?: number;
   nested?: {
     kind: "struct" | "union";
@@ -109,6 +112,7 @@ function flattenField(
   };
   if (f.bitfieldWidth != null) {
     out.bitfieldWidth = f.bitfieldWidth;
+    out.bitfieldPosition = f.bitfieldPosition;
     out.storageOffset = f.storageOffset ?? f.offset;
   }
   // An anonymous struct/union declared inline is dropped as a published type

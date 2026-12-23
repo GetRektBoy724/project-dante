@@ -91,6 +91,36 @@ describe("vergilize: bitfield members via standalone types", () => {
     // the member's resolved type index is the bitfield's UNDERLYING type
     expect(f.typeIndex).toBe(34);
   });
+
+  it("carries the bit POSITION from the standalone record's data[1]", () => {
+    const records = [
+      { typeIndex: 34, kind: "base", name: "unsigned long", data: [] },
+      { typeIndex: 4700, kind: "bitfield", underlying_type: 34, data: [3, 5] }, // length=3, position=5
+      { typeIndex: 6000, kind: "struct", name: "FLAGS", forwardDecl: false, sizeof: 4, fields: 6001, data: [] },
+      { typeIndex: 6001, kind: "fieldlist", data: [
+        { name: "Partial", typeIndex: 4700, offset: 0, ordinal: 0 },
+      ] },
+    ];
+    const db = vergilize(env(records));
+    const f = db.nodes.get(6000)!.fields[0];
+    expect(f.bitfieldWidth).toBe(3);
+    expect(f.bitfieldPosition).toBe(5);
+  });
+
+  it("carries the position from INLINE bitfield rows (crate-stitched shape)", () => {
+    const records = [
+      { typeIndex: 34, kind: "base", name: "unsigned long", data: [] },
+      { typeIndex: 6000, kind: "struct", name: "FLAGS2", forwardDecl: false, sizeof: 4, fields: 6001, data: [] },
+      { typeIndex: 6001, kind: "fieldlist", data: [
+        // shape (a): the row itself is the bitfield, length/position inline
+        { kind: "bitfield", typeIndex: 34, length: 2, position: 6 },
+      ] },
+    ];
+    const db = vergilize(env(records));
+    const f = db.nodes.get(6000)!.fields[0];
+    expect(f.bitfieldWidth).toBe(2);
+    expect(f.bitfieldPosition).toBe(6);
+  });
 });
 
 describe("flattenAll: canonical dedup across same-name defs", () => {

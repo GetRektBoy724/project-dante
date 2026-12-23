@@ -109,6 +109,8 @@ function buildBinary(
         name: string;
         offset: number;
         id: number;
+        bitfieldWidth?: number;
+        bitfieldPosition?: number;
         nested?: { kind: string; sizeof: number; data: unknown[] };
       }>;
     }>;
@@ -200,8 +202,18 @@ function buildBinary(
       // only members that are NAMED aggregates can be walked into, so only
       // those need their type name stored (13% of members)
       const types: Record<string, string> = {};
+      // bitfield placement: recorded only when the dump knows the position —
+      // a pre-position dump omits the map entirely (an unmeasured state
+      // never claims a bitfield change against a measured one)
+      let bitfields: Record<string, { position: number; width: number }> | undefined;
       for (const row of t.data) {
         fields[row.name] = row.offset;
+        if (row.bitfieldWidth != null && row.bitfieldPosition != null) {
+          (bitfields ??= {})[row.name] = {
+            position: row.bitfieldPosition,
+            width: row.bitfieldWidth,
+          };
+        }
         const tt = dump.typeTable?.[String(row.id)];
         if (namedAggregate(tt)) types[row.name] = tt!.n!;
         indexAnon(version, name, row, dump, types);
@@ -209,6 +221,7 @@ function buildBinary(
       const idx = load(name);
       const state: Parameters<typeof appendState>[1] = { from: version, sizeof: t.sizeof, fields };
       if (Object.keys(types).length > 0) state.types = types;
+      if (bitfields != null) state.bitfields = bitfields;
       // absence is first-class: presence grows only across contiguous builds
       extendPresence((idx.presence ??= []), version, prevBuild);
       appendState(idx, state);

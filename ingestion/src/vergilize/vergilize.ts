@@ -17,6 +17,10 @@ export interface FieldRef {
   offset: number;
   ordinal: number;
   bitfieldWidth?: number;
+  /** Bit offset of the member within its storage unit (LF_BITFIELD.position).
+   *  Absent on non-bitfield members and on entries built before positions
+   *  were tracked. */
+  bitfieldPosition?: number;
   storageOffset?: number;
 }
 
@@ -225,6 +229,7 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
         offset: 0,
         ordinal: 0,
         bitfieldWidth: Number(length),
+        bitfieldPosition: row.position != null ? Number(row.position) : undefined,
       };
     }
     const target = row.typeIndex != null ? recs.get(row.typeIndex) : undefined;
@@ -235,6 +240,7 @@ export function vergilize(envelope: PdbEnvelope): VergilizedDb {
         offset: Number(row.offset ?? 0),
         ordinal: Number(row.ordinal ?? 0),
         bitfieldWidth: Number(target.data?.[0] ?? 0),
+        bitfieldPosition: target.data?.[1] != null ? Number(target.data?.[1]) : undefined,
       };
     }
     return {

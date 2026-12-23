@@ -732,7 +732,11 @@ async function viewType(name: string, version: string, params: URLSearchParams):
           ? `<a href="/type/${encodeURIComponent(linkName)}/${version}${binQ(binary, arch)}">${escapeHtml(typeName)}</a>`
           : escapeHtml(typeName);
       return `<tr><td class="n">${escapeHtml(f.name)}</td><td>0x${f.offset.toString(16)}</td>
-      <td>${f.bitfieldWidth != null ? `:${f.bitfieldWidth}` : ""}</td><td>${typeCell}</td></tr>`;
+      <td>${f.bitfieldWidth != null
+        ? f.bitfieldPosition != null
+          ? `:${f.bitfieldWidth} <span class="muted">bits ${f.bitfieldPosition}-${f.bitfieldPosition + f.bitfieldWidth - 1}</span>`
+          : `:${f.bitfieldWidth}`
+        : ""}</td><td>${typeCell}</td></tr>`;
     })
     .join("");
   app.innerHTML = `

@@ -52,6 +52,23 @@ describe("TypeDiffer (Java transcription port)", () => {
     expect(changes[0]!.kind).toBe(ChangeKind.BITFIELD_CHANGED);
   });
 
+  it("bitfield POSITION shift alone is a change, detailed as bits ranges", () => {
+    const a = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 3, bitfieldPosition: 5, type: base("ULONG") }]);
+    const b = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 3, bitfieldPosition: 0, type: base("ULONG") }]);
+    const changes = diff(a, b);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.kind).toBe(ChangeKind.BITFIELD_CHANGED);
+    expect(changes[0]!.fromType).toBe("bits 5-7");
+    expect(changes[0]!.toType).toBe("bits 0-2");
+  });
+
+  it("position undefined on one side never reads as a position change (pre-position data)", () => {
+    // old dumps carry width only; 0 is REAL data for a first-member bitfield
+    const a = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 3, type: base("ULONG") }]);
+    const b = struct("S", 4, [{ name: "Flags", offset: 0, bitfieldWidth: 3, bitfieldPosition: 0, type: base("ULONG") }]);
+    expect(diff(a, b)).toEqual([]);
+  });
+
   it("inline anonymous aggregate is recursed", () => {
     const innerA: TypeLike = { kind: "union", name: null, fields: [field("Lo", 0), field("Hi", 4)] };
     const innerB: TypeLike = { kind: "union", name: null, fields: [field("Lo", 0), field("Hi", 8)] };

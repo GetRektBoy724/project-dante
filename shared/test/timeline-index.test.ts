@@ -411,6 +411,37 @@ describe("transitionsFromStates: TYPE_CHANGED", () => {
     expect(t).toHaveLength(0);
   });
 
+  it("bitfield placement change emits BITFIELD_CHANGED when both states measured", () => {
+    const t = transitionsFromStates([
+      { from: "10.0.16299.15", sizeof: 4, fields: { Flags: 0 }, bitfields: { Flags: { position: 5, width: 3 } } },
+      { from: "10.0.16299.334", sizeof: 4, fields: { Flags: 0 }, bitfields: { Flags: { position: 0, width: 3 } } },
+    ]);
+    expect(t).toHaveLength(1);
+    const c = t[0]!.changes[0]!;
+    expect(c.kind).toBe(ChangeKind.BITFIELD_CHANGED);
+    expect(c.fromType).toBe("bits 5-7");
+    expect(c.toType).toBe("bits 0-2");
+  });
+
+  it("an unmeasured state never claims a bitfield change against a measured one", () => {
+    // pre-position states carry no bitfields map: the placement compare is
+    // skipped entirely rather than reading 'not a bitfield -> bits 0-2'
+    const t = transitionsFromStates([
+      { from: "10.0.16299.15", sizeof: 4, fields: { Flags: 0 } },
+      { from: "10.0.16299.334", sizeof: 4, fields: { Flags: 0 }, bitfields: { Flags: { position: 0, width: 3 } } },
+    ]);
+    expect(t).toHaveLength(0);
+  });
+
+  it("layoutSignature covers bitfield placement", () => {
+    const base = { from: "10.0.1.1", sizeof: 4, fields: { Flags: 0 } };
+    const a: TimelineState = { ...base, bitfields: { Flags: { position: 0, width: 3 } } };
+    const b: TimelineState = { ...base, bitfields: { Flags: { position: 5, width: 3 } } };
+    // same fields map, different placement: the signatures must differ or
+    // appendState would fold a real placement change into the old state
+    expect(layoutSignature(a)).not.toBe(layoutSignature(b));
+  });
+
   it("still reports a move and a type change on the same member", () => {
     const t = transitionsFromStates([
       st("10.0.10240.16384", { X: 8 }, { X: "_KMUTANT" }),

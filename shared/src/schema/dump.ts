@@ -22,8 +22,13 @@ export const FORMAT_VERSION = 1;
  *    materialize (undefined fwd decls stop publishing as empty stub
  *    types), scoped anonymous names inline, and the renderer follows
  *    fwd→def lookups.
+ *
+ * 5: bitfield placement — member rows gain `bitfieldPosition` (the
+ *    LF_BITFIELD position), the timeline index records bitfield
+ *    placement per state, and BITFIELD_CHANGED fires on position
+ *    shifts, not just width changes.
  */
-export const RENDERER_VERSION = 4;
+export const RENDERER_VERSION = 5;
 
 export const Kind = z.enum([
   "struct",

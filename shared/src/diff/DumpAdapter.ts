@@ -18,6 +18,9 @@ export interface DumpMember {
   offset: number;
   ordinal: number;
   bitfieldWidth?: number;
+  /** LF_BITFIELD position — the member's bit offset within its storage
+   *  unit (undefined on pre-position dumps and non-bitfield members). */
+  bitfieldPosition?: number;
   storageOffset?: number;
   /**
    * Members of an anonymous struct/union declared inline at this member.
@@ -46,6 +49,8 @@ export interface DumpTypeTableRow {
   s?: number;
   u?: number;
   d?: number[];
+  /** LF_BITFIELD position for bitfield records (raw envelope path). */
+  bp?: number;
 }
 
 export interface DumpLike {
@@ -84,6 +89,7 @@ export class DumpAdapter {
         name: f.name.startsWith("__unnamed@") ? null : f.name,
         offset: f.offset,
         bitfieldWidth: f.bitfieldWidth,
+        bitfieldPosition: f.bitfieldPosition,
         type: this.resolve(f.id, depth + 1),
       })),
     };
