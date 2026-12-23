@@ -1,0 +1,1 @@
+{"type":"__anon___EXT_IOMMU_S1_ARM64_DOMAIN_SETTINGS_Flags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7376","sizeof":1,"fields":{"EnableTranslation":0,"Reserved":0}}]}

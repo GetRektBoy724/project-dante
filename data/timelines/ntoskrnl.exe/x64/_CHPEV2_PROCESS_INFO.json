@@ -1,0 +1,1 @@
+{"type":"_CHPEV2_PROCESS_INFO","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7376","sizeof":32,"fields":{"CpuFlags":0,"HostMachine":4,"GuestMachine":6,"SectionHandle":8,"SectionBase":16,"EtwInfo":24}}],"presence":[{"from":"10.0.22621.7376","to":"10.0.22621.7376"}]}

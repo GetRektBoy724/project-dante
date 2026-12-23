@@ -1,0 +1,1 @@
+{"type":"__anon___LOADER_PARAMETER_EXTENSION_VirtualizationFlags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7376","sizeof":1,"fields":{"AsUCHAR":0,"ArchStartedInEl2":0,"QcSlIsSupported":0}}]}
