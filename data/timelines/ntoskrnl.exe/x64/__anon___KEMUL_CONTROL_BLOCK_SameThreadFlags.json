@@ -1,1 +1,0 @@
-{"type":"__anon___KEMUL_CONTROL_BLOCK_SameThreadFlags","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7376","sizeof":4,"fields":{"Value":0,"Bits":0},"types":{"Bits":"__anon____anon___KEMUL_CONTROL_BLOCK_SameThreadFlags_Bits"}}]}
