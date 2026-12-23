@@ -271,6 +271,7 @@ async function getTimelineIndex(
   arch: string,
   typeName: string,
 ): Promise<TimelineIndex | null> {
+  await cachesFresh(env);
   const key = `timelines/${binary}/${arch}/${shardOf(typeName)}.json`;
   let shard = timelineCache.get(key);
   if (shard === undefined) {
@@ -279,6 +280,30 @@ async function getTimelineIndex(
     timelineCache.set(key, shard);
   }
   return shard?.[typeName] ?? null;
+}
+
+
+/**
+ * The module-level caches (dump/timeline/type-shard/RVA) are per-isolate
+ * memory with no built-in expiry — a long-lived isolate would serve a
+ * pre-mirror dump forever. Every push-corpus run writes KV INDEX *last*
+ * (the single commit point), so its `updated` stamp is the invalidation
+ * signal: the first request after a mirror sees a new stamp and flushes
+ * every cache. Nothing is invalidated mid-mirror, so a partially pushed
+ * corpus never poisons a healthy cache.
+ */
+let cachesKeyedTo: string | null = null;
+async function cachesFresh(env: Env): Promise<void> {
+  const idx = await getIndex(env);
+  const gen = idx?.updated ?? null;
+  if (cachesKeyedTo !== gen) {
+    dumpCache.clear();
+    timelineCache.clear();
+    typeShardCache.clear();
+    rvaHistoryCache.clear();
+    rvaMetaCache.clear();
+    cachesKeyedTo = gen;
+  }
 }
 
 async function getIndex(env: Env): Promise<StoreIndex | null> {
@@ -298,6 +323,7 @@ async function getTypeLocations(
   typeName: string,
 ): Promise<Record<string, string[]> | null> {
   const key = `index/types/${shardOf(typeName)}.json`;
+  await cachesFresh(env);
   let shard = typeShardCache.get(key);
   if (shard === undefined) {
     const obj = await env.DUMPS.get(key);
@@ -322,6 +348,7 @@ function dumpObjectKey(binary: string, arch: string, version: string): string {
 }
 
 async function getDump(env: Env, version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument | null> {
+  await cachesFresh(env);
   const key = `${binary}/${arch}/${version}`;
   const hit = dumpCache.get(key);
   if (hit) return hit;
@@ -381,6 +408,7 @@ async function getRvaMeta(env: Env, binary: string, arch: string): Promise<RvaMe
   if (rvaMetaCache.has(cacheKey)) return rvaMetaCache.get(cacheKey) ?? null;
   const obj = await env.DUMPS.get(`${rvaKeyPrefix(binary, arch)}/meta.json`);
   const meta = obj ? ((await obj.json()) as RvaMeta) : null;
+  await cachesFresh(env);
   rvaMetaCache.set(cacheKey, meta);
   return meta;
 }
@@ -401,6 +429,7 @@ async function getSymbolRuns(
     // the key is a truncated hash; a collision would serve another symbol's history
     if (history.n !== name) history = null;
   }
+  await cachesFresh(env);
   rvaHistoryCache.set(cacheKey, history);
   if (rvaHistoryCache.size > RVA_CACHE_MAX) {
     rvaHistoryCache.delete(rvaHistoryCache.keys().next().value as string);
