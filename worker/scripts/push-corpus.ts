@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { shardOf } from "@dante/shared";
 import { pushRvaIndex } from "./push-rva.js";
-import { bulkDelete } from "./r2-bulk.js";
+import { bulkPut, bulkDelete, type BulkPutJob } from "./r2-bulk.js";
 import { resolveR2S3Credentials } from "./r2-creds.js";
 
 /**
@@ -114,20 +114,25 @@ async function main(): Promise<void> {
       const n = shardOf(name);
       (shards[n] ??= {})[name] = locations;
     }
-    let pushedTypeShards = 0;
+    const typeJobs: BulkPutJob[] = [];
+    const typeHashes: Array<{ key: string; hash: string }> = [];
     for (const [n, body] of Object.entries(shards)) {
       const key = `index/types/${n}.json`;
       const json = JSON.stringify(body);
       const hash = createHash("sha256").update(json).digest("hex");
       if (manifest.pushed[key] === hash) continue;
-      const tmp = `/tmp/dante-types-${n}.json`;
-      writeFileSync(tmp, json);
-      sh(`npx wrangler r2 object put project-dante-dumps/${key} --file ${tmp} --content-type application/json --remote`);
-      rmSync(tmp);
-      manifest.pushed[key] = hash;
-      pushedTypeShards++;
+      typeJobs.push({ key, body: new TextEncoder().encode(json), contentType: "application/json" });
+      typeHashes.push({ key, hash });
     }
-    console.log(`push: R2 TYPE INDEX <- ${pushedTypeShards} shard(s) of ${Object.keys(shards).length}`);
+    if (typeJobs.length > 0) {
+      const typeCreds = await resolveR2S3Credentials();
+      if (!typeCreds) throw new Error("type-index push needs R2 S3 credentials (CLOUDFLARE_API_TOKEN derivation failed)");
+      const r = await bulkPut(typeJobs, { ...typeCreds, bucket: "project-dante-dumps" });
+      for (const f of r.failed) console.error(`push: type shard failed: ${f.key} — ${f.error}`);
+      if (r.failed.length > 0) throw new Error(`${r.failed.length} type shard(s) failed to upload`);
+      for (const { key, hash } of typeHashes) manifest.pushed[key] = hash;
+    }
+    console.log(`push: R2 TYPE INDEX <- ${typeJobs.length} shard(s) of ${Object.keys(shards).length}`);
   }
 
   // 2. R2: delta-only — bundles not yet in the manifest (by buildHash)
@@ -170,20 +175,31 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  let n = 0;
-  for (const f of pending) {
-    // the store's brotli bytes go to R2 as-is — no decompression round-trip
-    const tmp = `/tmp/dante-r2-${n}.json.br`;
-    writeFileSync(tmp, readFileSync(f.path));
-    sh(`npx wrangler r2 object put project-dante-dumps/${f.key} --file ${tmp} --content-type application/octet-stream --remote`);
-    rmSync(tmp);
-    manifest.pushed[f.key] = f.hash;
-    n++;
-    // persist as we go: a run that dies mid-mirror keeps what it pushed
-    if (n % 25 === 0) saveManifest(manifest);
-  }
+  // the store's brotli bytes go to R2 as-is — no decompression round-trip.
+  // Bulk S3 API, not per-file wrangler spawns: a process per bundle made a
+  // catch-up re-mirror (2,400+ bundles) spend ~80 minutes in Node/wrangler
+  // startup alone; the same upload takes minutes at bounded concurrency.
+  const dumpCreds = await resolveR2S3Credentials();
+  if (!dumpCreds) throw new Error("dump push needs R2 S3 credentials (CLOUDFLARE_API_TOKEN derivation failed)");
+  const dumpJobs: BulkPutJob[] = pending.map((f) => ({
+    key: f.key,
+    body: new Uint8Array(readFileSync(f.path)),
+    contentType: "application/octet-stream",
+  }));
+  const dumpResult = await bulkPut(dumpJobs, {
+    ...dumpCreds,
+    bucket: "project-dante-dumps",
+    // progress: a run that dies mid-mirror keeps what it pushed
+    onPushed: (key) => {
+      const f = pending.find((x) => x.key === key)!;
+      manifest.pushed[key] = f.hash;
+      saveManifest(manifest);
+    },
+  });
+  for (const f of dumpResult.failed) console.error(`push: dump failed: ${f.key} — ${f.error}`);
+  if (dumpResult.failed.length > 0) throw new Error(`${dumpResult.failed.length} bundle(s) failed to upload`);
   saveManifest(manifest);
-  console.log(`push: R2 DUMPS <- ${n} bundle(s) (${skipped} skipped, 0 Class A ops)`);
+  console.log(`push: R2 DUMPS <- ${dumpResult.pushed} bundle(s) (${skipped} skipped, 0 Class A ops)`);
 
   // 2b. retire legacy identity-JSON nt keys: for every build whose .json.br
   //     object is confirmed in the manifest, the pre-unification `.json`
@@ -237,20 +253,25 @@ async function main(): Promise<void> {
       }
     }
 
-    let pushedShards = 0;
+    const tlJobs: BulkPutJob[] = [];
+    const tlHashes: Array<{ key: string; hash: string }> = [];
     for (const [bk, body] of shards) {
       const key = `timelines/${bk}.json`;
       const json = JSON.stringify(body);
       const hash = createHash("sha256").update(json).digest("hex");
       if (manifest.pushed[key] === hash) continue;
-      const tmp = `/tmp/dante-tl-${bk.replace(/\//g, "-")}.json`;
-      writeFileSync(tmp, json);
-      sh(`npx wrangler r2 object put project-dante-dumps/${key} --file ${tmp} --content-type application/json --remote`);
-      rmSync(tmp);
-      manifest.pushed[key] = hash;
-      pushedShards++;
+      tlJobs.push({ key, body: new TextEncoder().encode(json), contentType: "application/json" });
+      tlHashes.push({ key, hash });
     }
-    console.log(`push: R2 TIMELINES <- ${pushedShards} shard(s) of ${shards.size}`);
+    if (tlJobs.length > 0) {
+      const tlCreds = await resolveR2S3Credentials();
+      if (!tlCreds) throw new Error("timeline push needs R2 S3 credentials (CLOUDFLARE_API_TOKEN derivation failed)");
+      const r = await bulkPut(tlJobs, { ...tlCreds, bucket: "project-dante-dumps" });
+      for (const f of r.failed) console.error(`push: timeline shard failed: ${f.key} — ${f.error}`);
+      if (r.failed.length > 0) throw new Error(`${r.failed.length} timeline shard(s) failed to upload`);
+      for (const { key, hash } of tlHashes) manifest.pushed[key] = hash;
+    }
+    console.log(`push: R2 TIMELINES <- ${tlJobs.length} shard(s) of ${shards.size}`);
   }
 
   // 4. RVA index: per-symbol objects derived by build-rva-index, per binary
