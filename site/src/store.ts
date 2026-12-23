@@ -93,8 +93,12 @@ export function lookupSymbolRva(
   return rvaFetch<RvaLookupDoc>(`/rva-fn?${q.toString()}`);
 }
 
+/** The last index loadBuild saw — its buildHashes key the dump cache. */
+let lastIndex: StoreIndex | null = null;
+
 export async function loadIndex(): Promise<StoreIndex> {
-  return getJson<StoreIndex>("/builds");
+  lastIndex = await getJson<StoreIndex>("/builds");
+  return lastIndex;
 }
 
 export async function loadBuild(version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument> {
@@ -102,6 +106,17 @@ export async function loadBuild(version: string, arch = "x64", binary = "ntoskrn
   const hit = cache.get(key);
   if (hit) return hit;
   const q = new URLSearchParams({ version, arch, binary });
+  // /dump is edge-cached immutable (max-age=86400) PER ACCEPT-ENCODING
+  // VARIANT — after a corpus re-derive, a browser's variant entry can hold
+  // the old dump for up to a day (observed: bitfield positions invisible
+  // on one browser, present via curl's identity variant). The entry's
+  // buildHash changes exactly when the dump content changes (rv rides the
+  // hash), so pinning it to the URL makes every stale entry unreachable
+  // the moment the index carries the new hash.
+  const entry = lastIndex?.builds.find(
+    (b) => b.binary === binary && b.arch === arch && b.buildnumber === version,
+  );
+  if (entry?.buildHash) q.set("bv", entry.buildHash.slice(0, 16));
   const res = await fetch(`${API_URL}/dump?${q.toString()}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: string } | null;
