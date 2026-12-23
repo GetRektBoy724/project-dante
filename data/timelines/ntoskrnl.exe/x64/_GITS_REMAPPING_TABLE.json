@@ -1,0 +1,1 @@
+{"type":"_GITS_REMAPPING_TABLE","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.22621.7376","sizeof":96,"fields":{"IttInfo":0,"Allocated":64,"DeviceId":68,"LpiNumber":72,"EventId":76,"Icid":80,"ItsData":88},"types":{"IttInfo":"_GITS_TABLE_INFO"}}],"presence":[{"from":"10.0.22621.7376","to":"10.0.22621.7376"}]}
