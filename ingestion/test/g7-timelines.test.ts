@@ -32,7 +32,7 @@ const STORE = join(ROOT, "data", "store");
 const TIMELINES = join(ROOT, "data", "timelines");
 
 interface StoreIndex {
-  builds: Array<{ buildnumber: string; binary: string; arch: string; file: string }>;
+  builds: Array<{ buildnumber: string; binary: string; arch: string; file: string; misattributed?: boolean }>;
 }
 
 function loadStoreIndex(): StoreIndex {
@@ -106,17 +106,24 @@ describe("G7 layer 1: structural invariants over committed timelines", () => {
     expect(bad).toEqual([]);
   });
 
-  it("covered.json matches the store index, and _EPROCESS-grade types have exactly one span", () => {
+  it("covered.json matches the store index minus quarantined builds, and _EPROCESS-grade types have exactly one span", () => {
     const store = loadStoreIndex();
     for (const { dir, binary, arch } of dirs) {
       const coveredPath = join(dir, "covered.json");
       expect(existsSync(coveredPath), `${binary}/${arch} missing covered.json`).toBe(true);
       const covered = JSON.parse(readFileSync(coveredPath, "utf-8")) as string[];
       const expected = store.builds
-        .filter((b) => b.binary === binary && b.arch === arch)
+        .filter((b) => b.binary === binary && b.arch === arch && !b.misattributed)
         .map((b) => b.buildnumber)
         .sort(compareVersions);
       expect(covered).toEqual(expected);
+      // quarantined builds must not sneak back into covered.json: their
+      // layouts are the other arch's, and they are excluded from the
+      // timeline construction on purpose
+      const coveredSet = new Set(covered);
+      const leaked = store.builds
+        .filter((b) => b.binary === binary && b.arch === arch && b.misattributed && coveredSet.has(b.buildnumber));
+      expect(leaked, `quarantined builds leaked into ${binary}/${arch} covered.json`).toEqual([]);
     }
 
     const eproc = loadTimeline(join(TIMELINES, "ntoskrnl.exe", "x64"), "_EPROCESS");
