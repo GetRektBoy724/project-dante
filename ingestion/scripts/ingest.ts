@@ -240,10 +240,19 @@ async function main(): Promise<void> {
       lap("download");
 
       // standing alarm 0: architecture identity — the PE we downloaded must
-      // match the namespace we are ingesting into. msdl's path for an x64
-      // build can serve the ARM64 binary (observed on a band of 1809→24H2
-      // LCUs); a wrong-arch PDB parses cleanly and poisons the namespace
-      // with foreign layouts. Refuse, do not warn.
+      // match the namespace we are ingesting into. For a band of 1809→24H2
+      // LCUs, BOTH arches' PEs reference the SAME PDB GUID, and msdl serves
+      // ONE PDB per GUID whose content is one arch's (16 pairs arm-style,
+      // 28 x64-style) — the mismatched side is quarantined, marked
+      // misattributed in the index.
+      //
+      // Re-sourcing the missing arch's types was investigated and is
+      // INFEASIBLE: the misattributed PE is genuinely its own arch (machine
+      // header verified), the PDB it references is genuinely the other
+      // arch's, and the missing arch's PDB exists under no reachable
+      // identity — no other GUID in any winbindex dataset, and the retired
+      // PE paths 404. Quarantine is the correct permanent treatment; these
+      // builds are excluded from lists/timelines and flagged in /builds.
       if (peMachine != null && ARCH !== "arm64" && peMachine !== 0x8664) {
         results.push({
           version, action: "failed",
