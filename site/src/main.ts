@@ -244,7 +244,9 @@ const DEFAULT_ARCH = "x64";
  * matching the worker API's contract.
  */
 function buildsOf(binary: string, arch: string = DEFAULT_ARCH): StoreIndex["builds"] {
-  return INDEX?.builds.filter((b) => b.binary === binary && b.arch === arch) ?? [];
+  // misattributed builds (the other arch's PDB under this identity) stay in
+  // the corpus but out of the namespace's lists and timelines
+  return INDEX?.builds.filter((b) => b.binary === binary && b.arch === arch && !b.misattributed) ?? [];
 }
 
 /**

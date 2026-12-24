@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { forceIpv4IfRequested } from "../src/net/ipv4.js";
 import { SymsrvClient, peUrl, pdbUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
-import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
+import { parsePdbDebugEntry, peMachineType } from "../src/probe/pe-debug-dir.js";
 import { fetchBinaryEntries, resolveBinary, type BinaryFileCandidate } from "../src/discovery/multibinary.js";
 import { BundleStore } from "../src/storage/store.js";
 import { flattenAll } from "../src/flatten/flatten.js";
@@ -158,18 +158,25 @@ async function main(): Promise<void> {
       // download PE + PDB
       let pdb: Uint8Array;
       let pdbAgeMsdl: number | undefined;
+      let peMachine: number | undefined;
       const pdbPath = join(CACHE, `${file.sha256.slice(0, 12)}.pdb`);
       if (existsSync(pdbPath)) {
         pdb = new Uint8Array(readFileSync(pdbPath));
       } else {
         console.log(`[ingest-binary] ${binary} ${version}: downloading PE+PDB...`);
         const pe = await fetchPe(client, binary, file);
+        try { peMachine = peMachineType(pe); } catch { peMachine = undefined; }
         if (pe.byteLength === 0) {
           throw new ArtifactUnavailableError(peUrl(binary, file.peTimestamp, file.virtualSize ?? 0), 200);
         }
         const dbg = parsePdbDebugEntry(pe);
         pdb = await client.get(pdbUrl(dbg.pdbName, dbg.guid, dbg.age));
         pdbAgeMsdl = dbg.age;
+        // architecture identity: a wrong-arch PE poisons the namespace with
+        // foreign layouts (observed on msdl for a band of kernel LCUs)
+        if (peMachine != null && arch === "x64" && peMachine !== 0x8664) {
+          throw new Error(`STANDING ALARM: PE machine 0x${peMachine.toString(16)} is not x64 — wrong-arch binary served for ${version}; quarantining`);
+        }
         writeFileSync(pdbPath, pdb);
       }
 
@@ -203,6 +210,7 @@ async function main(): Promise<void> {
         timestamp: file.peTimestamp,
         pdbName: PDB_NAME_BY_BINARY[binary],
         pdbAgeMsdl: pdbAgeMsdl,
+        peMachine,
         sizeOfImage: file.virtualSize ?? undefined,
         peSha256: file.sha256,
       }, 0, flat);

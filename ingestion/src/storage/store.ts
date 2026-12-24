@@ -36,6 +36,7 @@ export interface IndexEntry {
   pdbAgeMsdl?: number;
   sizeOfImage?: number;
   peSha256?: string;
+  peMachine?: number;
 }
 
 export interface StoreIndex {
@@ -158,6 +159,7 @@ export class BundleStore {
       if (doc.pdbAgeMsdl != null) entry.pdbAgeMsdl = doc.pdbAgeMsdl;
       if (doc.sizeOfImage != null) entry.sizeOfImage = doc.sizeOfImage;
       if (doc.peSha256 != null) entry.peSha256 = doc.peSha256;
+      if (doc.peMachine != null) entry.peMachine = doc.peMachine;
       idx.updated = new Date().toISOString();
       this.writeIndex(idx);
       return { action: "republished" };
@@ -197,6 +199,7 @@ export class BundleStore {
       ...(doc.pdbAgeMsdl != null && { pdbAgeMsdl: doc.pdbAgeMsdl }),
       ...(doc.sizeOfImage != null && { sizeOfImage: doc.sizeOfImage }),
       ...(doc.peSha256 != null && { peSha256: doc.peSha256 }),
+      ...(doc.peMachine != null && { peMachine: doc.peMachine }),
     });
     for (const t of doc.types) {
       const perBinary = idx.types[t.name] ?? (idx.types[t.name] = {});

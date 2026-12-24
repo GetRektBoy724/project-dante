@@ -23,6 +23,11 @@ export interface StoreIndex {
     pdbAgeMsdl?: number;
     sizeOfImage?: number;
     peSha256?: string;
+    /** The other arch's PDB under this identity (shared-GUID contamination
+     *  pair) — excluded from namespace lists and timelines. */
+    misattributed?: boolean;
+    /** The true architecture of the shared PDB. */
+    pdbTrueArch?: string;
   }>;
 }
 

@@ -38,12 +38,15 @@ export function buildAll(root: string, opts: TimelineBuildOptions = {}): void {
   const store = join(root, "data", "store");
   const out = join(root, "data", "timelines");
   const index = JSON.parse(readFileSync(join(store, "index.json"), "utf-8")) as {
-    builds: Array<{ buildnumber: string; binary: string; arch: string }>;
+    builds: Array<{ buildnumber: string; binary: string; arch: string; misattributed?: boolean }>;
   };
 
   const targets = new Map<string, { binary: string; arch: string; versions: string[] }>();
   for (const b of index.builds) {
     if (opts.onlyBinary && b.binary !== opts.onlyBinary) continue;
+    // misattributed builds (the other arch's PDB under this identity) never
+    // join the namespace's timeline: their layouts are foreign
+    if (b.misattributed) continue;
     const k = `${b.binary}/${b.arch}`;
     let t = targets.get(k);
     if (!t) {

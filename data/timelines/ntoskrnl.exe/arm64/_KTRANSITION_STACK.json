@@ -1,1 +1,0 @@
-{"type":"_KTRANSITION_STACK","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.26100.7920","sizeof":512,"fields":{"Stack":0,"IstStack":0,"IstFrame":464},"types":{"IstFrame":"_KIST_BASE_FRAME"}}],"presence":[{"from":"10.0.26100.7920","to":"10.0.26100.7920"},{"from":"10.0.26100.9168","to":"10.0.26100.9168"},{"from":"10.0.28000.2336","to":"10.0.28000.2336"}]}

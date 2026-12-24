@@ -50,6 +50,20 @@ function readRSDS(reader: Reader): { guid: string; age: number; name: string; b:
   return { guid, age, name: "", b: reader["b" as keyof Reader] as unknown as Uint8Array, nameOff };
 }
 
+/**
+ * The PE machine header (IMAGE_FILE_HEADER.Machine): 0x8664 = x64,
+ * 0xaa64 = ARM64, 0x14c = x86, 0x1c0 = ARM. The identity check for the
+ * misattribution class — msdl's path for an x64 build can serve the ARM64
+ * binary (observed on a band of 1809→24H2 LCUs), and a wrong-arch PDB
+ * parses happily, so nothing else in the pipeline would notice.
+ */
+export function peMachineType(file: Uint8Array): number {
+  const peOff = readU32(file, 0x3c);
+  if (peOff === 0 || peOff > file.length) throw new Error("bad e_lfanew");
+  if (readU32(file, peOff) !== 0x00004550) throw new Error("missing PE signature");
+  return readU16(file, peOff + 4);
+}
+
 export function parsePdbDebugEntry(file: Uint8Array): PdbDebugEntry {
   const peOff = readU32(file, 0x3c);
   if (peOff === 0 || peOff > file.length) throw new Error("bad e_lfanew");

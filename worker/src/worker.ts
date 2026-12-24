@@ -192,6 +192,7 @@ interface StoreIndex {
     pdbAgeMsdl?: number;
     sizeOfImage?: number;
     peSha256?: string;
+    misattributed?: boolean;
   }>;
   types?: Record<string, Record<string, string[]>>;
 }
@@ -936,8 +937,11 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         // symbols-only namespace with no timeline tree).
         const binary = url.searchParams.get("binary") ?? "ntoskrnl.exe";
         const arch = url.searchParams.get("arch") ?? "x64";
+        // misattributed builds (a shared-PDB contamination pair: the other
+        // arch's PDB under this identity) are excluded — their layouts are
+        // the other arch's, and interleaving them poisons the timeline
         const published = idx.builds
-          .filter((b) => b.binary === binary && b.arch === arch)
+          .filter((b) => b.binary === binary && b.arch === arch && !b.misattributed)
           .map((b) => b.buildnumber)
           .sort(compareVersions);
 

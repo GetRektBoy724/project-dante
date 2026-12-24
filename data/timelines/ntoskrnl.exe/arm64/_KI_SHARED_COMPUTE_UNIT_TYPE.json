@@ -1,1 +1,1 @@
-{"type":"_KI_SHARED_COMPUTE_UNIT_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"KiArm64SMCU":0,"KiMaximumSharedComputeUnitType":1}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.2269"},{"from":"10.0.28000.2525","to":"10.0.28000.3779"}]}
+{"type":"_KI_SHARED_COMPUTE_UNIT_TYPE","binary":"ntoskrnl.exe","arch":"arm64","states":[{"from":"10.0.28000.1575","sizeof":0,"fields":{"KiArm64SMCU":0,"KiMaximumSharedComputeUnitType":1}}],"presence":[{"from":"10.0.28000.1575","to":"10.0.28000.3779"}]}

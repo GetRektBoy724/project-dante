@@ -1,1 +1,0 @@
-{"type":"__anon___SLIST_HEADER_HeaderArm64","binary":"ntoskrnl.exe","arch":"x64","states":[{"from":"10.0.17763.771","sizeof":16,"fields":{"Depth":0,"Sequence":0,"Reserved":8,"NextEntry":8}}]}

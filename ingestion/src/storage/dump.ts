@@ -164,6 +164,7 @@ export function buildDumpDocument(
     ...(build.pdbName != null && { pdbName: build.pdbName }),
     ...(build.sizeOfImage != null && { sizeOfImage: build.sizeOfImage }),
     ...(build.peSha256 != null && { peSha256: build.peSha256 }),
+    ...(build.peMachine != null && { peMachine: build.peMachine }),
     buildHash,
     types,
     symbols,

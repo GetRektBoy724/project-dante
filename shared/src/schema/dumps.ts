@@ -26,6 +26,10 @@ export interface BuildMeta {
   /** SHA256 of the PE file itself (winbindex's key), for verifying a
    *  downloaded PE against the build we indexed; absent on older dumps. */
   peSha256?: string;
+  /** The PE's machine header (0x8664 x64, 0xaa64 ARM64, ...), read at
+   *  download time — the identity check against the namespace's arch.
+   *  Absent on pre-check dumps. */
+  peMachine?: number;
 }
 
 export interface DumpSymbol {
@@ -57,6 +61,7 @@ export interface DumpDocument {
   pdbAgeMsdl?: number;
   sizeOfImage?: number;
   peSha256?: string;
+  peMachine?: number;
   buildHash: string;
   types: Array<DumpType & { cSource: string }>;
   symbols: DumpSymbol[];

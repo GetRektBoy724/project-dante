@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SymsrvClient, peUrl, pdbUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableError } from "../src/symsrv/symsrv.js";
-import { parsePdbDebugEntry } from "../src/probe/pe-debug-dir.js";
+import { parsePdbDebugEntry, peMachineType } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
 import { vergilize } from "../src/vergilize/vergilize.js";
@@ -193,6 +193,7 @@ async function main(): Promise<void> {
       const pdbPath = join(CACHE, `${build.sha256.slice(0, 12)}.pdb`);
       let sizeOfImage: number | null = build.virtualSize ?? null;
       let pdbAgeMsdl: number | undefined;
+      let peMachine: number | undefined;
       if (!existsSync(pdbPath)) {
         // A re-derivation of a build already in the store does not need the
         // PE at all: the store recorded its PDB GUID and age, and the PE is
@@ -220,6 +221,7 @@ async function main(): Promise<void> {
         if (pdb == null) {
           console.log(`[ingest] ${version}: downloading PE+PDB from msdl...`);
           const { pe, resolvedVirtualSize } = await fetchNtPe(client, build);
+          try { peMachine = peMachineType(pe); } catch { peMachine = undefined; }
           if (resolvedVirtualSize != null) {
             registry.backfillVirtualSize(build.sha256, resolvedVirtualSize);
             sizeOfImage = resolvedVirtualSize;
@@ -236,6 +238,26 @@ async function main(): Promise<void> {
         writeFileSync(pdbPath, pdb);
       }
       lap("download");
+
+      // standing alarm 0: architecture identity — the PE we downloaded must
+      // match the namespace we are ingesting into. msdl's path for an x64
+      // build can serve the ARM64 binary (observed on a band of 1809→24H2
+      // LCUs); a wrong-arch PDB parses cleanly and poisons the namespace
+      // with foreign layouts. Refuse, do not warn.
+      if (peMachine != null && ARCH !== "arm64" && peMachine !== 0x8664) {
+        results.push({
+          version, action: "failed",
+          detail: `STANDING ALARM: PE machine 0x${peMachine.toString(16)} is not x64 (0x8664) — msdl served a wrong-arch binary for ${version}; quarantining`,
+        });
+        continue;
+      }
+      if (peMachine != null && ARCH === "arm64" && peMachine !== 0xaa64) {
+        results.push({
+          version, action: "failed",
+          detail: `STANDING ALARM: PE machine 0x${peMachine.toString(16)} is not ARM64 (0xaa64) — msdl served a wrong-arch binary for ${version}; quarantining`,
+        });
+        continue;
+      }
 
       // parse
       const res = spawnSync(cli, [pdbPath], { maxBuffer: 256 * 1024 * 1024 });
@@ -293,6 +315,7 @@ async function main(): Promise<void> {
         timestamp: build.peTimestamp,
         pdbName: PDB_NAME_BY_BINARY[BINARY],
         pdbAgeMsdl: pdbAgeMsdl,
+        peMachine,
         sizeOfImage: sizeOfImage ?? undefined,
         peSha256: build.sha256,
       }, 0, flat);
