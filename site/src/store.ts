@@ -2,7 +2,7 @@
  * Site store client — reads the corpus from the API, which serves it out of
  * R2. Decoded builds are cached in memory for the session.
  */
-import type { DumpDocument } from "@dante/shared";
+import type { DumpDocument, CorpusLog } from "@dante/shared";
 import { API_URL } from "./api.js";
 
 export interface StoreIndex {
@@ -104,6 +104,18 @@ let lastIndex: StoreIndex | null = null;
 export async function loadIndex(): Promise<StoreIndex> {
   lastIndex = await getJson<StoreIndex>("/builds");
   return lastIndex;
+}
+
+export async function loadCorpusLog(): Promise<CorpusLog> {
+  // dev: the live API predates /corpus-log, and an absolute URL would bypass
+  // vite's proxy — fetch it same-origin so vite.config.ts can route it to
+  // the local stub
+  const res = await fetch(import.meta.env.DEV ? "/corpus-log" : `${API_URL}/corpus-log`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { detail?: string } | null;
+    throw new Error(body?.detail ?? `/corpus-log failed (HTTP ${res.status})`);
+  }
+  return res.json() as Promise<CorpusLog>;
 }
 
 export async function loadBuild(version: string, arch = "x64", binary = "ntoskrnl.exe"): Promise<DumpDocument> {

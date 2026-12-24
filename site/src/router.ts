@@ -13,6 +13,7 @@ export type Route =
   | { view: "build"; version: string; query: URLSearchParams }
   | { view: "type"; name: string; version: string; query: URLSearchParams }
   | { view: "diff"; query: URLSearchParams }
+  | { view: "changelog"; query: URLSearchParams }
   | { view: "symbols"; version: string; query: URLSearchParams }
   | { view: "symbol"; name: string; query: URLSearchParams }
   | { view: "docs"; query: URLSearchParams }
@@ -32,6 +33,7 @@ export function parseRoute(input: string, newest: string): Route {
 
   if (parts[0] === "releases") return { view: "releases", query };
   if (parts[0] === "diff") return { view: "diff", query };
+  if (parts[0] === "changelog") return { view: "changelog", query };
   if (parts[0] === "docs") return { view: "docs", query };
   if (parts[0] === "timeline") return { view: "timeline", query };
   if (parts[0] === "symbol" && parts[1]) {

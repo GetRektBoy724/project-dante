@@ -243,6 +243,7 @@ Errors look like:
 | GET | `/timeline?type=&fields=&from=&to=` | per-field offset history across builds |
 | GET | `/rva-fn?symbol=` | generated version-dispatch C for one symbol's RVA |
 | GET | `/rva-fn?names=a,b,c` | the same, in bulk (max 32) |
+| GET | `/corpus-log` | what happened to the corpus: builds added/quarantined/re-derived, with dates |
 | POST | `/diff` | the same, with a JSON body |
 | POST | `/rva-fn` | bulk C emission from `{"symbols":[...]}` (max 32) |
 
@@ -283,6 +284,45 @@ curl https://api.project-dante.com/builds
 ```
 
 `builds` is sorted newest-first. `Cache-Control: public, max-age=300`.
+
+---
+
+### GET /corpus-log
+
+What happened to the corpus itself, derived from the git history of the store
+index (the index records no dates; the commits that changed it do). Event
+kinds: `baseline_import`, `build_added`, `build_removed`, `build_quarantined`,
+`build_reinstated`, `builds_republished` (a renderer re-derive, aggregated per
+namespace). The `changes` map is per-namespace layout-change counts from the
+timelines — a build's `count` is the number of types whose timeline marks it
+as a change point, with `from` naming the predecessor for a pre-filled diff.
+The site renders this at `/changelog`.
+
+```bash
+curl https://api.project-dante.com/corpus-log
+```
+
+```json
+{
+  "format": 1,
+  "cursor": "c944613dfd24",
+  "events": [
+    {
+      "at": "2026-12-24T09:48:10+07:00",
+      "commit": "c944613dfd24",
+      "kind": "build_quarantined",
+      "binary": "ntoskrnl.exe",
+      "arch": "arm64",
+      "buildnumber": "10.0.28000.2336",
+      "reason": "shared PDB GUID across arches",
+      "pdbTrueArch": "x64"
+    }
+  ],
+  "changes": {}
+}
+```
+
+`Cache-Control: public, max-age=300`.
 
 ---
 

@@ -11,7 +11,8 @@
  * back to index.html otherwise, so the crawlable pages (types, releases,
  * docs) are real documents and every other route still boots this app.
  */
-import { loadIndex, loadBuild, type StoreIndex , RvaFnDoc, loadSymbolRva, lookupSymbolRva, SymbolNotFoundError } from "./store.js";
+import { loadIndex, loadBuild, loadCorpusLog, type StoreIndex , RvaFnDoc, loadSymbolRva, lookupSymbolRva, SymbolNotFoundError } from "./store.js";
+import type { CorpusLog, CorpusEvent } from "@dante/shared";
 import { releaseGroups, compareBuild } from "./releases.js";
 import { API_URL } from "./api.js";
 import { groupRunsByPresence, rvaHex } from "./symbol-runs.js";
@@ -144,6 +145,7 @@ function pageTitle(route: Route): string {
     case "symbol": return `${route.name} — RVA history — Project Dante`;
     case "symbols": return `Symbols · ${route.version} — Project Dante`;
     case "diff": return "Diff two builds — Project Dante";
+    case "changelog": return "Corpus changelog — Project Dante";
     case "timeline": return "Type timeline — Project Dante";
     case "docs": return "Docs — Project Dante";
     default: return "Project Dante — Windows kernel type index";
@@ -170,6 +172,7 @@ async function render(): Promise<void> {
       <span class="nav-sep"></span>
       <a href="/diff">diff</a>
       <a href="/timeline">timeline</a>
+      <a href="/changelog">changelog</a>
       <span class="nav-sep"></span>
       <a href="/docs">docs</a>
       <a href="${REPO_URL}" data-external target="_blank" rel="noopener noreferrer">github</a>`;
@@ -205,6 +208,7 @@ async function render(): Promise<void> {
     else if (route.view === "symbol") await viewSymbol(route.name, route.query);
     else if (route.view === "docs") await viewDocs(route.query.get("to"));
     else if (route.view === "diff") await viewDiff(route.query);
+    else if (route.view === "changelog") await viewChangelog(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
   } catch (e) {
     const raw = e instanceof Error ? e.message : String(e);
@@ -1373,6 +1377,174 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     void run();
   });
   void run();
+}
+
+const CHANGELOG_EVENT_LABEL: Record<CorpusEvent["kind"], string> = {
+  baseline_import: "corpus established",
+  build_added: "builds added",
+  build_removed: "build removed",
+  build_quarantined: "quarantined",
+  build_reinstated: "reinstated",
+  builds_republished: "re-derived",
+};
+
+const MONTHS = ["January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"];
+
+function monthTitle(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return `${MONTHS[(m ?? 1) - 1]} ${y}`;
+}
+
+/**
+ * One build link, or a collapsed "first/last of N" when the batch is a
+ * backfill wave — 174 <a> rows per commit is noise, not signal.
+ */
+function changelogBuildLinks(events: CorpusEvent[]): string {
+  if (events.length <= 6) {
+    return events
+      .map((e) => `<a class="sec" href="/build/${encodeURIComponent(e.buildnumber!)}${binQ(e.binary, e.arch)}">${escapeHtml(e.buildnumber!)}</a>`)
+      .join(" · ");
+  }
+  const first = events[0]!;
+  const last = events[events.length - 1]!;
+  return `<a class="sec" href="/build/${encodeURIComponent(first.buildnumber!)}${binQ(first.binary, first.arch)}">${escapeHtml(first.buildnumber!)}</a> … ` +
+    `<a class="sec" href="/build/${encodeURIComponent(last.buildnumber!)}${binQ(last.binary, last.arch)}">${escapeHtml(last.buildnumber!)}</a> ` +
+    `<span class="muted">(${events.length} builds)</span>`;
+}
+
+/** One table row per event group. */
+function changelogRow(label: string, ns: string, detail: string, warn: boolean): string {
+  return `<tr${warn ? ' class="warn"' : ""}>
+    <td><b>${label}</b></td>
+    <td class="n">${escapeHtml(ns)}</td>
+    <td>${detail}</td>
+  </tr>`;
+}
+
+/**
+ * Quarantine rows lead (they are what people scan for); the corpus log's
+ * build_added events are grouped per commit+namespace so a 174-build
+ * backfill is one row, and each batch carries its layout-change links.
+ */
+function changelogCommitHtml(events: CorpusEvent[], log: CorpusLog): string {
+  const groups = new Map<CorpusEvent["kind"], CorpusEvent[]>();
+  for (const e of events) {
+    const g = groups.get(e.kind) ?? [];
+    g.push(e);
+    groups.set(e.kind, g);
+  }
+
+  const rows: string[] = [];
+  for (const kind of ["build_quarantined", "build_reinstated", "build_removed"] as const) {
+    const g = groups.get(kind) ?? [];
+    // a quarantine wave is 44 identical rows; one per reason reads the same
+    const byReason = new Map<string, CorpusEvent[]>();
+    for (const e of g) {
+      const key = `${e.reason ?? ""}|${e.pdbTrueArch ?? ""}`;
+      (byReason.get(key) ?? byReason.set(key, []).get(key)!).push(e);
+    }
+    for (const batch of byReason.values()) {
+      const e = batch[0]!;
+      const detail = kind === "build_quarantined"
+        ? `${batch.length > 1 ? `${batch.length} builds — ` : ""}${escapeHtml(e.reason ?? "")}` +
+          (e.pdbTrueArch ? ` — PDB is actually <b>${escapeHtml(e.pdbTrueArch)}</b>` : "")
+        : kind === "build_reinstated" ? "flag cleared" : "dropped from the index";
+      const detailLinks = batch.length > 1
+        ? `${detail}<div>${changelogBuildLinks(batch)}</div>`
+        : detail;
+      rows.push(changelogRow(
+        CHANGELOG_EVENT_LABEL[kind], `${e.binary}/${e.arch}`,
+        detailLinks, kind === "build_quarantined"));
+    }
+  }
+  for (const [kind, events] of groups) {
+    if (kind === "baseline_import" || kind === "builds_republished") {
+      for (const e of events) {
+        rows.push(changelogRow(
+          CHANGELOG_EVENT_LABEL[kind], `${e.binary}/${e.arch}`,
+          e.kind === "baseline_import" ? `${e.count} builds` : `${e.count} bundles (renderer update)`, false));
+      }
+    }
+  }
+  const addedByNs = new Map<string, CorpusEvent[]>();
+  for (const e of groups.get("build_added") ?? []) {
+    const ns = `${e.binary}/${e.arch}`;
+    (addedByNs.get(ns) ?? addedByNs.set(ns, []).get(ns)!).push(e);
+  }
+  for (const [ns, batch] of addedByNs) {
+    let detail = changelogBuildLinks(batch);
+    const changed = batch
+      .filter((e) => log.changes[ns]?.[e.buildnumber!] != null)
+      .slice(0, 3)
+      .map((e) => {
+        const c = log.changes[ns]![e.buildnumber!]!;
+        const q = new URLSearchParams({
+          from: c.from, to: e.buildnumber!, mode: "types",
+          binary: e.binary, arch: e.arch,
+        });
+        return `<a href="/diff?${q.toString()}">${c.count} type layouts changed vs ${escapeHtml(c.from)}</a>`;
+      });
+    if (changed.length > 0) detail += `<div class="muted">layout changes: ${changed.join(" · ")}</div>`;
+    rows.push(changelogRow(CHANGELOG_EVENT_LABEL.build_added, ns, detail, false));
+  }
+  if (rows.length === 0) return "";
+  return `<div class="table-wrap"><table><tbody>${rows.join("")}</tbody></table></div>`;
+}
+
+async function viewChangelog(_params: URLSearchParams): Promise<void> {
+  if (!INDEX) {
+    app.innerHTML = `<div class="notice error"><h3>the corpus index did not load</h3>
+      <p><button id="retry">retry</button></p></div>`;
+    app.querySelector("#retry")?.addEventListener("click", () => location.reload());
+    return;
+  }
+  let log: CorpusLog;
+  try {
+    log = await loadCorpusLog();
+  } catch (e) {
+    app.innerHTML = `<div class="notice error"><h3>the corpus log did not load</h3>
+      <p>${escapeHtml(e instanceof Error ? e.message : String(e))}</p></div>`;
+    return;
+  }
+
+  const byMonth = new Map<string, CorpusEvent[]>();
+  for (const e of log.events) {
+    const m = e.at.slice(0, 7);
+    (byMonth.get(m) ?? byMonth.set(m, []).get(m)!).push(e);
+  }
+  const months = [...byMonth.keys()].sort().reverse();
+
+  const sections = months.map((m) => {
+    const events = byMonth.get(m)!;
+    const byCommit = new Map<string, CorpusEvent[]>();
+    for (const e of events) {
+      (byCommit.get(e.commit) ?? byCommit.set(e.commit, []).get(e.commit)!).push(e);
+    }
+    const commits = [...byCommit.entries()].reverse().map(([commit, evs]) => {
+      const body = changelogCommitHtml(evs, log);
+      return body
+        ? `<p class="meta"><code>${escapeHtml(commit)}</code> · ${escapeHtml(evs[0]!.at.slice(0, 10))}</p>${body}`
+        : "";
+    }).filter(Boolean).join("");
+    return `<h3 class="family">${monthTitle(m)}
+      <span class="muted">· ${byCommit.size} commit${byCommit.size === 1 ? "" : "s"}</span></h3>
+      ${commits}`;
+  }).join("");
+
+  const quarantined = log.events.filter((e) => e.kind === "build_quarantined").length;
+  app.innerHTML = `
+    ${pageHead("corpus changelog", [
+      `${log.events.length} events`,
+      `${quarantined} quarantined`,
+      `index updated ${escapeHtml(INDEX.updated.slice(0, 10))}`,
+    ])}
+    <p class="meta">What happened to the corpus itself: builds arriving (the waves
+      cluster around Patch Tuesday, when Microsoft ships new symbols), builds
+      quarantined as misattributed, and renderer re-derives. Derived from the
+      git history of the store index — the API endpoint is
+      <a href="${API_URL}/corpus-log">/corpus-log</a>.</p>
+    <div class="changelog">${sections}</div>`;
 }
 
 async function viewDiff(params: URLSearchParams): Promise<void> {

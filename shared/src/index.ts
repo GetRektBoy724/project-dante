@@ -15,6 +15,7 @@ export * from "./diff/SymbolRvaPseudocode.js";
 export * from "./version.js";
 export * from "./version-lines.js";
 export * from "./timeline-index.js";
+export * from "./corpus-log.js";
 export * from "./shard.js";
 export * from "./rva-index.js";
 export * from "./schema/rva-index.js";

@@ -803,6 +803,16 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         return json(idx, 200, origin, VOLATILE_CACHE);
       }
 
+      // GET /corpus-log — what happened to the corpus itself, derived from
+      // the git history of the store index: builds first seen, quarantines,
+      // re-derives, plus per-namespace layout-change counts. One KV key,
+      // written by push-corpus; VOLATILE like the index it describes.
+      if (path === "/corpus-log") {
+        const log = await env.INDEX.get("corpus-log", "json");
+        if (!log) return problem(503, "corpus log unavailable", "KV corpus-log not populated", origin);
+        return json(log, 200, origin, VOLATILE_CACHE);
+      }
+
       // GET /dump?version=&binary=&arch= — one build's full document, the
       // same shape the store holds. Lets the site read the corpus from R2
       // instead of shipping a copy of it in its static bundle. Objects are

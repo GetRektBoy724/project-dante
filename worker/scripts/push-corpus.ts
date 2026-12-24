@@ -347,6 +347,19 @@ async function main(): Promise<void> {
   rmSync(tmpIndex);
   console.log(`push: KV INDEX <- ${store.builds.length} builds (1 write)`);
 
+  // 5b. corpus log — derived from the store index's git history; the build
+  //     (ingestion/scripts/build-corpus-log.ts) runs in CI before the push
+  const logPath = join(STORE, "corpus-log.json");
+  if (existsSync(logPath)) {
+    const tmpLog = "/tmp/dante-corpus-log.json";
+    writeFileSync(tmpLog, readFileSync(logPath, "utf-8"));
+    sh(`npx wrangler kv key put corpus-log --binding INDEX --path ${tmpLog} --remote`);
+    rmSync(tmpLog);
+    console.log("push: KV CORPUS LOG <- corpus-log.json (1 write)");
+  } else {
+    console.warn("push: no corpus-log.json — run the corpus-log builder before pushing");
+  }
+
   // 6. persist the manifest so the next run's delta starts from here
   saveManifest(manifest);
   console.log("push: mirror manifest updated (data/r2-mirror.json)");
