@@ -232,8 +232,20 @@ export function scanNamespaceChanges(
   return out;
 }
 
+function isShallow(root: string): boolean {
+  return git(root, ["rev-parse", "--is-shallow-repository"]).trim() === "true";
+}
+
 /** Builds (or incrementally extends) the corpus log at `root`. */
 export function buildCorpusLog(root: string, opts: BuildCorpusLogOptions = {}): CorpusLog {
+  if (isShallow(root)) {
+    // a shallow checkout truncates history, and the log would silently
+    // degrade to a baseline of the one visible commit (the CI incident)
+    throw new Error(
+      "shallow clone detected — the corpus log replays the full history of " +
+        "data/store/index.json; run with fetch-depth: 0",
+    );
+  }
   const store = join(root, "data", "store");
   const logPath = join(store, "corpus-log.json");
   const revisions = listRevisions(root);

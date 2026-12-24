@@ -142,7 +142,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # the corpus-log builder replays the full git history of the store
+      # index; a shallow clone would rebuild it into a garbage baseline
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
