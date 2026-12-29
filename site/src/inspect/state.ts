@@ -53,6 +53,7 @@ export type InspectState = Common &
 export type InspectAction =
   | { type: "fileChosen"; name: string; size: number }
   | { type: "identify"; identification: Identification; index: StoreIndex | null }
+  | { type: "prefilled"; identification: Identification }
   | { type: "parseAnyway" }
   | { type: "stage"; stage: string; count: number }
   | { type: "types"; count: number }
@@ -92,8 +93,16 @@ function matchOf(identification: Identification, index: StoreIndex | null): Corp
 
 export function reduceInspect(state: InspectState, action: InspectAction): InspectState {
   switch (action.type) {
-    case "reset":
-      return { ...initialInspectState(), keepLocal: state.keepLocal };
+    case "reset": {
+      // a refusal to fetch from the symbol server holds for the whole visit,
+      // so "start over" cannot bring the offer back
+      const fresh = initialInspectState();
+      return {
+        ...fresh,
+        keepLocal: state.keepLocal,
+        consent: state.consent.kind === "declined" ? state.consent : fresh.consent,
+      };
+    }
     case "keepLocal":
       return { ...state, keepLocal: action.on };
     case "consentShown":
@@ -111,6 +120,10 @@ export function reduceInspect(state: InspectState, action: InspectAction): Inspe
         match: matchOf(action.identification, action.index),
         envelope: action.envelope,
       };
+    case "prefilled":
+      // a reproduction link lands on the fetch offer, consent still to ask
+      if (state.phase !== "idle") return state;
+      return { ...state, phase: "identified", identification: action.identification, name: action.identification.kind === "pe" ? action.identification.pdbName : null };
     case "identify": {
       if (state.phase !== "identifying") return state;
       const match = matchOf(action.identification, action.index);

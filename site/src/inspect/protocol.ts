@@ -18,6 +18,7 @@ import type { TypesPart, WasmEnvelope } from "@dante/ingestion/pure";
 export type ErrorCode =
   | "oom"
   | "corrupt"
+  | "decoder-unavailable"
   | "cancelled"
   | "cancelled-by-user"
   | "refused-x86"

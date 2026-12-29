@@ -63,3 +63,8 @@ export async function readKept(hash: string): Promise<KeptCopy | null> {
 export function writeKept(copy: KeptCopy): Promise<IDBValidKey | null> {
   return withStore((store) => store.put(copy, KEY));
 }
+
+/** Removes the kept copy, so nothing of the file stays in this browser. */
+export function deleteKept(): Promise<undefined | null> {
+  return withStore((store) => store.clear());
+}

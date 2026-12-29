@@ -203,6 +203,11 @@ async function render(): Promise<void> {
     "wide",
     route.view !== "docs",
   );
+  // a view that holds resources (the inspect page keeps a Worker and async
+  // work in flight) hands back a teardown; it runs before the next view draws,
+  // so a late result cannot paint over the page the visitor moved to
+  teardown?.();
+  teardown = null;
   try {
     if (route.view === "builds") await viewBuilds(route.query);
     else if (route.view === "releases") await viewReleases(route.query);
@@ -1801,8 +1806,10 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+let teardown: (() => void) | null = null;
+
 function viewInspectPage(): void {
-  viewInspect(new URLSearchParams(location.search), {
+  teardown = viewInspect(new URLSearchParams(location.search), {
     app,
     index: INDEX,
     inspector: createInspector(),

@@ -16,6 +16,8 @@ export interface Inspector {
   inspect(bytes: Uint8Array, onMessage: (msg: WorkerMessage) => void): void;
   /** Abandons any decode in flight; the worker is replaced, so no further messages arrive for it. */
   cancel(): void;
+  /** Ends the inspector for good: the worker is terminated and not replaced. */
+  dispose(): void;
 }
 
 let wasmPromise: Promise<ArrayBuffer> | null = null;
@@ -40,6 +42,7 @@ function spawn(): Worker {
 export function createInspector(): Inspector {
   let worker = spawn();
   let ready: Promise<void> | null = null;
+  let busy = false;
 
   // the worker is replaced on cancel; a callback bound to the old one must not post to it
   function initialise(): Promise<void> {
@@ -54,8 +57,13 @@ export function createInspector(): Inspector {
   return {
     inspect(bytes, onMessage) {
       const target = worker;
-      target.onmessage = (event: MessageEvent<WorkerMessage>) => onMessage(event.data);
-      target.onerror = (event) => onMessage({ type: "error", code: "corrupt", detail: event.message });
+      busy = true;
+      const deliver = (msg: WorkerMessage): void => {
+        if (msg.type === "done" || msg.type === "error") busy = false;
+        onMessage(msg);
+      };
+      target.onmessage = (event: MessageEvent<WorkerMessage>) => deliver(event.data);
+      target.onerror = (event) => deliver({ type: "error", code: "corrupt", detail: event.message });
       ready ??= initialise();
       ready.then(
         () => {
@@ -65,13 +73,25 @@ export function createInspector(): Inspector {
           const buffer = whole ? bytes.buffer : bytes.slice().buffer;
           target.postMessage({ type: "inspect", bytes: buffer }, [buffer]);
         },
-        (err: unknown) => onMessage({ type: "error", code: "corrupt", detail: `loading ${WASM_URL} failed: ${err instanceof Error ? err.message : String(err)}` }),
+        (err: unknown) => {
+          if (target !== worker) return;
+          // a failed load is forgotten, so dropping the file again retries the download
+          ready = null;
+          deliver({ type: "error", code: "decoder-unavailable", detail: `loading ${WASM_URL} failed: ${err instanceof Error ? err.message : String(err)}` });
+        },
       );
     },
     cancel() {
+      // an idle worker is kept: a replacement has to download its script
+      // again, which fails offline
+      if (!busy) return;
       worker.terminate();
       worker = spawn();
       ready = null;
+      busy = false;
+    },
+    dispose() {
+      worker.terminate();
     },
   };
 }
