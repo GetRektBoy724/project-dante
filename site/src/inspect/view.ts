@@ -13,7 +13,8 @@ import { loadBuild, type StoreIndex } from "../store.js";
 import type { Inspector } from "./client.js";
 import { diffLocal, localResolver, type FlatType } from "./diff.js";
 import type { Identification } from "./identify.js";
-import { hashBytes, readKept, writeKept } from "./keeplocal.js";
+import { deleteKept, hashBytes, readKept, writeKept } from "./keeplocal.js";
+import { exportEnvelope, reproLink } from "./share.js";
 import { startFetch } from "./msdl.js";
 import { consentGiven } from "./consent.js";
 import { FILE_CAP_BYTES, type ErrorCode } from "./protocol.js";
@@ -30,11 +31,14 @@ type Progress = Extract<InspectState, { phase: "parsing" }>;
 type Done = Extract<InspectState, { phase: "done" }>;
 
 const MB = 1024 * 1024;
+const X86_MACHINE = 0x14c;
+const MACHINE_OF_ARCH: Record<string, number> = { x64: 0x8664, arm64: 0xaa64 };
 
 /** What each failure code means for the person at the keyboard. */
 const FAILURE_TEXT: Record<ErrorCode, string> = {
   oom: "The decoder ran out of memory on this file. Close other tabs and try again, or use a smaller PDB.",
   corrupt: "The decoder could not read this file. It may be damaged, or use a PDB layout this decoder does not understand yet.",
+  "decoder-unavailable": "The decoder itself could not be loaded from this site, so nothing was read. Check your connection and drop the file again.",
   cancelled: "The decode was cancelled before it finished. Drop the file again to retry.",
   "cancelled-by-user": "You cancelled the decode. Drop the file again when you want to continue.",
   "refused-x86": "32-bit (x86) PDBs are not decoded here: this site indexes 64-bit and ARM64 kernel builds only.",
@@ -42,15 +46,29 @@ const FAILURE_TEXT: Record<ErrorCode, string> = {
   "not-a-pdb": "This file is not a PDB. Drop a PDB, or a PE (a .dll or .exe) whose PDB can be fetched from Microsoft.",
 };
 
-export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
+export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => void {
   const { app, index, inspector } = deps;
   let state: InspectState = initialInspectState();
+  // set when the visitor leaves /inspect: nothing that finishes afterwards
+  // may touch the page, which now shows something else
+  let disposed = false;
   /** The file's bytes. The inspector transfers whatever it is given, so it always gets a copy. */
   let source: Uint8Array | null = null;
   let sourceHash: string | null = null;
   let fetchError: string | null = null;
+  // a decode's messages carry the number current when it started; a message
+  // from an earlier decode is dropped, so one file's result can never be
+  // shown under another file's name
+  let decodeToken = 0;
+  // true from the moment a file is handed to the decoder until it reports
+  // `done` or `error`
+  let decodeInFlight = false;
+  // the parsed database of the result on screen; it is built once per parse
+  // and reused for every type the visitor opens
+  let currentDb: ReturnType<typeof vergilize> | null = null;
 
   const dispatch = (action: InspectAction): void => {
+    if (disposed) return;
     state = reduceInspect(state, action);
     draw();
   };
@@ -88,7 +106,14 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
   const resetButton = (): string => `<button class="btn" id="reset" type="button">start over</button>`;
 
   /** Where the share actions (corpus link / reproduction link / export) go; ./share.ts owns them. */
-  const shareSlot = (): string => `<!-- share actions go here: corpus link / reproduction link / export (site/src/inspect/share.ts) --><div id="share-slot"></div>`;
+  const shareSlot = (): string => {
+    if (state.phase !== "done") return "";
+    const repro = reproLink({ kind: "pdb", pdbName: pdbNameOf(state), identification: state.identification }, state.match ?? { exact: null, guidOnly: [] });
+    return `<p class="controls" id="share-slot">${repro ? `<a href="${esc(repro)}" title="a link that reopens this PDB's fetch offer on another device; it fetches nothing by itself">reproduction link</a> ` : ""}<button class="btn" id="export" type="button">export JSON</button></p>`;
+  };
+
+  /** The PDB's file name: a PE names it; a bare PDB does not, so the dropped file's name stands in. */
+  const pdbNameOf = (d: Done): string | null => d.identification.kind === "pe" ? d.identification.pdbName : state.name;
 
   const failCard = (code: ErrorCode, detail: string): string => `
     <div class="notice error">
@@ -157,6 +182,9 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
 
   const fetchOffer = (identification: Identification): string => {
     const canFetch = identification.kind === "pe" && identification.pdbName != null && identification.guid != null && identification.age != null;
+    if (identification.kind === "pe" && identification.machine === X86_MACHINE) {
+      return `<p class="notice">${FAILURE_TEXT["refused-x86"]}</p>`;
+    }
     if (!canFetch) {
       return `<p class="notice">This PE does not name a PDB, so there is nothing to fetch. Drop the PDB itself to decode it.</p>`;
     }
@@ -231,17 +259,17 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
   };
 
   const showType = (t: FlatType): void => {
-    if (state.phase !== "done") return;
+    if (state.phase !== "done" || !currentDb) return;
     detail = t;
-    const db = vergilize({ ...state.envelope, publics: [] });
+    const db = currentDb;
     const target = document.getElementById("detail");
-    if (!target) return;
+    if (!target || disposed) return;
     target.innerHTML = typeDetail(db, state.envelope.records, t);
     document.getElementById("diff-corpus")?.addEventListener("click", () => void runDiff(t, db));
   };
 
   const runDiff = async (t: FlatType, db: ReturnType<typeof vergilize>): Promise<void> => {
-    if (state.phase !== "done") return;
+    if (disposed || state.phase !== "done") return;
     const exact = state.match?.exact;
     if (!exact) return;
     const out = document.getElementById("diff-result");
@@ -255,9 +283,9 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
         out.innerHTML = `<p class="notice">${esc(t.name)} is not published in ${esc(exact.buildnumber)}.</p>`;
         return;
       }
-      out.innerHTML = changesHtml(exact.buildnumber, diffLocal(t, corpusType, localResolver(db, { records })));
+      if (!disposed) out.innerHTML = changesHtml(exact.buildnumber, diffLocal(t, corpusType, localResolver(db, { records })));
     } catch (e) {
-      out.innerHTML = `<p class="notice">the corpus build did not load: ${esc(e instanceof Error ? e.message : String(e))}</p>`;
+      if (!disposed) out.innerHTML = `<p class="notice">the corpus build did not load: ${esc(e instanceof Error ? e.message : String(e))}</p>`;
     }
   };
 
@@ -284,6 +312,7 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
     const pdb = { ...envelope, publics: [] };
     const db = vergilize(pdb);
     flatTypes = flattenAll(db, pdb);
+    currentDb = db;
     detail = flatTypes.find((t) => t.name === "_KPRCB") ?? flatTypes[0] ?? null;
     const unknown = envelope.records.filter((r) => r.kind === "unknown");
     const dupes = duplicateNames(envelope);
@@ -311,7 +340,7 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
 
   const wireLists = (d: Done): void => {
     const typeCols: Column<FlatType>[] = [
-      { key: "name", label: "name", sortValue: (t) => t.name, render: (t) => `<button class="as-link" type="button" data-type="${t.name}">${esc(t.name)}</button>` },
+      { key: "name", label: "name", sortValue: (t) => t.name, render: (t) => `<button class="as-link" type="button" data-type="${esc(t.name)}">${esc(t.name)}</button>` },
       { key: "kind", label: "kind", sortValue: (t) => t.kind, render: (t) => `<span class="kind kind-${t.kind}">${t.kind}</span>` },
       { key: "sizeof", label: "sizeof", numeric: true, sortValue: (t) => t.sizeof, render: (t) => `0x${t.sizeof.toString(16)}` },
     ];
@@ -354,14 +383,37 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
 
   // ---------- decode ----------
 
+  /**
+   * A reproduction link (`/inspect?src=msdl&name=&guid=&age=&arch=`) opens
+   * the consent panel for that PDB. Nothing is fetched here: the fetch needs
+   * the visitor's own yes on this device.
+   */
+  const prefillFromLink = (params: URLSearchParams): void => {
+    if (params.get("src") !== "msdl") return;
+    const name = params.get("name");
+    const guid = params.get("guid");
+    const age = Number(params.get("age"));
+    const machine = MACHINE_OF_ARCH[params.get("arch") ?? "x64"];
+    if (!name || !guid || !Number.isInteger(age) || age < 1 || machine == null) return;
+    dispatch({ type: "prefilled", identification: { kind: "pe", machine, pdbName: name, guid, age } });
+  };
+
   const startInspect = (bytes: Uint8Array): void => {
+    inspector.cancel();
+    decodeToken = decodeToken + 1;
+    const token = decodeToken;
+    decodeInFlight = true;
     inspector.inspect(bytes, (msg) => {
+      if (disposed || token !== decodeToken) return;
+      if (msg.type === "done" || msg.type === "error") decodeInFlight = false;
       if (msg.type === "identify") {
         dispatch({ type: "identify", identification: msg.identification, index });
-        // the corpus publishes this exact build: stop the decoder, the card offers "parse anyway"
-        if (state.phase === "inCorpus") inspector.cancel();
         return;
       }
+      // the corpus publishes this exact build, so the decoder's own result is
+      // dropped and the card offers "parse anyway"; the worker is kept alive,
+      // which is what lets "parse anyway" work with no network
+      if (state.phase === "inCorpus") return;
       if (msg.type === "stage") return dispatch({ type: "stage", stage: msg.stage, count: msg.count });
       if (msg.type === "types") return dispatch({ type: "types", count: msg.envelope.records.length });
       if (msg.type === "publics") return dispatch({ type: "publics", publics: msg.publics });
@@ -377,44 +429,50 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
 
   const chooseFile = async (file: File): Promise<void> => {
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (disposed) return;
     source = bytes;
     sourceHash = null;
     fetchError = null;
     dispatch({ type: "fileChosen", name: file.name, size: bytes.length });
     if (state.keepLocal) {
       sourceHash = await hashBytes(bytes);
-      if (sourceHash) {
+      if (sourceHash && !disposed) {
         const kept = await readKept(sourceHash);
+        if (disposed) return;
         if (kept) {
           dispatch({ type: "restored", name: file.name, envelope: kept.envelope, identification: kept.identification, index });
           return;
         }
       }
     }
+    if (disposed) return;
     startInspect(bytes.slice());
   };
 
   const startFetchFromMsdl = (): void => {
     if (state.phase !== "identified" || state.identification.kind !== "pe" || !consentGiven(state.consent)) return;
     const identification = state.identification;
+    const pdbName = identification.pdbName ?? "";
     const status = document.getElementById("fetch-status");
     const report = (text: string): void => {
       if (status) status.textContent = text;
     };
     const { promise } = startFetch({
-      source: { kind: "pe", pdbName: identification.pdbName, identification },
+      source: { kind: "pe", pdbName, identification },
       consent: state.consent,
       onProgress: (p) => report(p.total ? `downloading… ${Math.round((p.loaded / p.total) * 100)}%` : `downloading… ${Math.round(p.loaded / MB)} MB`),
     });
     report("downloading…");
     promise.then(
       (bytes) => {
+        if (disposed) return;
         source = bytes;
         sourceHash = null;
-        dispatch({ type: "fileChosen", name: identification.pdbName ?? "fetched.pdb", size: bytes.length });
+        dispatch({ type: "fileChosen", name: pdbName || "fetched.pdb", size: bytes.length });
         startInspect(bytes.slice());
       },
       (err: unknown) => {
+        if (disposed) return;
         fetchError = err instanceof Error ? err.message : String(err);
         draw();
       },
@@ -501,6 +559,7 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
     document.getElementById("keep")?.addEventListener("change", async (e) => {
       const on = (e.target as HTMLInputElement).checked;
       dispatch({ type: "keepLocal", on });
+      if (!on) await deleteKept();
       if (on && source && state.phase === "done") {
         sourceHash ??= await hashBytes(source);
         if (sourceHash) await writeKept({ hash: sourceHash, name: state.name ?? "", bytes: source, envelope: state.envelope, identification: state.identification });
@@ -522,10 +581,26 @@ export function viewInspect(_params: URLSearchParams, deps: InspectDeps): void {
       startFetchFromMsdl();
     });
     document.getElementById("fetch-no")?.addEventListener("click", () => dispatch({ type: "consentAnswered", agreed: false }));
+    document.getElementById("export")?.addEventListener("click", () => {
+      if (state.phase !== "done" || state.identification.kind === "unknown" || state.identification.guid == null || state.identification.age == null) return;
+      const blob = exportEnvelope(state.envelope, { guid: state.identification.guid, age: state.identification.age });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${(state.name ?? "inspect").replace(/\.pdb$/i, "")}.dante.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
     if (state.phase === "done") wireLists(state);
   };
 
   draw();
+  prefillFromLink(params);
+
+  return () => {
+    disposed = true;
+    inspector.dispose();
+  };
 }
 
 function escapeHtml(s: string): string {

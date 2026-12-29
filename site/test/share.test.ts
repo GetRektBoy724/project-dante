@@ -3,7 +3,7 @@ import { parseRoute } from "../src/router.js";
 import { corpusLink, reproLink, exportEnvelope } from "../src/inspect/share.js";
 import type { FetchSource } from "../src/inspect/msdl.js";
 import type { CorpusMatch, IndexBuild } from "../src/inspect/match.js";
-import type { PdbEnvelope } from "@dante/shared";
+import type { WasmEnvelope } from "@dante/ingestion/pure";
 
 const GUID = "72c69e72-6c64-8bc1-8257-af38fa78a2f2";
 
@@ -36,14 +36,14 @@ function pdbSource(overrides: Partial<FetchSource> = {}): FetchSource {
   };
 }
 
-function envelope(): PdbEnvelope {
+function envelope(): WasmEnvelope {
   return {
     schemaVersion: 1,
     pdbGuid: GUID,
     pdbAge: 6,
     declaredTypeCount: 0,
     records: [],
-    publics: [{ name: "_X", rva: 16, section: ".text", isFunction: true }],
+    publics: [{ name: "_X", rva: 16, section: 1, isFunction: true }],
   };
 }
 
@@ -127,7 +127,7 @@ describe("exportEnvelope", () => {
       origin: string;
       pdbGuid: string;
       pdbAge: number;
-      envelope: PdbEnvelope;
+      envelope: WasmEnvelope;
     };
     expect(parsed.origin).toBe("local-inspect");
     expect(parsed.pdbGuid).toBe(GUID);

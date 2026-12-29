@@ -5,7 +5,7 @@
  *
  * Pure functions — no DOM, no fetch, no global state.
  */
-import type { PdbEnvelope } from "@dante/shared";
+import type { WasmEnvelope } from "@dante/ingestion/pure";
 import type { FetchSource } from "./msdl.js";
 import { archFromMachine, type CorpusMatch } from "./match.js";
 
@@ -70,7 +70,7 @@ function archOf(match: CorpusMatch): string | null {
  * can tell it came from a local in-browser analysis rather than the corpus.
  */
 export function exportEnvelope(
-  envelope: PdbEnvelope,
+  envelope: WasmEnvelope,
   identity: { guid: string; age: number },
 ): Blob {
   const body = {
