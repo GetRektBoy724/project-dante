@@ -282,6 +282,7 @@ Errors look like:
 | GET | `/builds/:version/types` | type list for one build |
 | GET | `/builds/:version/types/:name` | one type: rendered C + members |
 | GET | `/builds/:version/downloads` | msdl PE + PDB download links for one build |
+| GET | `/pdb?name=&guid=&age=` | stream one PDB through from Microsoft's symbol server |
 | GET | `/types/:name/builds` | which builds publish a type |
 | GET | `/symbols?q=&build=` | symbol search within a build |
 | GET | `/symbols/diff?from=&to=` | symbol changes between two builds |
@@ -461,6 +462,37 @@ Notes:
 - A build whose PE identity is no longer resolvable (one arm64 orphan) has
   `"pe": null` — the PDB link always answers.
 - `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`.
+
+---
+
+### GET /pdb?name=&guid=&age=
+
+Streams one PDB from Microsoft's public symbol server through the API. The
+browser cannot fetch msdl itself (its redirect carries no CORS header), so the
+site's `/inspect` page uses this route, with the visitor's consent, to fetch the
+PDB a dropped PE names.
+
+```bash
+curl -o ntkrnlmp.pdb \
+  "https://api.project-dante.com/pdb?name=ntkrnlmp.pdb&guid=b14557a9-9c5e-a9a5-8ae8-d68448d96a93&age=1"
+```
+
+Parameters are validated strictly, so this is a PDB route and not a general
+proxy:
+
+- `name` — the PDB file name (`[A-Za-z0-9_.-]{1,128}.pdb`; `..` is refused)
+- `guid` — 32 hex digits, with or without dashes
+- `age` — the debug directory's RSDS age (1 on every corpus build), **not** the
+  PDB-header age the rest of the API reports
+
+Responses: `200` with `application/octet-stream` and `Cache-Control: no-store`
+(the bytes are never cached at the edge); `400` for a malformed parameter; `404`
+when the symbol server has no such PDB; `502` when it cannot be reached. Errors
+are `application/problem+json`. Only `GET` is answered.
+
+The request to the symbol server carries none of the caller's identifying
+headers (`CF-Connecting-IP`, `X-Forwarded-For`, `True-Client-IP`, `X-Real-IP` are
+set to empty), so Microsoft learns the API's address, not the caller's.
 
 ---
 

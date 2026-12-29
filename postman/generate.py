@@ -980,6 +980,42 @@ transport_folder = {
                 ),
             ],
         ),
+        # /pdb's happy path answers application/octet-stream, which the
+        # collection-level "response is JSON" guard excludes by design, so the
+        # contract covers the route's refusals here
+        req(
+            "26. PDB route refuses a malformed parameter",
+            "GET",
+            "/pdb",
+            "GET /pdb?name=ntkrnlmp.exe&guid=b14557a99c5ea9a58ae8d68448d96a93&age=1\n"
+            "Expected: 400 — only a .pdb name is fetched.",
+            [
+                status(400),
+                json_field("body.status", 400),
+                custom(
+                    "detail names the required parameters",
+                    "pm.expect(pm.response.json().detail).to.include('name');",
+                ),
+            ],
+            query=[
+                ("name", "ntkrnlmp.exe"),
+                ("guid", "b14557a99c5ea9a58ae8d68448d96a93"),
+                ("age", "1"),
+            ],
+        ),
+        req(
+            "27. PDB route passes a symbol-server miss through",
+            "GET",
+            "/pdb",
+            "GET /pdb?name=ntkrnlmp.pdb&guid=00000000000000000000000000000000&age=1\n"
+            "Expected: 404 — no such PDB on the symbol server.",
+            [status(404), json_field("body.status", 404)],
+            query=[
+                ("name", "ntkrnlmp.pdb"),
+                ("guid", "00000000000000000000000000000000"),
+                ("age", "1"),
+            ],
+        ),
     ],
 }
 
