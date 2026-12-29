@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { shardOf } from "@dante/shared";
 import worker, { type Env } from "../src/worker.js";
@@ -472,6 +472,77 @@ describe("worker: routing + contract", () => {
     expect(body.name).toBe("_LIST_ENTRY");
     expect(body.cSource).toContain("Flink");
     expect(body.data).toHaveLength(2);
+  });
+
+  describe("GET /pdb", () => {
+    const PDB_URL = "https://api.example.com/pdb?name=ntkrnlmp.pdb&guid=b14557a9-9c5e-a9a5-8ae8-d68448d96a93&age=1";
+    let upstream: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      upstream = vi.fn(async () => new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }));
+      vi.stubGlobal("fetch", upstream);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      edgeCache.delete(PDB_URL);
+    });
+
+    it("streams the symbol server's body through with no-store and never touches the edge cache", async () => {
+      const before = edgeCache.size;
+      const res = await worker.fetch(new Request(PDB_URL), env);
+      expect(res.status).toBe(200);
+      expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
+      expect(res.headers.get("content-type")).toBe("application/octet-stream");
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(edgeCache.size).toBe(before);
+      expect(upstream).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends no visitor-identifying header to the symbol server", async () => {
+      await worker.fetch(
+        new Request(PDB_URL, { headers: { "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "203.0.113.9" } }),
+        env,
+      );
+      const sent = upstream.mock.calls[0]![0] as Request;
+      expect(sent.url).toBe(
+        "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B14557A99C5EA9A58AE8D68448D96A931/ntkrnlmp.pdb",
+      );
+      for (const h of ["cf-connecting-ip", "x-forwarded-for", "true-client-ip", "x-real-ip"]) {
+        expect(sent.headers.get(h)).toBe("");
+      }
+    });
+
+    it("400s on a malformed parameter without calling the symbol server", async () => {
+      for (const q of [
+        "name=..%2Fetc.pdb&guid=b14557a99c5ea9a58ae8d68448d96a93&age=1",
+        "name=ntkrnlmp.pdb&guid=zzzz&age=1",
+        "name=ntkrnlmp.pdb&guid=b14557a99c5ea9a58ae8d68448d96a93&age=0",
+        "name=ntkrnlmp.exe&guid=b14557a99c5ea9a58ae8d68448d96a93&age=1",
+      ]) {
+        const res = await worker.fetch(new Request(`https://api.example.com/pdb?${q}`), env);
+        expect(res.status).toBe(400);
+        expect(res.headers.get("content-type")).toContain("application/problem+json");
+      }
+      expect(upstream).not.toHaveBeenCalled();
+    });
+
+    it("passes a symbol-server 404 through as a problem, and a transport failure as 502", async () => {
+      upstream.mockResolvedValueOnce(new Response(null, { status: 404 }));
+      const missing = await worker.fetch(new Request(PDB_URL), env);
+      expect(missing.status).toBe(404);
+      expect(missing.headers.get("content-type")).toContain("application/problem+json");
+
+      upstream.mockRejectedValueOnce(new Error("connection reset"));
+      const down = await worker.fetch(new Request(PDB_URL), env);
+      expect(down.status).toBe(502);
+      expect(down.headers.get("content-type")).toContain("application/problem+json");
+    });
+
+    it("does not answer POST", async () => {
+      const res = await worker.fetch(new Request("https://api.example.com/pdb", { method: "POST" }), env);
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(upstream).not.toHaveBeenCalled();
+    });
   });
 
   it("unknown type is RFC7807 404 problem+json", async () => {

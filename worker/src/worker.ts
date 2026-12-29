@@ -783,6 +783,12 @@ export default {
       );
     }
 
+    // /pdb is answered before the edge cache: a PDB is streamed straight
+    // through and never buffered, which the cache helper would do
+    if (request.method === "GET" && new URL(request.url).pathname === "/pdb") {
+      return handlePdb(request, origin);
+    }
+
     try {
       return await withEdgeCache(request, origin, () => routeGet(request, env, origin));
     } catch (e) {
@@ -790,6 +796,50 @@ export default {
     }
   },
 };
+
+// GET /pdb?name=&guid=&age= — fetches a PDB from Microsoft's symbol server
+// and streams it back. The browser cannot do this itself: msdl answers with a
+// redirect that carries no CORS header, so the browser stops at the
+// redirect. Parameters are validated strictly so this is a PDB route, not a
+// general proxy.
+async function handlePdb(request: Request, origin: string | null): Promise<Response> {
+  const url = new URL(request.url);
+  const name = url.searchParams.get("name") ?? "";
+  const guid = (url.searchParams.get("guid") ?? "").replace(/-/g, "");
+  const age = url.searchParams.get("age") ?? "";
+  const validName = /^[A-Za-z0-9_.-]{1,128}\.pdb$/.test(name) && !name.includes("..");
+  const validGuid = /^[0-9A-Fa-f]{32}$/.test(guid);
+  const validAge = /^[1-9][0-9]{0,3}$/.test(age);
+  if (!validName || !validGuid || !validAge) {
+    return problem(400, "Bad request", "name= (a .pdb file name), guid= (32 hex digits) and age= are required", origin);
+  }
+  const target = pdbUrl(name, guid, Number(age));
+  // the request is built rather than given a URL, and the visitor-identifying
+  // headers are set to neutral values, so nothing that identifies the visitor
+  // reaches the symbol server: the page promises Microsoft learns the API's
+  // address and not the visitor's
+  const headers = new Headers();
+  for (const h of ["CF-Connecting-IP", "X-Forwarded-For", "True-Client-IP", "X-Real-IP"]) headers.set(h, "");
+  headers.set("accept", "application/octet-stream");
+  let upstream: Response;
+  try {
+    upstream = await fetch(new Request(target, { method: "GET", headers }));
+  } catch (e) {
+    return problem(502, "Bad gateway", `the symbol server could not be reached (${(e as Error).message})`, origin);
+  }
+  if (!upstream.ok || !upstream.body) {
+    return problem(upstream.status === 404 ? 404 : 502, upstream.status === 404 ? "Not found" : "Bad gateway",
+      `the symbol server answered ${upstream.status}`, origin);
+  }
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      "content-type": "application/octet-stream",
+      "cache-control": "no-store",
+      ...corsHeaders(origin),
+    },
+  });
+}
 
 async function routeGet(request: Request, env: Env, origin: string | null): Promise<Response> {
   const url = new URL(request.url);
@@ -813,34 +863,8 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         return json(log, 200, origin, VOLATILE_CACHE);
       }
 
-      // GET /pdb?name=&guid=&age= — fetches a PDB from Microsoft's symbol
-      // server and streams it back. The browser cannot do this itself: msdl
-      // answers with a redirect that carries no CORS header, so the browser
-      // stops at the redirect. Parameters are validated strictly so this is
-      // a PDB route, not a general proxy.
       if (path === "/pdb") {
-        const name = url.searchParams.get("name") ?? "";
-        const guid = (url.searchParams.get("guid") ?? "").replace(/-/g, "");
-        const age = url.searchParams.get("age") ?? "";
-        const validName = /^[A-Za-z0-9_.-]{1,128}\.pdb$/.test(name) && !name.includes("..");
-        const validGuid = /^[0-9A-Fa-f]{32}$/.test(guid);
-        const validAge = /^[1-9][0-9]{0,3}$/.test(age);
-        if (!validName || !validGuid || !validAge) {
-          return problem(400, "Bad request", "name= (a .pdb file name), guid= (32 hex digits) and age= are required", origin);
-        }
-        const target = pdbUrl(name, guid, Number(age));
-        const upstream = await fetch(target);
-        if (!upstream.ok || !upstream.body) {
-          return problem(upstream.status === 404 ? 404 : 502, upstream.status === 404 ? "Not found" : "Bad gateway",
-            `the symbol server answered ${upstream.status}`, origin);
-        }
-        return new Response(upstream.body, {
-          status: 200,
-          headers: {
-            "content-type": "application/octet-stream",
-            ...corsHeaders(origin),
-          },
-        });
+        return handlePdb(request, origin);
       }
 
       // GET /dump?version=&binary=&arch= — one build's full document, the
