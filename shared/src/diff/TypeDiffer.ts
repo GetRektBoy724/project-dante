@@ -51,12 +51,10 @@ function decl(node: TypeLike): string {
       return node.base ?? node.name ?? node.kind;
     case "ref":
       return `${node.base ?? "struct"} ${node.name}`;
-    case "pointer": {
-      const mod = "";
-      return decl(node.targetType!) + "*" + mod;
-    }
+    case "pointer":
+      return `${node.targetType ? decl(node.targetType) : "void"}*`;
     case "array":
-      return decl(node.element!);
+      return decl(node.element ?? { kind: "base", name: "void" });
     default:
       return `${node.kind} ${node.name ?? ""}`.trim();
   }
@@ -88,9 +86,18 @@ function walk(from: TypeLike, to: TypeLike, path: string, out: Change[]): void {
     case "enum":
       diffConstants(from.constants ?? [], to.constants ?? [], path, out);
       break;
-    case "pointer":
-      walk(from.targetType!, to.targetType!, path + "*", out);
+    case "pointer": {
+      const fromTarget = from.targetType ?? null;
+      const toTarget = to.targetType ?? null;
+      if (fromTarget == null || toTarget == null) {
+        if (fromTarget !== toTarget) {
+          out.push({ path, kind: ChangeKind.TYPE_CHANGED, fromType: fromTarget ? decl(fromTarget) + "*" : undefined, toType: toTarget ? decl(toTarget) + "*" : undefined, detail: "pointer target added or removed" });
+        }
+        break;
+      }
+      walk(fromTarget, toTarget, path + "*", out);
       break;
+    }
     case "array": {
       if (from.count != null && to.count != null && from.count !== to.count) {
         out.push({
@@ -101,7 +108,15 @@ function walk(from: TypeLike, to: TypeLike, path: string, out: Change[]): void {
           detail: `array count ${from.count} -> ${to.count}`,
         });
       }
-      walk(from.element!, to.element!, path, out);
+      const fromElement = from.element ?? null;
+      const toElement = to.element ?? null;
+      if (fromElement == null || toElement == null) {
+        if (fromElement !== toElement) {
+          out.push({ path, kind: ChangeKind.TYPE_CHANGED, fromType: fromElement ? decl(fromElement) : undefined, toType: toElement ? decl(toElement) : undefined, detail: "array element added or removed" });
+        }
+        break;
+      }
+      walk(fromElement, toElement, path, out);
       break;
     }
     default: {
