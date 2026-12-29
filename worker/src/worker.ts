@@ -813,6 +813,36 @@ async function routeGet(request: Request, env: Env, origin: string | null): Prom
         return json(log, 200, origin, VOLATILE_CACHE);
       }
 
+      // GET /pdb?name=&guid=&age= — fetches a PDB from Microsoft's symbol
+      // server and streams it back. The browser cannot do this itself: msdl
+      // answers with a redirect that carries no CORS header, so the browser
+      // stops at the redirect. Parameters are validated strictly so this is
+      // a PDB route, not a general proxy.
+      if (path === "/pdb") {
+        const name = url.searchParams.get("name") ?? "";
+        const guid = (url.searchParams.get("guid") ?? "").replace(/-/g, "");
+        const age = url.searchParams.get("age") ?? "";
+        const validName = /^[A-Za-z0-9_.-]{1,128}\.pdb$/.test(name) && !name.includes("..");
+        const validGuid = /^[0-9A-Fa-f]{32}$/.test(guid);
+        const validAge = /^[1-9][0-9]{0,3}$/.test(age);
+        if (!validName || !validGuid || !validAge) {
+          return problem(400, "Bad request", "name= (a .pdb file name), guid= (32 hex digits) and age= are required", origin);
+        }
+        const target = pdbUrl(name, guid, Number(age));
+        const upstream = await fetch(target);
+        if (!upstream.ok || !upstream.body) {
+          return problem(upstream.status === 404 ? 404 : 502, upstream.status === 404 ? "Not found" : "Bad gateway",
+            `the symbol server answered ${upstream.status}`, origin);
+        }
+        return new Response(upstream.body, {
+          status: 200,
+          headers: {
+            "content-type": "application/octet-stream",
+            ...corsHeaders(origin),
+          },
+        });
+      }
+
       // GET /dump?version=&binary=&arch= — one build's full document, the
       // same shape the store holds. Lets the site read the corpus from R2
       // instead of shipping a copy of it in its static bundle. Objects are

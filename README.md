@@ -64,8 +64,9 @@ string exists in both x64 and arm64, and `arch=` picks which one answers
 ## Using it
 
 - **Website** — <https://project-dante.com> — browse builds, read
-  rendered C for any type, search symbols, diff builds, and walk a type's
-  offset history.
+  rendered C for any type, search symbols, diff builds, walk a type's
+  offset history, and parse a PDB of your own in the browser at
+  `/inspect` (the file never leaves your machine).
 - **API** — <https://api.project-dante.com> — the same
   corpus as JSON. Read-only, no key.
 
@@ -176,10 +177,12 @@ the CORS grant depends on the request's `Origin`.
 `.github/workflows/ci.yml`:
 
 - **every push** — typecheck ×4, unit and gate tests (G1 synthetic goldens,
-  G3 real-PDB tree goldens, G5 renderer goldens, G6 Vergilius parity (loss-protection: Dante annotations stripped before the compare), and
+  G3 real-PDB tree goldens, G5 renderer goldens, G6 Vergilius parity (loss-protection: Dante annotations stripped before the compare),
   G7 timeline/store consistency — enrichment of the build index must not
-  corrupt the timelines built from the earlier corpus), Rust tests + clippy,
-  the reference tree's tests, schema drift check.
+  corrupt the timelines built from the earlier corpus), the WASM decoder
+  gates (the browser decoder must match the native CLI and the published
+  corpus build for build), Rust tests + clippy, the reference tree's tests,
+  schema drift check.
 - **weekly (Mon 03:00 UTC) and on demand** — discovery → download → decode →
   validate → publish → rebuild the timeline index → mirror to KV/R2 → deploy
   the worker → run the API contract against the deployment → deploy the site.
@@ -199,10 +202,9 @@ than publishing it. A build the symbol server does not host is recorded as
 Deployed and self-updating at **$0/month** on Cloudflare's free tier.
 
 Deliberate exclusions, documented rather than forgotten: x86 (the schema's
-`arch` dimension exists and arm64 is live), more binaries (the corpus spans
-ntoskrnl, win32k, fltmgr, and netio; the pipeline takes any
-winbindex-listed binary), and the v2 in-browser PDB parser (behind the
-dump-format seam; today's crate-record corpus becomes its fixtures).
+`arch` dimension exists and arm64 is live; the in-browser decoder also refuses
+x86 files), and more binaries (the corpus spans ntoskrnl, win32k, fltmgr,
+netio and ci.dll; the pipeline takes any winbindex-listed binary).
 
 ## License
 

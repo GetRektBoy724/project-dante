@@ -17,7 +17,8 @@ export type Route =
   | { view: "symbols"; version: string; query: URLSearchParams }
   | { view: "symbol"; name: string; query: URLSearchParams }
   | { view: "docs"; query: URLSearchParams }
-  | { view: "timeline"; query: URLSearchParams };
+  | { view: "timeline"; query: URLSearchParams }
+  | { view: "inspect"; query: URLSearchParams };
 
 /**
  * @param hash     location.hash, with or without a leading "#"
@@ -36,6 +37,7 @@ export function parseRoute(input: string, newest: string): Route {
   if (parts[0] === "changelog") return { view: "changelog", query };
   if (parts[0] === "docs") return { view: "docs", query };
   if (parts[0] === "timeline") return { view: "timeline", query };
+  if (parts[0] === "inspect") return { view: "inspect", query };
   if (parts[0] === "symbol" && parts[1]) {
     return { view: "symbol", name: decodeURIComponent(parts[1]), query };
   }

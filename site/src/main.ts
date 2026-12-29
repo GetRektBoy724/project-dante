@@ -28,6 +28,8 @@ import { windowsVersionsOf, pdbUrl, peUrl } from "@dante/shared";
 import { renderMarkdown } from "./markdown.js";
 import { renderList, parseListState, serializeListState, type Column, type ListState } from "./listview.js";
 import { parseRoute, diffHash, orderPair, type Route } from "./router.js";
+import { createInspector } from "./inspect/client.js";
+import { viewInspect } from "./inspect/view.js";
 
 const app = document.getElementById("app")!;
 const nav = document.getElementById("nav")!;
@@ -147,6 +149,7 @@ function pageTitle(route: Route): string {
     case "diff": return "Diff two builds — Project Dante";
     case "changelog": return "Corpus changelog — Project Dante";
     case "timeline": return "Type timeline — Project Dante";
+    case "inspect": return "Inspect a PDB — Project Dante";
     case "docs": return "Docs — Project Dante";
     default: return "Project Dante — Windows kernel type index";
   }
@@ -172,6 +175,7 @@ async function render(): Promise<void> {
       <span class="nav-sep"></span>
       <a href="/diff">diff</a>
       <a href="/timeline">timeline</a>
+      <a href="/inspect">inspect</a>
       <a href="/changelog">changelog</a>
       <span class="nav-sep"></span>
       <a href="/docs">docs</a>
@@ -210,6 +214,7 @@ async function render(): Promise<void> {
     else if (route.view === "diff") await viewDiff(route.query);
     else if (route.view === "changelog") await viewChangelog(route.query);
     else if (route.view === "timeline") await viewTimeline(route.query);
+    else if (route.view === "inspect") viewInspectPage();
   } catch (e) {
     const raw = e instanceof Error ? e.message : String(e);
     // a transport failure produces "Failed to fetch" or a TypeError; an API
@@ -1180,13 +1185,13 @@ async function viewTimeline(params: URLSearchParams): Promise<void> {
     <div class="controls">
       ${binarySelectHtml("tlbinary", binary)}
       ${archSelectHtml("tlarch", arch, binary)}
-      <label>type <input id="ttype" type="text" value="${escapeHtml(typeName)}" style="min-width:28ch"></label>
+      <label>type <input id="ttype" class="ttype" type="text" value="${escapeHtml(typeName)}"></label>
       <label>from ${sel("tfrom", from, oldestFirst)}</label>
       <label>to ${sel("tto", to, oldestFirst)}</label>
     </div>
     <div class="controls">
-      <label style="flex:1 1 100%">fields
-        <input id="tfields" type="text" style="width:100%" spellcheck="false"
+      <label class="wide-field">fields
+        <input id="tfields" class="full-width" type="text" spellcheck="false"
                placeholder="leave empty for every field — e.g. VadRoot, Pcb.DirectoryTableBase"
                value="${escapeHtml(fieldsSpec)}">
       </label>
@@ -1589,12 +1594,12 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
       <label>from ${sel("from", from, builds)}</label>
       <label>to ${sel("to", to, builds)}</label>
       <label>what <select id="mode">${MODES.map((m) => `<option value="${m}"${m === mode ? " selected" : ""}>${m}</option>`).join("")}</select></label>
-      <label id="rvalabel"${mode === "symbols" ? "" : ' style="display:none"'}>
+      <label id="rvalabel"${mode === "symbols" ? "" : ' class="hidden"'}>
         <input type="checkbox" id="rva"${rva ? " checked" : ""}> include RVA movement
       </label>
     </div>
     <div class="controls">
-      <textarea id="specs" rows="3" spellcheck="false" style="width:100%">${escapeHtml(specs)}</textarea>
+      <textarea id="specs" class="full-width" rows="3" spellcheck="false">${escapeHtml(specs)}</textarea>
     </div>
     <p class="muted" id="hint">${escapeHtml(HINTS[mode])}</p>
     <div id="result"><p class="loading">loading…</p></div>`;
@@ -1741,7 +1746,7 @@ async function viewDiff(params: URLSearchParams): Promise<void> {
 
   const syncMode = (): void => {
     const which = (document.getElementById("mode") as HTMLSelectElement).value as Mode;
-    (document.getElementById("rvalabel") as HTMLElement).style.display = which === "symbols" ? "" : "none";
+    (document.getElementById("rvalabel") as HTMLElement).classList.toggle("hidden", which !== "symbols");
     (document.getElementById("hint") as HTMLElement).textContent = HINTS[which];
     specs = DEFAULTS[which];
     (document.getElementById("specs") as HTMLTextAreaElement).value = specs;
@@ -1794,6 +1799,14 @@ function linkifyTypes(
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function viewInspectPage(): void {
+  viewInspect(new URLSearchParams(location.search), {
+    app,
+    index: INDEX,
+    inspector: createInspector(),
+  });
 }
 
 document.addEventListener("click", (e) => {

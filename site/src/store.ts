@@ -33,8 +33,15 @@ export interface StoreIndex {
 
 const cache = new Map<string, DumpDocument>();
 
+/**
+ * Where the API lives. In production the API is its own origin; in dev it is
+ * the same origin as the page so vite's proxy (vite.config.ts) can answer it,
+ * since the deployed API does not allow the local dev origin.
+ */
+const API_BASE = import.meta.env.DEV ? "" : API_URL;
+
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
+  const res = await fetch(`${API_BASE}${path}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: string } | null;
     throw new Error(body?.detail ?? `${path} failed (HTTP ${res.status})`);
@@ -72,7 +79,7 @@ export class SymbolNotFoundError extends Error {
 }
 
 async function rvaFetch<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
+  const res = await fetch(`${API_BASE}${path}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as
       | { detail?: string; suggestions?: string[] }
@@ -110,7 +117,7 @@ export async function loadCorpusLog(): Promise<CorpusLog> {
   // dev: the live API predates /corpus-log, and an absolute URL would bypass
   // vite's proxy — fetch it same-origin so vite.config.ts can route it to
   // the local stub
-  const res = await fetch(import.meta.env.DEV ? "/corpus-log" : `${API_URL}/corpus-log`);
+  const res = await fetch(`${API_BASE}/corpus-log`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: string } | null;
     throw new Error(body?.detail ?? `/corpus-log failed (HTTP ${res.status})`);
@@ -134,7 +141,7 @@ export async function loadBuild(version: string, arch = "x64", binary = "ntoskrn
     (b) => b.binary === binary && b.arch === arch && b.buildnumber === version,
   );
   if (entry?.buildHash) q.set("bv", entry.buildHash.slice(0, 16));
-  const res = await fetch(`${API_URL}/dump?${q.toString()}`);
+  const res = await fetch(`${API_BASE}/dump?${q.toString()}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: string } | null;
     throw new Error(body?.detail ?? `/dump failed (HTTP ${res.status})`);

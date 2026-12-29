@@ -167,3 +167,19 @@ describe("symbol routes", () => {
     expect(parseRoute("#/symbol", NEWEST).view).toBe("builds");
   });
 });
+
+describe("inspect route", () => {
+  it("routes /inspect with its query preserved", () => {
+    expect(parseRoute("/inspect?src=msdl&name=x.pdb&guid=G&age=2", "x")).toEqual({
+      view: "inspect",
+      query: new URLSearchParams({ src: "msdl", name: "x.pdb", guid: "G", age: "2" }),
+    });
+  });
+
+  it("routes a bare /inspect", () => {
+    expect(parseRoute("/inspect", "x")).toEqual({
+      view: "inspect",
+      query: new URLSearchParams(),
+    });
+  });
+});

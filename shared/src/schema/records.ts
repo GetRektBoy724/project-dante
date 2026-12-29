@@ -73,6 +73,9 @@ export const PublicSymbol = z.object({
   name: z.string().min(1),
   rva: z.number().int().nonnegative(),
   section: z.string().min(1),
+  // zod strips unknown keys, so a schema without this field would silently
+  // turn every public into "data" downstream (storage falls back to false)
+  isFunction: z.boolean().default(false),
 });
 export type PublicSymbol = z.infer<typeof PublicSymbol>;
 

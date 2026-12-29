@@ -133,7 +133,7 @@ export function renderList<T>(cfg: ListConfig<T>): void {
       const active = c.key === state.sort;
       const arrow = active ? (state.dir === "asc" ? " ▲" : " ▼") : "";
       const attrs = c.sortValue
-        ? ` data-sort="${c.key}" style="cursor:pointer" title="sort by ${c.label}"`
+        ? ` data-sort="${c.key}" class="sortable" title="sort by ${c.label}"`
         : "";
       const low = c.lowPriority ? ' data-priority="low"' : "";
       return `<th${attrs}${low}${active ? ' class="sorted"' : ""}>${c.label}${arrow}</th>`;
@@ -163,7 +163,7 @@ export function renderList<T>(cfg: ListConfig<T>): void {
           <button data-page="1"${page === 1 ? " disabled" : ""} title="first">«</button>
           <button data-page="${page - 1}"${page === 1 ? " disabled" : ""} title="previous">‹</button>
           <span class="muted">page</span>
-          <input id="jump" type="number" min="1" max="${pages}" value="${page}" style="min-width:5ch;width:6ch">
+          <input id="jump" class="jump" type="number" min="1" max="${pages}" value="${page}">
           <span class="muted">of ${pages}</span>
           <button data-page="${page + 1}"${page === pages ? " disabled" : ""} title="next">›</button>
           <button data-page="${pages}"${page === pages ? " disabled" : ""} title="last">»</button>

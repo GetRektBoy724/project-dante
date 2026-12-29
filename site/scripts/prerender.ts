@@ -6,6 +6,7 @@
  *                                          without a file)
  *   /releases        release groups
  *   /docs            the usage guide
+ *   /inspect         the in-browser PDB inspector shell
  *   /type/<name>     one page per type    (newest build; the high-value
  *                                          long-tail pages)
  *
@@ -87,6 +88,7 @@ const NAV = `<a href="/">builds</a>
       <span class="nav-sep"></span>
       <a href="/diff">diff</a>
       <a href="/timeline">timeline</a>
+      <a href="/inspect">inspect</a>
       <span class="nav-sep"></span>
       <a href="/docs">docs</a>
       <a href="${REPO}" data-external target="_blank" rel="noopener noreferrer">github</a>`;
@@ -196,6 +198,20 @@ writePage(
       "How to read type layouts, diff builds, walk per-field offset history, and query the corpus over the API.",
     path: "/docs",
     body: `<article class="docs">${renderMarkdown(docsMarkdown)}</article>`,
+  }),
+);
+
+// ---- inspect shell --------------------------------------------------------
+writePage(
+  "/inspect",
+  inject({
+    title: "Inspect a PDB — Project Dante",
+    description:
+      "Inspect a PDB file in the browser — parse public symbols entirely client-side.",
+    path: "/inspect",
+    body: `
+    <h1>inspect</h1>
+    <p class="muted">coming soon</p>`,
   }),
 );
 

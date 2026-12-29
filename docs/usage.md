@@ -196,6 +196,52 @@ fields  [ leave empty for every field — e.g. VadRoot, ActiveProcessLinks ]
 You can also reach it from any type page — the **timeline** button next to
 *diff against* opens that type's history across the whole published range.
 
+### Inspect a PDB
+
+`/inspect` decodes a PDB (or a PE such as a `.dll` or `.exe`) **in your
+browser**. The file is read by a WebAssembly decoder running in a Web Worker,
+so it never leaves your machine and nothing is uploaded. Drop a file on the
+page or pick one with the file chooser.
+
+The page first identifies the file: whether it is a PDB or a PE, the machine
+(x64 or arm64), its PDB GUID and age, and the PDB's file name.
+
+- **Already in the corpus.** If that exact build is published here, the page
+  says so and links to it, and offers *parse anyway* for a local copy.
+- **Not quite the same build.** Some builds share a PDB GUID across
+  architectures. A GUID on its own is never treated as a match: the page names
+  the builds that share the GUID and makes clear they are not this build.
+- **Symbols only.** Some PDBs carry public symbols but no type information
+  (`netio.sys`, `ci.dll`). That is a valid result; the page lists the symbols.
+
+A finished parse shows a searchable type list, and for a chosen type its
+fields with offsets and bit positions, and the rendered C declaration. Every
+local result carries a *local analysis — not corpus validated* badge: the
+corpus is checked by the pipeline's own gates, and a file parsed in your
+browser is not.
+
+Limits and failure states, each shown on the page with a reason:
+
+- **x86 files are refused.** The decoder handles x64 and arm64.
+- **Files over 64 MB are refused.**
+- **A file that is not a PDB or a PE** gives a plain explanation, as does a
+  damaged file.
+- **Records the decoder does not recognise** are counted and listed in a
+  banner rather than hidden. The decoder keeps the last of two types that share
+  a name; the page says when that has happened.
+
+Fetching a PDB from Microsoft's symbol server is optional and only happens if
+you agree to it. The request goes to this site's API, which downloads the PDB
+from `msdl.microsoft.com` and passes it back, so the API sees your IP address
+and which PDB you asked for, and Microsoft sees the API's address rather than
+yours. A link that
+reproduces a parse of a public PDB carries only that PDB's name, GUID, age and
+architecture, so it reveals nothing about the files on your machine, and
+following one never starts a download on its own.
+
+Nothing is stored in your browser unless you turn on the *keep a local copy*
+toggle, which is off by default.
+
 ---
 
 ## 3. Using the API

@@ -234,6 +234,9 @@ importers:
 
   site:
     dependencies:
+      '@dante/ingestion':
+        specifier: workspace:*
+        version: link:../ingestion
       '@dante/shared':
         specifier: workspace:*
         version: link:../shared
