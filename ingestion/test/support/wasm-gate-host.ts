@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import type { PdbEnvelope } from "@dante/shared";
@@ -24,7 +24,7 @@ export const CACHE = join(ROOT, "data", "pdb-cache");
 export const PDB_FIXTURES = join(ROOT, "shared", "test", "fixtures", "pdb");
 
 export const wasmPresent = existsSync(WASM);
-export const cachePresent = existsSync(CACHE);
+export const cachePresent = existsSync(CACHE) && readdirSync(CACHE).some((name) => name.endsWith(".pdb"));
 
 export const FIXTURES: readonly string[] = [
   "abf685432502.pdb", // largest cached PDB: ntoskrnl.exe x64 10.0.22621.3672

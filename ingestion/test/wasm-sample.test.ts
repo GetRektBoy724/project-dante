@@ -37,15 +37,20 @@ interface SampleFile {
   sample: SampleEntry[];
 }
 
+// The weekly ingest re-saves data/pdb-cache under one fixed key, so a
+// restored cache can hold only that week's new builds and none of the
+// sampled PDBs. That is the absent case, which skips. The shrunk case,
+// which fails, is a cache that holds some but too few of the samples.
 const resolved = cachePresent
   ? (JSON.parse(readFileSync(SAMPLE, "utf-8")) as SampleFile).sample.filter((e) => existsSync(join(CACHE, e.file)))
   : [];
+const samplePresent = cachePresent && resolved.length > 0;
 
 if (!wasmPresent) {
   console.warn("[wasm-sample] SKIPPED: site/public/wasm/dante-pdb.wasm is absent (run `pnpm --filter @dante/ingestion build:wasm`)");
 }
-if (wasmPresent && !cachePresent) {
-  console.warn("[wasm-sample] SKIPPED: data/pdb-cache is absent; WASM-vs-native parity and buildHash equality over the gate sample were not checked");
+if (wasmPresent && !samplePresent) {
+  console.warn(`[wasm-sample] SKIPPED: none of the sampled PDBs is in data/pdb-cache (${resolved.length} of the sample present); WASM-vs-native parity and buildHash equality over the gate sample were not checked`);
 }
 
 /** buildDumpDocument's canonical hash, with the renderer version substituted. */
@@ -64,11 +69,11 @@ function hashWithRv(doc: DumpDocument, schemaVersion: number, rv: number): strin
     .digest("hex");
 }
 
-it.skipIf(wasmPresent && cachePresent)("SKIPPED: the WASM artifact or data/pdb-cache is absent", () => {
-  expect(wasmPresent && cachePresent).toBe(false);
+it.skipIf(wasmPresent && samplePresent)("SKIPPED: the WASM artifact or the sampled PDBs are absent", () => {
+  expect(wasmPresent && samplePresent).toBe(false);
 });
 
-describe.skipIf(!wasmPresent || !cachePresent)("WASM sample gate (parity + buildHash over data/pdb-cache)", () => {
+describe.skipIf(!wasmPresent || !samplePresent)("WASM sample gate (parity + buildHash over data/pdb-cache)", () => {
   it("resolves at least 10 sampled PDBs from the cache", () => {
     expect(resolved.length).toBeGreaterThanOrEqual(10);
     });
