@@ -1,0 +1,65 @@
+[
+  {
+    "file": "ddcf616cc7fc.pdb",
+    "bytes": 265216,
+    "sha256": "bd7bc6a513542b94b6f995cb866679313589b48f76286ad5f8e5b1ca05b816e5",
+    "build": "ci.dll/x64 10.0.15063.877",
+    "pdbGuid": "7df48495-5db1-b702-23e2-ed04b552f024"
+  },
+  {
+    "file": "cfe7a2719f3b.pdb",
+    "bytes": 568320,
+    "sha256": "71531e06cba6b612924526bfb7cd6efbe474f5a8ab5b0441c3cb3df47b79f563",
+    "build": "fltmgr.sys/x64 10.0.15063.2161",
+    "pdbGuid": "f5b3cde9-a4e3-f56f-c36e-207e703f2951"
+  },
+  {
+    "file": "33687ebc9c36.pdb",
+    "bytes": 806912,
+    "sha256": "0a86d6e9d639479fbae233da1f2f68c2f6596d02cbe7664996d1213732fe2e10",
+    "build": "netio.sys/arm64 10.0.19041.906",
+    "pdbGuid": "ff8a00be-c2fb-7ea3-8965-c64100c12e69"
+  },
+  {
+    "file": "58fe8b0b4599.pdb",
+    "bytes": 1060864,
+    "sha256": "28dcc53dc3ab60533b8abcd97db3651a9dbc0da74d0b59ed13a0a666c0c49059",
+    "build": "win32k.sys/x64 10.0.22000.1574",
+    "pdbGuid": "cfbaf4c0-785a-6989-cb88-73127f9a61fe"
+  },
+  {
+    "file": "02144498ea8f.pdb",
+    "bytes": 7097344,
+    "sha256": "b51ee0db2430a1d719797f9e9f234499dc0496069c78d1f3f04b55fafd1e3b7f",
+    "build": "ntoskrnl.exe/x64 10.0.14393.4886",
+    "pdbGuid": "febda73b-114e-41c2-b4c5-47da347c0543"
+  },
+  {
+    "file": "0b9ac611655b.pdb",
+    "bytes": 7613440,
+    "sha256": "8430b34a257cc79ca1bb9a9a0b5595c7d51c9d21cb8c0706dc5067d76f5798a1",
+    "build": "ntoskrnl.exe/x64 10.0.17763.1579",
+    "pdbGuid": "b5c61129-9857-5cab-5d44-048791b00a98"
+  },
+  {
+    "file": "3978fe2f2fe0.pdb",
+    "bytes": 8711168,
+    "sha256": "d829fc3195ce0332e48d86e0d211d33d6c9ce57190be4b6545959f362ca772da",
+    "build": "ntoskrnl.exe/arm64 10.0.19041.4957",
+    "pdbGuid": "7f2bce96-afda-2a5d-682b-5f4b586a8897"
+  },
+  {
+    "file": "182020eb464a.pdb",
+    "bytes": 11915264,
+    "sha256": "1103bf7c32e84c35df33d6267fa7df35c0a8a949a6ee26ca444719ea235d0383",
+    "build": "ntoskrnl.exe/x64 10.0.28000.3614",
+    "pdbGuid": "727ccec0-d755-5847-c444-4de4a55320f0"
+  },
+  {
+    "file": "d2c63f71382a.pdb",
+    "bytes": 12972032,
+    "sha256": "fe54f4d88bc96a38ddf4a464d487623afbcb74cdb3eaff320603208c71743858",
+    "build": "ntoskrnl.exe/x64 10.0.22621.3733",
+    "pdbGuid": "36d4eaa4-8f7e-03c4-6a5f-0fde2a8f7830"
+  }
+]

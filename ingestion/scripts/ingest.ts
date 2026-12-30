@@ -5,6 +5,7 @@ import { SymsrvClient, peUrl, pdbUrl, PDB_NAME_BY_BINARY, ArtifactUnavailableErr
 import { parsePdbDebugEntry, peMachineType } from "../src/probe/pe-debug-dir.js";
 import { fetchNtoskrnlEntries, KnownBuildsRegistry, type BuildCandidate } from "../src/discovery/winbindex.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
+import { envelopeDecision } from "../src/envelope-guard.js";
 import { vergilize } from "../src/vergilize/vergilize.js";
 import { flattenAll } from "../src/flatten/flatten.js";
 import { RENDER_ARTIFACTS } from "@dante/shared";
@@ -276,6 +277,17 @@ async function main(): Promise<void> {
       }
       const envelope: PdbEnvelope = JSON.parse(res.stdout.toString());
       lap("parse");
+
+      // envelope class: an empty decode is a failure; a symbols-only PDB
+      // (netio.sys, ci.dll) is a valid build and publishes as today.
+      const envDecision = envelopeDecision(envelope);
+      if (envDecision.action === "fail") {
+        results.push({ version, action: "failed", detail: envDecision.detail });
+        continue;
+      }
+      if (envDecision.action === "symbols-only") {
+        console.log(`[ingest] ${version}: ${envDecision.notice}`);
+      }
 
       // vergilize + flatten is the pipeline's expensive pure function, and
       // both the invariant gate and the document build need its output.

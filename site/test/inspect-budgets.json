@@ -1,0 +1,16 @@
+{
+  "fileCapBytes": 67108864,
+  "timeToFirstTypeMs": 500,
+  "fullParseMs": 2000,
+  "peakMemoryBeyondFileBytes": 268435456,
+  "wasmGzipBytes": 102400,
+  "siteBundleDeltaBytes": 204800,
+  "measuredAt12MB": {
+    "file": "abf685432502.pdb (ntoskrnl.exe x64 10.0.22621.3672, 12972032 bytes)",
+    "browser": "Chrome, headless, production build served with the production CSP",
+    "timeToFirstTypeMs": 37,
+    "fullParseMs": 370,
+    "wasmGzipBytes": 85859,
+    "siteBundleDeltaBytes": 148338
+  }
+}

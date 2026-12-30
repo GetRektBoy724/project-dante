@@ -48,8 +48,23 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ingestion/rust-cli
+
       - name: Install
         run: pnpm install --frozen-lockfile
+
+      - name: Build WASM decoder
+        run: pnpm --filter @dante/ingestion build:wasm
+
+      # the gate tests compare the wasm decoder against the native CLI
+      - name: Build native decoder
+        run: cargo build --release --manifest-path ingestion/rust-cli/Cargo.toml
 
       - name: Typecheck
         run: pnpm -r typecheck
@@ -72,7 +87,12 @@ jobs:
         run: pnpm --filter @dante/site exec vitest run
 
       - name: Site build
-        run: pnpm --filter @dante/site build
+        run: |
+          test -f site/public/wasm/dante-pdb.wasm || {
+            echo "::error::site/public/wasm/dante-pdb.wasm is missing - the WASM decoder build did not produce it"
+            exit 1
+          }
+          pnpm --filter @dante/site build
 
       # worker: typecheck + the KV/R2-fake contract tests (routing, CORS,
       # cache policy, ProblemDetail errors)
@@ -110,6 +130,62 @@ jobs:
       - name: Clippy
         run: cargo clippy -- -D warnings
 
+  wasm-gates:
+    name: wasm gates (browser PDB decoder)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build WASM decoder
+        run: pnpm --filter @dante/ingestion build:wasm
+
+      # the sample gate compares the wasm decoder against the native CLI
+      - name: Build native decoder
+        run: cargo build --release --manifest-path ingestion/rust-cli/Cargo.toml
+
+      # PDBs are content-addressed; one growing cache shared across runs.
+      # A cache miss must not fail the job: the committed fixtures still run.
+      - name: Restore PDB cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: data/pdb-cache
+          key: pdb-cache-v1
+
+      - name: WASM gate tests
+        run: |
+          set -o pipefail
+          pnpm --filter @dante/ingestion exec vitest run \
+            test/wasm-parity.test.ts test/wasm-g6.test.ts test/wasm-unknown.test.ts test/wasm-sample.test.ts \
+            2>&1 | tee "$RUNNER_TEMP/wasm-gates.log"
+
+      # The gate tests skip with a warning when the artifact is absent. In CI
+      # the artifact was just built, so a skip means the build did not run.
+      - name: Verify WASM gates ran
+        run: |
+          test -f site/public/wasm/dante-pdb.wasm || {
+            echo "::error::site/public/wasm/dante-pdb.wasm is missing - the WASM decoder build did not produce it"
+            exit 1
+          }
+          if grep -q "dante-pdb.wasm is absent (run" "$RUNNER_TEMP/wasm-gates.log"; then
+            echo "::error::WASM gate tests were skipped because site/public/wasm/dante-pdb.wasm is absent"
+            exit 1
+          fi
+
   java-reference:
     name: java reference tree (read-only, tests must pass)
     runs-on: ubuntu-latest
@@ -138,7 +214,7 @@ jobs:
     name: "ingestion pipeline (scheduled: discovery, parse, dump, publish)"
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    needs: [test, rust]
+    needs: [test, rust, wasm-gates]
     permissions:
       contents: write
     steps:

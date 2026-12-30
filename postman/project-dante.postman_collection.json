@@ -1821,6 +1821,110 @@
               }
             }
           ]
+        },
+        {
+          "name": "26. PDB route refuses a malformed parameter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pdb?name=ntkrnlmp.exe&guid=b14557a99c5ea9a58ae8d68448d96a93&age=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pdb"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "ntkrnlmp.exe"
+                },
+                {
+                  "key": "guid",
+                  "value": "b14557a99c5ea9a58ae8d68448d96a93"
+                },
+                {
+                  "key": "age",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "GET /pdb?name=ntkrnlmp.exe&guid=b14557a99c5ea9a58ae8d68448d96a93&age=1\nExpected: 400 — only a .pdb name is fetched."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"26. PDB route refuses a malformed parameter - status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"26. PDB route refuses a malformed parameter - body.status is 400\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"26. PDB route refuses a malformed parameter - detail names the required parameters\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.include('name');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27. PDB route passes a symbol-server miss through",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pdb?name=ntkrnlmp.pdb&guid=00000000000000000000000000000000&age=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pdb"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "ntkrnlmp.pdb"
+                },
+                {
+                  "key": "guid",
+                  "value": "00000000000000000000000000000000"
+                },
+                {
+                  "key": "age",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "GET /pdb?name=ntkrnlmp.pdb&guid=00000000000000000000000000000000&age=1\nExpected: 404 — no such PDB on the symbol server."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"27. PDB route passes a symbol-server miss through - status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"27. PDB route passes a symbol-server miss through - body.status is 404\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
         }
       ]
     }

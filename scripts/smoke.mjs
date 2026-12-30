@@ -23,6 +23,7 @@
  *   SMOKE_BINARY a non-default binary present in the index (default: win32k.sys)
  */
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const SITE = (process.env.DANTE_SITE ?? "https://project-dante.com").replace(/\/$/, "");
 const BINARY = process.env.SMOKE_BINARY ?? "win32k.sys";
@@ -51,6 +52,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function runJourneys(browser) {
   failures.length = 0;
   const page = await browser.newPage();
+  // the page's own context: the /inspect journey cuts the network on it
+  const context = page.context();
   page.setDefaultTimeout(30_000);
 
   // surface console/page errors as context for failures
@@ -173,6 +176,59 @@ async function runJourneys(browser) {
   await sleep(3500);
   const tlResult = (await text("#tresult")) ?? "";
   record(!tlResult.includes("loading") && tlResult.length > 10, "timeline computes over the default range", tlResult.slice(0, 60));
+
+  // ---- journey 6: /inspect — a local PDB parse, offline ----------------
+  // The file goes in through a file input: pushing its bytes through the
+  // automation bridge took over 30 s on its own and made a half-second parse
+  // look like it blew the budget.
+  await page.goto(`${SITE}/inspect`, { waitUntil: "networkidle" });
+  const fixture = fileURLToPath(new URL("../shared/test/fixtures/pdb/03459a542f8a.pdb", import.meta.url));
+  // the "not corpus validated" badge is on the page from the start, so a
+  // result is only reached once the reading line is gone and types are listed
+  const parsed = () => page.waitForFunction(
+    () => !/reading /i.test(document.body.textContent ?? "") && document.querySelectorAll("#app tbody tr").length > 0,
+    null, { timeout: 60_000 },
+  );
+  // one fresh input per parse: setting the same path on a used input fires no change
+  const dropFile = async () => {
+    await page.evaluate(() => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.id = "smoke-file";
+      input.addEventListener("change", () => {
+        const dt = new DataTransfer();
+        dt.items.add(input.files[0]);
+        document.querySelector("#drop")?.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+      });
+      document.body.appendChild(input);
+    });
+    await page.setInputFiles("#smoke-file", fixture);
+    await page.evaluate(() => document.querySelector("#smoke-file")?.remove());
+  };
+
+  // The page downloads the wasm decoder on its FIRST parse and keeps it, so
+  // the first (online) parse only warms it; the offline parse that follows is
+  // the real test of whether parsing itself needs the network.
+  let inspectError = null;
+  try { await dropFile(); await parsed(); } catch (e) { inspectError = e.message; }
+  const onlineBody = (await text("#app")) ?? "";
+  record(inspectError === null && /what this file is/i.test(onlineBody), "a dropped PDB parses and is identified", inspectError ?? onlineBody.replace(/\s+/g, " ").slice(0, 80));
+
+  // Count the fetches the page itself starts, which an offline context does
+  // not suppress: counting only network events would pass trivially offline.
+  await page.evaluate(() => {
+    window.__fetches = 0;
+    const original = window.fetch;
+    window.fetch = (...args) => { window.__fetches++; return original(...args); };
+  });
+  await context.setOffline(true);
+  let offlineError = null;
+  try { await dropFile(); await parsed(); } catch (e) { offlineError = e.message; } finally {
+    await context.setOffline(false);
+  }
+  const fetchesWhileOffline = await page.evaluate(() => window.__fetches);
+  record(offlineError === null, "a second PDB parses with the network cut", offlineError ?? "parsed");
+  record(fetchesWhileOffline === 0, "the offline parse started zero fetches", `${fetchesWhileOffline} fetch(es)`);
 
   record(pageErrors.length === 0, "no uncaught page errors", pageErrors.slice(0, 2).join(" | ") || "none");
 }

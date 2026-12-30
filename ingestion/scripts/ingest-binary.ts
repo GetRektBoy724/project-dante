@@ -10,6 +10,7 @@ import { BundleStore } from "../src/storage/store.js";
 import { flattenAll } from "../src/flatten/flatten.js";
 import { vergilize } from "../src/vergilize/vergilize.js";
 import { checkInvariants, reportIsClean } from "../src/invariants/invariants.js";
+import { envelopeDecision } from "../src/envelope-guard.js";
 import { buildDumpDocument } from "../src/storage/dump.js";
 import { RENDER_ARTIFACTS, RENDERER_VERSION } from "@dante/shared";
 import type { PdbEnvelope } from "@dante/shared";
@@ -187,6 +188,17 @@ async function main(): Promise<void> {
         continue;
       }
       const envelope: PdbEnvelope = JSON.parse(res.stdout.toString());
+
+      // envelope class: an empty decode is a failure; a symbols-only PDB
+      // (netio.sys, ci.dll) is a valid build and publishes as today.
+      const envDecision = envelopeDecision(envelope);
+      if (envDecision.action === "fail") {
+        console.error(`[ingest-binary] ${binary} ${version}: ${envDecision.detail} — refusing`);
+        continue;
+      }
+      if (envDecision.action === "symbols-only") {
+        console.log(`[ingest-binary] ${binary} ${version}: ${envDecision.notice}`);
+      }
 
       // flatten
       const flat = flattenAll(vergilize(envelope), envelope);

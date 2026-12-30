@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dante/ingestion": "workspace:*",
     "@dante/shared": "workspace:*",
     "brotli": "^2.2.0"
   },

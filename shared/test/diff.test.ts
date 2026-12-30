@@ -236,3 +236,35 @@ describe("diffSymbols: a whitelist must honour includeRva", () => {
     expect(diffSymbols(from, to, { only, includeRva: true })).toHaveLength(only.length);
   });
 });
+
+describe("TypeDiffer: a pointer or array with no target on one side", () => {
+  const pointer = (target: TypeLike | null): TypeLike => ({ kind: "pointer", name: null, targetType: target });
+  const array = (element: TypeLike | null): TypeLike => ({ kind: "array", name: null, element, count: 4 });
+  const withField = (type: TypeLike): TypeLike => struct("S", 8, [field("F", 0, type)]);
+
+  it("does not throw when the pointer target is missing on one side", () => {
+    const from = withField(pointer(base("VOID")));
+    const to = withField(pointer(null));
+    const changes = diff(from, to);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ kind: ChangeKind.TYPE_CHANGED, path: "F." });
+  });
+
+  it("treats a missing target on both sides as equal", () => {
+    expect(diff(withField(pointer(null)), withField(pointer(null)))).toEqual([]);
+  });
+
+  it("does not throw when the array element is missing on one side", () => {
+    const from = withField(array(base("ULONG")));
+    const to = withField(array(null));
+    const changes = diff(from, to);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ kind: ChangeKind.TYPE_CHANGED });
+  });
+
+  it("names a missing target in a whole-type change", () => {
+    const changes = diff(null, pointer(null));
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ kind: ChangeKind.TYPE_CHANGED, toType: "void*" });
+  });
+});

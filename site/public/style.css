@@ -300,6 +300,15 @@ a:hover { color: var(--acc-strong); text-decoration: underline; }
 .controls .muted { font-size: .8rem; }
 .controls .spacer { flex: 1 1 auto; }
 
+/* Layout that used to be inline style attributes; the site's CSP has no
+   'unsafe-inline' for styles, so every one of those is a class instead. */
+.hidden { display: none; }
+.sortable { cursor: pointer; }
+.controls .wide-field { flex: 1 1 100%; }
+.full-width { width: 100%; }
+.controls .ttype { min-width: 28ch; }
+.jump { min-width: 5ch; width: 6ch; }
+
 input:not([type="checkbox"]):not([type="radio"]), select, textarea {
   background: var(--bg-2); color: var(--ink);
   border: 1px solid var(--line-strong); border-radius: var(--r-s);
@@ -456,6 +465,21 @@ details pre { margin: 0; border: 0; border-radius: 0 0 var(--r-m) var(--r-m); }
 .notice.error h3 { color: var(--err); }
 .notice.empty { border-left-color: var(--line-strong); }
 #lookup-result { min-height: 1.5em; }
+
+/* ---------- inspect ---------- */
+.drop {
+  border: 1px dashed var(--line-strong); border-radius: var(--r-m);
+  background: var(--bg-1); padding: 36px 24px; margin: 16px 0; text-align: center;
+  cursor: pointer; transition: border-color .15s, background-color .15s;
+}
+.drop p { margin: 6px 0; }
+.drop.over, .drop:hover, .drop:focus-visible { border-color: var(--acc); background: var(--acc-soft); }
+.as-link, button.as-link {
+  background: none; border: 0; padding: 0; margin: 0; font: inherit;
+  color: var(--acc); cursor: pointer; text-align: left;
+}
+.as-link:hover { color: var(--acc-strong); }
+a.btn:hover, .notice .btn { text-decoration: none; }
 
 /* ---------- pager ---------- */
 .pager { display: inline-flex; gap: 4px; align-items: center; }

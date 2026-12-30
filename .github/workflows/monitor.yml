@@ -51,7 +51,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts
+          # scripts/ for the smoke script itself; the PDB fixtures it drops
+          # onto /inspect live under shared/
+          sparse-checkout: |
+            scripts
+            shared/test/fixtures/pdb
           sparse-checkout-cone-mode: true
 
       - uses: actions/setup-node@v4

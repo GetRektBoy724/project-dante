@@ -2,6 +2,8 @@ node_modules/
 dist/
 target/
 *.pdb
+# committed PDB test fixtures for the WASM gate tests (see shared/test/fixtures/pdb/README.md)
+!shared/test/fixtures/pdb/*.pdb
 # PE/PDB downloads (working-tree litter from probes) — scoped to avoid
 # matching the store's ntoskrnl.exe DIRECTORY component
 /*.exe
@@ -29,3 +31,4 @@ site/public/docs/
 
 # local code index (codegraph)
 .codegraph/
+site/public/wasm/
