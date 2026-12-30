@@ -63,6 +63,7 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
   // true from the moment a file is handed to the decoder until it reports
   // `done` or `error`
   let decodeInFlight = false;
+  let fetchAbort: AbortController | null = null;
   // the parsed database of the result on screen; it is built once per parse
   // and reused for every type the visitor opens
   let currentDb: ReturnType<typeof vergilize> | null = null;
@@ -457,21 +458,30 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
     const report = (text: string): void => {
       if (status) status.textContent = text;
     };
+    // the download is aborted by "start over" and by leaving the page, so
+    // its result can never take over a view that moved on
+    const controller = new AbortController();
+    fetchAbort = controller;
     const { promise } = startFetch({
       source: { kind: "pe", pdbName, identification },
       consent: state.consent,
+      signal: controller.signal,
       onProgress: (p) => report(p.total ? `downloading… ${Math.round((p.loaded / p.total) * 100)}%` : `downloading… ${Math.round(p.loaded / MB)} MB`),
     });
     report("downloading…");
     promise.then(
       (bytes) => {
-        if (disposed) return;
+        if (controller.signal.aborted) return;
+        dispatch({ type: "fetchSettled" });
+        if (disposed || state.phase !== "identified") return;
         source = bytes;
         sourceHash = null;
         dispatch({ type: "fileChosen", name: pdbName || "fetched.pdb", size: bytes.length });
         startInspect(bytes.slice());
       },
       (err: unknown) => {
+        if (controller.signal.aborted) return;
+        dispatch({ type: "fetchSettled" });
         if (disposed) return;
         fetchError = err instanceof Error ? err.message : String(err);
         draw();
@@ -541,10 +551,12 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
       });
     }
     document.getElementById("cancel")?.addEventListener("click", () => {
+      fetchAbort?.abort();
       inspector.cancel();
       dispatch({ type: "cancelled" });
     });
     document.getElementById("reset")?.addEventListener("click", () => {
+      fetchAbort?.abort();
       inspector.cancel();
       source = null;
       sourceHash = null;
@@ -565,15 +577,9 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
         if (sourceHash) await writeKept({ hash: sourceHash, name: state.name ?? "", bytes: source, envelope: state.envelope, identification: state.identification });
       }
     });
-    // consent already given: fetch again directly, since the confirmation
-    // only shows from a state that has not yet been answered
+    // every fetch needs its own yes, including a retry after a failure
     document.getElementById("fetch")?.addEventListener("click", () => {
-      if (consentGiven(state.consent)) {
-        fetchError = null;
-        draw();
-        startFetchFromMsdl();
-        return;
-      }
+      fetchError = null;
       dispatch({ type: "consentShown" });
     });
     document.getElementById("fetch-yes")?.addEventListener("click", () => {
@@ -603,6 +609,7 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
 
   return () => {
     disposed = true;
+    fetchAbort?.abort();
     inspector.dispose();
     document.removeEventListener("dragover", preventDrop);
     document.removeEventListener("drop", preventDrop);
@@ -612,6 +619,7 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
- preventDrop(e: DragEvent): void {
+
+function preventDrop(e: DragEvent): void {
   e.preventDefault();
 }

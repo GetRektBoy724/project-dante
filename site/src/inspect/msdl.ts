@@ -39,7 +39,7 @@ export interface StartFetchOptions {
 
 const DISCLOSURE =
   "Fetching a PDB goes through this site's API, which downloads it from msdl.microsoft.com. " +
-  "The API sees your IP address and which PDB you asked for; Microsoft sees the API's address. " +
+  "The API sees your IP address and which PDB you asked for. " +
   "This only happens if you agree; nothing is sent otherwise.";
 
 /** The error raised when a fetch is attempted without consent. */
@@ -79,7 +79,7 @@ export function startFetch(options: StartFetchOptions): { promise: Promise<Uint8
     const response = await doFetch(url, { mode: "cors", signal: options.signal });
     if (!response.ok) throw new Error(`Fetching the PDB failed (HTTP ${response.status})`);
     const total = response.body ? null : Number(response.headers.get("content-length")) || null;
-    const bytes = new Uint8Array(await readWithProgress(response, options.onProgress, total));
+    const bytes = new Uint8Array(await readWithProgress(response, options.onProgress, total, options.signal));
     return bytes;
   })();
 
@@ -90,18 +90,27 @@ async function readWithProgress(
   response: Response,
   onProgress: ((progress: FetchProgress) => void) | undefined,
   total: number | null,
+  signal: AbortSignal | undefined,
 ): Promise<ArrayBuffer> {
   if (!response.body) {
     return response.arrayBuffer();
   }
   const reader = response.body.getReader();
+  // an abort mid-download stops the read: the view has moved on, so the
+  // remaining bytes must not be buffered for a result nobody will show
+  const stop = (): void => void reader.cancel(signal?.reason).catch(() => undefined);
+  signal?.addEventListener("abort", stop, { once: true });
   const chunks: Uint8Array[] = [];
   let loaded = 0;
   const report = (): void => onProgress?.({ loaded, total });
   report();
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
+    // a cancelled reader reports done; that is an abort, never a complete file
+    if (done) {
+      if (signal?.aborted) throw signal.reason;
+      break;
+    }
     chunks.push(value);
     loaded += value.byteLength;
     report();

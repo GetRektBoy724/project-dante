@@ -176,15 +176,39 @@ describe("reduceInspect", () => {
     expect(reduceInspect(declined, { type: "consentAnswered", agreed: true }).consent).toEqual({ kind: "declined" });
   });
 
-  it("a fetched PDB restarts identification and keeps consent", () => {
-    const s = run(
+  it("a settled fetch asks again: consent returns to idle so a retry needs a new yes", () => {
+    const given = run(
       { type: "fileChosen", name: "a.exe", size: 3 },
       { type: "identify", identification: PE, index: null },
       { type: "consentShown" },
       { type: "consentAnswered", agreed: true },
-      { type: "fileChosen", name: "ntoskrnl.pdb", size: 9 },
     );
-    expect(s).toMatchObject({ phase: "identifying", name: "ntoskrnl.pdb", consent: { kind: "given" } });
+    const settled = reduceInspect(given, { type: "fetchSettled" });
+    expect(settled.consent).toEqual({ kind: "idle" });
+    expect(settled.phase).toBe("identified");
+    // the question is asked again before anything may be fetched
+    expect(reduceInspect(settled, { type: "consentShown" }).consent).toEqual({ kind: "disclosed" });
+  });
+
+  it("fetchSettled leaves a refusal and an unanswered question as they are", () => {
+    const base: Parameters<typeof reduceInspect>[1][] = [
+      { type: "fileChosen", name: "a.exe", size: 3 },
+      { type: "identify", identification: PE, index: null },
+      { type: "consentShown" },
+    ];
+    expect(reduceInspect(run(...base, { type: "consentAnswered", agreed: false }), { type: "fetchSettled" }).consent).toEqual({ kind: "declined" });
+    expect(reduceInspect(run(...base), { type: "fetchSettled" }).consent).toEqual({ kind: "disclosed" });
+  });
+
+  it("a reproduction link opens the fetch offer with consent still to ask", () => {
+    const s = reduceInspect(initialInspectState(), { type: "prefilled", identification: PE });
+    expect(s).toMatchObject({ phase: "identified", identification: PE, name: "ntoskrnl.pdb", consent: { kind: "idle" } });
+    expect(reduceInspect(s, { type: "consentShown" }).consent).toEqual({ kind: "disclosed" });
+  });
+
+  it("a reproduction link never replaces a view that already shows a file", () => {
+    const parsingState = parsing();
+    expect(reduceInspect(parsingState, { type: "prefilled", identification: PE }).phase).toBe("parsing");
   });
 
   it("restored re-opens a kept envelope as done", () => {

@@ -63,6 +63,7 @@ export type InspectAction =
   | { type: "error"; code: ErrorCode; detail: string }
   | { type: "consentShown" }
   | { type: "consentAnswered"; agreed: boolean }
+  | { type: "fetchSettled" }
   | { type: "keepLocal"; on: boolean }
   | { type: "cancelled" }
   | { type: "reset" };
@@ -109,6 +110,10 @@ export function reduceInspect(state: InspectState, action: InspectAction): Inspe
       return { ...state, consent: disclose(state.consent) };
     case "consentAnswered":
       return { ...state, consent: giveConsent(state.consent, action.agreed) };
+    case "fetchSettled":
+      // consent covers one fetch: a retry must ask again
+      if (state.consent.kind !== "given") return state;
+      return { ...state, consent: { kind: "idle" } };
     case "fileChosen":
       return { ...state, phase: "identifying", name: action.name, size: action.size };
     case "restored":

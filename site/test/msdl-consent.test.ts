@@ -89,6 +89,33 @@ describe("msdl fetch is consent-gated", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("stops reading a streamed body when aborted mid-download", async () => {
+    const controller = new AbortController();
+    let cancelled = false;
+    let pulls = 0;
+    // a body that keeps sending, like a long download: only the abort can end it
+    const body = new ReadableStream<Uint8Array>({
+      async pull(streamController) {
+        pulls++;
+        // pace the stream like a network would, so it never ends before the abort
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        if (!cancelled) streamController.enqueue(new Uint8Array([1]));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const fetchMock = vi.fn(async () => new Response(body, { status: 200 }));
+    const onProgress = vi.fn();
+    const { promise } = startFetch({ source, consent: { kind: "given" }, fetch: fetchMock, signal: controller.signal, onProgress });
+    // abort once the body has started arriving, as "start over" would
+    await vi.waitFor(() => expect(onProgress).toHaveBeenCalled(), { timeout: 1000 });
+    controller.abort();
+    await expect(promise).rejects.toThrow();
+    expect(cancelled).toBe(true);
+    expect(pulls).toBeLessThan(50);
+  });
+
   it("reports progress as the body arrives", async () => {
     const fetchMock = mockFetch();
     const onProgress = vi.fn();
