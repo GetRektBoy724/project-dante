@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "cursor": "c944613dfd24",
+  "cursor": "7229a376e157",
   "events": [
     {
       "at": "2026-12-01T14:45:31+07:00",
@@ -27633,6 +27633,38 @@
       "buildnumber": "10.0.16299.98",
       "reason": "shared PDB GUID across arches",
       "pdbTrueArch": "x64"
+    },
+    {
+      "at": "2026-12-28T11:08:02Z",
+      "commit": "7229a376e157",
+      "kind": "builds_republished",
+      "binary": "ci.dll",
+      "arch": "arm64",
+      "count": 10
+    },
+    {
+      "at": "2026-12-28T11:08:02Z",
+      "commit": "7229a376e157",
+      "kind": "builds_republished",
+      "binary": "ci.dll",
+      "arch": "x64",
+      "count": 10
+    },
+    {
+      "at": "2026-12-28T11:08:02Z",
+      "commit": "7229a376e157",
+      "kind": "builds_republished",
+      "binary": "netio.sys",
+      "arch": "arm64",
+      "count": 10
+    },
+    {
+      "at": "2026-12-28T11:08:02Z",
+      "commit": "7229a376e157",
+      "kind": "builds_republished",
+      "binary": "netio.sys",
+      "arch": "x64",
+      "count": 10
     }
   ],
   "changes": {
