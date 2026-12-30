@@ -231,7 +231,10 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      # wasm32 for the browser decoder the site deploy builds below
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -411,6 +414,12 @@ jobs:
       # Site: redeploy the static site with the fresh corpus bundled in
       # (Pages direct-upload via wrangler; CLOUDFLARE_API_TOKEN as a repo
       # secret once you add it — until then, deploy locally after ingests)
+      # The browser PDB decoder is not committed: the site build publishes it
+      # from site/public/wasm, so it has to be built here or /inspect ships
+      # without it.
+      - name: Build WASM decoder
+        run: pnpm --filter @dante/ingestion build:wasm
+
       - name: Build + deploy site
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: pnpm --filter @dante/site build && pnpm --filter @dante/site exec node scripts/deploy.mjs
