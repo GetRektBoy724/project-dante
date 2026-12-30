@@ -596,13 +596,22 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
 
   draw();
   prefillFromLink(params);
+  // a file dropped anywhere on the page is caught here: left to the browser,
+  // it would open the file in the tab and leave the site
+  document.addEventListener("dragover", preventDrop);
+  document.addEventListener("drop", preventDrop);
 
   return () => {
     disposed = true;
     inspector.dispose();
+    document.removeEventListener("dragover", preventDrop);
+    document.removeEventListener("drop", preventDrop);
   };
 }
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+ preventDrop(e: DragEvent): void {
+  e.preventDefault();
 }
