@@ -112,14 +112,15 @@ curl "https://api.project-dante.com/rva-fn?symbol=NtGdiGetDhpdev&binary=win32k.s
 | `GET /timeline?type=&fields=&…` | per-field offset history (`&binary=`) |
 | `GET /rva-fn?symbol=` | version-dispatch C for a symbol's RVA (`?binary=`) |
 | `GET /rva-fn?names=a,b,…` | bulk emission (≤32; POST for the same) |
+| `GET /pdb?name=&guid=&age=` | stream one PDB through from Microsoft's symbol server |
 
 `GET /dump` streams the stored brotli bytes as the response body — the
 platform strips `Content-Encoding` on Worker responses, so consumers that
 want JSON decode brotli themselves (browsers do it natively when the header
 survives; the site bundles a decoder for when it doesn't).
 
-A Postman collection exercising the whole contract — 32 requests, 223
-assertions — lives in
+A Postman collection exercising the whole contract — 35 requests, each with
+its own assertions plus checks that run on every response — lives in
 [`postman/project-dante.postman_collection.json`](postman/project-dante.postman_collection.json)
 (regenerate with `python3 postman/generate.py`); CI runs it against every
 deployment.
@@ -188,7 +189,9 @@ the CORS grant depends on the request's `Origin`.
   the worker → run the API contract against the deployment → deploy the site.
 - **every 6 hours** — `monitor.yml` probes production: the corpus did not
   shrink, the index is not stale, a whole build still parses from R2, the
-  timeline and diff routes answer, and the site's HTML and bundle both load.
+  timeline and diff routes answer, the site's HTML and bundle both load, and
+  a real browser walks the site's main journeys, including a PDB parsed on
+  `/inspect`.
   A failure emails the repo owner; it is the only alarm that the weekly
   pipeline stopped.
 
