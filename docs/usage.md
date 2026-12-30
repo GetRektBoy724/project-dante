@@ -233,8 +233,7 @@ Limits and failure states, each shown on the page with a reason:
 Fetching a PDB from Microsoft's symbol server is optional and only happens if
 you agree to it. The request goes to this site's API, which downloads the PDB
 from `msdl.microsoft.com` and passes it back, so the API sees your IP address
-and which PDB you asked for, and Microsoft sees the API's address rather than
-yours. A link that
+and which PDB you asked for. A link that
 reproduces a parse of a public PDB carries only that PDB's name, GUID, age and
 architecture, so it reveals nothing about the files on your machine, and
 following one never starts a download on its own.
@@ -490,9 +489,9 @@ Responses: `200` with `application/octet-stream` and `Cache-Control: no-store`
 when the symbol server has no such PDB; `502` when it cannot be reached. Errors
 are `application/problem+json`. Only `GET` is answered.
 
-The request to the symbol server carries none of the caller's identifying
-headers (`CF-Connecting-IP`, `X-Forwarded-For`, `True-Client-IP`, `X-Real-IP` are
-set to empty), so Microsoft learns the API's address, not the caller's.
+The request to the symbol server is built by the route and carries none of the
+caller's own headers: `CF-Connecting-IP`, `X-Forwarded-For`, `True-Client-IP`
+and `X-Real-IP` are set to empty values.
 
 ---
 

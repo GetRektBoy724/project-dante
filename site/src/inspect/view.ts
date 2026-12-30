@@ -88,7 +88,7 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
          The decoder is downloaded from this site once and runs entirely on your machine.</p>
       <p>The one exception is fetching a PDB from Microsoft's symbol server, which this page offers when you drop a PE.
          That request goes to this site's API (<code>api.project-dante.com</code>), which downloads the PDB from <code>msdl.microsoft.com</code> and passes it back.
-         Microsoft sees the API's address, not yours; the API sees your IP address and which PDB you asked for.
+         The API sees your IP address and which PDB you asked for.
          It happens only if you agree.</p>
     </div>`;
 
@@ -196,8 +196,8 @@ export function viewInspect(params: URLSearchParams, deps: InspectDeps): () => v
     if (consent.kind === "disclosed") {
       return `<div class="notice">
         <h3>fetch ${esc(identification.pdbName ?? "")} from Microsoft?</h3>
-        <p>The request goes to this site's API (<code>api.project-dante.com</code>), which downloads the PDB from <code>msdl.microsoft.com</code> and passes it back.
-        Microsoft sees the API's address, not yours; the API sees your IP address and which PDB you asked for. Nothing else is sent.</p>
+         <p>The request goes to this site's API (<code>api.project-dante.com</code>), which downloads the PDB from <code>msdl.microsoft.com</code> and passes it back.
+         The API sees your IP address and which PDB you asked for. Nothing else is sent.</p>
         <p><button class="btn" id="fetch-yes" type="button">yes, fetch it</button>
            <button class="btn" id="fetch-no" type="button">no</button></p>
       </div>`;

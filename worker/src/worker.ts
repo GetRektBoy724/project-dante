@@ -814,10 +814,9 @@ async function handlePdb(request: Request, origin: string | null): Promise<Respo
     return problem(400, "Bad request", "name= (a .pdb file name), guid= (32 hex digits) and age= are required", origin);
   }
   const target = pdbUrl(name, guid, Number(age));
-  // the request is built rather than given a URL, and the visitor-identifying
-  // headers are set to neutral values, so nothing that identifies the visitor
-  // reaches the symbol server: the page promises Microsoft learns the API's
-  // address and not the visitor's
+  // the request is built rather than given a URL, and the headers a CDN or
+  // proxy uses to identify the caller are set to empty: nothing of the
+  // caller's own request is forwarded to the symbol server
   const headers = new Headers();
   for (const h of ["CF-Connecting-IP", "X-Forwarded-For", "True-Client-IP", "X-Real-IP"]) headers.set(h, "");
   headers.set("accept", "application/octet-stream");
